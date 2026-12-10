@@ -76,7 +76,7 @@ export async function buscarRedireccionComercio(municipio: string, slug: string)
 }
 
 // Envía desde el servidor sin caché ni reintentos; identifica al visitante ante el límite del backend solo con token compartido.
-export async function registrarSolicitud(tipo: TipoSolicitud, datos: Record<string, string | boolean>, ipVisitante?: string): Promise<void> {
+export async function registrarSolicitud(tipo: TipoSolicitud | "evento", datos: Record<string, string | boolean>, ipVisitante?: string): Promise<void> {
   const token = process.env.SOLICITUDES_TOKEN_FRONTEND;
   const identificacion: Record<string, string> = token && ipVisitante ? { "X-Cliente-IP": ipVisitante, "X-Frontend-Token": token } : {};
   let respuesta: Response;

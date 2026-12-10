@@ -103,6 +103,9 @@ class MigracionActualizacionIntegrationTest {
             // V15: taxonomía de la agenda sin ningún evento sembrado.
             assertThat(jdbc.queryForObject("SELECT count(*) FROM categoria_evento", Integer.class), is(17));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM evento", Integer.class), is(0));
+            // V16: 35 fuentes investigadas, ninguna con ingesta ni publicación automática habilitadas.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(35));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento WHERE ingesta_habilitada OR publicacion_automatica", Integer.class), is(0));
             // Ningún negocio en papelera puede seguir publicado.
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                     () -> jdbc.update("UPDATE comercio SET eliminado_en = now() WHERE id = (SELECT min(id) FROM comercio)"));

@@ -1,0 +1,232 @@
+{
+  "name": "ProxiMolar · Resumen de fin de semana (borrador)",
+  "nodes": [
+    {
+      "id": "ab0c7f6f-3b19-5be9-9f2a-1f2211e0cdbc",
+      "name": "Jueves 18:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * 4"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "5fec143d-a2d9-5a8d-a3d3-889a22bbb0bf",
+      "name": "Obtener informe fin de semana",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/informes/fin-de-semana",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL_INFORMES",
+          "name": "ProxiMolar ingesta (informes)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 30000,
+      "onError": "continueRegularOutput",
+      "continueOnFail": true,
+      "notes": "GET /ingesta/informes/fin-de-semana (ámbito LEER_INFORMES)",
+      "notesInFlow": true
+    },
+    {
+      "id": "bc75e7fd-cbf4-58e1-819d-caf2801e8844",
+      "name": "¿Informe recibido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "923e4e44-0861-562a-9e0b-eb272260b84c",
+              "leftValue": "={{ !$json.error && typeof $json.textoSugerido === 'string' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1b7b0206-4e5a-50c1-8638-5f8249e698dc",
+      "name": "Texto sugerido para revisión manual",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f62a60d2-fe26-59f7-a979-d89b779421e1",
+              "name": "textoSugerido",
+              "value": "={{ $json.textoSugerido }}",
+              "type": "string"
+            },
+            {
+              "id": "9d80e57e-5184-51ec-a640-2ee54de3c668",
+              "name": "desde",
+              "value": "={{ $json.desde }}",
+              "type": "string"
+            },
+            {
+              "id": "a3b2536f-7948-54d9-b52d-03b894ba6ae3",
+              "name": "hasta",
+              "value": "={{ $json.hasta }}",
+              "type": "string"
+            },
+            {
+              "id": "d50b8bd5-9b89-5f1e-a227-75c655606162",
+              "name": "numeroEventos",
+              "value": "={{ ($json.eventos || []).length }}",
+              "type": "number"
+            },
+            {
+              "id": "7d450730-6fc1-591b-8b4c-4dd32e229958",
+              "name": "candidatosPendientes",
+              "value": "={{ $json.candidatosPendientes }}",
+              "type": "number"
+            },
+            {
+              "id": "57f09ad2-5f32-5a32-8a65-3a7310e5b45b",
+              "name": "instrucciones",
+              "value": "Borrador. Una persona debe revisarlo y publicarlo A MANO. Este flujo no envía ni publica nada.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "No se envía ni se publica. Copiar a mano tras revisar.",
+      "notesInFlow": true
+    },
+    {
+      "id": "ac7eeaad-f0f7-5fba-a293-6f3a9a7c25d7",
+      "name": "Error al obtener el informe",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        400
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "83327be4-cc1f-5224-b524-b1114d5c2256",
+              "name": "error",
+              "value": "={{ typeof $json.error === 'string' ? $json.error : ($json.error && $json.error.message) || 'Respuesta inesperada' }}",
+              "type": "string"
+            },
+            {
+              "id": "d9273436-31ab-5747-b3d3-320cddc133cd",
+              "name": "instrucciones",
+              "value": "Revisar la credencial (ámbito LEER_INFORMES), PROXIMOLAR_API_URL y el estado del backend.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Jueves 18:00": {
+      "main": [
+        [
+          {
+            "node": "Obtener informe fin de semana",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener informe fin de semana": {
+      "main": [
+        [
+          {
+            "node": "¿Informe recibido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Informe recibido?": {
+      "main": [
+        [
+          {
+            "node": "Texto sugerido para revisión manual",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error al obtener el informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionTimeout": 3600
+  },
+  "staticData": null,
+  "pinData": {},
+  "tags": [],
+  "active": false
+}

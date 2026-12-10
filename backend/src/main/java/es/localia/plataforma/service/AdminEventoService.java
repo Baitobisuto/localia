@@ -79,6 +79,23 @@ public class AdminEventoService {
         return convertir(e);
     }
 
+    // Publicación automática desde la ingesta (solo si la política global y la fuente lo permiten). Queda auditada a nombre
+    // de la credencial que ejecutó la ingesta y conserva origen INGESTA para poder revisarla después.
+    @Transactional
+    public Long crearPublicadoDesdeIngesta(EventoEntradaDto d, String credencial) {
+        Municipio municipio = buscarMunicipio(d.municipioId());
+        Evento e = new Evento(municipio, buscarCategoria(d.categoriaId()), d.titulo(), slugDisponible(municipio, slugConAnio(d.titulo(), d.fechaInicio()), null),
+                d.fechaInicio(), "INGESTA");
+        copiar(e, d);
+        exigirFuente(e);
+        e.setCreadoPor(credencial);
+        e.setEstadoPublicacion("PUBLICADO");
+        e.setPublicadoEn(reloj.instant());
+        e = eventos.save(e);
+        auditoria.registrarComo(null, credencial, "PUBLICAR_EVENTO_AUTOMATICO", "EVENTO", e.getId(), e.getTitulo());
+        return e.getId();
+    }
+
     // Actualiza los datos; si el evento está publicado, se vuelven a exigir fuente y fecha de consulta.
     @Transactional
     public EventoAdminDto actualizar(AdministradorAutenticado admin, Long id, EventoEntradaDto d) {

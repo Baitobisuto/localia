@@ -1,0 +1,196 @@
+{
+  "name": "ProxiMolar · Informe semanal de calidad",
+  "nodes": [
+    {
+      "id": "e233f0f3-9565-51b8-bb68-08571ed80f4f",
+      "name": "Lunes 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "05b37fb2-2012-556e-91f9-2b79e01f4601",
+      "name": "Obtener informe de calidad",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/informes/calidad",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL_INFORMES",
+          "name": "ProxiMolar ingesta (informes)"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 30000,
+      "onError": "continueRegularOutput",
+      "continueOnFail": true,
+      "notes": "GET /ingesta/informes/calidad (ámbito LEER_INFORMES)",
+      "notesInFlow": true
+    },
+    {
+      "id": "e795a7fa-a348-52a0-a0bb-052445fa8816",
+      "name": "Preparar texto del informe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Da formato de texto al informe de calidad de la ingesta. No envía nada.\nconst r = $json || {};\nif (r.error) {\n  const e = r.error;\n  const mensaje = typeof e === 'string' ? e : (e.message || JSON.stringify(e));\n  return { json: { ok: false, informe: null, texto: 'No se pudo obtener el informe de calidad: ' + mensaje } };\n}\nconst problemas = Array.isArray(r.fuentesConProblemas) ? r.fuentesConProblemas : [];\nconst lineas = [\n  'Informe semanal de calidad de la ingesta de ProxiMolar',\n  `Fuentes con ingesta habilitada: ${r.fuentesConIngesta ?? 'n/d'}`,\n  `Candidatos pendientes de revisión: ${r.candidatosPendientes ?? 'n/d'} (antiguos: ${r.candidatosPendientesAntiguos ?? 'n/d'})`,\n  `Eventos próximos publicados: ${r.eventosProximosPublicados ?? 'n/d'}`,\n  `Fuentes con problemas: ${problemas.length}`,\n];\nfor (const p of problemas) {\n  lineas.push(`- [${p.id}] ${p.nombre}: ${p.motivo} (última ejecución: ${p.ultimaEjecucion || 'nunca'}; errores consecutivos: ${p.erroresConsecutivos ?? 0})`);\n}\nreturn { json: { ok: true, informe: r, texto: lineas.join('\\n') } };\n"
+      }
+    },
+    {
+      "id": "9b6e908e-ed8f-5fa4-bcf6-979a028c1a65",
+      "name": "Informe de calidad",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7a1f078-6507-5229-8515-1bed00ae9784",
+              "name": "ok",
+              "value": "={{ $json.ok }}",
+              "type": "boolean"
+            },
+            {
+              "id": "ffb02d80-5bb8-5de5-a187-93b4a158252e",
+              "name": "texto",
+              "value": "={{ $json.texto }}",
+              "type": "string"
+            },
+            {
+              "id": "5cc75fd6-7e52-5ddf-9886-4172550b9b16",
+              "name": "informe",
+              "value": "={{ $json.informe }}",
+              "type": "object"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "Resultado final. Leer en Executions.",
+      "notesInFlow": true
+    },
+    {
+      "id": "c4d98256-925a-59c9-b343-3a24f297fb1f",
+      "name": "Enviar email al administrador (desactivado)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        460
+      ],
+      "disabled": true,
+      "parameters": {
+        "fromEmail": "={{ $env.PROXIMOLAR_EMAIL_REMITENTE }}",
+        "toEmail": "={{ $env.PROXIMOLAR_EMAIL_ADMIN }}",
+        "subject": "ProxiMolar · Informe semanal de calidad de la ingesta",
+        "emailFormat": "text",
+        "text": "={{ $json.texto }}",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL_SMTP",
+          "name": "SMTP administrador ProxiMolar"
+        }
+      },
+      "notes": "Opcional. Solo al administrador propietario. Activar a mano.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Lunes 08:00": {
+      "main": [
+        [
+          {
+            "node": "Obtener informe de calidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener informe de calidad": {
+      "main": [
+        [
+          {
+            "node": "Preparar texto del informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar texto del informe": {
+      "main": [
+        [
+          {
+            "node": "Informe de calidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Informe de calidad": {
+      "main": [
+        [
+          {
+            "node": "Enviar email al administrador (desactivado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionTimeout": 3600
+  },
+  "staticData": null,
+  "pinData": {},
+  "tags": [],
+  "active": false
+}

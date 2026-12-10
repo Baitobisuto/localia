@@ -11,7 +11,7 @@ public class SolicitudService {
     private final SolicitudComercioRepository comercios;
     private final SolicitudPublicidadRepository publicidad;
     private final NotificacionService notificaciones;
-    private static final String VERSION_PRIVACIDAD = "2026-09-15";
+    private static final String VERSION_PRIVACIDAD = "2026-12-10";
 
     public SolicitudService(SolicitudComercioRepository comercios, SolicitudPublicidadRepository publicidad,
                             NotificacionService notificaciones) {

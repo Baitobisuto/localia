@@ -1,0 +1,382 @@
+{
+  "name": "ProxiMolar · Ingesta programada de eventos",
+  "nodes": [
+    {
+      "id": "85716fac-9db3-5b9b-8ac3-ccdb5e71eba7",
+      "name": "Cada día 06:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c9413b00-947f-5c7a-a09c-e4fd2bb60c6e",
+      "name": "Obtener fuentes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/fuentes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL_EJECUTAR",
+          "name": "ProxiMolar ingesta"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 30000,
+      "onError": "continueRegularOutput",
+      "continueOnFail": true,
+      "alwaysOutputData": true,
+      "notes": "GET /ingesta/fuentes (ámbito EJECUTAR)",
+      "notesInFlow": true
+    },
+    {
+      "id": "af299407-d2c0-525a-9957-ab5433523a52",
+      "name": "Seleccionar fuentes que tocan hoy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Decide qué fuentes toca ejecutar hoy según su frecuencia. No llama a nada: solo filtra.\n// DIARIA: siempre. SEMANAL: sin ejecución previa o > 6 días. MENSUAL: > 27 días. IRREGULAR: > 2 días.\n// Se omiten las fuentes MANUAL (el backend las rechaza con 409) y cualquier frecuencia desconocida.\nconst MAXIMO_FUENTES = 40; // tope de seguridad por ejecución: evita recorridos desproporcionados\nconst UMBRAL_DIAS = { DIARIA: -1, SEMANAL: 6, MENSUAL: 27, IRREGULAR: 2 };\nconst DIA_MS = 24 * 60 * 60 * 1000;\nconst ahora = Date.now();\nconst entradas = $input.all();\n\nconst fallo = entradas.find(i => i.json && i.json.error);\nif (fallo) {\n  const e = fallo.json.error;\n  throw new Error('No se pudo obtener la lista de fuentes: ' + (typeof e === 'string' ? e : (e.message || JSON.stringify(e))));\n}\n\nconst fuentes = entradas.map(i => i.json).filter(f => f && Number.isInteger(f.id));\nconst elegidas = [];\nfor (const f of fuentes) {\n  if (f.estrategia === 'MANUAL') continue;\n  const umbral = UMBRAL_DIAS[f.frecuencia];\n  if (umbral === undefined) continue;\n  let toca;\n  if (umbral < 0 || !f.ultimaEjecucion) {\n    toca = true;\n  } else {\n    const ultima = Date.parse(f.ultimaEjecucion);\n    toca = Number.isNaN(ultima) ? true : (ahora - ultima) / DIA_MS > umbral;\n  }\n  if (toca) elegidas.push({ json: { id: f.id, nombre: f.nombre, municipio: f.municipio, frecuencia: f.frecuencia, ultimaEjecucion: f.ultimaEjecucion } });\n}\nreturn elegidas.slice(0, MAXIMO_FUENTES);\n"
+      }
+    },
+    {
+      "id": "973c084c-7d6a-5b02-9d35-dd2b29f9dfa1",
+      "name": "Fuentes una a una",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      }
+    },
+    {
+      "id": "d6ad2356-3a3e-54af-aa44-38fec727c181",
+      "name": "Ejecutar fuente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        400
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/ejecuciones",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ fuenteId: $json.id }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REEMPLAZAR_ID_CREDENCIAL_EJECUTAR",
+          "name": "ProxiMolar ingesta"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 30000,
+      "onError": "continueRegularOutput",
+      "continueOnFail": true,
+      "notes": "POST /ingesta/ejecuciones (ámbito EJECUTAR). 409 = ya en curso o no habilitada.",
+      "notesInFlow": true
+    },
+    {
+      "id": "9c117419-434d-5bd0-959d-35e2dde552a8",
+      "name": "Normalizar resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        400
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// Convierte la respuesta de POST /ingesta/ejecuciones (o su error) en un resultado homogéneo por fuente.\nconst fuente = $('Fuentes una a una').item.json;\nconst r = $json || {};\nif (r.error) {\n  const e = r.error;\n  const mensaje = typeof e === 'string' ? e : (e.message || e.description || JSON.stringify(e));\n  return { json: { fuenteId: fuente.id, fuente: fuente.nombre, ejecucionId: null, estado: 'ERROR', recibidos: 0, nuevos: 0,\n                   duplicados: 0, descartados: 0, publicados: 0, error: String(mensaje).slice(0, 300), origenError: 'HTTP' } };\n}\nreturn { json: { fuenteId: r.fuenteId ?? fuente.id, fuente: fuente.nombre, ejecucionId: r.ejecucionId ?? null,\n                 estado: r.estado === 'OK' ? 'OK' : 'ERROR', recibidos: r.recibidos || 0, nuevos: r.nuevos || 0,\n                 duplicados: r.duplicados || 0, descartados: r.descartados || 0, publicados: r.publicados || 0,\n                 error: r.error ? String(r.error).slice(0, 300) : null, origenError: r.error ? 'BACKEND' : null } };\n"
+      }
+    },
+    {
+      "id": "c972f23d-ef4a-5a5a-8c92-8ac63100f469",
+      "name": "Esperar 5 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        400
+      ],
+      "webhookId": "d1b057b8-d675-5d5e-9d7f-20261bcb689b",
+      "parameters": {
+        "amount": 5
+      }
+    },
+    {
+      "id": "3c55a724-dc16-5233-8966-84bd07c5109b",
+      "name": "Agregar resultados",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        160
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Suma los resultados de todas las fuentes ejecutadas y prepara un texto para que lo lea una persona.\n// No envía nada: el texto queda en el nodo final para revisión.\nconst resultados = $input.all().map(i => i.json).filter(r => r && r.fuenteId !== undefined);\nconst suma = campo => resultados.reduce((t, r) => t + (Number(r[campo]) || 0), 0);\nconst conError = resultados.filter(r => r.estado === 'ERROR');\nconst totales = { fuentes: resultados.length, recibidos: suma('recibidos'), nuevos: suma('nuevos'), duplicados: suma('duplicados'),\n                  descartados: suma('descartados'), publicados: suma('publicados'), errores: conError.length };\nconst hayNovedades = conError.length > 0 || totales.nuevos > 0;\n\nconst lineas = [\n  `Ingesta programada de ProxiMolar (${$now.setZone('Europe/Madrid').toFormat('yyyy-LL-dd HH:mm')})`,\n  `Fuentes ejecutadas: ${totales.fuentes}. Recibidos: ${totales.recibidos}. Nuevos candidatos: ${totales.nuevos}. ` +\n  `Duplicados: ${totales.duplicados}. Descartados: ${totales.descartados}. Publicados automáticamente: ${totales.publicados}.`,\n];\nif (totales.nuevos > 0) lineas.push('Hay candidatos nuevos pendientes de revisión manual en /admin.');\nif (conError.length > 0) {\n  lineas.push('Fuentes con error:');\n  for (const r of conError) lineas.push(`- [${r.fuenteId}] ${r.fuente || ''}: ${r.error || 'sin detalle'}`);\n}\nlineas.push('Nota: los textos de las fuentes son datos externos no fiables; revísalos antes de aprobar nada.');\n\nreturn [{ json: { hayNovedades, totales, fuentesConError: conError, resultados, resumen: lineas.join('\\n') } }];\n"
+      }
+    },
+    {
+      "id": "b01f9f11-4fb1-58d9-b93d-21c8453b9c4c",
+      "name": "¿Errores o nuevos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "5ffe5f97-6e49-5da6-ad44-0f7e6bd2296d",
+              "leftValue": "={{ $json.hayNovedades }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "390e0515-2435-5eae-be9a-b627c0ac3333",
+      "name": "Resumen para revisión",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        60
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4ac2b981-baa1-550a-bcfa-2489b9ccc8fe",
+              "name": "resumen",
+              "value": "={{ $json.resumen }}",
+              "type": "string"
+            },
+            {
+              "id": "11e014e8-7c46-52b8-8d07-599d6caa6fdc",
+              "name": "totales",
+              "value": "={{ $json.totales }}",
+              "type": "object"
+            },
+            {
+              "id": "3ca84c1b-e468-530d-bf2e-71406a51272b",
+              "name": "fuentesConError",
+              "value": "={{ $json.fuentesConError }}",
+              "type": "array"
+            },
+            {
+              "id": "9c2d1aa9-98dc-587c-ad15-d62cfb2ccc98",
+              "name": "estadoRevision",
+              "value": "PENDIENTE_DE_LECTURA_HUMANA",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "notes": "No se envía a nadie. Leer en Executions.",
+      "notesInFlow": true
+    },
+    {
+      "id": "36e1356f-d177-50b7-b16f-80d95baaf1f7",
+      "name": "Sin novedades",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        260
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Cada día 06:30": {
+      "main": [
+        [
+          {
+            "node": "Obtener fuentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener fuentes": {
+      "main": [
+        [
+          {
+            "node": "Seleccionar fuentes que tocan hoy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Seleccionar fuentes que tocan hoy": {
+      "main": [
+        [
+          {
+            "node": "Fuentes una a una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fuentes una a una": {
+      "main": [
+        [
+          {
+            "node": "Agregar resultados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ejecutar fuente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar fuente": {
+      "main": [
+        [
+          {
+            "node": "Normalizar resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar resultado": {
+      "main": [
+        [
+          {
+            "node": "Esperar 5 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar 5 s": {
+      "main": [
+        [
+          {
+            "node": "Fuentes una a una",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar resultados": {
+      "main": [
+        [
+          {
+            "node": "¿Errores o nuevos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Errores o nuevos?": {
+      "main": [
+        [
+          {
+            "node": "Resumen para revisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin novedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "saveManualExecutions": true,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "executionTimeout": 3600
+  },
+  "staticData": null,
+  "pinData": {},
+  "tags": [],
+  "active": false
+}

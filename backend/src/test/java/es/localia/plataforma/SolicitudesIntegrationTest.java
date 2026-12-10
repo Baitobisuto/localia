@@ -210,7 +210,7 @@ class SolicitudesIntegrationTest {
 
             assertThat(
                     s.getVersionPrivacidad()
-            ).isEqualTo("2026-09-15");
+            ).isEqualTo("2026-12-10");
 
             assertThat(s.getCreatedAt()).isNotNull();
 

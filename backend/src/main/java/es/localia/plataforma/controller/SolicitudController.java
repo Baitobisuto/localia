@@ -10,7 +10,19 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class SolicitudController {
     private final SolicitudService servicio;
-    public SolicitudController(SolicitudService servicio) { this.servicio = servicio; }
+    private final es.localia.plataforma.service.IngestaService ingesta;
+
+    public SolicitudController(SolicitudService servicio, es.localia.plataforma.service.IngestaService ingesta) {
+        this.servicio = servicio;
+        this.ingesta = ingesta;
+    }
+
+    // Recibe la propuesta de un evento: queda pendiente de revisión, nunca se publica directamente.
+    @PostMapping("/solicitudes-evento")
+    public ResponseEntity<Void> solicitarEvento(@Valid @RequestBody IngestaDtos.SolicitudEventoDto datos) {
+        ingesta.registrarEnvioPublico(datos);
+        return ResponseEntity.accepted().build();
+    }
 
     // Valida un alta pública y devuelve únicamente su identificador y estado inicial.
     @PostMapping("/solicitudes-comercio")

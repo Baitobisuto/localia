@@ -53,6 +53,9 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 
     boolean existsByMunicipioIdAndSlug(Long municipioId, String slug);
 
+    // Eventos de un municipio en una fecha (detección de candidatos ya publicados como evento).
+    List<Evento> findByMunicipioIdAndFechaInicio(Long municipioId, LocalDate fechaInicio);
+
     boolean existsByMunicipioIdAndSlugAndIdNot(Long municipioId, String slug, Long id);
 
     // Próximos eventos publicados por municipio (umbral de indexación de /{municipio}/agenda).

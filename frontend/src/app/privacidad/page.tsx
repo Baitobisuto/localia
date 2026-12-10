@@ -1,13 +1,13 @@
 import { crearMetadata } from "@/lib/seo";
 
-export const metadata = crearMetadata("Privacidad de las solicitudes", "Información sobre los datos recogidos para gestionar solicitudes de alta y publicidad.", "/privacidad", false);
+export const metadata = crearMetadata("Privacidad de las solicitudes", "Información sobre los datos recogidos para gestionar solicitudes de alta, publicidad y propuestas de eventos.", "/privacidad", false);
 
-// Explica el tratamiento de datos asociado a las solicitudes de alta y publicidad.
+// Explica el tratamiento de datos asociado a las solicitudes de alta, publicidad y propuestas de eventos.
 export default function Privacidad() {
   return (
     <article className="container section solicitud-pagina">
       <h1>Privacidad de las solicitudes</h1>
-      <p>Versión: 15 de septiembre de 2026.</p>
+      <p>Versión: 10 de diciembre de 2026.</p>
 
       <p>
         <strong>Responsable del tratamiento:</strong> ProxiMolar, proyecto gestionado por Oscar Fernandez.
@@ -17,6 +17,8 @@ export default function Privacidad() {
       <p>
         Recogemos los datos del negocio, de la persona de contacto y el contenido de la solicitud
         para revisar el alta o la propuesta de publicidad y contactar contigo.
+        Si propones un evento, guardamos sus datos y tu nombre y email para comprobarlo y, si hace falta, preguntarte;
+        tu nombre y email nunca se publican con el evento.
         Los campos opcionales no son necesarios para enviar la solicitud.
         No incluyas datos sensibles ni información personal de terceros.
       </p>
@@ -26,7 +28,7 @@ export default function Privacidad() {
         El tratamiento de esta solicitud se basa en el consentimiento que otorgas al marcar la casilla
         y enviarla. Guardamos la fecha y la versión de la información aceptada.
         No destinaremos estos datos a newsletters ni marketing automático.
-        Enviar una solicitud no publica el negocio ni un anuncio.
+        Enviar una solicitud no publica el negocio, un anuncio ni un evento: todo se revisa antes.
       </p>
 
       <h2>Acceso y conservación</h2>

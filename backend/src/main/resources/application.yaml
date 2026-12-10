@@ -48,6 +48,12 @@ localia:
 
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
 
+  # Ingesta de eventos. La publicación automática está DESACTIVADA por defecto: aun activada, solo afecta a fuentes
+  # verificadas de confianza alta marcadas una a una en el panel y a candidatos completos.
+  ingesta:
+    publicacion-automatica: ${INGESTA_PUBLICACION_AUTOMATICA:false}
+    maximo-bytes: ${INGESTA_MAXIMO_BYTES:2097152}
+
   # Fotos subidas desde el panel: directorio persistente (volumen Docker, fuera del contenedor y de Git) y URL pública.
   media:
     directorio: ${MEDIA_DIR:./media-local}

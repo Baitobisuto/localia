@@ -33,6 +33,7 @@ export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos",
     </> : <div className="empty-state"><h2>No hay eventos publicados para esta selección</h2>
       <p>Solo publicamos eventos con fuente comprobada (ayuntamientos, organizadores y entidades). Vuelve pronto o consulta la agenda completa.</p>
       {activa !== "/agenda" && <Link className="button" href="/agenda">Ver toda la agenda</Link>}</div>}
-    <p className="agenda-nota">Fechas y horarios según la fuente indicada en cada evento. Confírmalos con la organización antes de desplazarte.</p>
+    <p className="agenda-nota">Fechas y horarios según la fuente indicada en cada evento. Confírmalos con la organización antes de desplazarte.
+      ¿Falta algún evento? <Link className="text-link" href="/agenda/enviar">Propón un evento</Link>.</p>
   </div>;
 }

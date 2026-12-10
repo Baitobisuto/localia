@@ -36,6 +36,7 @@ export default async function Municipio({ params }: Props) {
     <figure className="municipio-foto"><Image src="/images/el-molar/plaza-mayor-ayuntamiento-2021-1280.webp" alt="Plaza Mayor de El Molar con el Ayuntamiento y las terrazas de los soportales" width={1280} height={722} sizes="(max-width: 900px) 100vw, 1200px" priority/>
       <figcaption>Plaza Mayor de El Molar (2021). Foto: <a href="https://commons.wikimedia.org/wiki/File:El_Molar_10.jpg" target="_blank" rel="noopener noreferrer">Zarateman, Wikimedia Commons</a>, dominio público (CC0).</figcaption></figure>
     <p><Link className="text-link" href="/el-molar/comercios">Ver los {comercios.length} negocios del directorio de El Molar</Link></p>
+    <p><Link className="text-link" href="/el-molar/agenda">Agenda de eventos de El Molar</Link></p>
     {landings.length > 0 && <section className="section"><h2>Explorar por categoría</h2><nav className="category-grid" aria-label="Categorías en El Molar">{landings.map(l => <Link className="category-item" key={l.ruta} href={l.ruta}>{l.titulo} en El Molar ({l.comercios.length})</Link>)}</nav></section>}
     <section className="section" aria-labelledby="utiles-titulo"><h2 id="utiles-titulo">Enlaces útiles</h2>
       <ul className="enlaces-utiles">

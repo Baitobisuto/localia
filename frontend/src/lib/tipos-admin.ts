@@ -43,3 +43,18 @@ export type EventoAdmin = { id: number; municipio: Referencia; categoria: Refere
   estadoPublicacion: string; estadoEvento: string; fechaInicioAnterior: string | null; notaEstado: string | null; fuenteNombre: string | null;
   fuenteUrl: string | null; fechaConsulta: string | null; origen: string; destacado: boolean; eliminadoEn: string | null; creadoPor: string | null;
   actualizadoPor: string | null; publicadoEn: string | null; createdAt: string; updatedAt: string; rutaPublica: string };
+
+// Ingesta de eventos (fase 4, hito D).
+export type FuenteEventoAdmin = { id: number; nombre: string; municipioId: number | null; municipio: string | null; tipo: string; grupo: string; url: string;
+  estrategia: string; urlFeed: string | null; frecuencia: string; confianza: string; restricciones: string | null; evidencia: string | null;
+  verificada: boolean; fechaRevision: string | null; activa: boolean; ingestaHabilitada: boolean; publicacionAutomatica: boolean;
+  ultimaEjecucion: string | null; ultimoResultado: string | null; erroresConsecutivos: number };
+export type EjecucionAdmin = { id: number; fuenteId: number; fuente: string; iniciadaPor: string; iniciadaEn: string; finalizadaEn: string | null;
+  estado: string; recibidos: number; nuevos: number; duplicados: number; descartados: number; publicados: number; error: string | null };
+export type ResultadoEjecucion = { ejecucionId: number; estado: string; recibidos: number; nuevos: number; duplicados: number; descartados: number; publicados: number; error: string | null };
+export type CandidatoAdmin = { id: number; origen: string; fuenteId: number | null; fuente: string | null; titulo: string; descripcion: string | null;
+  municipioId: number | null; municipio: string | null; fechaInicio: string | null; horaInicio: string | null; fechaFin: string | null; horaFin: string | null;
+  lugar: string | null; direccion: string | null; gratuito: boolean | null; precio: string | null; organizador: string | null; urlOriginal: string | null;
+  estadoEvento: string; calidad: number; avisos: string | null; estado: string; motivoRevision: string | null; eventoId: number | null;
+  contactoNombre: string | null; contactoEmail: string | null; recibidoEn: string; revisadoEn: string | null; revisadoPor: string | null };
+export type CredencialIngesta = { id: number; nombre: string; ambitos: string[]; activa: boolean; ultimoUso: string | null; creadaEn: string; revocadaEn: string | null };
