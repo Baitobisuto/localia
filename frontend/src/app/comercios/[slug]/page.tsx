@@ -1,8 +1,9 @@
-import { FichaComercio, metadataFicha } from "@/components/FichaComercio";
+import { permanentRedirect } from "next/navigation";
+import { cargarFicha } from "@/components/FichaComercio";
+import { rutaComercio } from "@/lib/enlaces";
 type Props = { params: Promise<{ slug: string }> };
 
-// Resuelve los metadatos de la ruta corta con canonical municipal.
-export async function generateMetadata({ params }: Props) { return metadataFicha((await params).slug); }
-
-// Reutiliza la ficha compartida para enlaces cortos sin municipio.
-export default async function Comercio({ params }: Props) { return <FichaComercio slug={(await params).slug}/>; }
+// Redirige (308) los enlaces cortos sin municipio a la ruta canónica para no servir contenido duplicado.
+export default async function Comercio({ params }: Props) {
+  permanentRedirect(rutaComercio(await cargarFicha((await params).slug)));
+}

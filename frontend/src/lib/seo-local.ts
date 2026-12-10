@@ -15,6 +15,8 @@ const secciones: Record<string, { slug: string; titulo: string; introduccion: st
   inmobiliaria: { slug: "inmobiliaria", titulo: "Inmobiliarias", introduccion: "Localiza los negocios inmobiliarios del directorio y consulta sus datos de contacto para preguntar directamente por sus servicios." },
   "servicios-profesionales": { slug: "profesionales", titulo: "Profesionales", introduccion: "Este listado reúne los negocios clasificados en Servicios profesionales. Consulta su actividad y contacta con cada uno para confirmar si atiende tu consulta; el directorio no presupone especialidades que no estén descritas." },
   "ocio-y-actividades": { slug: "ocio-y-actividades", titulo: "Ocio y actividades", introduccion: "Descubre los negocios de ocio y actividades publicados. Consulta su ubicación y contacta directamente para confirmar propuestas, fechas y condiciones." },
+  alojamiento: { slug: "alojamiento", titulo: "Alojamiento", introduccion: "Consulta los hostales y alojamientos publicados en el directorio. Confirma disponibilidad, tarifas y condiciones directamente con cada establecimiento." },
+  mascotas: { slug: "mascotas", titulo: "Mascotas", introduccion: "Encuentra veterinarios, residencias y otros negocios para mascotas. Revisa la actividad descrita en cada ficha y contacta directamente para pedir cita o información." },
 };
 
 // Construye un único catálogo editorial por petición a partir de la API pública existente.

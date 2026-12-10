@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerCatalogoLocal } from "@/lib/seo-local";
@@ -32,6 +33,8 @@ export default async function Municipio({ params }: Props) {
     <h1>Negocios y servicios en El Molar</h1>
     <p className="lead">Explora los negocios de El Molar, Madrid, publicados en ProxiMolar. Puedes empezar por una categoría o consultar el directorio completo para localizar un negocio por su nombre.</p>
     <p>Las fichas reúnen la actividad, ubicación, contacto y fuentes disponibles. Si un dato todavía no está confirmado, lo indicamos; consulta directamente con el negocio antes de tu visita.</p>
+    <figure className="municipio-foto"><Image src="/images/el-molar/plaza-mayor-ayuntamiento-2021-1280.webp" alt="Plaza Mayor de El Molar con el Ayuntamiento y las terrazas de los soportales" width={1280} height={722} sizes="(max-width: 900px) 100vw, 1200px" priority/>
+      <figcaption>Plaza Mayor de El Molar (2021). Foto: <a href="https://commons.wikimedia.org/wiki/File:El_Molar_10.jpg" target="_blank" rel="noopener noreferrer">Zarateman, Wikimedia Commons</a>, dominio público (CC0).</figcaption></figure>
     <p><Link className="text-link" href="/el-molar/comercios">Ver los {comercios.length} negocios del directorio de El Molar</Link></p>
     {landings.length > 0 && <section className="section"><h2>Explorar por categoría</h2><nav className="category-grid" aria-label="Categorías en El Molar">{landings.map(l => <Link className="category-item" key={l.ruta} href={l.ruta}>{l.titulo} en El Molar ({l.comercios.length})</Link>)}</nav></section>}
     <section className="section"><h2>Un punto de partida en El Molar</h2><JsonLd datos={crearSchemaListado(muestra)}/><div className="business-grid">{muestra.map(c => <TarjetaComercio key={c.id} comercio={c}/>)}</div></section>

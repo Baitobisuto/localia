@@ -1,4 +1,4 @@
-import type { ComercioDetalle, ComercioResumen, Horario } from "./types";
+import type { ComercioDetalle, ComercioResumen, Horario, Imagen } from "./types";
 
 // Genera una ruta de ficha inequívoca incluso al añadir municipios.
 export function rutaComercio(comercio: Pick<ComercioResumen, "municipio" | "slug">): string {
@@ -32,7 +32,22 @@ export function formatearFecha(fecha: string): string {
   return new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${fecha}T12:00:00Z`));
 }
 
-const ilustraciones: Record<string, string> = { restauracion: "/images/restaurante.svg", belleza: "/images/belleza.svg", motor: "/images/taller.svg" };
+const ilustraciones: Record<string, string> = {
+  restauracion: "/images/restaurante.svg", belleza: "/images/belleza.svg", motor: "/images/taller.svg", salud: "/images/salud.svg",
+  tiendas: "/images/tiendas.svg", "hogar-y-reparaciones": "/images/hogar.svg", formacion: "/images/formacion.svg",
+  inmobiliaria: "/images/inmobiliaria.svg", "servicios-profesionales": "/images/profesionales.svg", "ocio-y-actividades": "/images/ocio.svg",
+  alojamiento: "/images/alojamiento.svg", mascotas: "/images/mascotas.svg",
+};
+
+// Distingue fotografías con permiso o licencia de las ilustraciones, que nunca se presentan como el local real.
+export function esFotoReal(imagen: Imagen | null | undefined): imagen is Imagen {
+  return Boolean(imagen && imagen.estadoPermiso && imagen.estadoPermiso !== "ILUSTRACION");
+}
+
+// Usa la variante reducida -640.webp generada junto a cada foto local de 1280 px.
+export function varianteImagen(url: string, ancho: 640 | 1280): string {
+  return url.startsWith("/images/") && url.endsWith("-1280.webp") ? url.replace(/-1280\.webp$/, `-${ancho}.webp`) : url;
+}
 
 // Elige una ilustración propia por categoría cuando todavía no hay fotografía real autorizada.
 export function ilustracionCategoria(categoriaSlug: string): string {

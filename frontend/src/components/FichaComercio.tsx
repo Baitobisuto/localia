@@ -7,7 +7,7 @@ import { obtenerCatalogoLocal } from "@/lib/seo-local";
 import { MigasPan } from "./MigasPan";
 import { JsonLd } from "./JsonLd";
 import { TarjetaComercio } from "./TarjetaComercio";
-import { estadoApertura, formatearFecha, formatearTelefono, ilustracionCategoria, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
+import { esFotoReal, estadoApertura, formatearFecha, formatearTelefono, ilustracionCategoria, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
 import { sitio } from "@/lib/seo";
 import { Icono } from "./Icono";
 
@@ -48,7 +48,9 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
   const landing = tieneMunicipio ? catalogo.landings.find(l => l.categoria.slug === c.categoria.slug) : undefined;
   const rutaCategoria = landing?.ruta ?? `/comercios?municipio=${c.municipio.slug}&categoria=${c.categoria.slug}`;
   const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-  const imagenPrincipal = c.imagenes[0];
+  const fotos = c.imagenes.filter(esFotoReal);
+  const imagenPrincipal = fotos[0];
+  const datosOsm = c.fuentes.some(f => f.url.includes("openstreetmap.org"));
   const apertura = estadoApertura(c.horarios);
   const horario = resumirHorario(c.horarios);
   const nombreVisible = c.nombre.replace(" · Demo", "");
@@ -63,11 +65,12 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
     <div className="detail-heading"><div><Link className="eyebrow" href={rutaCategoria}>{c.categoria.nombre}</Link><h1>{c.nombre}</h1><p className="inline-location"><Icono nombre="pin" size={18}/>{c.direccion ? `${c.direccion}, ${c.municipio.nombre}` : c.municipio.nombre}</p></div>
       <div className="detail-badges">{apertura && <span className={`pill estado-${apertura}`}><Icono nombre="clock" size={15}/>{apertura === "abierto" ? "Abierto ahora" : "Cerrado ahora"}</span>}{c.destacado && <span className="pill">✦ Destacado</span>}{c.verificado && <span className="pill verified"><Icono nombre="check" size={17}/>Datos revisados</span>}</div></div>
     <div className="detail-cover">{imagenPrincipal
-      ? <Image src={urlImagen(imagenPrincipal.url)} alt={imagenPrincipal.textoAlternativo} width={1200} height={560} priority/>
+      ? <figure><Image src={urlImagen(imagenPrincipal.url)} alt={imagenPrincipal.textoAlternativo} width={1280} height={960} priority sizes="(max-width: 900px) 100vw, 1200px"/>
+        <figcaption>{imagenPrincipal.muestraEstablecimiento === false && "Entorno del negocio · "}{imagenPrincipal.textoAlternativo}{imagenPrincipal.autor && <> · Foto: {imagenPrincipal.autor}</>}{imagenPrincipal.licencia && <>{" · "}{urlPublica(imagenPrincipal.fuenteUrl) ? <a href={urlPublica(imagenPrincipal.fuenteUrl)} target="_blank" rel="noopener noreferrer license">{imagenPrincipal.licencia}</a> : imagenPrincipal.licencia}</>}</figcaption></figure>
       : <><Image src={ilustracionCategoria(c.categoria.slug)} alt="" width={1200} height={560} priority/><span className="placeholder-badge">Ilustración · Fotografía real pendiente</span></>}</div>
-    {c.imagenes.length > 1 && <div className="gallery">{c.imagenes.slice(1).map((i, n) => <Image key={`${i.url}-${n}`} src={urlImagen(i.url)} alt={i.textoAlternativo} width={400} height={280} loading="lazy"/>)}</div>}
+    {fotos.length > 1 && <div className="gallery">{fotos.slice(1).map((i, n) => <Image key={`${i.url}-${n}`} src={urlImagen(i.url)} alt={i.textoAlternativo} width={400} height={280} loading="lazy"/>)}</div>}
     <div className="detail-columns"><div>
-      <section className="detail-section"><span className="eyebrow">CONOCE EL NEGOCIO</span><h2>Un poco sobre {nombreVisible}</h2><p className="description">{c.descripcion ?? "La descripción de este negocio todavía no está disponible."}</p></section>
+      <section className="detail-section"><span className="eyebrow">CONOCE EL NEGOCIO</span><h2>Un poco sobre {nombreVisible}</h2><p className="description">{c.descripcion ?? "La descripción de este negocio todavía no está disponible."}</p>{c.servicios && <p><strong>Servicios:</strong> {c.servicios}</p>}</section>
       <section className="detail-section"><h2><Icono nombre="pin"/>Dónde encontrarlo</h2>{c.direccion ? <address>{c.direccion}<br/>{c.codigoPostal} {c.municipio.nombre}</address> : <p>Dirección pendiente de confirmar.</p>}
         <div className="detail-links">{comoLlegar && <a href={comoLlegar} target="_blank" rel="noopener noreferrer" className="text-link">Cómo llegar <Icono nombre="arrow" size={18}/></a>}{mapa && <a href={mapa} target="_blank" rel="noopener noreferrer" className="text-link">Ver ubicación en el mapa <Icono nombre="arrow" size={18}/></a>}</div></section>
       {!c.demo && <section className="detail-section" aria-labelledby="preguntas-titulo"><h2 id="preguntas-titulo">Preguntas frecuentes sobre {nombreVisible}</h2>
@@ -77,6 +80,7 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
       </section>}
       <section className="detail-section verification-info"><h2>Información y fuentes</h2><p>{c.verificado ? `Datos básicos revisados${c.fechaVerificacion ? ` el ${formatearFecha(c.fechaVerificacion)}` : ""}.` : "Los datos básicos de esta ficha todavía no se han verificado."} La revisión de datos no implica certificación, garantía de calidad ni relación comercial.</p>
         {c.fuentes.length > 0 ? <ul className="sources">{c.fuentes.map((f, i) => <li key={i}>{urlPublica(f.url) ? <a href={urlPublica(f.url)} target="_blank" rel="noopener noreferrer">{f.tipoFuente.replaceAll("_", " ").toLowerCase()} <Icono nombre="arrow" size={15}/></a> : <span>Fuente registrada</span>}<span>Consultada el {formatearFecha(f.fechaConsulta)}</span></li>)}</ul> : <p>{c.demo ? "Los ejemplos ficticios no tienen fuentes comerciales reales." : "Todavía no hay fuentes públicas registradas."}</p>}
+        {datosOsm && <p className="small-note">Parte de los datos procede de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© colaboradores de OpenStreetMap</a> (licencia ODbL).</p>}
       </section>
       {!c.demo && <section className="detail-section propietarios" aria-labelledby="propietarios-titulo"><h2 id="propietarios-titulo">¿Es tu negocio?</h2><p>Ayúdanos a mantener la ficha al día. Revisamos cada solicitud antes de publicar cambios.</p>
         <ul><li><Link href={solicitud("correccion")}>Corregir o completar datos</Link></li><li><Link href={solicitud("fotos")}>Enviar fotografías del negocio</Link></li><li><Link href={solicitud("propiedad")}>Solicitar la gestión de esta ficha</Link></li></ul></section>}

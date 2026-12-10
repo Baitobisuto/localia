@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const proteccionesCsp = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; frame-src 'none'; form-action 'self'";
 // Observa scripts de hidratación, JSON-LD y estilos inline sin romper páginas prerenderizadas.
-const cspObservacion = `${proteccionesCsp}; default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'`;
+// Cloudflare Web Analytics solo se autoriza si hay token: sin él no se carga ningún script de terceros.
+const analitica = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN ? { script: " https://static.cloudflareinsights.com", conexion: " https://cloudflareinsights.com" } : { script: "", conexion: "" };
+const cspObservacion = `${proteccionesCsp}; default-src 'self'; script-src 'self'${analitica.script}; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'${analitica.conexion}`;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

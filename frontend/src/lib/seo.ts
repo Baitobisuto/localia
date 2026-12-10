@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ComercioDetalle, ComercioResumen } from "./types";
-import { rutaComercio, urlPublica, urlImagen, numeroContacto, urlComoLlegar } from "./enlaces";
+import { rutaComercio, urlPublica, urlImagen, numeroContacto, urlComoLlegar, esFotoReal } from "./enlaces";
 
 // Exige un origen HTTP válido para evitar canonical distintos según la ruta.
 function obtenerSitio(): URL {
@@ -33,7 +33,7 @@ export function crearMetadata(titulo: string, descripcion: string, ruta: string,
   };
 }
 
-// Describe establecimientos documentados con dirección; no infiere subtipos ni servicios por categoría.
+// Describe establecimientos documentados con dirección; solo incluye fotos reales con licencia y coordenadas verificadas.
 export function crearSchemaComercio(c: ComercioDetalle): object | null {
   if (!esComercioIndexable(c) || !c.direccion?.trim() || !c.fuentes.some(f => urlPublica(f.url))) return null;
   const dias = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -45,7 +45,8 @@ export function crearSchemaComercio(c: ComercioDetalle): object | null {
     url: new URL(rutaComercio(c), sitio).href,
     telephone: c.telefono ?? undefined, email: c.email ?? undefined,
     address: c.direccion ? { "@type": "PostalAddress", streetAddress: c.direccion, postalCode: c.codigoPostal ?? undefined, addressLocality: c.municipio.nombre, addressCountry: "ES" } : undefined,
-    image: c.imagenes.filter(i => urlPublica(i.url)).map(i => urlImagen(i.url)),
+    image: c.imagenes.filter(esFotoReal).map(i => new URL(urlImagen(i.url), sitio).href),
+    geo: c.latitud != null && c.longitud != null ? { "@type": "GeoCoordinates", latitude: c.latitud, longitude: c.longitud } : undefined,
     hasMap: urlPublica(c.googleMapsUrl) ?? urlComoLlegar(c),
     sameAs: [urlPublica(c.web), urlPublica(c.instagram)].filter(Boolean),
     openingHoursSpecification: horarios.map(h => ({ "@type": "OpeningHoursSpecification", dayOfWeek: `https://schema.org/${dias[h.diaSemana - 1]}`, opens: h.horaApertura?.slice(0, 5), closes: h.horaCierre?.slice(0, 5) })),

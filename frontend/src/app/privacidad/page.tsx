@@ -36,6 +36,14 @@ export default function Privacidad() {
         y, posteriormente, durante el plazo necesario para atender posibles responsabilidades legales.
       </p>
 
+      {process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN && <>
+        <h2>Estadísticas de visitas</h2>
+        <p>
+          Usamos Cloudflare Web Analytics para contar visitas de forma agregada. No instala cookies
+          ni crea perfiles de visitantes; solo mide páginas vistas y rendimiento.
+        </p>
+      </>}
+
       <h2>Tus derechos</h2>
       <p>
         Puedes solicitar acceso, rectificación, supresión, limitación y portabilidad,
