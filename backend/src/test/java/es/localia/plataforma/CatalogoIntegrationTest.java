@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.jdbc.Sql;
@@ -15,6 +16,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -29,6 +31,7 @@ class CatalogoIntegrationTest {
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
 
     @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
 
     // Conecta el contexto real a PostgreSQL vacío para probar Flyway y validación JPA.
     @DynamicPropertySource
@@ -132,5 +135,13 @@ class CatalogoIntegrationTest {
         mvc.perform(options("/api/comercios").header("Origin", "http://localhost:3000")
                 .header("Access-Control-Request-Method", "GET").header("Access-Control-Request-Headers", "Authorization"))
                 .andExpect(status().isForbidden());
+    }
+
+    // Comprueba que V5 y V6 crean BM Urban con su horario oficial completo y DIA sin horario inventado.
+    @Test
+    void migracionesSupermercadosConservanSoloHorariosOficiales() {
+        String consulta = "SELECT count(*) FROM horario_comercio h JOIN comercio c ON c.id = h.comercio_id WHERE c.slug = ?";
+        assertThat(jdbc.queryForObject(consulta, Integer.class, "bm-urban-el-molar"), is(7));
+        assertThat(jdbc.queryForObject(consulta, Integer.class, "supermercado-dia-el-molar"), is(0));
     }
 }
