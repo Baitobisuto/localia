@@ -19,9 +19,17 @@ import java.util.regex.Pattern;
 // (sin HTML, sin caracteres de control ni de dirección), se recorta y nunca se interpreta como instrucciones.
 // Si un dato no aparece en la fuente, queda en null: el extractor no deduce fechas, horas ni precios.
 public final class ExtractorEventos {
+    // fechaPublicacion es la fecha del artículo en el origen (p. ej. pubDate de RSS): es evidencia, nunca la fecha del evento.
     public record EventoExtraido(String idExterno, String titulo, String descripcion, LocalDate fechaInicio, LocalTime horaInicio,
                                  LocalDate fechaFin, LocalTime horaFin, String lugar, String direccion, Boolean gratuito, String precio,
-                                 String organizador, String url, String estadoEvento) {}
+                                 String organizador, String url, String estadoEvento, Instant fechaPublicacion) {
+        public EventoExtraido(String idExterno, String titulo, String descripcion, LocalDate fechaInicio, LocalTime horaInicio,
+                              LocalDate fechaFin, LocalTime horaFin, String lugar, String direccion, Boolean gratuito, String precio,
+                              String organizador, String url, String estadoEvento) {
+            this(idExterno, titulo, descripcion, fechaInicio, horaInicio, fechaFin, horaFin, lugar, direccion, gratuito, precio, organizador, url,
+                    estadoEvento, null);
+        }
+    }
 
     public static final int MAXIMO_EVENTOS = 200;
     private static final ZoneId MADRID = CalendarioEventos.MADRID;
@@ -162,7 +170,8 @@ public final class ExtractorEventos {
         catch (DateTimeException e) { return null; }
     }
 
-    // RSS 2.0: titular y enlace de cada noticia. Sin fecha de evento (la de publicación no lo es): requiere revisión manual.
+    // RSS 2.0: titular y enlace de cada noticia. Sin fecha de evento: la de publicación (pubDate) se guarda solo como
+    // evidencia del artículo y nunca se usa como fecha del evento.
     static List<EventoExtraido> rss(String texto) {
         List<EventoExtraido> eventos = new ArrayList<>();
         try {
@@ -182,12 +191,19 @@ public final class ExtractorEventos {
                 if (titulo == null || enlace == null) continue;
                 String guid = hijo(item, "guid");
                 eventos.add(new EventoExtraido(limpiar(guid != null ? guid : enlace, 300), titulo, limpiar(hijo(item, "description"), 1000),
-                        null, null, null, null, null, null, null, null, null, enlace, "PROGRAMADO"));
+                        null, null, null, null, null, null, null, null, null, enlace, "PROGRAMADO", fechaRss(hijo(item, "pubDate"))));
             }
         } catch (Exception e) {
             throw new IllegalArgumentException("Feed RSS no válido");
         }
         return eventos;
+    }
+
+    // pubDate de RSS (RFC 1123). Vacía o mal formada → null.
+    static Instant fechaRss(String v) {
+        if (v == null || v.isBlank()) return null;
+        try { return ZonedDateTime.parse(v.strip(), DateTimeFormatter.RFC_1123_DATE_TIME).toInstant(); }
+        catch (DateTimeException e) { return null; }
     }
 
     private static String hijo(Element e, String nombre) {

@@ -6,6 +6,8 @@ import es.localia.plataforma.dto.IngestaDtos.*;
 import es.localia.plataforma.entity.*;
 import es.localia.plataforma.exception.ErrorNegocio;
 import es.localia.plataforma.repository.*;
+import es.localia.plataforma.service.ClasificadorCandidatos.Clasificacion;
+import es.localia.plataforma.service.ClasificadorCandidatos.MunicipioConocido;
 import es.localia.plataforma.service.ExtractorEventos.EventoExtraido;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +30,9 @@ public class IngestaService {
     private static final String VERSION_PRIVACIDAD = "2026-12-10";
 
     enum Resultado { NUEVO, DUPLICADO, DESCARTADO, PUBLICADO }
+
+    // Datos de referencia del clasificador, cargados una vez por ejecución (municipios del ámbito y categorías por slug).
+    record ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias) {}
 
     private final FuenteEventoRepository fuentes;
     private final EjecucionIngestaRepository ejecuciones;
@@ -117,8 +122,9 @@ public class IngestaService {
     private int[] procesar(FuenteEvento fuente, EjecucionIngesta ejecucion, List<EventoExtraido> extraidos, String iniciadaPor, boolean permitirPublicacion) {
         int[] c = new int[5];
         c[0] = extraidos.size();
+        ContextoClasificacion contexto = contextoClasificacion();
         for (EventoExtraido e : extraidos.subList(0, Math.min(extraidos.size(), ExtractorEventos.MAXIMO_EVENTOS))) {
-            switch (registrar(fuente, ejecucion, e, iniciadaPor, permitirPublicacion)) {
+            switch (registrar(fuente, ejecucion, e, iniciadaPor, permitirPublicacion, contexto)) {
                 case NUEVO -> c[1]++;
                 case DUPLICADO -> c[2]++;
                 case DESCARTADO -> c[3]++;
@@ -143,9 +149,19 @@ public class IngestaService {
         return new ResultadoEjecucionDto(e.getId(), fuente.getId(), e.getEstado(), c[0], c[1], c[2], c[3], c[4], e.getError());
     }
 
-    // Registra un evento extraído: descarta los pasados, deduplica por id externo, huella y eventos ya existentes,
-    // puntúa su calidad y, solo si la política lo permite (y el origen es una descarga directa), lo publica.
-    Resultado registrar(FuenteEvento fuente, EjecucionIngesta ejecucion, EventoExtraido e, String iniciadaPor, boolean permitirPublicacion) {
+    // Municipios del ámbito (tabla municipio) y categorías de evento, para clasificar sin consultas por candidato.
+    ContextoClasificacion contextoClasificacion() {
+        List<MunicipioConocido> ambito = municipios.findAll().stream().map(m -> new MunicipioConocido(m.getId(), m.getNombre(), m.getSlug())).toList();
+        Map<String, Long> cats = new HashMap<>();
+        categorias.findAll().forEach(c -> cats.put(c.getSlug(), c.getId()));
+        return new ContextoClasificacion(ambito, cats);
+    }
+
+    // Registra un evento extraído: descarta los pasados con fecha estructurada, deduplica por id externo, huella y eventos
+    // ya existentes, lo clasifica (sugerencias, sin alterar lo extraído), puntúa su calidad y, solo si la política lo
+    // permite (y el origen es una descarga directa), lo publica.
+    Resultado registrar(FuenteEvento fuente, EjecucionIngesta ejecucion, EventoExtraido e, String iniciadaPor, boolean permitirPublicacion,
+                        ContextoClasificacion contexto) {
         LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
         if (e.titulo() == null) return Resultado.DESCARTADO;
         LocalDate ultimoDia = e.fechaFin() != null ? e.fechaFin() : e.fechaInicio();
@@ -158,6 +174,9 @@ public class IngestaService {
         CandidatoEvento c = nuevoCandidato("INGESTA", huella, e, municipio);
         c.setFuente(fuente);
         c.setEjecucion(ejecucion);
+        c.setEstrategiaExtraccion(ejecucion.getIniciadaPor() != null && ejecucion.getIniciadaPor().startsWith("credencial:") && !permitirPublicacion
+                ? "LOTE_N8N" : fuente.getEstrategia());
+        aplicarClasificacion(c, e, fuente, contexto);
         Long existente = eventoExistente(municipio, e);
         if (existente != null) {
             c.setEstado("DUPLICADO");
@@ -182,9 +201,52 @@ public class IngestaService {
         return Resultado.NUEVO;
     }
 
-    // Política de publicación automática: todo debe cumplirse; por defecto la global está desactivada.
+    // Aplica la clasificación determinista al candidato: guarda las sugerencias y la evidencia por separado de los datos
+    // extraídos y, si el texto no encaja con el municipio de la fuente, deja el municipio sin asignar (nunca en silencio).
+    void aplicarClasificacion(CandidatoEvento c, EventoExtraido e, FuenteEvento fuente, ContextoClasificacion contexto) {
+        Municipio mf = fuente == null ? null : fuente.getMunicipio();
+        LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
+        Clasificacion r = ClasificadorCandidatos.clasificar(e, mf == null ? null : new MunicipioConocido(mf.getId(), mf.getNombre(), mf.getSlug()),
+                contexto.ambito(), hoy);
+        c.setClasificacion(r.codigo());
+        c.setMotivoClasificacion(recortar(r.motivo(), 500));
+        c.setMunicipioSugeridoId(r.municipioSugeridoId());
+        c.setCategoriaSugeridaId(r.categoriaSugerida() == null ? null : contexto.categorias().get(r.categoriaSugerida()));
+        c.setFechaDetectada(r.fechaDetectada());
+        c.setFechaPublicacionOrigen(e.fechaPublicacion());
+        c.setFragmentoEvidencia(recortar(r.fragmento(), 300));
+        c.setMunicipio(r.municipioIncoherente() ? null : mf);
+        List<String> avisos = new ArrayList<>();
+        c.setCalidad(calidad(e, c.getMunicipio() != null, avisos));
+        avisos.addAll(r.avisos());
+        c.setAvisos(avisos.isEmpty() ? null : recortar(String.join(" · ", new LinkedHashSet<>(avisos)), 1000));
+    }
+
+    // Vuelve a clasificar candidatos de ingesta PENDIENTES (p. ej. los recibidos antes de V18). No cambia su estado ni
+    // los datos extraídos; solo sugerencias, avisos, calidad y, si hay incoherencia geográfica, retira el municipio.
+    @Transactional
+    public int reclasificarPendientes(int maximo) {
+        ContextoClasificacion contexto = contextoClasificacion();
+        List<CandidatoEvento> lista = candidatos.pendientesDeIngesta(org.springframework.data.domain.PageRequest.of(0, maximo));
+        for (CandidatoEvento c : lista) {
+            EventoExtraido e = new EventoExtraido(c.getIdExterno(), c.getTitulo(), c.getDescripcion(), c.getFechaInicio(), c.getHoraInicio(),
+                    c.getFechaFin(), c.getHoraFin(), c.getLugar(), c.getDireccion(), c.getGratuito(), c.getPrecio(), c.getOrganizador(),
+                    c.getUrlOriginal(), c.getEstadoEvento(), c.getFechaPublicacionOrigen());
+            if (c.getEstrategiaExtraccion() == null && c.getFuente() != null) c.setEstrategiaExtraccion(c.getFuente().getEstrategia());
+            aplicarClasificacion(c, e, c.getFuente(), contexto);
+        }
+        return lista.size();
+    }
+
+    private static String recortar(String v, int maximo) {
+        return v == null || v.length() <= maximo ? v : v.substring(0, maximo - 1) + "…";
+    }
+
+    // Política de publicación automática: todo debe cumplirse; por defecto la global está desactivada. Además, el
+    // clasificador debe considerarlo un próximo evento (sin incoherencias geográficas ni dudas de fecha).
     boolean puedePublicarseSolo(FuenteEvento f, CandidatoEvento c) {
         return publicacionAutomaticaGlobal && f.isPublicacionAutomatica() && f.isVerificada() && "ALTA".equals(f.getConfianza())
+                && ClasificadorCandidatos.PROXIMO_EVENTO.equals(c.getClasificacion())
                 && c.getMunicipio() != null && c.getFechaInicio() != null && c.getLugar() != null && c.getUrlOriginal() != null
                 && "PROGRAMADO".equals(c.getEstadoEvento()) && c.getCalidad() >= CALIDAD_MINIMA_PUBLICACION;
     }
@@ -223,7 +285,7 @@ public class IngestaService {
         if (e.horaInicio() != null) p += 15; else avisos.add("Sin hora");
         if (e.lugar() != null) p += 15; else avisos.add("Sin lugar");
         if (e.url() != null) p += 10; else avisos.add("Sin enlace original");
-        if (conMunicipio) p += 15; else avisos.add("Fuente comarcal: indica el municipio");
+        if (conMunicipio) p += 15; else avisos.add("Sin municipio confirmado: indícalo al aprobar");
         if (e.descripcion() != null && e.descripcion().length() >= 40) p += 10;
         if (e.titulo().length() >= 8) p += 5;
         if (!"PROGRAMADO".equals(e.estadoEvento())) avisos.add("Estado en origen: " + e.estadoEvento().toLowerCase(Locale.ROOT));
@@ -286,16 +348,27 @@ public class IngestaService {
     public InformeFinDeSemanaDto informeFinDeSemana() {
         var rango = CalendarioEventos.finDeSemana(reloj.instant());
         List<EventoResumenDto> lista = eventosPublicos.listar("fin-de-semana", "", "", false, 0, 100).elementos();
+        return new InformeFinDeSemanaDto(LocalDate.ofInstant(rango.desde(), CalendarioEventos.MADRID), rango.hasta(), lista,
+                candidatos.countByEstado("PENDIENTE"), textoFinDeSemana(lista));
+    }
+
+    // Texto base del resumen: omite los cancelados, marca los aplazados (no son planes del fin de semana) y, si no queda
+    // ningún plan, lo dice expresamente.
+    static String textoFinDeSemana(List<EventoResumenDto> lista) {
         StringBuilder texto = new StringBuilder("Planes para este fin de semana en el norte de Madrid:\n");
+        int planes = 0;
+        List<String> aplazados = new ArrayList<>();
         for (EventoResumenDto e : lista) {
             if ("CANCELADO".equals(e.estadoEvento())) continue;
+            if ("APLAZADO".equals(e.estadoEvento())) { aplazados.add(e.titulo() + " (" + e.municipio().nombre() + ")"); continue; }
+            planes++;
             texto.append("\n• ").append(e.titulo()).append(" (").append(e.municipio().nombre()).append(", ").append(e.fechaInicio())
                     .append(e.horaInicio() != null ? " " + e.horaInicio().toString().substring(0, 5) : "").append(")");
         }
-        if (lista.isEmpty()) texto.append("\nNo hay eventos publicados para este fin de semana.");
+        if (planes == 0) texto.append("\nNo hay eventos publicados para este fin de semana.");
+        if (!aplazados.isEmpty()) texto.append("\n\nAplazados (no se celebran en la fecha prevista): ").append(String.join("; ", aplazados)).append(".");
         texto.append("\n\nMás información y fuentes en la agenda de ProxiMolar.");
-        return new InformeFinDeSemanaDto(LocalDate.ofInstant(rango.desde(), CalendarioEventos.MADRID), rango.hasta(), lista,
-                candidatos.countByEstado("PENDIENTE"), texto.toString());
+        return texto.toString();
     }
 
     // Informe de calidad: fuentes con errores o sin ejecutar y candidatos pendientes antiguos.
@@ -303,13 +376,15 @@ public class IngestaService {
     public InformeCalidadDto informeCalidad() {
         Instant ahora = reloj.instant();
         List<FuenteConProblemaDto> problemas = new ArrayList<>();
-        for (FuenteEvento f : fuentes.findByActivaTrueAndIngestaHabilitadaTrueOrderByIdAsc()) {
+        // Mismo conjunto para el recuento y para los problemas: fuentes activas con ingesta habilitada.
+        List<FuenteEvento> conIngesta = fuentes.findByActivaTrueAndIngestaHabilitadaTrueOrderByIdAsc();
+        for (FuenteEvento f : conIngesta) {
             String motivo = f.getErroresConsecutivos() > 0 ? f.getErroresConsecutivos() + " ejecuciones seguidas con error"
                     : f.getUltimaEjecucion() == null ? "Nunca se ha ejecutado"
                     : f.getUltimaEjecucion().isBefore(ahora.minus(Duration.ofDays(8))) ? "Sin ejecutar desde hace más de 8 días" : null;
             if (motivo != null) problemas.add(new FuenteConProblemaDto(f.getId(), f.getNombre(), motivo, f.getUltimaEjecucion(), f.getErroresConsecutivos()));
         }
-        return new InformeCalidadDto(fuentes.countByIngestaHabilitadaTrue(), problemas, candidatos.countByEstado("PENDIENTE"),
+        return new InformeCalidadDto(conIngesta.size(), problemas, candidatos.countByEstado("PENDIENTE"),
                 candidatos.countByEstadoAndRecibidoEnBefore("PENDIENTE", ahora.minus(Duration.ofDays(7))),
                 eventosPublicos.listar("proximos", "", "", false, 0, 1).total());
     }

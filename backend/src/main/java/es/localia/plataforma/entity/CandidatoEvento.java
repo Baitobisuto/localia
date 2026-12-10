@@ -79,6 +79,24 @@ public class CandidatoEvento {
     private Instant revisadoEn;
     @Column(name = "revisado_por")
     private String revisadoPor;
+    // Sugerencias del clasificador determinista (V18): nunca sustituyen a los datos extraídos.
+    @Column(name = "clasificacion")
+    private String clasificacion;
+    @Column(name = "motivo_clasificacion")
+    private String motivoClasificacion;
+    @Column(name = "municipio_sugerido_id")
+    private Long municipioSugeridoId;
+    @Column(name = "categoria_sugerida_id")
+    private Long categoriaSugeridaId;
+    @Column(name = "fecha_detectada")
+    private LocalDate fechaDetectada;
+    // Evidencia de extracción (V18).
+    @Column(name = "fecha_publicacion_origen")
+    private Instant fechaPublicacionOrigen;
+    @Column(name = "estrategia_extraccion")
+    private String estrategiaExtraccion;
+    @Column(name = "fragmento_evidencia")
+    private String fragmentoEvidencia;
 
     public CandidatoEvento() {}
 
@@ -145,4 +163,20 @@ public class CandidatoEvento {
     public void setRevisadoEn(Instant revisadoEn) { this.revisadoEn = revisadoEn; }
     public String getRevisadoPor() { return revisadoPor; }
     public void setRevisadoPor(String revisadoPor) { this.revisadoPor = revisadoPor; }
+    public String getClasificacion() { return clasificacion; }
+    public void setClasificacion(String clasificacion) { this.clasificacion = clasificacion; }
+    public String getMotivoClasificacion() { return motivoClasificacion; }
+    public void setMotivoClasificacion(String motivoClasificacion) { this.motivoClasificacion = motivoClasificacion; }
+    public Long getMunicipioSugeridoId() { return municipioSugeridoId; }
+    public void setMunicipioSugeridoId(Long municipioSugeridoId) { this.municipioSugeridoId = municipioSugeridoId; }
+    public Long getCategoriaSugeridaId() { return categoriaSugeridaId; }
+    public void setCategoriaSugeridaId(Long categoriaSugeridaId) { this.categoriaSugeridaId = categoriaSugeridaId; }
+    public LocalDate getFechaDetectada() { return fechaDetectada; }
+    public void setFechaDetectada(LocalDate fechaDetectada) { this.fechaDetectada = fechaDetectada; }
+    public Instant getFechaPublicacionOrigen() { return fechaPublicacionOrigen; }
+    public void setFechaPublicacionOrigen(Instant fechaPublicacionOrigen) { this.fechaPublicacionOrigen = fechaPublicacionOrigen; }
+    public String getEstrategiaExtraccion() { return estrategiaExtraccion; }
+    public void setEstrategiaExtraccion(String estrategiaExtraccion) { this.estrategiaExtraccion = estrategiaExtraccion; }
+    public String getFragmentoEvidencia() { return fragmentoEvidencia; }
+    public void setFragmentoEvidencia(String fragmentoEvidencia) { this.fragmentoEvidencia = fragmentoEvidencia; }
 }

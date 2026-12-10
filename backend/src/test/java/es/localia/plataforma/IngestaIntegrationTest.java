@@ -99,4 +99,86 @@ class IngestaIntegrationTest extends IntegracionBase {
         otro.put("municipio", "bustarviejo");
         mvc.perform(post("/api/solicitudes-evento").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(otro))).andExpect(status().isBadRequest());
     }
+
+    // Fase final: operaciones masivas de fuentes con validación, clasificación determinista (Bustarviejo/Torrejón de Ardoz
+    // como patrón, con datos ficticios), filtros de la bandeja, rechazo masivo y aprobación masiva solo a borrador.
+    @Test
+    void operacionesMasivasClasificacionYAprobacionMasivaABorrador() throws Exception {
+        String candidatos = credencial("CANDIDATOS");
+        long molarRss = jdbc.queryForObject("select min(id) from fuente_evento where municipio_id = (select id from municipio where slug = 'el-molar') and estrategia = 'RSS'", Long.class);
+        long mirafloresRss = jdbc.queryForObject("select id from fuente_evento where url_feed = 'https://www.mirafloresdelasierra.es/feed/'", Long.class);
+        long vellon = jdbc.queryForObject("select id from fuente_evento where url = 'https://elvellon.es/'", Long.class);
+
+        // Habilitar en bloque: El Molar sí; Miraflores (RIESGO anotado) y El Vellón (manual, TLS) no; id inexistente informado.
+        JsonNode masivo = json.readTree(mvc.perform(post("/api/admin/fuentes/masivo").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("ids", List.of(molarRss, mirafloresRss, vellon, 999999L), "accion", "HABILITAR_INGESTA"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(masivo.get("correctos").asInt()).isEqualTo(1);
+        assertThat(masivo.get("fallidos").asInt()).isEqualTo(3);
+        assertThat(jdbc.queryForObject("select ingesta_habilitada from fuente_evento where id = ?", Boolean.class, mirafloresRss)).isFalse();
+        assertThat(jdbc.queryForObject("select count(*) from auditoria_administracion where entidad = 'FUENTE_EVENTO' and entidad_id = ? and detalle like '%operación masiva%'",
+                Integer.class, molarRss)).isPositive();
+        // Más de 100 ids: rechazado por validación.
+        mvc.perform(post("/api/admin/fuentes/masivo").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("ids", java.util.stream.LongStream.rangeClosed(1, 101).boxed().toList(), "accion", "DESHABILITAR_INGESTA"))))
+                .andExpect(status().isBadRequest());
+
+        LocalDate fecha = LocalDate.now(ZoneId.of("Europe/Madrid")).plusDays(12);
+        var lote = Map.of("fuenteId", molarRss, "candidatos", List.of(
+                Map.of("idExterno", "fuera-" + sufijo, "titulo", "Excursión a Torrejón de Ardoz " + sufijo, "fechaInicio", fecha.toString(),
+                        "url", "https://example.org/fuera-" + sufijo),
+                Map.of("idExterno", "concierto-" + sufijo, "titulo", "Concierto de ejemplo " + sufijo, "fechaInicio", fecha.toString(),
+                        "lugar", "Plaza de ejemplo", "url", "https://example.org/concierto-" + sufijo),
+                Map.of("idExterno", "pleno-" + sufijo, "titulo", "Pleno ordinario " + sufijo, "url", "https://example.org/pleno-" + sufijo)));
+        mvc.perform(post("/api/ingesta/candidatos").header("Authorization", "Bearer " + candidatos).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(lote))).andExpect(status().isOk()).andExpect(jsonPath("$.nuevos").value(3));
+
+        // La excursión fuera del área no hereda el municipio de la fuente.
+        assertThat(jdbc.queryForObject("select clasificacion from candidato_evento where id_externo = ?", String.class, "fuera-" + sufijo)).isEqualTo("FUERA_DE_AREA");
+        assertThat(jdbc.queryForObject("select municipio_id from candidato_evento where id_externo = ?", Long.class, "fuera-" + sufijo)).isNull();
+        assertThat(jdbc.queryForObject("select clasificacion from candidato_evento where id_externo = ?", String.class, "pleno-" + sufijo)).isEqualTo("AVISO_ADMINISTRATIVO");
+
+        // Filtros de la bandeja y DTO con sugerencias y evidencia separadas.
+        mvc.perform(get("/api/admin/candidatos?q=" + sufijo + "&clasificacion=PROXIMO_EVENTO&fuenteId=" + molarRss).header("Authorization", "Bearer " + admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.elementos[0].sugerencias.categoriaSugerida").value("Música y conciertos"))
+                .andExpect(jsonPath("$.elementos[0].evidencia.estrategia").value("LOTE_N8N"));
+        mvc.perform(get("/api/admin/candidatos?q=" + sufijo + "&falta=MUNICIPIO").header("Authorization", "Bearer " + admin))
+                .andExpect(jsonPath("$.total").value(1));
+
+        long fuera = jdbc.queryForObject("select id from candidato_evento where id_externo = ?", Long.class, "fuera-" + sufijo);
+        long concierto = jdbc.queryForObject("select id from candidato_evento where id_externo = ?", Long.class, "concierto-" + sufijo);
+        long pleno = jdbc.queryForObject("select id from candidato_evento where id_externo = ?", Long.class, "pleno-" + sufijo);
+
+        // Aprobación masiva: sin confirmación, 400; con ella solo el concierto pasa y queda como BORRADOR.
+        mvc.perform(post("/api/admin/candidatos/aprobacion-masiva").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("ids", List.of(concierto), "confirmacion", false)))).andExpect(status().isBadRequest());
+        JsonNode aprobacion = json.readTree(mvc.perform(post("/api/admin/candidatos/aprobacion-masiva").header("Authorization", "Bearer " + admin)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("ids", List.of(concierto, fuera), "confirmacion", true))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(aprobacion.get("correctos").asInt()).isEqualTo(1);
+        long evento = aprobacion.get("resultados").get(0).get("eventoId").asLong();
+        assertThat(jdbc.queryForObject("select estado_publicacion from evento where id = ?", String.class, evento)).isEqualTo("BORRADOR");
+        assertThat(jdbc.queryForObject("select estado from candidato_evento where id = ?", String.class, fuera)).isEqualTo("PENDIENTE");
+
+        // Rechazo masivo con motivo; el aprobado no se puede rechazar.
+        JsonNode rechazo = json.readTree(mvc.perform(post("/api/admin/candidatos/rechazo-masivo").header("Authorization", "Bearer " + admin)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("ids", List.of(fuera, pleno, concierto), "motivo", "Fuera del ámbito o aviso"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+        assertThat(rechazo.get("correctos").asInt()).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select motivo_revision from candidato_evento where id = ?", String.class, pleno)).isEqualTo("Fuera del ámbito o aviso");
+
+        // Historial y ficha de la fuente: origen legible sin secretos, búsqueda paginada.
+        mvc.perform(get("/api/admin/fuentes/" + molarRss).header("Authorization", "Bearer " + admin)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.fuente.estadoIngesta").value("HABILITADA"))
+                .andExpect(jsonPath("$.ejecuciones.elementos[0].origenTipo").value("AUTOMATIZACION"))
+                .andExpect(jsonPath("$.ejecuciones.elementos[0].origenLegible").value("Automatización (n8n)"));
+        mvc.perform(get("/api/admin/fuentes/busqueda?ingesta=true&estrategia=RSS&q=molar").header("Authorization", "Bearer " + admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.elementos[0].id").value(molarRss));
+        mvc.perform(get("/api/admin/fuentes/busqueda?resultado=NUNCA").header("Authorization", "Bearer " + admin)).andExpect(status().isOk());
+        mvc.perform(post("/api/admin/candidatos/reclasificar").header("Authorization", "Bearer " + admin)).andExpect(status().isOk());
+
+        mvc.perform(post("/api/admin/fuentes/masivo").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("ids", List.of(molarRss), "accion", "DESHABILITAR_INGESTA")))).andExpect(jsonPath("$.correctos").value(1));
+    }
 }

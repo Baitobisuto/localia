@@ -63,11 +63,47 @@ public final class IngestaDtos {
         }
     }
 
-    // Vistas del panel.
+    // Vistas del panel. La ESTRATEGIA (cómo se extrae: ICAL, API_WORDPRESS_EVENTOS, RSS, HTML, MANUAL) es distinta del
+    // ESTADO DE INGESTA (si la ingesta programada la consulta: HABILITADA, DESHABILITADA, INACTIVA o SOLO_MANUAL).
+    // Los campos añadidos van al final para no romper a los clientes existentes.
     public record FuenteAdminDto(Long id, String nombre, Long municipioId, String municipio, String tipo, String grupo, String url, String estrategia,
                                  String urlFeed, String frecuencia, String confianza, String restricciones, String evidencia, boolean verificada,
                                  LocalDate fechaRevision, boolean activa, boolean ingestaHabilitada, boolean publicacionAutomatica,
-                                 Instant ultimaEjecucion, String ultimoResultado, int erroresConsecutivos) {}
+                                 Instant ultimaEjecucion, String ultimoResultado, int erroresConsecutivos,
+                                 String estrategiaEtiqueta, String estadoIngesta, String estadoIngestaEtiqueta, boolean tieneRestricciones,
+                                 boolean riesgoSeguridad, String bloqueoHabilitacion, String salud, String saludEtiqueta, boolean improductiva,
+                                 EstadisticasFuenteDto estadisticas) {}
+
+    // Totales históricos de una fuente. «candidatosNuevos» son candidatos (pendientes de revisión), no eventos.
+    // ultimoResultadoDetalle: OK, SIN_CANDIDATOS (última ejecución sin candidatos nuevos), ERROR o NUNCA.
+    public record EstadisticasFuenteDto(long ejecuciones, long recibidos, long candidatosNuevos, long duplicados, long descartados,
+                                        long publicados, long ejecucionesConError, long candidatosPendientes, long candidatosAprobados,
+                                        long candidatosRechazados, String ultimoResultadoDetalle, Long ultimaDuracionMs,
+                                        int ejecucionesRecientesSinCandidatos, int ejecucionesRecientesConsideradas) {}
+
+    // Ficha de una fuente con la primera página de su historial de ejecuciones.
+    public record FuenteDetalleDto(FuenteAdminDto fuente, Pagina<EjecucionDto> ejecuciones) {}
+
+    // Operación masiva sobre fuentes. Se valida cada fuente como en la edición individual.
+    public record OperacionMasivaFuentesDto(@NotNull @Size(min = 1, max = 100) List<@NotNull Long> ids,
+                                            @NotBlank @Pattern(regexp = "HABILITAR_INGESTA|DESHABILITAR_INGESTA|CAMBIAR_FRECUENCIA") String accion,
+                                            @Pattern(regexp = "DIARIA|SEMANAL|MENSUAL|IRREGULAR") String frecuencia) {}
+
+    // Resultado por elemento de una operación masiva (eventoId solo en la aprobación a borrador).
+    public record ResultadoElementoDto(Long id, boolean correcto, String mensaje, Long eventoId) {}
+
+    public record ResultadoMasivoDto(int solicitados, int correctos, int fallidos, List<ResultadoElementoDto> resultados) {}
+
+    // Rechazo masivo de candidatos pendientes con un motivo común (obligatorio).
+    public record RechazoMasivoDto(@NotNull @Size(min = 1, max = 100) List<@NotNull Long> ids,
+                                   @NotBlank @Size(max = 300) @TextoSolicitud String motivo) {}
+
+    // Aprobación masiva SOLO a borrador: exige confirmación explícita. categoriaId se usa cuando el candidato no tiene
+    // categoría sugerida; si falta y no hay sugerencia, ese candidato falla con su motivo.
+    public record AprobacionMasivaDto(@NotNull @Size(min = 1, max = 25) List<@NotNull Long> ids, @NotNull @AssertTrue Boolean confirmacion,
+                                      Long categoriaId) {}
+
+    public record ReclasificacionDto(int reclasificados) {}
 
     public record FuenteEntradaDto(Long municipioId, @NotBlank @Size(max = 200) @TextoSolicitud String nombre,
                                    @NotBlank @Pattern(regexp = "[A-Z_]{2,40}") String tipo, @NotBlank @Pattern(regexp = "EVENTOS|DEPORTES") String grupo,
@@ -86,18 +122,36 @@ public final class IngestaDtos {
         }
     }
 
+    // origenTipo: AUTOMATIZACION (credencial de n8n), MANUAL (administrador) u OTRO. origenLegible es para mostrar
+    // («Automatización (n8n)» o «Manual — Nombre»); origenDetalle conserva el identificador técnico (p. ej.
+    // «credencial:Proximolar_n8n_Ingesta»), que es el NOMBRE de la credencial, nunca su token. iniciadaPor se mantiene por
+    // compatibilidad con el mismo valor que origenDetalle.
     public record EjecucionDto(Long id, Long fuenteId, String fuente, String iniciadaPor, Instant iniciadaEn, Instant finalizadaEn, String estado,
-                               int recibidos, int nuevos, int duplicados, int descartados, int publicados, String error) {}
+                               int recibidos, int nuevos, int duplicados, int descartados, int publicados, String error,
+                               String origenTipo, String origenLegible, String origenDetalle, Long duracionMs, String resultadoDetalle) {}
 
     public record CandidatoDto(Long id, String origen, Long fuenteId, String fuente, String titulo, String descripcion, Long municipioId,
                                String municipio, LocalDate fechaInicio, LocalTime horaInicio, LocalDate fechaFin, LocalTime horaFin, String lugar,
                                String direccion, Boolean gratuito, String precio, String organizador, String urlOriginal, String estadoEvento,
                                int calidad, String avisos, String estado, String motivoRevision, Long eventoId, String contactoNombre,
-                               String contactoEmail, Instant recibidoEn, Instant revisadoEn, String revisadoPor) {}
+                               String contactoEmail, Instant recibidoEn, Instant revisadoEn, String revisadoPor,
+                               SugerenciasCandidatoDto sugerencias, EvidenciaExtraccionDto evidencia, List<String> faltan) {}
+
+    // Sugerencias del clasificador determinista: NO son datos de la fuente y nunca se aplican sin confirmación.
+    // clasificacion null = sin clasificar (candidatos anteriores a V18 o envíos públicos).
+    public record SugerenciasCandidatoDto(String clasificacion, String clasificacionEtiqueta, String motivoClasificacion, Long municipioSugeridoId,
+                                          String municipioSugerido, Long categoriaSugeridaId, String categoriaSugerida, LocalDate fechaDetectada) {}
+
+    // Evidencia de extracción: enlace original, web de la fuente, estrategia usada, fecha de publicación del artículo en el
+    // origen (no es la fecha del evento) y fragmento del texto en el que se basó la sugerencia.
+    public record EvidenciaExtraccionDto(String urlOriginal, String urlFuente, String estrategia, Instant fechaPublicacionOrigen,
+                                         String fragmento, Long ejecucionId) {}
 
     public record RevisionCandidatoDto(@NotBlank @Pattern(regexp = "RECHAZADO|DUPLICADO|PENDIENTE") String estado,
                                        @Size(max = 300) @TextoSolicitud String motivo, Long eventoId) {}
 
     // Al aprobar se crea un borrador de evento con estos datos (el administrador los corrige y completa antes).
-    public record AprobacionCandidatoDto(@NotNull Long municipioId, @NotNull Long categoriaId) {}
+    // fechaInicio (opcional) permite aprobar un candidato sin fecha estructurada (p. ej. de RSS) tras comprobarla en el
+    // enlace original; si se omite, se usa la del candidato.
+    public record AprobacionCandidatoDto(@NotNull Long municipioId, @NotNull Long categoriaId, LocalDate fechaInicio) {}
 }

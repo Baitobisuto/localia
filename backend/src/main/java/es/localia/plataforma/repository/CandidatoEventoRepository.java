@@ -24,6 +24,55 @@ public interface CandidatoEventoRepository extends JpaRepository<CandidatoEvento
             order by c.fechaInicio asc nulls last, c.id desc""")
     Page<CandidatoEvento> buscar(@Param("estado") String estado, @Param("origen") String origen, Pageable pageable);
 
+    // Bandeja ampliada: texto en título/lugar/organizador (patrón ya en minúsculas con %), municipio (-1 todos, 0 sin
+    // municipio), fuente (-1 todas), rango de fechas de evento, calidad, clasificación ('' todas, SIN_CLASIFICAR = null) e
+    // información que falta ('' / FECHA / LUGAR / MUNICIPIO). Fuente y municipio se cargan en la misma consulta (sin N+1).
+    @EntityGraph(attributePaths = {"fuente", "municipio"})
+    @Query(value = """
+            select c from CandidatoEvento c left join c.municipio m left join c.fuente f
+            where (:estado = '' or c.estado = :estado) and (:origen = '' or c.origen = :origen)
+              and (:patron = '' or lower(c.titulo) like :patron or lower(coalesce(c.lugar, '')) like :patron
+                   or lower(coalesce(c.organizador, '')) like :patron)
+              and (:municipioId = -1 or (:municipioId = 0 and m.id is null) or m.id = :municipioId)
+              and (:fuenteId = -1 or f.id = :fuenteId)
+              and (:usarDesde = false or c.fechaInicio >= :desde) and (:usarHasta = false or c.fechaInicio <= :hasta)
+              and c.calidad between :calidadMin and :calidadMax
+              and (:clasificacion = '' or (:clasificacion = 'SIN_CLASIFICAR' and c.clasificacion is null) or c.clasificacion = :clasificacion)
+              and (:falta = '' or (:falta = 'FECHA' and c.fechaInicio is null) or (:falta = 'LUGAR' and c.lugar is null)
+                   or (:falta = 'MUNICIPIO' and m.id is null))
+            order by c.fechaInicio asc nulls last, c.id desc""",
+            countQuery = """
+            select count(c) from CandidatoEvento c left join c.municipio m left join c.fuente f
+            where (:estado = '' or c.estado = :estado) and (:origen = '' or c.origen = :origen)
+              and (:patron = '' or lower(c.titulo) like :patron or lower(coalesce(c.lugar, '')) like :patron
+                   or lower(coalesce(c.organizador, '')) like :patron)
+              and (:municipioId = -1 or (:municipioId = 0 and m.id is null) or m.id = :municipioId)
+              and (:fuenteId = -1 or f.id = :fuenteId)
+              and (:usarDesde = false or c.fechaInicio >= :desde) and (:usarHasta = false or c.fechaInicio <= :hasta)
+              and c.calidad between :calidadMin and :calidadMax
+              and (:clasificacion = '' or (:clasificacion = 'SIN_CLASIFICAR' and c.clasificacion is null) or c.clasificacion = :clasificacion)
+              and (:falta = '' or (:falta = 'FECHA' and c.fechaInicio is null) or (:falta = 'LUGAR' and c.lugar is null)
+                   or (:falta = 'MUNICIPIO' and m.id is null))""")
+    Page<CandidatoEvento> buscarAvanzado(@Param("estado") String estado, @Param("origen") String origen, @Param("patron") String patron,
+                                         @Param("municipioId") long municipioId, @Param("fuenteId") long fuenteId,
+                                         @Param("usarDesde") boolean usarDesde, @Param("desde") LocalDate desde,
+                                         @Param("usarHasta") boolean usarHasta, @Param("hasta") LocalDate hasta,
+                                         @Param("calidadMin") int calidadMin, @Param("calidadMax") int calidadMax,
+                                         @Param("clasificacion") String clasificacion, @Param("falta") String falta, Pageable pageable);
+
+    // Candidatos de una lista de ids (operaciones masivas), con fuente y municipio cargados.
+    @EntityGraph(attributePaths = {"fuente", "municipio"})
+    java.util.List<CandidatoEvento> findByIdIn(java.util.Collection<Long> ids);
+
+    // Pendientes de ingesta para reclasificar, los más recientes primero (con límite).
+    @EntityGraph(attributePaths = {"fuente", "fuente.municipio", "municipio"})
+    @Query("select c from CandidatoEvento c where c.estado = 'PENDIENTE' and c.origen = 'INGESTA' order by c.id desc")
+    java.util.List<CandidatoEvento> pendientesDeIngesta(Pageable pageable);
+
+    // Recuento de candidatos por fuente y estado para una lista de fuentes (una sola consulta): [fuenteId, estado, total].
+    @Query("select c.fuente.id, c.estado, count(c) from CandidatoEvento c where c.fuente.id in :ids group by c.fuente.id, c.estado")
+    java.util.List<Object[]> contarPorFuenteYEstado(@Param("ids") java.util.Collection<Long> ids);
+
     long countByEstado(String estado);
 
     long countByEstadoAndRecibidoEnBefore(String estado, Instant antes);

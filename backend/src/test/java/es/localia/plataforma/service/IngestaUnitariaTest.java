@@ -161,10 +161,15 @@ class IngestaUnitariaTest {
         c.setUrlOriginal("https://example.org/e");
         c.setEstadoEvento("PROGRAMADO");
         c.setCalidad(100);
+        c.setClasificacion(ClasificadorCandidatos.PROXIMO_EVENTO);
         assertFalse(porDefecto.puedePublicarseSolo(f, c));
         IngestaService activada = new IngestaService(null, null, null, null, null, null, null, null, null, java.time.Clock.systemUTC(), true);
         assertTrue(activada.puedePublicarseSolo(f, c));
         f.setConfianza("MEDIA");
+        assertFalse(activada.puedePublicarseSolo(f, c));
+        // Aun con todo activado, un candidato con dudas del clasificador nunca se publica solo.
+        f.setConfianza("ALTA");
+        c.setClasificacion(ClasificadorCandidatos.FUERA_DE_AREA);
         assertFalse(activada.puedePublicarseSolo(f, c));
     }
 }
