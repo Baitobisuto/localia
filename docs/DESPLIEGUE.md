@@ -1,5 +1,7 @@
 # Despliegue de la fase 4 (procedimiento para el propietario)
 
+> Fase final: la secuencia resumida y actualizada (V18, Caddy, n8n, fuentes) está en `CHECKLIST_PRODUCCION.md`.
+
 **Nada de esto se ha ejecutado.** Este repositorio no despliega, no hace push y no toca producción. Los ficheros `compose.yml`,
 `Caddyfile` y `backend/Dockerfile` del homelab son del propietario, no están versionados y **no se han modificado**: abajo se
 proponen los cambios como texto para que el propietario decida.
@@ -9,7 +11,8 @@ proponen los cambios como texto para que el propietario decida.
 ```bash
 cd backend && ./mvnw verify                  # unitarios + integración (Testcontainers). Deben pasar TODOS.
 cd ../frontend && npm ci && npm run lint && npm run typecheck && npm run build
-cd .. && scripts/probar-rollback.sh ce31609  # la versión de producción arranca, lee y escribe contra el esquema V17
+cd .. && scripts/probar-rollback.sh ce31609  # la versión de producción arranca, lee y escribe contra el esquema V18
+scripts/probar-rollback.sh 5905952           # la fase 4 validada en vista previa (V17) contra el esquema V18
 ```
 
 Pruebas de integración escritas en la fase 4 y **no ejecutadas todavía** (este entorno no tiene Docker):
@@ -97,7 +100,7 @@ api.proximolar.es {
 ## 5. Despliegue y verificación
 
 1. Copia de seguridad (§2).
-2. Despliega el backend nuevo. Flyway aplica V12–V17 al arrancar; revisa el log: `Successfully applied 6 migrations`.
+2. Despliega el backend nuevo. Flyway aplica V12–V18 al arrancar (7 migraciones desde V11, o solo V18 desde la vista previa); revisa el log.
 3. Comprueba: `GET /api/comercios` (200 y los 81 negocios), `GET /api/eventos` (200, lista vacía), `GET /api/admin/sesion` sin
    token (401), `GET /api/ingesta/fuentes` sin token (401, o 404 si aplicaste el cambio de Caddy).
 4. Crea el primer administrador por CLI (no hay administrador ni contraseña por defecto):

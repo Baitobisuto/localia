@@ -1,5 +1,36 @@
 # PROXIMOLAR — Progreso
 
+## Fase final: estabilización (`PROMPT_FASE_FINAL.md`, rama `fase-4-administracion-agenda`, 2026-12-10)
+
+Punto de partida validado por el propietario en la vista previa del homelab: PostgreSQL 17 con V12–V17, arranque y validación
+Hibernate, panel, 35 fuentes, credenciales con ámbitos, n8n (3 flujos) y una ingesta real de 11 fuentes (84 candidatos, sin
+errores ni publicación automática). Se conserva la corrección 5905952 y `allowedDevOrigins` (ahora `ORIGENES_DESARROLLO`).
+
+| Área | Resultado | Commit |
+|---|---|---|
+| Formularios del panel | `FormularioAdmin` con `useActionState` + `action`: sin hidratar envía POST a la acción, nunca GET; confirmaciones deshabilitadas hasta hidratar; sin doble envío. Sesión caducada dentro de una acción → acceso (antes, error genérico). Texto de bloqueo del acceso corregido (M3). Test de regresión `npm test` | 1d3402f |
+| n8n (plantillas del repositorio) | Fallos visibles, resúmenes con «candidatos sin revisar», cancelados fuera del recuento; guía `docs/N8N_PRODUCCION.md` | f9afcb3 |
+| Analítica y GA4 | Consentimiento con caducidad de 24 meses, tráfico de la instancia del panel como prueba, terminología honesta, CSV e impresión | a7608bd |
+| SEO | Guías municipales sin El Molar fijo (P1, P2, P3, P6, P10), sitemap de agenda, JSON-LD sin precios supuestos, robots `/api/` | 51296fb |
+| Ingesta | **V18 aditiva**: clasificación determinista de candidatos (próximo, pasado, aviso administrativo, noticia, fuera del área, revisión manual), pubDate como evidencia y nunca como fecha del evento, incoherencias geográficas sin municipio asignado; filtros, búsqueda y operaciones masivas de fuentes y candidatos (aprobación masiva solo a borrador); origen legible de ejecuciones | b1e4a3c, 4e4bd74, 2b8444a |
+| Fuentes | Clasificación de las 35 en `docs/FUENTES_EVENTOS.md` y `datos/clasificacion-fuentes-2026-12.json` (9 listas, 4 mejor extracción, 4 condiciones de uso, 4 seguridad, 10 manuales, 4 improductivas). No se activa nada | 2b8444a |
+| Release | Test de migración y `probar-rollback.sh` ampliados a V18 | cf42ca5 |
+| Seguridad | Bloqueo `FOR UPDATE` en revisiones de candidatos, limitador con memoria acotada (B3), I4; F2 (IP desde X-Forwarded-For) corregido; F1 (token en logs de Caddy) e I6 pendientes del Caddyfile del propietario | c1c7f17, 1815de2 |
+| Panel | Diseño compacto y adaptable (tablas → tarjetas en móvil), sin desbordamiento horizontal, fichas de fuente con historial, selección masiva con confirmación, candidatos filtrables con sugerencias separadas de los datos extraídos, `error.tsx` propio | 5601194, b9a01bc |
+| Documentación | `docs/CHECKLIST_PRODUCCION.md` (secuencia de despliegue y vuelta atrás), `DESPLIEGUE.md`, `SEGURIDAD.md`, `ANALITICA.md`, `SEO*.md`, `MANUAL_ADMINISTRACION.md`, `API_ADMIN_INGESTA.md` | varios |
+
+Ejecutado de verdad en este entorno (sin Docker):
+- Backend: 64/64 tests unitarios (`-Dtest=!*IntegrationTest`), incluidos `ClasificacionCandidatosTest` 10/10 y
+  `LimiteSolicitudesFilterTest` 8/8; `test-compile` de todos los tests de integración.
+- Frontend: `npm run lint`, `npm run typecheck`, `npm test` (5/5) y `npm run build` tras el último cambio.
+- Validación visual del panel con Chromium sin interfaz, `next start` y una API simulada con datos ficticios: 18 rutas a 1440 y
+  390 px sin desbordamiento horizontal ni errores de consola; envío POST sin JavaScript comprobado.
+
+**No ejecutado (pendiente del propietario):** `./mvnw verify` (V18 y todas las consultas nuevas no se han ejecutado nunca contra
+PostgreSQL; casos nuevos de `IngestaIntegrationTest`, `AnaliticaIntegrationTest` y `MigracionActualizacionIntegrationTest`),
+`scripts/probar-rollback.sh`, prueba del panel contra el backend real, flujos n8n modificados, GA4 real, informes de analítica
+y fichas `[id]` del panel con datos, cambios de Caddy. Pasos exactos: `docs/CHECKLIST_PRODUCCION.md`.
+
 ## Fase 4 (rama `fase-4-administracion-agenda`) — estado para retomar
 
 Encargo: `PROMPT_FASE_4.md`. Hitos A–F. Entorno: JDK 21 y Maven en el scratchpad; **sin Docker ni PostgreSQL** (el arranque de un PostgreSQL local fue denegado por el control de permisos): los tests de integración (Testcontainers) se ejecutan en el host.
