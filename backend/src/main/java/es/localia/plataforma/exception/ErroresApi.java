@@ -31,7 +31,7 @@ public class ErroresApi {
     @ExceptionHandler({HandlerMethodValidationException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ErrorDto> manejarValidacion(Exception ex, HttpServletRequest request) {
         registrarEsperado(request, ex);
-        return ResponseEntity.badRequest().body(new ErrorDto("SOLICITUD_INVALIDA", "Revisa los filtros: texto de hasta 120 caracteres, slugs válidos y booleanos true/false"));
+        return ResponseEntity.badRequest().body(new ErrorDto("SOLICITUD_INVALIDA", "Revisa los parámetros: texto de longitud limitada, slugs válidos, fechas AAAA-MM-DD y booleanos true/false"));
     }
 
     // Unifica las rutas inexistentes bajo el mismo contrato de error.
@@ -41,9 +41,25 @@ public class ErroresApi {
         return ResponseEntity.status(404).body(new ErrorDto("RECURSO_NO_ENCONTRADO", "No se ha encontrado el recurso solicitado"));
     }
 
-    // Rechaza JSON inválido y datos de formulario sin reflejar datos personales.
+    // Traduce errores de negocio del panel, la agenda y la ingesta con su código estable y un mensaje ya seguro.
+    @ExceptionHandler(ErrorNegocio.class)
+    public ResponseEntity<ErrorDto> manejarNegocio(ErrorNegocio ex, HttpServletRequest request) {
+        registrarEsperado(request, ex);
+        return ResponseEntity.status(ex.getEstado()).body(new ErrorDto(ex.getCodigo(), ex.getMessage()));
+    }
+
+    // Rechaza JSON inválido y datos de formulario sin reflejar datos personales; en rutas privadas indica solo los nombres de campo.
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
-    public ResponseEntity<ErrorDto> manejarFormulario(Exception ex) {
+    public ResponseEntity<ErrorDto> manejarFormulario(Exception ex, HttpServletRequest request) {
+        String ruta = request.getRequestURI();
+        if ((ruta.startsWith("/api/admin") || ruta.startsWith("/api/ingesta")) && ex instanceof MethodArgumentNotValidException invalido) {
+            String campos = invalido.getBindingResult().getFieldErrors().stream().map(e -> e.getField()).distinct().sorted()
+                    .collect(java.util.stream.Collectors.joining(", "));
+            return ResponseEntity.badRequest().body(new ErrorDto("SOLICITUD_INVALIDA", "Revisa estos campos: " + campos));
+        }
+        if (ruta.startsWith("/api/admin") || ruta.startsWith("/api/ingesta")) {
+            return ResponseEntity.badRequest().body(new ErrorDto("SOLICITUD_INVALIDA", "El contenido enviado no es válido"));
+        }
         return ResponseEntity.badRequest().body(new ErrorDto("SOLICITUD_INVALIDA",
                 "Revisa los campos obligatorios, el email, las longitudes y el consentimiento. Usa texto sin HTML y enlaces https://."));
     }

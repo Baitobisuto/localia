@@ -1,0 +1,113 @@
+{
+  "fechaRevision": "2026-12-10",
+  "municipios": [
+    {
+      "slug": "el-molar",
+      "nombre": "El Molar",
+      "webOficial": "https://elmolar.org/",
+      "webOficialVerificada": true,
+      "latitud": 40.735,
+      "longitud": -3.581389,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/El_Molar_(Madrid)"
+    },
+    {
+      "slug": "pedrezuela",
+      "nombre": "Pedrezuela",
+      "webOficial": "https://pedrezuela.info/",
+      "webOficialVerificada": true,
+      "latitud": 40.743889,
+      "longitud": -3.600833,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Pedrezuela"
+    },
+    {
+      "slug": "san-agustin-del-guadalix",
+      "nombre": "San Agustín del Guadalix",
+      "webOficial": "https://sanagustindelguadalix.net/",
+      "webOficialVerificada": true,
+      "latitud": 40.678056,
+      "longitud": -3.615,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/San_Agust%C3%ADn_del_Guadalix"
+    },
+    {
+      "slug": "el-vellon",
+      "nombre": "El Vellón",
+      "webOficial": "https://elvellon.es/",
+      "webOficialVerificada": false,
+      "latitud": 40.766111,
+      "longitud": -3.581944,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/El_Vell%C3%B3n"
+    },
+    {
+      "slug": "venturada",
+      "nombre": "Venturada",
+      "webOficial": "https://venturada.org/",
+      "webOficialVerificada": true,
+      "latitud": 40.798889,
+      "longitud": -3.621667,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Venturada"
+    },
+    {
+      "slug": "torrelaguna",
+      "nombre": "Torrelaguna",
+      "webOficial": "https://torrelaguna.es/",
+      "webOficialVerificada": true,
+      "latitud": 40.826111,
+      "longitud": -3.538889,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Torrelaguna"
+    },
+    {
+      "slug": "la-cabrera",
+      "nombre": "La Cabrera",
+      "webOficial": "https://www.lacabrera.es/",
+      "webOficialVerificada": true,
+      "latitud": 40.863889,
+      "longitud": -3.613333,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/La_Cabrera_(Madrid)"
+    },
+    {
+      "slug": "bustarviejo",
+      "nombre": "Bustarviejo",
+      "webOficial": "https://www.ayuntamientodebustarviejo.org/",
+      "webOficialVerificada": true,
+      "latitud": 40.858889,
+      "longitud": -3.71,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Bustarviejo"
+    },
+    {
+      "slug": "miraflores-de-la-sierra",
+      "nombre": "Miraflores de la Sierra",
+      "webOficial": "https://www.mirafloresdelasierra.es/",
+      "webOficialVerificada": true,
+      "latitud": 40.811389,
+      "longitud": -3.768611,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Miraflores_de_la_Sierra"
+    },
+    {
+      "slug": "lozoyuela",
+      "nombre": "Lozoyuela-Navas-Sieteiglesias",
+      "webOficial": "https://www.lozoyuela.com/",
+      "webOficialVerificada": true,
+      "latitud": 40.928611,
+      "longitud": -3.620556,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Lozoyuela-Navas-Sieteiglesias"
+    },
+    {
+      "slug": "buitrago-del-lozoya",
+      "nombre": "Buitrago del Lozoya",
+      "webOficial": "https://www.buitrago.org/",
+      "webOficialVerificada": true,
+      "latitud": 40.991944,
+      "longitud": -3.638889,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Buitrago_del_Lozoya"
+    },
+    {
+      "slug": "rascafria",
+      "nombre": "Rascafría",
+      "webOficial": "https://www.rascafria.org/",
+      "webOficialVerificada": true,
+      "latitud": 40.904722,
+      "longitud": -3.879444,
+      "fuenteCoordenadas": "https://es.wikipedia.org/wiki/Rascafr%C3%ADa"
+    }
+  ]
+}

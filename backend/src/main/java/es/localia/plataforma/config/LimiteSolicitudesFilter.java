@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -20,6 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE + 15)
 public class LimiteSolicitudesFilter extends OncePerRequestFilter {
     static final String CABECERA_IP_CLIENTE = "X-Cliente-IP";
     static final String CABECERA_TOKEN = "X-Frontend-Token";
@@ -28,11 +31,13 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
     private static final int MAXIMO_CLAVES = 10_000;
 
     private record Ventana(long inicio, int cuenta) {}
+    // Cupos por visitante, por IP de origen y global para cada tipo de escritura pública.
+    record Regla(String nombre, int cliente, int origen, int global) {}
 
     private final ConcurrentHashMap<String, Ventana> ventanas = new ConcurrentHashMap<>();
-    private final int maximoCliente;
-    private final int maximoOrigen;
-    private final int maximoGlobal;
+    private final Regla solicitudes;
+    private final Regla acceso;
+    private final Regla analitica;
     private final long ventanaMs;
     private final byte[] token;
     private final Clock reloj;
@@ -43,23 +48,46 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
             @Value("${localia.solicitudes.limite.por-origen:20}") int maximoOrigen,
             @Value("${localia.solicitudes.limite.global:100}") int maximoGlobal,
             @Value("${localia.solicitudes.limite.ventana:PT10M}") Duration ventana,
-            @Value("${localia.solicitudes.token-frontend:}") String token) {
-        this(maximoCliente, maximoOrigen, maximoGlobal, ventana, token, Clock.systemUTC());
+            @Value("${localia.solicitudes.token-frontend:}") String token,
+            @Value("${localia.admin.limite-acceso.por-cliente:10}") int accesoCliente,
+            @Value("${localia.admin.limite-acceso.por-origen:30}") int accesoOrigen,
+            @Value("${localia.admin.limite-acceso.global:100}") int accesoGlobal,
+            @Value("${localia.analitica.limite.por-cliente:300}") int analiticaCliente,
+            @Value("${localia.analitica.limite.por-origen:5000}") int analiticaOrigen,
+            @Value("${localia.analitica.limite.global:20000}") int analiticaGlobal) {
+        this(new Regla("solicitudes", maximoCliente, maximoOrigen, maximoGlobal),
+                new Regla("acceso", accesoCliente, accesoOrigen, accesoGlobal),
+                new Regla("analitica", analiticaCliente, analiticaOrigen, analiticaGlobal), ventana, token, Clock.systemUTC());
     }
 
+    // Constructor de pruebas con los cupos de solicitudes; el resto de reglas usa sus valores por defecto.
     LimiteSolicitudesFilter(int maximoCliente, int maximoOrigen, int maximoGlobal, Duration ventana, String token, Clock reloj) {
-        this.maximoCliente = maximoCliente;
-        this.maximoOrigen = maximoOrigen;
-        this.maximoGlobal = maximoGlobal;
+        this(new Regla("solicitudes", maximoCliente, maximoOrigen, maximoGlobal), new Regla("acceso", 10, 30, 100),
+                new Regla("analitica", 300, 5000, 20000), ventana, token, reloj);
+    }
+
+    LimiteSolicitudesFilter(Regla solicitudes, Regla acceso, Regla analitica, Duration ventana, String token, Clock reloj) {
+        this.solicitudes = solicitudes;
+        this.acceso = acceso;
+        this.analitica = analitica;
         this.ventanaMs = ventana.toMillis();
         this.token = token == null ? new byte[0] : token.trim().getBytes(StandardCharsets.UTF_8);
         this.reloj = reloj;
     }
 
-    // Limita solo los POST públicos de solicitudes; el catálogo de lectura no se ve afectado.
+    // Limita solo los POST públicos (solicitudes, inicio de sesión y analítica); el catálogo de lectura no se ve afectado.
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !"POST".equals(request.getMethod()) || !request.getRequestURI().startsWith("/api/solicitudes-");
+        return !"POST".equals(request.getMethod()) || regla(request) == null;
+    }
+
+    // Asocia cada ruta de escritura pública a su regla de cupos.
+    private Regla regla(HttpServletRequest request) {
+        String ruta = request.getRequestURI().toLowerCase();
+        if (ruta.startsWith("/api/solicitudes-")) return solicitudes;
+        if (ruta.startsWith(AutorizacionApiFilter.RUTA_SESION)) return acceso;
+        if (ruta.startsWith("/api/analitica")) return analitica;
+        return null;
     }
 
     // Rechaza con 429 cuando el cliente o el total superan su cupo en la ventana actual.
@@ -67,10 +95,11 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         long ahora = reloj.millis();
+        Regla regla = regla(request);
         String clave = identificarCliente(request);
-        int maximo = clave.startsWith("cliente:") ? maximoCliente : maximoOrigen;
-        if (!registrar(clave, maximo, ahora) || !registrar("global", maximoGlobal, ahora)) {
-            log.warn("operacion=limitar_solicitud tipo_clave={}", clave.substring(0, clave.indexOf(':')));
+        int maximo = clave.startsWith("cliente:") ? regla.cliente() : regla.origen();
+        if (!registrar(regla.nombre() + "|" + clave, maximo, ahora) || !registrar(regla.nombre() + "|global", regla.global(), ahora)) {
+            log.warn("operacion=limitar_solicitud regla={} tipo_clave={}", regla.nombre(), clave.substring(0, clave.indexOf(':')));
             response.setStatus(429);
             response.setHeader("Retry-After", String.valueOf(Math.max(1, ventanaMs / 1000)));
             response.setContentType("application/json");

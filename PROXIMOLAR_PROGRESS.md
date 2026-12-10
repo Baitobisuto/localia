@@ -1,5 +1,24 @@
 # PROXIMOLAR — Progreso
 
+## Fase 4 (rama `fase-4-administracion-agenda`) — estado para retomar
+
+Encargo: `PROMPT_FASE_4.md`. Hitos A–F. Entorno: JDK 21 y Maven en el scratchpad; **sin Docker ni PostgreSQL** (el arranque de un PostgreSQL local fue denegado por el control de permisos): los tests de integración (Testcontainers) se ejecutan en el host.
+
+| Hito | Estado |
+|---|---|
+| A. Autenticación y base del panel | Completado (commit «feat(admin): autenticación…») |
+| B. Negocios, imágenes, municipios, categorías, moderación | En curso |
+| C. Agenda | Pendiente |
+| D. Fuentes, ingesta y n8n | Pendiente (fuentes investigadas en `datos/fuentes-eventos-2026-12.json`) |
+| E. Analítica, ranking, promociones, SEO | Pendiente |
+| F. Revisión de seguridad independiente y documentación | Pendiente |
+
+Decisiones clave (revisión de arquitectura del agente Plan):
+- Solo `spring-security-crypto` (BCrypt) y filtro propio `AutorizacionApiFilter`. Sin el starter de Spring Security.
+- El panel `/admin` vive en el mismo Next.js, pero solo se habilita con `ADMIN_HABILITADO=true` en una instancia privada del homelab. En Vercel responde 404. Cookie `__Host-` httpOnly SameSite=Strict, y el token va al backend como Bearer.
+- Imágenes: se procesan con `sharp` en el servidor Next del panel (WebP, sin EXIF). El backend solo acepta WebP y vuelve a validarlo. Las subidas pendientes van en una tabla aparte hasta su aprobación.
+- Alta de administradores por CLI (`--crear-administrador=usuario`): contraseña aleatoria que se muestra una vez y que hay que cambiar.
+
 Última actualización: 2026-12-10 · Rama: `mejora-proximolar-claude` · **Fase 2 completada en el workspace. Pendiente: `./mvnw verify` con Docker en tu host, revisión y despliegue por el propietario.**
 
 ## Contexto verificado

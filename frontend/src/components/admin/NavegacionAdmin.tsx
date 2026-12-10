@@ -1,0 +1,15 @@
+import Link from "next/link";
+
+// Secciones del panel en un único sitio para la barra lateral (escritorio) y la barra desplazable (móvil).
+export const seccionesAdmin = [
+  { ruta: "/admin", titulo: "Inicio" },
+  { ruta: "/admin/auditoria", titulo: "Auditoría" },
+  { ruta: "/admin/cuenta", titulo: "Mi cuenta" },
+] as const;
+
+// Navegación del panel con la sección activa marcada para lectores de pantalla.
+export function NavegacionAdmin({ activa }: { activa?: string }) {
+  return <nav className="admin-nav" aria-label="Secciones de administración"><ul>
+    {seccionesAdmin.map(s => <li key={s.ruta}><Link href={s.ruta} aria-current={activa === s.ruta ? "page" : undefined}>{s.titulo}</Link></li>)}
+  </ul></nav>;
+}

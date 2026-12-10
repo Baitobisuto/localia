@@ -3,7 +3,7 @@ import { cache } from "react";
 import type { Categoria, ComercioDetalle, ComercioResumen, Filtros, Municipio } from "./types";
 import type { TipoSolicitud } from "./solicitudes";
 
-const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api").replace(/\/$/, "");
+export const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api").replace(/\/$/, "");
 
 export class ErrorApi extends Error {
   constructor(public readonly estado: number) {

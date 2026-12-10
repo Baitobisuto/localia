@@ -1,0 +1,59 @@
+/* Panel de administración: mismo sistema visual que la web pública, optimizado para móvil. */
+.admin { padding-block: 24px 64px; }
+.admin h1 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 12px; }
+.admin-acceso { max-width: 440px; }
+.admin-marco { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; max-width: 1280px; margin: 0 auto; padding-inline: 16px; }
+.admin-lateral { position: sticky; top: 90px; align-self: start; display: grid; gap: 16px; }
+.admin-usuario { font-size: 14px; margin: 0; }
+.admin-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.admin-nav a { display: block; padding: 10px 12px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 15px; }
+.admin-nav a:hover { background: var(--soft); }
+.admin-nav a[aria-current="page"] { background: var(--green); color: white; }
+.admin-salir { width: 100%; }
+.admin-contenido { min-width: 0; }
+.admin-form { display: grid; gap: 18px; max-width: 760px; }
+.admin-form fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0; display: grid; gap: 14px; min-width: 0; }
+.admin-form legend { font-weight: 700; padding-inline: 6px; }
+.admin-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.admin-campo { display: grid; gap: 6px; min-width: 0; }
+.admin-campo label { font-weight: 600; font-size: 14px; }
+.admin-campo small { color: var(--muted); font-size: 13px; }
+.admin-campo input, .admin-campo select, .admin-campo textarea { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #cfd3c6; border-radius: 10px; background: white; color: var(--ink); font: inherit; min-height: 44px; }
+.admin-campo textarea { resize: vertical; }
+.admin-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
+.admin-check input { width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; }
+.admin-error { color: #98361e; background: #fbeee8; border-radius: 10px; padding: 10px 14px; margin: 0; }
+.admin-ok { color: #1f5133; background: #e8f3e4; border-radius: 10px; padding: 10px 14px; margin: 0; }
+.admin-aviso { background: #fff6e0; border: 1px solid #f0dca8; border-radius: 10px; padding: 10px 14px; color: #5c4710; }
+.admin-nota, .admin-vacio { color: var(--muted); font-size: 14px; }
+.admin-tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 20px; }
+.admin-tarjeta { display: block; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card, white); color: var(--ink); text-decoration: none; font-weight: 600; }
+.admin-tarjeta:hover { border-color: var(--green); }
+.admin-tarjeta small { display: block; font-weight: 400; color: var(--muted); margin-top: 6px; }
+.admin-tabla-envoltorio { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.admin-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.admin-tabla th, .admin-tabla td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.admin-tabla th { background: var(--soft); font-weight: 700; white-space: nowrap; }
+.admin-tabla tr:last-child td { border-bottom: 0; }
+.admin-filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-block: 16px; }
+.admin-filtros .admin-campo { flex: 1 1 160px; }
+.admin-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.admin-acciones form { margin: 0; }
+.admin-paginacion { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; font-size: 14px; }
+.admin-etiqueta { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--soft); white-space: nowrap; }
+.admin-etiqueta-ok { background: #e1f0da; color: #1f5133; }
+.admin-etiqueta-alerta { background: #fbe4d9; color: #8a3417; }
+.admin-etiqueta-neutra { background: #ece9f5; color: #45306f; }
+.button-peligro { background: #98361e; border-color: #98361e; color: white; }
+.button-peligro:hover { background: #7a2a17; }
+.button-pequeno { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.admin-galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.admin-galeria figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: white; }
+.admin-galeria img { width: 100%; height: 150px; object-fit: cover; display: block; background: var(--soft); }
+.admin-galeria figcaption { padding: 10px; font-size: 13px; display: grid; gap: 8px; }
+@media (max-width: 860px) {
+  .admin-marco { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .admin-lateral { position: static; }
+  .admin-nav ul { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .admin-nav a { white-space: nowrap; border: 1px solid var(--line); }
+}

@@ -74,4 +74,18 @@ class LimiteSolicitudesFilterTest {
         MockHttpServletRequest lectura = new MockHttpServletRequest("GET", "/api/comercios");
         assertEquals(200, ejecutar(filtro, lectura));
     }
+
+    @Test
+    void limitaLosIntentosDeInicioDeSesionConCupoPropio() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(new LimiteSolicitudesFilter.Regla("solicitudes", 5, 5, 100),
+                new LimiteSolicitudesFilter.Regla("acceso", 2, 2, 100), new LimiteSolicitudesFilter.Regla("analitica", 5, 5, 100),
+                Duration.ofMinutes(10), "", reloj);
+        MockHttpServletRequest login = new MockHttpServletRequest("POST", "/api/admin/sesion");
+        login.setRemoteAddr("203.0.113.9");
+        assertEquals(200, ejecutar(filtro, login));
+        assertEquals(200, ejecutar(filtro, login));
+        assertEquals(429, ejecutar(filtro, login));
+        // El cupo de solicitudes es independiente del de acceso.
+        assertEquals(200, ejecutar(filtro, peticion("203.0.113.9", null, null)));
+    }
 }
