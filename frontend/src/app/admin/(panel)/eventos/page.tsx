@@ -18,22 +18,22 @@ export default async function Eventos({ searchParams }: { searchParams: Promise<
   const [datos, municipios] = await Promise.all([peticionAdmin<Pagina<EventoFila>>("GET", `/eventos?${q}`), peticionAdmin<MunicipioAdmin[]>("GET", "/municipios")]);
   return <>
     <h1>Agenda</h1>
-    <p className="admin-acciones"><Link className="button" href="/admin/eventos/nuevo">Añadir evento</Link></p>
+    <p className="admin-acciones"><Link className="button button-pequeno" href="/admin/eventos/nuevo">Añadir evento</Link></p>
     <form className="admin-filtros" role="search">
       <div className="admin-campo"><label htmlFor="buscar">Buscar</label><input id="buscar" name="buscar" defaultValue={buscar} maxLength={120}/></div>
       <div className="admin-campo"><label htmlFor="municipioId">Municipio</label><select id="municipioId" name="municipioId" defaultValue={municipioId ?? ""}>
         <option value="">Todos</option>{municipios.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></div>
       <div className="admin-campo"><label htmlFor="estado">Estado</label><select id="estado" name="estado" defaultValue={estado}>
         {ESTADOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
-      <button className="button">Filtrar</button>
+      <button className="button button-pequeno">Filtrar</button>
     </form>
-    <p>{datos.total} eventos.</p>
+    <p className="admin-recuento">{datos.total} eventos.</p>
     {datos.elementos.length === 0 ? <p className="admin-vacio">No hay eventos con estos filtros.</p> :
-      <div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Fecha</th><th>Evento</th><th>Municipio</th><th>Estado</th></tr></thead>
+      <div className="admin-tabla-envoltorio"><table className="admin-tabla admin-tabla-adaptable"><thead><tr><th scope="col">Fecha</th><th scope="col">Evento</th><th scope="col">Municipio</th><th scope="col">Estado</th></tr></thead>
         <tbody>{datos.elementos.map(e => <tr key={e.id}>
-          <td>{fecha.format(new Date(`${e.fechaInicio}T12:00:00Z`))}{e.horaInicio && ` · ${e.horaInicio.slice(0, 5)}`}</td>
-          <td><Link href={`/admin/eventos/${e.id}`}>{e.titulo}</Link></td><td>{e.municipio}</td>
-          <td><span className={`admin-etiqueta ${e.estadoPublicacion === "PUBLICADO" ? "admin-etiqueta-ok" : "admin-etiqueta-neutra"}`}>{e.estadoPublicacion.toLowerCase()}</span>
+          <td data-etiqueta="Fecha" className="admin-nowrap">{fecha.format(new Date(`${e.fechaInicio}T12:00:00Z`))}{e.horaInicio && ` · ${e.horaInicio.slice(0, 5)}`}</td>
+          <td data-etiqueta="Evento"><Link href={`/admin/eventos/${e.id}`} className="admin-enlace-fuerte">{e.titulo}</Link></td><td data-etiqueta="Municipio">{e.municipio}</td>
+          <td data-etiqueta="Estado"><span className={`admin-etiqueta ${e.estadoPublicacion === "PUBLICADO" ? "admin-etiqueta-ok" : "admin-etiqueta-neutra"}`}>{e.estadoPublicacion.toLowerCase()}</span>
             {e.estadoEvento !== "PROGRAMADO" && <span className="admin-etiqueta admin-etiqueta-alerta">{e.estadoEvento.toLowerCase()}</span>}
             {!e.conFuente && <span className="admin-etiqueta admin-etiqueta-alerta">sin fuente</span>}
             {e.terminado && <span className="admin-etiqueta admin-etiqueta-neutra">terminado</span>}</td>

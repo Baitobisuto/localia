@@ -34,8 +34,8 @@ export default async function Solicitudes({ searchParams }: { searchParams: Prom
   return <>
     <h1>Solicitudes</h1>
     <nav className="admin-acciones" aria-label="Tipo de solicitud">
-      <Link className={`button${tipo === "comercio" ? "" : " button-outline"}`} aria-current={tipo === "comercio" ? "page" : undefined} href="/admin/solicitudes?tipo=comercio">Negocios</Link>
-      <Link className={`button${tipo === "publicidad" ? "" : " button-outline"}`} aria-current={tipo === "publicidad" ? "page" : undefined} href="/admin/solicitudes?tipo=publicidad">Publicidad</Link>
+      <Link className={`button button-pequeno${tipo === "comercio" ? "" : " button-outline"}`} aria-current={tipo === "comercio" ? "page" : undefined} href="/admin/solicitudes?tipo=comercio">Negocios</Link>
+      <Link className={`button button-pequeno${tipo === "publicidad" ? "" : " button-outline"}`} aria-current={tipo === "publicidad" ? "page" : undefined} href="/admin/solicitudes?tipo=publicidad">Publicidad</Link>
     </nav>
     <form className="admin-filtros">
       <input type="hidden" name="tipo" value={tipo}/>
@@ -43,9 +43,9 @@ export default async function Solicitudes({ searchParams }: { searchParams: Prom
         <option value="">Todos</option>{ESTADOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
       {tipo === "comercio" && <div className="admin-campo"><label htmlFor="motivo">Motivo</label><select id="motivo" name="motivo" defaultValue={motivo}>
         <option value="">Todos</option>{MOTIVOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>}
-      <button className="button">Filtrar</button>
+      <button className="button button-pequeno">Filtrar</button>
     </form>
-    <p>{datos.total} solicitudes.</p>
+    <p className="admin-recuento">{datos.total} solicitudes.</p>
     {datos.elementos.length === 0 ? <p className="admin-vacio">No hay solicitudes con estos filtros.</p> : datos.elementos.map(s =>
       <details key={s.id} className="admin-bloque"><summary><strong>{s.nombreNegocio}</strong> · {fecha.format(new Date(s.creadaEn))} · {ESTADOS.find(([v]) => v === s.estado)?.[1] ?? s.estado}
         {"motivo" in s && ` · ${MOTIVOS.find(([v]) => v === (s.motivo ?? "alta"))?.[1]}`}</summary>

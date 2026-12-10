@@ -20,8 +20,8 @@ export default async function Comercios({ searchParams }: { searchParams: Promis
     peticionAdmin<MunicipioAdmin[]>("GET", "/municipios"), peticionAdmin<CategoriaAdmin[]>("GET", "/categorias")]);
   return <>
     <h1>Negocios</h1>
-    <p className="admin-acciones"><Link className="button" href="/admin/comercios/nuevo">Añadir negocio</Link>
-      <Link className="button button-outline" href="/admin/comercios/duplicados">Revisar posibles duplicados</Link></p>
+    <p className="admin-acciones"><Link className="button button-pequeno" href="/admin/comercios/nuevo">Añadir negocio</Link>
+      <Link className="button button-outline button-pequeno" href="/admin/comercios/duplicados">Revisar posibles duplicados</Link></p>
     <form className="admin-filtros" role="search">
       <div className="admin-campo"><label htmlFor="buscar">Buscar</label><input id="buscar" name="buscar" defaultValue={buscar} maxLength={120} placeholder="Nombre, slug o teléfono"/></div>
       <div className="admin-campo"><label htmlFor="municipioId">Municipio</label><select id="municipioId" name="municipioId" defaultValue={municipioId ?? ""}>
@@ -30,14 +30,14 @@ export default async function Comercios({ searchParams }: { searchParams: Promis
         <option value="">Todas</option>{categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select></div>
       <div className="admin-campo"><label htmlFor="estado">Estado</label><select id="estado" name="estado" defaultValue={estado}>
         {ESTADOS.map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select></div>
-      <button className="button">Filtrar</button>
+      <button className="button button-pequeno">Filtrar</button>
     </form>
-    <p>{datos.total} negocios.</p>
+    <p className="admin-recuento">{datos.total} negocios.</p>
     {datos.elementos.length === 0 ? <p className="admin-vacio">No hay negocios con estos filtros.</p> :
-      <div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Nombre</th><th>Municipio</th><th>Categoría</th><th>Estado</th></tr></thead>
+      <div className="admin-tabla-envoltorio"><table className="admin-tabla admin-tabla-adaptable"><thead><tr><th scope="col">Nombre</th><th scope="col">Municipio</th><th scope="col">Categoría</th><th scope="col">Estado</th></tr></thead>
         <tbody>{datos.elementos.map(c => <tr key={c.id}>
-          <td><Link href={`/admin/comercios/${c.id}`}>{c.nombre}</Link></td><td>{c.municipio}</td><td>{c.categoria}</td>
-          <td>{c.eliminadoEn ? <span className="admin-etiqueta admin-etiqueta-alerta">Papelera</span> :
+          <td data-etiqueta="Nombre"><Link href={`/admin/comercios/${c.id}`} className="admin-enlace-fuerte">{c.nombre}</Link></td><td data-etiqueta="Municipio">{c.municipio}</td><td data-etiqueta="Categoría">{c.categoria}</td>
+          <td data-etiqueta="Estado">{c.eliminadoEn ? <span className="admin-etiqueta admin-etiqueta-alerta">Papelera</span> :
             <span className={`admin-etiqueta ${c.activo ? "admin-etiqueta-ok" : "admin-etiqueta-neutra"}`}>{c.activo ? "Publicado" : "No publicado"}</span>}
             {c.verificado && <span className="admin-etiqueta admin-etiqueta-ok">Verificado</span>}
             {c.demo && <span className="admin-etiqueta admin-etiqueta-alerta">Demo</span>}

@@ -22,3 +22,9 @@ export function numero(f: FormData, nombre: string): number | null {
   const valor = texto(f, nombre).replace(",", ".");
   return valor && Number.isFinite(Number(valor)) ? Number(valor) : null;
 }
+
+// Identificadores numéricos de un campo repetido (casillas de selección masiva), sin repetidos ni valores no válidos.
+export function enteros(f: FormData, nombre: string): number[] {
+  const valores = f.getAll(nombre).filter((v): v is string => typeof v === "string" && /^\d{1,12}$/.test(v)).map(Number);
+  return [...new Set(valores)];
+}

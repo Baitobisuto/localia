@@ -13,11 +13,12 @@ export default async function Auditoria({ searchParams }: { searchParams: Promis
   const datos = await peticionAdmin<Pagina<EntradaAuditoria>>("GET", `/auditoria?pagina=${leerPagina(pagina)}&tamano=50&entidad=${filtro}`);
   return <>
     <h1>Auditoría</h1>
-    <p>{datos.total} acciones registradas{filtro && ` sobre ${filtro}`}.</p>
+    <p className="admin-recuento">{datos.total} acciones registradas{filtro && ` sobre ${filtro}`}.</p>
     {datos.elementos.length === 0 ? <p className="admin-vacio">Todavía no hay acciones registradas.</p> :
-      <div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th></tr></thead>
-        <tbody>{datos.elementos.map(a => <tr key={a.id}><td>{fecha.format(new Date(a.creadaEn))}</td><td>{a.usuario}</td><td>{a.accion}</td>
-          <td>{a.entidad}{a.entidadId != null && ` #${a.entidadId}`}</td><td>{a.detalle}</td></tr>)}</tbody></table></div>}
+      <div className="admin-tabla-envoltorio"><table className="admin-tabla admin-tabla-adaptable"><thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Acción</th><th scope="col">Entidad</th><th scope="col">Detalle</th></tr></thead>
+        <tbody>{datos.elementos.map(a => <tr key={a.id}><td data-etiqueta="Fecha" className="admin-nowrap">{fecha.format(new Date(a.creadaEn))}</td>
+          <td data-etiqueta="Usuario">{a.usuario}</td><td data-etiqueta="Acción"><code>{a.accion}</code></td>
+          <td data-etiqueta="Entidad">{a.entidad}{a.entidadId != null && ` #${a.entidadId}`}</td><td data-etiqueta="Detalle">{a.detalle}</td></tr>)}</tbody></table></div>}
     <Paginacion pagina={datos.pagina} totalPaginas={datos.totalPaginas} ruta="/admin/auditoria" parametros={{ entidad: filtro || undefined }}/>
   </>;
 }

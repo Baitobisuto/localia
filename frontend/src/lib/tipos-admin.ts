@@ -2,7 +2,8 @@
 export type Pagina<T> = { elementos: T[]; pagina: number; tamano: number; total: number; totalPaginas: number };
 export type CuentaAdmin = { usuario: string; nombreVisible: string; debeCambiarContrasena: boolean };
 export type EntradaAuditoria = { id: number; usuario: string; accion: string; entidad: string; entidadId: number | null; detalle: string | null; creadaEn: string };
-export type EstadoFormulario = { error?: string; ok?: string; valores?: Record<string, string> };
+// detalles: líneas adicionales del resultado (p. ej., los elementos que fallaron en una operación masiva).
+export type EstadoFormulario = { error?: string; ok?: string; valores?: Record<string, string>; detalles?: string[] };
 
 export type Referencia = { id: number; nombre: string; slug: string };
 export type ComercioFila = { id: number; nombre: string; slug: string; municipio: string; municipioSlug: string; categoria: string; activo: boolean;
@@ -48,15 +49,35 @@ export type EventoAdmin = { id: number; municipio: Referencia; categoria: Refere
 export type FuenteEventoAdmin = { id: number; nombre: string; municipioId: number | null; municipio: string | null; tipo: string; grupo: string; url: string;
   estrategia: string; urlFeed: string | null; frecuencia: string; confianza: string; restricciones: string | null; evidencia: string | null;
   verificada: boolean; fechaRevision: string | null; activa: boolean; ingestaHabilitada: boolean; publicacionAutomatica: boolean;
-  ultimaEjecucion: string | null; ultimoResultado: string | null; erroresConsecutivos: number };
+  ultimaEjecucion: string | null; ultimoResultado: string | null; erroresConsecutivos: number;
+  estrategiaEtiqueta: string; estadoIngesta: "HABILITADA" | "DESHABILITADA" | "INACTIVA" | "SOLO_MANUAL"; estadoIngestaEtiqueta: string;
+  tieneRestricciones: boolean; riesgoSeguridad: boolean; bloqueoHabilitacion: string | null;
+  salud: "CORRECTA" | "IMPRODUCTIVA" | "CON_ERRORES" | "SIN_EJECUTAR"; saludEtiqueta: string; improductiva: boolean; estadisticas: EstadisticasFuente };
+export type EstadisticasFuente = { ejecuciones: number; recibidos: number; candidatosNuevos: number; duplicados: number; descartados: number;
+  publicados: number; ejecucionesConError: number; candidatosPendientes: number; candidatosAprobados: number; candidatosRechazados: number;
+  ultimoResultadoDetalle: "OK" | "SIN_CANDIDATOS" | "ERROR" | "NUNCA" | null; ultimaDuracionMs: number | null;
+  ejecucionesRecientesSinCandidatos: number; ejecucionesRecientesConsideradas: number };
 export type EjecucionAdmin = { id: number; fuenteId: number; fuente: string; iniciadaPor: string; iniciadaEn: string; finalizadaEn: string | null;
-  estado: string; recibidos: number; nuevos: number; duplicados: number; descartados: number; publicados: number; error: string | null };
+  estado: string; recibidos: number; nuevos: number; duplicados: number; descartados: number; publicados: number; error: string | null;
+  origenTipo: "AUTOMATIZACION" | "MANUAL" | "OTRO"; origenLegible: string; origenDetalle: string; duracionMs: number | null;
+  resultadoDetalle: "OK" | "SIN_CANDIDATOS" | "ERROR" | "EN_CURSO" };
+export type FichaFuente = { fuente: FuenteEventoAdmin; ejecuciones: Pagina<EjecucionAdmin> };
 export type ResultadoEjecucion = { ejecucionId: number; estado: string; recibidos: number; nuevos: number; duplicados: number; descartados: number; publicados: number; error: string | null };
 export type CandidatoAdmin = { id: number; origen: string; fuenteId: number | null; fuente: string | null; titulo: string; descripcion: string | null;
   municipioId: number | null; municipio: string | null; fechaInicio: string | null; horaInicio: string | null; fechaFin: string | null; horaFin: string | null;
   lugar: string | null; direccion: string | null; gratuito: boolean | null; precio: string | null; organizador: string | null; urlOriginal: string | null;
   estadoEvento: string; calidad: number; avisos: string | null; estado: string; motivoRevision: string | null; eventoId: number | null;
-  contactoNombre: string | null; contactoEmail: string | null; recibidoEn: string; revisadoEn: string | null; revisadoPor: string | null };
+  contactoNombre: string | null; contactoEmail: string | null; recibidoEn: string; revisadoEn: string | null; revisadoPor: string | null;
+  sugerencias: SugerenciasCandidato; evidencia: EvidenciaExtraccion; faltan: string[] };
+// Deducciones del clasificador: nunca se aplican solas. fechaDetectada es una fecha mencionada en el texto, no la del evento.
+export type SugerenciasCandidato = { clasificacion: string | null; clasificacionEtiqueta: string; motivoClasificacion: string | null;
+  municipioSugeridoId: number | null; municipioSugerido: string | null; categoriaSugeridaId: number | null; categoriaSugerida: string | null;
+  fechaDetectada: string | null };
+// fechaPublicacionOrigen es la fecha del artículo (pubDate), no la del evento.
+export type EvidenciaExtraccion = { urlOriginal: string | null; urlFuente: string | null; estrategia: string | null;
+  fechaPublicacionOrigen: string | null; fragmento: string | null; ejecucionId: number | null };
+export type ResultadoMasivo = { solicitados: number; correctos: number; fallidos: number;
+  resultados: { id: number; correcto: boolean; mensaje: string; eventoId: number | null }[] };
 export type CredencialIngesta = { id: number; nombre: string; ambitos: string[]; activa: boolean; ultimoUso: string | null; creadaEn: string; revocadaEn: string | null };
 
 // Analítica y campañas (fase 4, hito E).
