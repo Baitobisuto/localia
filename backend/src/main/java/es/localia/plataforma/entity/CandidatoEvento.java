@@ -24,7 +24,8 @@ public class CandidatoEvento {
     private Municipio municipio;
     @Column(name = "origen")
     private String origen;
-    @Column(name = "huella")
+    @Column(name = "huella", length = 64)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.CHAR)
     private String huella;
     @Column(name = "id_externo")
     private String idExterno;
