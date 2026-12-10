@@ -42,6 +42,8 @@ Principios: el listado básico es siempre gratuito y verificado. Todo lo patroci
 
 ### Escenarios (todos [S], salvo los precios de referencia)
 
+Actualización 2026-12-10: el inventario pasa de 12 a **81 negocios reales con fuente** (V8). Así, el escenario conservador tiene una base de captación de unos 80 negocios (antes, 12). Con una conversión prudente del 5–10 % [S], salen 4–8 fichas de pago en El Molar, en línea con el escenario conservador. Los escenarios no cambian de orden de magnitud: el límite sigue siendo el tamaño del municipio.
+
 | Escenario | Supuestos | Ingreso mensual recurrente | Ingresos puntuales |
 |---|---|---|---|
 | Conservador (El Molar, 12 meses) | 10 fichas premium a 10 €, 1 patrocinio a 40 € | ~140 € | 2–3 webs/año a 600 € → ~1.500 €/año |
@@ -72,6 +74,8 @@ La arquitectura ya es multimunicipio en datos (tabla `municipio`, rutas `/{munic
 3. Revisar la marca: «ProxiMolar» limita fuera de El Molar. Se puede mantener el dominio y usar el subtítulo «Guía local del norte de Madrid», o valorar un dominio paraguas más adelante.
 
 ## 7. Analítica (pendiente de aprobación)
+
+**Estado a 2026-12-10:** Cloudflare Web Analytics está **preparado y desactivado**. Se activa solo con definir `CLOUDFLARE_WEB_ANALYTICS_TOKEN` en Vercel (ver `docs/OPERACIONES.md`). Eso añade el beacon, amplía la CSP de observación y muestra el aviso en `/privacidad`. Sin token, no se carga nada.
 
 Ahora mismo no hay analítica en el sitio; solo Search Console (meta de verificación configurable). Propuesta:
 

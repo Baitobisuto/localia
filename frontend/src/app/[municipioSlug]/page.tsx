@@ -37,6 +37,11 @@ export default async function Municipio({ params }: Props) {
       <figcaption>Plaza Mayor de El Molar (2021). Foto: <a href="https://commons.wikimedia.org/wiki/File:El_Molar_10.jpg" target="_blank" rel="noopener noreferrer">Zarateman, Wikimedia Commons</a>, dominio público (CC0).</figcaption></figure>
     <p><Link className="text-link" href="/el-molar/comercios">Ver los {comercios.length} negocios del directorio de El Molar</Link></p>
     {landings.length > 0 && <section className="section"><h2>Explorar por categoría</h2><nav className="category-grid" aria-label="Categorías en El Molar">{landings.map(l => <Link className="category-item" key={l.ruta} href={l.ruta}>{l.titulo} en El Molar ({l.comercios.length})</Link>)}</nav></section>}
+    <section className="section" aria-labelledby="utiles-titulo"><h2 id="utiles-titulo">Enlaces útiles</h2>
+      <ul className="enlaces-utiles">
+        <li><a className="text-link" href="https://www.cofm.es/es/buscador-de-farmacias/" target="_blank" rel="noopener noreferrer">Farmacias de guardia: buscador oficial del Colegio de Farmacéuticos de Madrid</a></li>
+        <li><a className="text-link" href="https://elmolar.org/eventos/" target="_blank" rel="noopener noreferrer">Agenda municipal de El Molar (Ayuntamiento)</a></li>
+      </ul></section>
     <section className="section"><h2>Un punto de partida en El Molar</h2><JsonLd datos={crearSchemaListado(muestra)}/><div className="business-grid">{muestra.map(c => <TarjetaComercio key={c.id} comercio={c}/>)}</div></section>
   </div>;
 }
