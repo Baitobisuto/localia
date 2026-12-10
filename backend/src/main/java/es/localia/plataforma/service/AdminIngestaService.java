@@ -303,14 +303,16 @@ public class AdminIngestaService {
     }
 
     // Motivo por el que un candidato no puede aprobarse en bloque (null si puede). La aprobación individual permite
-    // corregir municipio y fecha; la masiva exige que el candidato ya los tenga y que el clasificador no lo dude.
+    // corregir municipio y fecha; la masiva exige que el candidato ya los tenga y que el clasificador lo haya marcado como
+    // «próximo evento». Los candidatos sin clasificar (anteriores a V18) no han pasado la validación geográfica: se rechazan.
     static String motivoNoAprobable(CandidatoEvento c, LocalDate hoy) {
         if (!"PENDIENTE".equals(c.getEstado())) return "No está pendiente (estado " + c.getEstado() + ")";
         if (c.getFechaInicio() == null) return "Sin fecha de evento: compruébala en el enlace original y apruébalo individualmente";
         if ((c.getFechaFin() != null ? c.getFechaFin() : c.getFechaInicio()).isBefore(hoy)) return "La fecha del evento ya pasó";
         if (c.getMunicipio() == null) return "Sin municipio confirmado: apruébalo individualmente";
         String cls = c.getClasificacion();
-        if (cls != null && !ClasificadorCandidatos.PROXIMO_EVENTO.equals(cls)) {
+        if (cls == null) return "Sin clasificar: reclasifica los candidatos o apruébalo individualmente";
+        if (!ClasificadorCandidatos.PROXIMO_EVENTO.equals(cls)) {
             return "Clasificado como «" + ClasificadorCandidatos.ETIQUETAS.get(cls) + "»: revísalo individualmente";
         }
         return null;

@@ -221,7 +221,7 @@ los campos existentes resumidos:
 
 **Datos extraídos frente a sugerencias.** Los campos de primer nivel (`titulo`, `fechaInicio`, `lugar`…) son los datos
 extraídos de la fuente. `municipio` es el asignado: el de la fuente, salvo que haya una incoherencia geográfica, en cuyo caso
-queda null. `sugerencias` son deducciones del clasificador y **nunca se aplican solas**. En concreto, `fechaDetectada` es una
+queda null. `sugerencias` son deducciones del clasificador y **nunca se aplican solas** (única excepción: la aprobación masiva, confirmada expresamente, usa la categoría sugerida si existe y, si no, la `categoriaId` indicada). En concreto, `fechaDetectada` es una
 fecha mencionada en el texto, por ejemplo en un RSS. **No es `fechaInicio`**: hay que comprobarla en el enlace original.
 `evidencia.fechaPublicacionOrigen` es la fecha del artículo (`pubDate`), no la del evento.
 
@@ -277,7 +277,7 @@ Crea **solo borradores**: nunca publica.
   - no tienen fecha;
   - tienen una fecha ya pasada;
   - no tienen municipio asignado;
-  - el clasificador no ha marcado como «próximo evento». Los candidatos sin clasificar se aceptan si cumplen lo anterior.
+  - el clasificador no ha marcado como «próximo evento». Los candidatos sin clasificar (anteriores a V18) se rechazan con «Sin clasificar»: hay que reclasificarlos antes.
 - Los que fallan llevan su motivo y no afectan a los demás.
 
 Respuesta (ejemplo):

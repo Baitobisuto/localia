@@ -63,7 +63,7 @@ redacción de parámetros). Search Console API: **no** se configura (no hay cred
 `ADMIN_HABILITADO=true`, `API_URL=http://backend:8080/api` (red interna), `MEDIA_URL_PUBLICA`, `NODE_ENV=production` y
 `SOLICITUDES_TOKEN_FRONTEND` (mismo valor que el backend: sin él, el bloqueo de acceso por conexión no distingue al visitante y
 todos los intentos cuentan como el mismo origen). **No** definas `NEXT_PUBLIC_GA_MEASUREMENT_ID` en esta instancia (de todos modos
-se ignora con `ADMIN_HABILITADO=true`). El proxy delante del panel debe sobrescribir `X-Real-IP` con la IP real. Sirve el panel
+se ignora con `ADMIN_HABILITADO=true`). El panel se sirve solo detrás de Caddy, que debe sobrescribir `X-Forwarded-For` y `X-Real-IP` con la IP real (`header_up … {remote_host}`, sin `trusted_proxies`; ver `SEGURIDAD.md`, F2). Sirve el panel
 solo a través de una red privada (VPN, Tailscale o acceso restringido por IP); no lo publiques en Internet.
 
 ## 4. Cambios propuestos (no aplicados) en ficheros del propietario

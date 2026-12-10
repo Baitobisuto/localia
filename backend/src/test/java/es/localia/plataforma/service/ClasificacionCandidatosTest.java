@@ -158,6 +158,8 @@ class ClasificacionCandidatosTest {
         c.setFechaInicio(HOY.plusDays(2));
         assertTrue(AdminIngestaService.motivoNoAprobable(c, HOY).startsWith("Sin municipio"));
         c.setMunicipio(new Municipio("Pueblo de ejemplo", "pueblo-de-ejemplo"));
+        // Sin clasificar (candidato anterior a V18): no ha pasado la validación geográfica y no se aprueba en bloque.
+        assertTrue(AdminIngestaService.motivoNoAprobable(c, HOY).startsWith("Sin clasificar"));
         c.setClasificacion(ClasificadorCandidatos.AVISO_ADMINISTRATIVO);
         assertNotNull(AdminIngestaService.motivoNoAprobable(c, HOY));
         c.setClasificacion(ClasificadorCandidatos.PROXIMO_EVENTO);

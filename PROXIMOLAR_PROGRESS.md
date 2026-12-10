@@ -8,7 +8,7 @@ errores ni publicación automática). Se conserva la corrección 5905952 y `allo
 
 | Área | Resultado | Commit |
 |---|---|---|
-| Formularios del panel | `FormularioAdmin` con `useActionState` + `action`: sin hidratar envía POST a la acción, nunca GET; confirmaciones deshabilitadas hasta hidratar; sin doble envío. Sesión caducada dentro de una acción → acceso (antes, error genérico). Texto de bloqueo del acceso corregido (M3). Test de regresión `npm test` | 1d3402f |
+| Formularios del panel | `FormularioAdmin` con `useActionState` + `action`: sin hidratar envía POST a la acción, nunca GET; confirmaciones deshabilitadas hasta hidratar; sin doble envío con JavaScript (sin JavaScript lo frenan el bloqueo `FOR UPDATE` y el 409 del backend). Sesión caducada dentro de una acción → acceso (antes, error genérico). Texto de bloqueo del acceso corregido (M3). Test de regresión `npm test` | 1d3402f |
 | n8n (plantillas del repositorio) | Fallos visibles, resúmenes con «candidatos sin revisar», cancelados fuera del recuento; guía `docs/N8N_PRODUCCION.md` | f9afcb3 |
 | Analítica y GA4 | Consentimiento con caducidad de 24 meses, tráfico de la instancia del panel como prueba, terminología honesta, CSV e impresión | a7608bd |
 | SEO | Guías municipales sin El Molar fijo (P1, P2, P3, P6, P10), sitemap de agenda, JSON-LD sin precios supuestos, robots `/api/` | 51296fb |
@@ -18,6 +18,11 @@ errores ni publicación automática). Se conserva la corrección 5905952 y `allo
 | Seguridad | Bloqueo `FOR UPDATE` en revisiones de candidatos, limitador con memoria acotada (B3), I4; F2 (IP desde X-Forwarded-For) corregido; F1 (token en logs de Caddy) e I6 pendientes del Caddyfile del propietario | c1c7f17, 1815de2 |
 | Panel | Diseño compacto y adaptable (tablas → tarjetas en móvil), sin desbordamiento horizontal, fichas de fuente con historial, selección masiva con confirmación, candidatos filtrables con sugerencias separadas de los datos extraídos, `error.tsx` propio | 5601194, b9a01bc |
 | Documentación | `docs/CHECKLIST_PRODUCCION.md` (secuencia de despliegue y vuelta atrás), `DESPLIEGUE.md`, `SEGURIDAD.md`, `ANALITICA.md`, `SEO*.md`, `MANUAL_ADMINISTRACION.md`, `API_ADMIN_INGESTA.md` | varios |
+
+Revisión final independiente (Reality Checker): sin defectos críticos; veredicto «necesita trabajo» por 6 defectos menores,
+corregidos después: la aprobación masiva rechaza candidatos sin clasificar (anteriores a V18), el municipio sugerido ya no se
+preselecciona, el texto sobre sugerencias admite que la masiva usa la categoría sugerida, cabeceras de IP del panel documentadas
+(`X-Forwarded-For` sin `trusted_proxies`), limitación de la lista «fuera del área» documentada y «sin doble envío» precisado.
 
 Ejecutado de verdad en este entorno (sin Docker):
 - Backend: 64/64 tests unitarios (`-Dtest=!*IntegrationTest`), incluidos `ClasificacionCandidatosTest` 10/10 y

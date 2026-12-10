@@ -45,14 +45,16 @@ tar -czf proximolar-media-$(date +%F).tgz -C /ruta/del/volumen/media .   # si ME
 - [ ] Si la base de datos de producción no tiene administradores:
   `docker exec -it proximolar-backend java -jar app.jar --crear-administrador=<usuario> --nombre="<nombre>"` (la contraseña
   aparece una vez y el panel obliga a cambiarla).
-- [ ] En el panel, **Candidatos → Reclasificar** una vez para clasificar los candidatos anteriores a V18.
+- [ ] En el panel, **Candidatos → Reclasificar** una vez: los candidatos anteriores a V18 quedan «Sin clasificar» y la
+  aprobación masiva los rechaza hasta entonces (siguen pudiendo aprobarse uno a uno).
 
 ## 3. Caddy (fichero del propietario; texto exacto en `SEGURIDAD.md`)
 
 - [ ] Bloque `api.proximolar.es`: filtro de log que borra `X-Frontend-Token` y `X-Cliente-Ip` (F1), `respond 404` para
   `/api/admin*` y `/api/ingesta*` (I6), `request_body max_size 12MB`.
 - [ ] Antes de cerrar `/api/ingesta`: n8n conectado a la red interna del backend.
-- [ ] Bloque del panel (si se sirve con Caddy): solo LAN/Tailscale, HTTPS, `header_up X-Real-IP {remote_host}`, `max_size 16MB`.
+- [ ] Bloque del panel (si se sirve con Caddy): solo LAN/Tailscale, HTTPS, `header_up X-Forwarded-For {remote_host}` y `header_up X-Real-IP {remote_host}` sin `trusted_proxies`, `max_size 16MB`. Nunca
+  exponer `next start` del panel directamente (la IP del visitante sería falsificable).
 - [ ] `caddy validate`, recarga y comprobación de que el log ya no contiene el token.
 - [ ] **Rotar `SOLICITUDES_TOKEN_FRONTEND`** (los logs anteriores lo contienen): mismo valor en backend, Vercel y panel.
 

@@ -91,6 +91,13 @@ respete robots.txt:
 Las agendas que solo funcionan con JavaScript (San Agustín, Lozoyuela turismo y Pedrezuela) necesitarían automatizar un navegador.
 Las redes sociales (Telegram) necesitarían integrarse con cada red. Las dos cosas se **posponen** por complejidad y fragilidad.
 
+## Limitación conocida del clasificador
+
+La detección de «fuera del área» usa una **lista cerrada** de municipios (`ClasificadorCandidatos.FUERA_DEL_AMBITO`) y los
+municipios del ámbito. Un lugar que no esté en ninguna de las dos listas (p. ej. Toledo o un barrio de Madrid capital) no se
+detecta y el candidato conserva el municipio de la fuente. No publica nada (todo pasa por revisión), pero el revisor debe
+comprobar el lugar en el enlace original. Ampliar la lista es un cambio de una línea cuando aparezca un caso real.
+
 ## Calidad de los candidatos (resumen)
 
 Cada candidato de ingesta se clasifica de forma determinista, por palabras clave explicables y sin IA de pago. Más detalle

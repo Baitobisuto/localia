@@ -85,8 +85,10 @@ function Candidato({ c, o }: { c: CandidatoAdmin; o: Opciones }) {
         {pendiente && <div className="admin-revision">
           <FormularioAdmin accion={aprobarCandidato.bind(null, c.id)} boton="Crear borrador" botonClase="button-pequeno">
             <p className="admin-revision-titulo">Aprobar como borrador (no se publica)</p>
-            <div className="admin-campo"><label htmlFor={`m${c.id}`}>Municipio{c.municipioId == null && s?.municipioSugeridoId != null && " (sugerido: confírmalo)"}</label>
-              <select id={`m${c.id}`} name="municipioId" required defaultValue={c.municipioId ?? s?.municipioSugeridoId ?? ""}>
+            <div className="admin-campo"><label htmlFor={`m${c.id}`}>Municipio{c.municipioId == null && s?.municipioSugeridoId != null
+                && ` (sugerido: ${o.municipios.find(m => m.id === s.municipioSugeridoId)?.nombre ?? "ver sugerencias"}; elígelo tú)`}</label>
+              {/* La sugerencia no se preselecciona: un municipio sin confirmar (p. ej. incoherencia geográfica) exige elegirlo a mano. */}
+              <select id={`m${c.id}`} name="municipioId" required defaultValue={c.municipioId ?? ""}>
                 <option value="" disabled>Elige</option>{o.municipios.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></div>
             <div className="admin-campo"><label htmlFor={`c${c.id}`}>Categoría{s?.categoriaSugeridaId != null && " (sugerida: confírmala)"}</label>
               <select id={`c${c.id}`} name="categoriaId" required defaultValue={s?.categoriaSugeridaId ?? o.otros ?? ""}>
@@ -131,7 +133,7 @@ export default async function Candidatos({ searchParams }: { searchParams: Promi
     <h1>Ingesta de eventos</h1>
     <Subnavegacion activa="/admin/ingesta"/>
     <p className="admin-nota">Los candidatos llegan de fuentes externas o del público: trátalos como datos no comprobados y abre siempre el original antes de aprobar.
-      Las <strong>sugerencias</strong> del clasificador nunca se aplican solas. Aprobar solo crea un <strong>borrador</strong>; se publica desde Agenda.</p>
+      Las <strong>sugerencias</strong> del clasificador no se aplican solas (la aprobación masiva, que se confirma expresamente, usa la categoría sugerida). Aprobar solo crea un <strong>borrador</strong>; se publica desde Agenda.</p>
 
     <form className="admin-filtros" role="search" aria-label="Filtrar candidatos">
       <div className="admin-campo admin-campo-ancho"><label htmlFor="q">Buscar</label><input id="q" name="q" type="search" defaultValue={filtros.q} maxLength={100} placeholder="Título, lugar u organizador"/></div>
