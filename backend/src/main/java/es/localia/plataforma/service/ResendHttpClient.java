@@ -27,7 +27,7 @@ public class ResendHttpClient implements ResendClient {
     @Override
     public void enviar(String from, String to, String subject, String text) {
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("ConfiguraciÃ³n de Resend incompleta");
+            throw new IllegalStateException("Configuración de Resend incompleta");
         }
 
         try {

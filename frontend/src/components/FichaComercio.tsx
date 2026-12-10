@@ -6,7 +6,9 @@ import { crearMetadata, crearSchemaComercio, esComercioIndexable } from "@/lib/s
 import { obtenerCatalogoLocal } from "@/lib/seo-local";
 import { MigasPan } from "./MigasPan";
 import { JsonLd } from "./JsonLd";
-import { formatearFecha, numeroContacto, rutaComercio, urlImagen, urlPublica } from "@/lib/enlaces";
+import { TarjetaComercio } from "./TarjetaComercio";
+import { estadoApertura, formatearFecha, formatearTelefono, ilustracionCategoria, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
+import { sitio } from "@/lib/seo";
 import { Icono } from "./Icono";
 
 // Distingue una ficha ausente de un fallo de conexión sin disfrazar errores como 404.
@@ -16,18 +18,29 @@ export async function cargarFicha(slug: string, municipio?: string) {
   catch (error) { if (error instanceof ErrorApi && error.estado === 404) notFound(); throw error; }
 }
 
-// Comparte canonical municipal y excluye demos o fichas sin descripción y ubicación/contacto.
+// Comparte canonical municipal, construye título y descripción solo con datos registrados y excluye demos o fichas pobres.
 export async function metadataFicha(slug: string, municipio?: string) {
   const c = await cargarFicha(slug, municipio);
-  return crearMetadata(`${c.nombre} en ${c.municipio.nombre}`, `${c.nombre}: ${c.descripcion?.trim() || `consulta los datos disponibles de ${c.categoria.nombre.toLowerCase()} en ${c.municipio.nombre}.`}`, rutaComercio(c), esComercioIndexable(c));
+  const nombre = c.nombre.includes(c.municipio.nombre) ? c.nombre : `${c.nombre} en ${c.municipio.nombre}`;
+  const telefono = numeroContacto(c.telefono) && c.telefono ? formatearTelefono(c.telefono) : undefined;
+  const datos = c.horarios.length ? "horario, teléfono y cómo llegar" : telefono ? "teléfono y cómo llegar" : "dirección y cómo llegar";
+  const horario = resumirHorario(c.horarios);
+  const descripcion = [
+    c.descripcion?.trim() || `${c.categoria.nombre} en ${c.municipio.nombre}.`,
+    c.direccion ? `Dirección: ${c.direccion}, ${[c.codigoPostal, c.municipio.nombre].filter(Boolean).join(" ")}.` : "",
+    horario ? `Horario: ${horario}.` : "",
+    telefono ? `Tel. ${telefono}.` : "",
+  ].filter(Boolean).join(" ");
+  return crearMetadata(`${nombre}: ${datos}`, descripcion, rutaComercio(c), esComercioIndexable(c));
 }
 
-// Renderiza una única ficha para ambas rutas, mostrando solo contactos comprobados disponibles.
+// Renderiza una única ficha para ambas rutas, mostrando solo contactos comprobados, accesos útiles y negocios relacionados.
 export async function FichaComercio({ slug, municipio }: { slug: string; municipio?: string }) {
   const c = await cargarFicha(slug, municipio);
   const telefono = numeroContacto(c.telefono);
   const whatsapp = numeroContacto(c.whatsapp);
   const web = urlPublica(c.web), instagram = urlPublica(c.instagram), mapa = urlPublica(c.googleMapsUrl);
+  const comoLlegar = urlComoLlegar(c);
   const schema = crearSchemaComercio(c);
   const catalogo = await obtenerCatalogoLocal();
   const tieneMunicipio = c.municipio.slug === catalogo.municipio?.slug && catalogo.comercios.length > 0;
@@ -36,28 +49,48 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
   const rutaCategoria = landing?.ruta ?? `/comercios?municipio=${c.municipio.slug}&categoria=${c.categoria.slug}`;
   const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
   const imagenPrincipal = c.imagenes[0];
+  const apertura = estadoApertura(c.horarios);
+  const horario = resumirHorario(c.horarios);
+  const nombreVisible = c.nombre.replace(" · Demo", "");
+  const otros = tieneMunicipio ? catalogo.comercios.filter(o => o.id !== c.id) : [];
+  const relacionados = [...otros.filter(o => o.categoria.slug === c.categoria.slug), ...otros.filter(o => o.categoria.slug !== c.categoria.slug)].slice(0, 3);
+  const urlFicha = new URL(rutaComercio(c), sitio).href;
+  const solicitud = (motivo: string) => `/alta-comercio?ficha=${encodeURIComponent(c.slug)}&motivo=${motivo}`;
   return <div className="container section detail">
     {schema && <JsonLd datos={schema}/>}
     <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: c.municipio.nombre, ruta: rutaMunicipio }, ...(landing ? [{ nombre: landing.titulo, ruta: landing.ruta }] : []), { nombre: c.nombre, ruta: rutaComercio(c) }]}/>
     {c.demo && <p className="demo-notice"><span>Negocio ficticio · Demo</span> Esta ficha es un ejemplo de desarrollo, sin datos de contacto reales.</p>}
-    <div className="detail-heading"><div><Link className="eyebrow" href={rutaCategoria}>{c.categoria.nombre}</Link><h1>{c.nombre}</h1><p className="inline-location"><Icono nombre="pin" size={18}/>{c.municipio.nombre}</p></div>
-      <div className="detail-badges">{c.destacado && <span className="pill">✦ Destacado</span>}{c.verificado && <span className="pill verified"><Icono nombre="check" size={17}/>Datos revisados</span>}</div></div>
-    <div className="detail-cover"><Image src={urlImagen(imagenPrincipal?.url)} alt={imagenPrincipal?.textoAlternativo ?? "Ilustración genérica; fotografía no disponible"} width={1200} height={560} priority/></div>
-    {c.imagenes.length > 1 && <div className="gallery">{c.imagenes.slice(1).map((i, n) => <Image key={`${i.url}-${n}`} src={urlImagen(i.url)} alt={i.textoAlternativo} width={400} height={280}/>)}</div>}
+    <div className="detail-heading"><div><Link className="eyebrow" href={rutaCategoria}>{c.categoria.nombre}</Link><h1>{c.nombre}</h1><p className="inline-location"><Icono nombre="pin" size={18}/>{c.direccion ? `${c.direccion}, ${c.municipio.nombre}` : c.municipio.nombre}</p></div>
+      <div className="detail-badges">{apertura && <span className={`pill estado-${apertura}`}><Icono nombre="clock" size={15}/>{apertura === "abierto" ? "Abierto ahora" : "Cerrado ahora"}</span>}{c.destacado && <span className="pill">✦ Destacado</span>}{c.verificado && <span className="pill verified"><Icono nombre="check" size={17}/>Datos revisados</span>}</div></div>
+    <div className="detail-cover">{imagenPrincipal
+      ? <Image src={urlImagen(imagenPrincipal.url)} alt={imagenPrincipal.textoAlternativo} width={1200} height={560} priority/>
+      : <><Image src={ilustracionCategoria(c.categoria.slug)} alt="" width={1200} height={560} priority/><span className="placeholder-badge">Ilustración · Fotografía real pendiente</span></>}</div>
+    {c.imagenes.length > 1 && <div className="gallery">{c.imagenes.slice(1).map((i, n) => <Image key={`${i.url}-${n}`} src={urlImagen(i.url)} alt={i.textoAlternativo} width={400} height={280} loading="lazy"/>)}</div>}
     <div className="detail-columns"><div>
-      <section className="detail-section"><span className="eyebrow">CONOCE EL NEGOCIO</span><h2>Un poco sobre {c.nombre.replace(" · Demo", "")}</h2><p className="description">{c.descripcion ?? "La descripción de este negocio todavía no está disponible."}</p></section>
-      <section className="detail-section"><h2><Icono nombre="pin"/>Dónde encontrarlo</h2>{c.direccion ? <address>{c.direccion}<br/>{c.codigoPostal} {c.municipio.nombre}</address> : <p>Dirección pendiente de confirmar.</p>}{mapa && <a href={mapa} target="_blank" rel="noopener noreferrer" className="text-link">Ver ubicación en el mapa <Icono nombre="arrow" size={18}/></a>}</section>
+      <section className="detail-section"><span className="eyebrow">CONOCE EL NEGOCIO</span><h2>Un poco sobre {nombreVisible}</h2><p className="description">{c.descripcion ?? "La descripción de este negocio todavía no está disponible."}</p></section>
+      <section className="detail-section"><h2><Icono nombre="pin"/>Dónde encontrarlo</h2>{c.direccion ? <address>{c.direccion}<br/>{c.codigoPostal} {c.municipio.nombre}</address> : <p>Dirección pendiente de confirmar.</p>}
+        <div className="detail-links">{comoLlegar && <a href={comoLlegar} target="_blank" rel="noopener noreferrer" className="text-link">Cómo llegar <Icono nombre="arrow" size={18}/></a>}{mapa && <a href={mapa} target="_blank" rel="noopener noreferrer" className="text-link">Ver ubicación en el mapa <Icono nombre="arrow" size={18}/></a>}</div></section>
+      {!c.demo && <section className="detail-section" aria-labelledby="preguntas-titulo"><h2 id="preguntas-titulo">Preguntas frecuentes sobre {nombreVisible}</h2>
+        <h3>¿Dónde está {nombreVisible}?</h3><p>{c.direccion ? `En ${c.direccion}, ${[c.codigoPostal, c.municipio.nombre].filter(Boolean).join(" ")}.` : "La dirección todavía no está confirmada en el directorio."}</p>
+        <h3>¿Cuál es el horario de {nombreVisible}?</h3><p>{horario ? `Según la información publicada, abre ${horario}. Puede variar en festivos: confírmalo con el establecimiento.` : c.horarios.length ? "Consulta el horario semanal publicado en esta ficha y confírmalo con el establecimiento en festivos." : web ? "Todavía no tenemos un horario confirmado. Consúltalo en su sitio web oficial o llamando al establecimiento." : "Todavía no tenemos un horario confirmado. Te recomendamos contactar con el establecimiento antes de ir."}</p>
+        {c.telefono && telefono && <><h3>¿Cuál es el teléfono de {nombreVisible}?</h3><p>Puedes llamar al <a href={`tel:${telefono}`}>{formatearTelefono(c.telefono)}</a>.</p></>}
+      </section>}
       <section className="detail-section verification-info"><h2>Información y fuentes</h2><p>{c.verificado ? `Datos básicos revisados${c.fechaVerificacion ? ` el ${formatearFecha(c.fechaVerificacion)}` : ""}.` : "Los datos básicos de esta ficha todavía no se han verificado."} La revisión de datos no implica certificación, garantía de calidad ni relación comercial.</p>
         {c.fuentes.length > 0 ? <ul className="sources">{c.fuentes.map((f, i) => <li key={i}>{urlPublica(f.url) ? <a href={urlPublica(f.url)} target="_blank" rel="noopener noreferrer">{f.tipoFuente.replaceAll("_", " ").toLowerCase()} <Icono nombre="arrow" size={15}/></a> : <span>Fuente registrada</span>}<span>Consultada el {formatearFecha(f.fechaConsulta)}</span></li>)}</ul> : <p>{c.demo ? "Los ejemplos ficticios no tienen fuentes comerciales reales." : "Todavía no hay fuentes públicas registradas."}</p>}
       </section>
+      {!c.demo && <section className="detail-section propietarios" aria-labelledby="propietarios-titulo"><h2 id="propietarios-titulo">¿Es tu negocio?</h2><p>Ayúdanos a mantener la ficha al día. Revisamos cada solicitud antes de publicar cambios.</p>
+        <ul><li><Link href={solicitud("correccion")}>Corregir o completar datos</Link></li><li><Link href={solicitud("fotos")}>Enviar fotografías del negocio</Link></li><li><Link href={solicitud("propiedad")}>Solicitar la gestión de esta ficha</Link></li></ul></section>}
     </div><aside className="contact-panel"><h2>Hablamos de tú a tú</h2><p>Contacta directamente con el negocio.</p><div className="contact-actions">
-      {telefono && <a className="button" href={`tel:${telefono}`}><Icono nombre="phone" size={18}/>Llamar · {c.telefono}</a>}
+      {telefono && c.telefono && <a className="button" href={`tel:${telefono}`}><Icono nombre="phone" size={18}/>Llamar · {formatearTelefono(c.telefono)}</a>}
       {whatsapp && <a className="button button-outline" href={`https://wa.me/${whatsapp.replace("+", "")}`} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Enviar WhatsApp</a>}
+      {comoLlegar && <a className="button button-outline" href={comoLlegar} target="_blank" rel="noopener noreferrer"><Icono nombre="pin" size={18}/>Cómo llegar</a>}
       {web && <a className="contact-link" href={web} target="_blank" rel="noopener noreferrer"><Icono nombre="globe" size={18}/>Sitio web <Icono nombre="arrow" size={17}/></a>}
       {instagram && <a className="contact-link" href={instagram} target="_blank" rel="noopener noreferrer"><Icono nombre="instagram" size={18}/>Instagram <Icono nombre="arrow" size={17}/></a>}
       {c.email && /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(c.email) && <a className="contact-link" href={`mailto:${c.email}`}>Correo electrónico <Icono nombre="arrow" size={17}/></a>}
       {!telefono && !whatsapp && !web && !instagram && !c.email && <div className="unavailable"><Icono nombre="chat"/><span>Contacto todavía no disponible.</span></div>}
-    </div><div className="hours"><h2><Icono nombre="clock" size={20}/>Horario</h2>{c.horarios.length ? <dl>{dias.map((dia, indice) => { const franjas = c.horarios.filter(h => h.diaSemana === indice + 1); return <div key={dia}><dt>{dia}</dt><dd>{franjas.length ? franjas.map((h, i) => <span key={i}>{h.cerrado ? "Cerrado" : `${h.horaApertura?.slice(0, 5)} – ${h.horaCierre?.slice(0, 5)}`}</span>) : "Sin confirmar"}</dd></div>; })}</dl> : <p>Horario pendiente de confirmar.</p>}</div></aside></div>
+      {!c.demo && <a className="contact-link" href={`https://wa.me/?text=${encodeURIComponent(`${nombreVisible} en ${c.municipio.nombre}: ${urlFicha}`)}`} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Compartir por WhatsApp <Icono nombre="arrow" size={17}/></a>}
+    </div><div className="hours"><h2><Icono nombre="clock" size={20}/>Horario</h2>{c.horarios.length ? <><dl>{dias.map((dia, indice) => { const franjas = c.horarios.filter(h => h.diaSemana === indice + 1); return <div key={dia}><dt>{dia}</dt><dd>{franjas.length ? franjas.map((h, i) => <span key={i}>{h.cerrado ? "Cerrado" : `${h.horaApertura?.slice(0, 5)} – ${h.horaCierre?.slice(0, 5)}`}</span>) : "Sin confirmar"}</dd></div>; })}</dl><p>Horario según la fuente indicada. Puede variar en festivos.</p></> : <p>Horario pendiente de confirmar.</p>}</div></aside></div>
+    {relacionados.length > 0 && <section className="section" aria-labelledby="relacionados-titulo"><h2 id="relacionados-titulo">Más negocios en {c.municipio.nombre}</h2><div className="business-grid">{relacionados.map(o => <TarjetaComercio key={o.id} comercio={o}/>)}</div></section>}
     <Link className="text-link" href={rutaMunicipio}>Seguir explorando {c.municipio.nombre}<Icono nombre="arrow" size={18}/></Link>
   </div>;
 }

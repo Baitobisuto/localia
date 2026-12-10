@@ -1,16 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { rutaComercio, urlImagen } from "@/lib/enlaces";
+import { ilustracionCategoria, rutaComercio, urlImagen } from "@/lib/enlaces";
 import type { ComercioResumen } from "@/lib/types";
 import { Icono } from "./Icono";
 
-// Presenta un resumen accesible con sus marcas comerciales y de revisión independientes.
+// Presenta un resumen accesible con sus marcas comerciales, de revisión e ilustración sin confundirla con una foto real.
 export function TarjetaComercio({ comercio: c }: { comercio: ComercioResumen }) {
   return <article className="business-card">
     <Link className="card-image" href={rutaComercio(c)} tabIndex={-1} aria-hidden="true">
-      <Image src={urlImagen(c.imagenPrincipal?.url)} alt="" width={640} height={440}/>
+      <Image src={c.imagenPrincipal ? urlImagen(c.imagenPrincipal.url) : ilustracionCategoria(c.categoria.slug)} alt="" width={640} height={440} loading="lazy"/>
       {c.destacado && <span className="featured-badge">✦ Destacado</span>}
-      {c.demo && <span className="demo-badge">Ejemplo ficticio</span>}
+      {c.demo ? <span className="demo-badge">Ejemplo ficticio</span> : !c.imagenPrincipal && <span className="demo-badge">Ilustración</span>}
     </Link>
     <div className="card-content">
       {c.destacado && <span className="sr-only">Negocio destacado.</span>}

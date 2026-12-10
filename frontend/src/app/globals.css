@@ -427,3 +427,13 @@ p { line-height: 1.7; color: var(--muted); }
 }
 .home .category-item:focus-visible, .home .business-card:focus-within { box-shadow: 0 8px 24px #193e321c; }
 .home-hero-surface :focus-visible { outline-color: #d29256; }
+
+/* Fichas: ilustraciones marcadas, estado de apertura, enlaces y bloque para propietarios. */
+.detail-cover { position: relative; }
+.placeholder-badge { position: absolute; right: 14px; bottom: 14px; font-size: 11px; padding: 6px 10px; border-radius: 4px; background: #fffefaed; color: #575e53; }
+.pill.estado-abierto { background: #e3f1e4; color: #1f5a32; }
+.pill.estado-cerrado { background: #f4e6e1; color: #7a3424; }
+.detail-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.detail-section h3 { font-size: 15px; margin: 18px 0 4px; }
+.propietarios ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.propietarios a { font-weight: 600; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
