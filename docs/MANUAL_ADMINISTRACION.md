@@ -76,20 +76,41 @@ fichas sin fuentes o de demostración, y pide escribir el slug para confirmar.
 
 ## 6. Ingesta de eventos (`/admin/ingesta`)
 
-**Candidatos** (pestaña principal)
-1. Filtra por estado y origen (fuentes o público).
-2. Lee los avisos y la calidad. **Abre siempre el enlace original**: el texto viene de fuera y puede estar mal o ser engañoso.
-3. «Crear borrador de evento»: elige municipio y categoría. Se crea un **borrador** en Agenda; complétalo y publícalo allí.
-4. O márcalo como rechazado o duplicado (con el id del evento existente) y un motivo.
+**Candidatos** (pestaña principal). Un candidato **no es un evento**: es un dato sin comprobar que puede acabar en borrador.
+1. Filtra por texto, estado, clasificación, información que falta (fecha, lugar, municipio) y municipio. En «Más filtros»:
+   fuente, origen, rango de fechas del evento y calidad. Los filtros quedan en la URL y la lista se pagina de 25 en 25.
+2. Cada ficha muestra los **datos extraídos** (fecha, municipio asignado, lugar, precio), los avisos en rojo (sin fecha, sin
+   lugar, sin municipio, **incoherencia geográfica**) y, en el recuadro discontinuo morado, las **sugerencias** del
+   clasificador (clasificación, categoría, municipio y fecha mencionada en el texto). Las sugerencias **nunca se aplican
+   solas**; la «fecha en el texto» y la fecha de publicación del artículo no son la fecha del evento.
+3. **Abre siempre el original** («Original ↗»). En «Revisar: evidencia, aprobar o rechazar» verás el enlace, la página de
+   la fuente, la estrategia, la ejecución y el fragmento que motivó la sugerencia.
+4. «Crear borrador»: confirma municipio, categoría y fecha (obligatoria si el candidato no la trae: compruébala en el
+   original). Se crea un **borrador** en Agenda; complétalo y publícalo allí. O márcalo como rechazado o duplicado.
+5. **Operaciones masivas**: marca candidatos pendientes (o «Marcar todos los pendientes de esta página»), elige la
+   operación y pulsa «Aplicar a los marcados»; el navegador pide confirmación.
+   - «Rechazar con motivo» (hasta 100): el motivo es obligatorio y se guarda en cada candidato.
+   - «Aprobar como borrador» (hasta 25): exige marcar «Confirmo la aprobación». Solo crea borradores; los que no cumplan la
+     validación (sin fecha, fecha pasada, sin municipio, no clasificados como próximo evento) se quedan pendientes y se
+     listan con su motivo.
+6. «Reclasificar los pendientes» (al final) recalcula sugerencias, avisos y calidad sin cambiar el estado ni los datos.
 
 **Fuentes**
-1. Las 35 fuentes vienen sin ingesta. Para probar una: abre su ficha, comprueba la URL del feed, marca «Ingesta automática
-   habilitada» y guarda (queda auditado).
-2. «Ejecutar ahora» la descarga y muestra cuántos candidatos ha creado.
-3. No marques «Permitir publicación automática»: además está desactivada en el servidor.
-4. Si una fuente acumula errores, revisa la URL o desactiva su ingesta.
+1. La lista separa la **extracción** (cómo se obtiene: RSS, HTML, API, iCal o manual) del **estado de ingesta** (si la
+   ingesta programada la consulta). Filtra por texto, municipio, estrategia, ingesta, último resultado, verificación y
+   confianza. Las **improductivas** (sin candidatos nuevos en sus últimas ejecuciones) llevan una marca a la izquierda.
+2. Cada fila ofrece «Detalles», «Editar» y «Ejecutar…» (este último solo con la ingesta habilitada). Todo lleva a la ficha
+   de la fuente: estado, salud, verificación, restricciones, estadísticas, «Ejecutar ahora» (con confirmación), historial de
+   ejecuciones paginado y el formulario de edición.
+3. Selección masiva: marca fuentes y elige «Habilitar la ingesta», «Deshabilitar la ingesta» o «Cambiar la frecuencia».
+   Cada fuente se valida por separado (solo se habilita si está activa, verificada, no es manual, tiene feed y no tiene un
+   riesgo de seguridad anotado); las que no cumplen se listan con su motivo y todo queda en la auditoría.
+4. No marques «Permitir publicación automática»: además está desactivada en el servidor.
+5. Si una fuente acumula errores, revisa la URL o desactiva su ingesta. «Añadir fuente» abre un formulario aparte.
 
-**Ejecuciones**: historial con contadores y errores.
+**Ejecuciones**: historial filtrable por fuente. El origen se muestra como «Automatización (n8n)» o «Manual — nombre»; el
+identificador técnico (nombre de la credencial o del usuario, nunca un token) está en «Detalles». Columnas: recibidos,
+candidatos nuevos, duplicados, descartados (pasados o sin título), publicados automáticamente y duración.
 
 **Credenciales** (para n8n)
 1. «Nueva credencial»: un nombre por flujo y **solo** los ámbitos necesarios (ingesta diaria → «Ejecutar fuentes»; informes →
