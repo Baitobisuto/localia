@@ -127,10 +127,13 @@ public class AnaliticaService {
         };
     }
 
-    // Informe del panel para un intervalo (máximo 366 días) y, opcionalmente, un municipio.
+    // Días como máximo de un informe, contando ambos extremos (un año bisiesto completo).
+    static final int MAXIMO_DIAS_INFORME = 366;
+
+    // Informe del panel para un intervalo (máximo 366 días, contando ambos extremos) y, opcionalmente, un municipio.
     @Transactional(readOnly = true)
     public InformeAnaliticaDto informe(LocalDate desde, LocalDate hasta, Long municipioId, boolean incluirPrueba) {
-        if (hasta.isBefore(desde) || ChronoUnit.DAYS.between(desde, hasta) > 366) throw ErrorNegocio.invalido("Intervalo de fechas no válido (máximo un año)");
+        if (hasta.isBefore(desde) || ChronoUnit.DAYS.between(desde, hasta) + 1 > MAXIMO_DIAS_INFORME) throw ErrorNegocio.invalido("Intervalo de fechas no válido (máximo un año)");
         List<DiaInformeDto> dias = metricas.serieDiaria(desde, hasta, municipioId, incluirPrueba).stream()
                 .map(f -> new DiaInformeDto(((Date) f.get("fecha")).toLocalDate(), numero(f.get("vistas")), numero(f.get("interacciones")))).toList();
         return new InformeAnaliticaDto(desde, hasta, municipioId, incluirPrueba, metricas.totalesPorTipo(desde, hasta, municipioId, incluirPrueba), dias,
@@ -148,7 +151,7 @@ public class AnaliticaService {
     // («ANTERIOR») o con las mismas fechas del año anterior («ANIO_ANTERIOR»). Los días sin datos se devuelven a cero.
     @Transactional(readOnly = true)
     public InformeComercioDto informeComercio(long comercioId, LocalDate desde, LocalDate hasta, String comparacion, boolean incluirPrueba) {
-        if (hasta.isBefore(desde) || ChronoUnit.DAYS.between(desde, hasta) > 366) throw ErrorNegocio.invalido("Intervalo de fechas no válido (máximo un año)");
+        if (hasta.isBefore(desde) || ChronoUnit.DAYS.between(desde, hasta) + 1 > MAXIMO_DIAS_INFORME) throw ErrorNegocio.invalido("Intervalo de fechas no válido (máximo un año)");
         Comercio c = comercios.findById(comercioId).orElseThrow(() -> ErrorNegocio.noEncontrado("Negocio no encontrado"));
         LocalDate[] previo = periodoComparacion(desde, hasta, comparacion);
         Map<String, long[]> actual = metricas.totalesComercio(comercioId, desde, hasta, incluirPrueba);

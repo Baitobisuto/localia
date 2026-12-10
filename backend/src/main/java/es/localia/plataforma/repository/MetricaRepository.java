@@ -19,6 +19,11 @@ public class MetricaRepository {
     // Intenciones de contacto con un negocio (no incluye compartir): miden la intención, no el contacto realizado.
     public static final String CONTACTOS = "('CLIC_LLAMAR','CLIC_WHATSAPP','CLIC_COMO_LLEGAR','CLIC_WEB')";
 
+    // «Vistas» sin doble conteo: sin filtro de municipio, cada página vista cuenta una vez (VISTA_PAGINA, que el frontend
+    // emite en toda ruta pública); con filtro de municipio solo hay vistas atribuidas (ficha, evento o guía municipal),
+    // porque VISTA_PAGINA no lleva municipio. Dos parámetros: el municipio dos veces.
+    static final String VISTAS_SIN_DOBLE_CONTEO = "((?::bigint IS NULL AND tipo = 'VISTA_PAGINA') OR (?::bigint IS NOT NULL AND tipo IN ('VISTA_COMERCIO','VISTA_EVENTO','VISTA_MUNICIPIO')))";
+
     private final JdbcTemplate jdbc;
 
     public MetricaRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -74,11 +79,12 @@ public class MetricaRepository {
         return r;
     }
 
-    // Serie diaria de vistas e interacciones.
+    // Serie diaria de vistas (sin doble conteo, ver VISTAS_SIN_DOBLE_CONTEO) e interacciones.
     public List<Map<String, Object>> serieDiaria(LocalDate desde, LocalDate hasta, Long municipioId, boolean prueba) {
-        return jdbc.queryForList("SELECT fecha, sum(total) FILTER (WHERE tipo LIKE 'VISTA_%') AS vistas, sum(total) FILTER (WHERE tipo IN " + INTERACCIONES
+        return jdbc.queryForList("SELECT fecha, sum(total) FILTER (WHERE " + VISTAS_SIN_DOBLE_CONTEO
+                + ") AS vistas, sum(total) FILTER (WHERE tipo IN " + INTERACCIONES
                 + ") AS interacciones FROM metrica_diaria WHERE fecha BETWEEN ? AND ? AND (?::bigint IS NULL OR municipio_id = ?) AND (? OR NOT prueba)"
-                + " GROUP BY fecha ORDER BY fecha", desde, hasta, municipioId, municipioId, prueba);
+                + " GROUP BY fecha ORDER BY fecha", municipioId, municipioId, desde, hasta, municipioId, municipioId, prueba);
     }
 
     // Negocios o eventos con más actividad: [id, nombre, vistas, interacciones].
@@ -100,13 +106,12 @@ public class MetricaRepository {
                 (rs, i) -> new Fila(rs.getLong(1), rs.getString(2), rs.getLong(3)), desde, hasta, prueba);
     }
 
-    // Llegadas por canal declarado (?o=).
+    // Llegadas por canal declarado (?o=), contando cada vista una sola vez (ver VISTAS_SIN_DOBLE_CONTEO).
     public Map<String, Long> origenes(LocalDate desde, LocalDate hasta, Long municipioId, boolean prueba) {
         Map<String, Long> r = new java.util.TreeMap<>();
-        jdbc.query("""
-                SELECT origen, sum(total) FROM metrica_diaria WHERE tipo LIKE 'VISTA_%' AND fecha BETWEEN ? AND ?
-                AND (?::bigint IS NULL OR municipio_id = ?) AND (? OR NOT prueba) GROUP BY origen""",
-                rs -> { r.put(rs.getString(1), rs.getLong(2)); }, desde, hasta, municipioId, municipioId, prueba);
+        jdbc.query("SELECT origen, sum(total) FROM metrica_diaria WHERE " + VISTAS_SIN_DOBLE_CONTEO
+                + " AND fecha BETWEEN ? AND ? AND (?::bigint IS NULL OR municipio_id = ?) AND (? OR NOT prueba) GROUP BY origen",
+                rs -> { r.put(rs.getString(1), rs.getLong(2)); }, municipioId, municipioId, desde, hasta, municipioId, municipioId, prueba);
         return r;
     }
 
@@ -140,13 +145,22 @@ public class MetricaRepository {
         return r;
     }
 
-    // Impresiones e interacciones atribuidas a cada campaña: campanaId → [impresiones, interacciones].
+    // Resultados de cada campaña desde siempre (solo producción): campanaId → [impresiones, interacciones, vistas].
     public Map<Long, long[]> resultadosCampanas() {
+        return resultadosCampanas(null, null);
+    }
+
+    // Resultados de cada campaña en un intervalo opcional (null = sin límite): campanaId → [impresiones, interacciones,
+    // vistas]. «Interacciones» son solo pulsaciones (INTERACCIONES); las vistas de ficha o evento llegadas desde la campaña
+    // se cuentan aparte, para no sumarlas como interacciones.
+    public Map<Long, long[]> resultadosCampanas(LocalDate desde, LocalDate hasta) {
         Map<Long, long[]> r = new HashMap<>();
-        jdbc.query("""
-                SELECT campana_id, sum(total) FILTER (WHERE tipo = 'IMPRESION_PROMOCION'), sum(total) FILTER (WHERE tipo <> 'IMPRESION_PROMOCION')
-                FROM metrica_diaria WHERE campana_id IS NOT NULL AND NOT prueba GROUP BY campana_id""",
-                rs -> { r.put(rs.getLong(1), new long[]{rs.getLong(2), rs.getLong(3)}); });
+        jdbc.query("SELECT campana_id, coalesce(sum(total) FILTER (WHERE tipo = 'IMPRESION_PROMOCION'), 0),"
+                + " coalesce(sum(total) FILTER (WHERE tipo IN " + INTERACCIONES + "), 0),"
+                + " coalesce(sum(total) FILTER (WHERE tipo IN ('VISTA_COMERCIO','VISTA_EVENTO')), 0)"
+                + " FROM metrica_diaria WHERE campana_id IS NOT NULL AND NOT prueba"
+                + " AND (?::date IS NULL OR fecha >= ?) AND (?::date IS NULL OR fecha <= ?) GROUP BY campana_id",
+                rs -> { r.put(rs.getLong(1), new long[]{rs.getLong(2), rs.getLong(3), rs.getLong(4)}); }, desde, desde, hasta, hasta);
         return r;
     }
 

@@ -117,4 +117,22 @@ class AnaliticaIntegrationTest extends IntegracionBase {
                 .andExpect(jsonPath("$.metricas[2].total").value(1)).andExpect(jsonPath("$.metricas[2].desdePromocion").value(0))
                 .andExpect(jsonPath("$.porDia[6].contactos").value(1)).andExpect(jsonPath("$.porDia[6].vistas").value(0));
     }
+
+    // Una ficha emite VISTA_PAGINA y VISTA_COMERCIO: la serie diaria cuenta una sola vista; y el intervalo máximo es de
+    // 366 días contando ambos extremos. Fecha antigua ficticia (2020) para no mezclarse con otras pruebas.
+    @Test
+    void vistasSinDobleConteoYLimiteDeUnAnio() throws Exception {
+        long comercio = jdbc.queryForObject("select min(id) from comercio where activo", Long.class);
+        LocalDate dia = LocalDate.of(2020, 3, 1);
+        jdbc.update("insert into metrica_diaria (fecha, tipo, prueba, total) values (?, 'VISTA_PAGINA', true, 2)", dia);
+        jdbc.update("insert into metrica_diaria (fecha, tipo, comercio_id, prueba, total) values (?, 'VISTA_COMERCIO', ?, true, 2)", dia, comercio);
+        jdbc.update("insert into metrica_diaria (fecha, tipo, comercio_id, prueba, total) values (?, 'CLIC_LLAMAR', ?, true, 1)", dia, comercio);
+        mvc.perform(get("/api/admin/analitica").param("desde", dia.toString()).param("hasta", dia.toString()).param("incluirPrueba", "true")
+                        .header("Authorization", "Bearer " + admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.porDia[0].vistas").value(2)).andExpect(jsonPath("$.porDia[0].interacciones").value(1));
+        mvc.perform(get("/api/admin/analitica").param("desde", "2020-01-01").param("hasta", "2020-12-31").header("Authorization", "Bearer " + admin))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/admin/analitica").param("desde", "2020-01-01").param("hasta", "2021-01-01").header("Authorization", "Bearer " + admin))
+                .andExpect(status().isBadRequest());
+    }
 }
