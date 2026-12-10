@@ -19,7 +19,12 @@
 | 2d2614d | Límite de solicitudes (por visitante, origen y global) |
 | bdabf31 | V7 procedencia de imágenes, V8 +69 negocios, V9 primera foto y candidatas, generador de importación |
 | 9649ef3 | Frontend: fotos con atribución, 12 ilustraciones, landings nuevas, redirección canónica, analítica preparada |
-| (este) | Documentación de fase 2 y enlaces útiles en la guía |
+| 76ccf7f | Documentación de fase 2 y enlaces útiles en la guía |
+| 6199618 | Fase 3, API: horarios y fecha de alta en el resumen, búsqueda por categoría, V8 regenerada, V10 (nota de horario, fecha de captura, revisión de datos) y V11 (16 horarios oficiales) |
+| d0254af | Fase 3, UI: rediseño, «Abierto ahora», tarjetas, ficha y formularios por motivo |
+| f3824c1 | Fase 3, fotos: generador de migraciones de imágenes y lista de control |
+| 00ca64b | Fase 3, release: test de actualización V5 → V11, `scripts/probar-rollback.sh` y OPERACIONES |
+| (este) | Progreso de la fase 3 |
 
 ## Fase 2: tareas completadas
 
@@ -39,6 +44,47 @@
 10. **Guía de El Molar:** enlaces útiles oficiales (farmacias de guardia del COFM, agenda municipal).
 11. **Checksums Flyway V1–V9** calculados con la clase de Flyway 11.7.2, procedimiento de verificación, estrategia de recuperación y comandos de test: `docs/OPERACIONES.md`.
 
+## Fase 3: tareas completadas
+
+1. **Diseño.** Nuevo sistema visual:
+   - cabecera fija con menú móvil sin JavaScript y pie en cuatro columnas;
+   - portada con datos reales (buscador, accesos, abiertos ahora, categorías con recuento, novedades, «Útil para vecinos», panel para negocios);
+   - tarjetas con monograma y tono por negocio, «Ilustración» visible y botón de llamada;
+   - chips de categoría en el directorio;
+   - ficha con atribución bajo la foto, aviso de foto histórica y acciones fijas en móvil;
+   - formularios con pasos.
+   Se eliminaron unas 240 reglas CSS muertas.
+2. **Horarios.** Hay 22 negocios con horario verificado (6 anteriores + 16 de webs oficiales, en V11) y cada fuente queda registrada. Reglas:
+   - los días no publicados se dejan sin dato;
+   - las notas estacionales van en `nota_horario`;
+   - el cierre a medianoche se guarda como 23:59 y se muestra como 24:00.
+   Se descartaron 7 negocios por fuentes contradictorias o ambiguas: Farmacia El Molar, Tecventana, El Patio de los Olivos, Bodega El Matador, Residencia Canina Jasmi, Taxis Norte y Pizzería Toscana.
+3. **«Abierto ahora».** El cálculo usa la hora de Madrid y nunca marca abierto ni cerrado un negocio sin horario.
+   - Página `/el-molar/abierto-ahora` con «abiertos ahora», «abren más tarde hoy» y el recuento explícito de los que no tienen horario. Es indexable con al menos 10 horarios y está en el sitemap.
+   - Bloque en la portada.
+4. **Fotos.**
+   - Formulario de fotos: enlace https, autoría, confirmación de derechos y de ausencia de personas identificables, con los datos de la ficha prellenados.
+   - `scripts/generar-migracion-imagenes.mjs`.
+   - Lista de control en `docs/FOTOS_CHECKLIST.md` y `datos/fotos-checklist.csv`.
+   - Foto de 2002 marcada como histórica.
+   - Revisión de Commons: solo aparece la Floristería Seby (CC0, 2021), que no está en el directorio ni tiene una fuente actual, así que no se añade.
+5. **Calidad de datos.**
+   - 7 teléfonos o direcciones corregidos con webs oficiales. Molar Gym tenía el teléfono de PVC El Molar.
+   - Mesón Elcano sigue activo (reseñas de mayo a julio de 2026; la sospecha de cierre venía de un comentario sobre otro local).
+   - Taller Miguel y Talleres Romero comparten teléfono y dirección: Taller Miguel pasa a no verificado, sin renombrarlo ni borrarlo.
+   - Se confirmó con reseñas recientes la actividad de 8 locales de restauración, que siguen sin verificar por ser fuentes de terceros.
+   - No se ha borrado ningún negocio.
+6. **Valor recurrente.**
+   - Abierto ahora y la búsqueda por categoría o subcategoría.
+   - Compartir por WhatsApp desde la barra móvil.
+   - Agenda municipal y farmacias de guardia (COFM).
+   - Motivos de solicitud «horario» y «menú u oferta»: no se publica nada automáticamente y no hay contenido inventado.
+7. **Release.**
+   - `MigracionActualizacionIntegrationTest`: V5 → V11 con datos previos e idempotencia.
+   - `scripts/probar-rollback.sh`.
+   - Checksums V1–V11 en OPERACIONES.
+   - **Aviso:** V8 se regeneró y su checksum cambió de 1601059057 a -784014882. Es aceptable solo porque V8 no está aplicada en ningún entorno.
+
 ## Resultados de pruebas
 
 - `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build`: OK.
@@ -46,22 +92,39 @@
 - Generador: el lote real valida (69). Un lote erróneo de prueba se rechaza con 6 errores y sale con código 1.
 - **No ejecutado:** `./mvnw verify` (necesita Docker). V7, V8 y V9 y los tests de integración **no se han ejecutado contra PostgreSQL**. Es obligatorio antes de desplegar.
 
+Fase 3 (10/12/2026):
+- Frontend: `npm run lint`, `npm run typecheck`, `npm run build` y `npm ci` en una copia limpia: OK.
+- Backend: `test` (compila también los tests de integración nuevos) y `LimiteSolicitudesFilterTest`: 4/4 OK. `package`: OK.
+- Generadores:
+  - V8 y V11 se regeneran idénticas;
+  - se rechazan solapes, 24:00 y franjas invertidas;
+  - el generador de imágenes se probó con una imagen sintética: elimina EXIF, no sobrescribe y rechaza permisos `PENDIENTE` o sin autor.
+- Validación visual con Chromium sin interfaz, aislado en el scratchpad, contra `next start` en 127.0.0.1 y una API simulada (solo GET, con datos de la API pública y del repositorio): 8 rutas, en escritorio (1440 px) y móvil (390 px). Sin errores de consola ni desbordamiento horizontal.
+  - Defectos corregidos: rejilla con una columna vacía, avisos partidos en columnas y campos del formulario sin prellenar.
+- **No ejecutado, pendiente en el host:**
+  - `./mvnw verify`, que incluye `MigracionActualizacionIntegrationTest`;
+  - `scripts/probar-rollback.sh`.
+
 ## Problemas conocidos y avisos
 
-- Mesón Elcano: una reseña de 11/2025 sugiere un posible cierre (sin confirmar). Comprobar en persona.
-- «Taller Miguel» comparte teléfono con «Talleres Romero» del directorio municipal. Posible cambio de nombre; no se ha tocado.
+- Mesón Elcano: activo según reseñas de 2026 (fuente añadida en V10). Falta una foto actual.
+- «Taller Miguel» comparte teléfono y dirección con «Talleres Romero». En V10 pasa a no verificado, pendiente de confirmar por teléfono o en persona.
 - La portada de elmolar.org contiene spam (casino), y dedaloasesoria.com aloja ahora contenido de apuestas (excluido).
 - El directorio municipal está desactualizado (aún lista Bankia). Por eso se exige una segunda fuente.
 - El plan Hobby de Vercel no admite uso comercial: hay que tenerlo en cuenta antes de monetizar.
 
 ## Cobertura de imágenes
 
-81 negocios: 1 con foto real con licencia, 80 con ilustración marcada y 58 candidatas pendientes de permiso. Detalle en `docs/IMAGENES.md`.
+81 negocios: 1 foto real con licencia (histórica, de 2002), 80 con ilustración marcada, 58 candidatas pendientes de permiso y 23 sin fuente. Detalle en `docs/IMAGENES.md` y `docs/FOTOS_CHECKLIST.md`.
 
 ## Próximas acciones recomendadas
 
-1. En tu host: `cd backend && ./mvnw verify`. Comparar `flyway_schema_history` de producción con la tabla de `docs/OPERACIONES.md`. Ensayar V6–V9 sobre una copia (`pg_dump`).
-2. Definir `SOLICITUDES_TOKEN_FRONTEND` en el backend y en Vercel. Desplegar el backend antes que el frontend: el frontend tolera la API antigua.
-3. Enviar el sitemap en GSC (pasará de unas 20 a unas 90 URLs).
-4. Visitas para fotos y horarios: BM, El Puntito, Aerenisa, Café Plaza y Mesón Elcano (confirmar si sigue abierto).
-5. Siguientes funcionalidades: página «Abierto ahora» (cuando haya 15 o más horarios), QR para escaparates, ampliar a San Agustín del Guadalix.
+1. En tu host:
+   - `cd backend && ./mvnw verify`;
+   - `scripts/probar-rollback.sh`;
+   - comparar `flyway_schema_history` de producción con la tabla de `docs/OPERACIONES.md`;
+   - ensayar V6–V11 sobre una copia (`pg_dump`).
+2. Definir `SOLICITUDES_TOKEN_FRONTEND`. Desplegar primero el backend y después el frontend; el frontend tolera la API antigua (`horarios ?? []`).
+3. Fotos de prioridad 1 (BM, El Puntito, Aerenisa, Café Plaza y una actual de Mesón Elcano) con el enlace de `datos/fotos-checklist.csv`.
+4. Pedir horarios a los 59 negocios sin horario (motivo «horario»). Confirmar Taller Miguel y Talleres Romero.
+5. Enviar el sitemap en GSC.
