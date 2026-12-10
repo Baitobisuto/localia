@@ -53,12 +53,14 @@ export default async function Campanas() {
       Una campaña caduca sola al pasar su fecha de fin.</p>
     {comercios.total > comercios.elementos.length && <p className="admin-aviso">Solo se listan los 100 primeros negocios publicados.</p>}
     {campanas.length === 0 ? <p className="admin-vacio">Todavía no hay campañas.</p> :
-      <div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Campaña</th><th>Objetivo</th><th>Ubicación</th><th>Fechas</th><th>Estado</th><th>Impresiones / interacciones</th></tr></thead>
+      <div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th scope="col">Campaña</th><th scope="col">Objetivo</th><th scope="col">Ubicación</th><th scope="col">Fechas</th><th scope="col">Estado</th><th scope="col">Impresiones / actividad desde la campaña</th></tr></thead>
         <tbody>{campanas.map(c => <tr key={c.id}><td><a href={`#campana-${c.id}`}>{c.nombre}</a><br/><small>{c.tipo.toLowerCase()} · prioridad {c.prioridad}</small></td>
           <td>{c.comercio ?? c.evento}</td><td>{c.ubicacion.toLowerCase()}{c.municipio && ` · ${c.municipio}`}{c.categoria && ` · ${c.categoria}`}</td>
           <td>{c.fechaInicio} → {c.fechaFin}</td>
           <td><span className={`admin-etiqueta ${c.vigente ? "admin-etiqueta-ok" : "admin-etiqueta-neutra"}`}>{c.vigente ? "en curso" : c.activa ? "fuera de fechas" : "pausada"}</span></td>
           <td>{c.impresiones} / {c.interacciones}</td></tr>)}</tbody></table></div>}
+    {campanas.length > 0 && <p className="admin-nota">Totales acumulados de toda la campaña, sin tráfico de prueba. Impresión: la posición se mostró (no implica que se viera).
+      Actividad: vistas y pulsaciones de quien llegó desde la campaña (enlace con <code>?c=</code> o bloque promocionado); no son personas ni contactos realizados.</p>}
     {campanas.map(c => <details key={c.id} id={`campana-${c.id}`} className="admin-tarjeta"><summary>{c.nombre}</summary>
       <FormularioAdmin accion={guardarCampana.bind(null, c.id)} boton="Guardar campaña"><CamposCampana c={c} o={o}/></FormularioAdmin></details>)}
     <h2>Nueva campaña</h2>

@@ -92,3 +92,14 @@
   .informe section, .informe-grafico { break-inside: avoid; }
   body { background: #fff; color: #000; }
 }
+
+/* Informes de analítica */
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  .informe { font-size: 11pt; }
+  .informe h1 { font-size: 20pt; margin: 4px 0; }
+  .informe-cifras { grid-template-columns: repeat(4, 1fr); }
+  .informe-cifras > div, .admin-tabla tr { break-inside: avoid; }
+  .informe .admin-tabla-envoltorio { overflow: visible !important; }
+  .informe a { color: inherit; text-decoration: none; }
+}

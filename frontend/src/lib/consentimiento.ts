@@ -6,6 +6,8 @@ export const CLAVE_CONSENTIMIENTO = "proximolar-cookies-estadistica";
 export const EVENTO_CONSENTIMIENTO = "proximolar:consentimiento";
 // Si cambia el alcance de lo que se pide (otra herramienta, otra finalidad), se sube la versión y se vuelve a preguntar.
 const VERSION = "1";
+// La elección se vuelve a pedir pasados 24 meses (plazo máximo recomendado por la AEPD en su guía de cookies).
+const CADUCIDAD_MS = 730 * 86400000;
 export type Consentimiento = "aceptado" | "rechazado" | "pendiente";
 
 // GPC, Do Not Track o «No medir» en /privacidad equivalen a un rechazo y no se pregunta.
@@ -15,20 +17,21 @@ export function senalPrivacidad(): boolean {
   try { return localStorage.getItem(CLAVE_NO_MEDIR) === "1"; } catch { return false; }
 }
 
-// Estado actual; si el almacenamiento no está disponible se trata como pendiente (y nada se carga).
+// Estado actual («versión:elección:fecha»); si el almacenamiento no está disponible, la versión no coincide o la elección
+// tiene más de 24 meses (o una fecha futura) se trata como pendiente y no se carga nada hasta que la persona vuelva a decidir.
 export function leerConsentimiento(): Consentimiento {
   if (senalPrivacidad()) return "rechazado";
   try {
-    const v = localStorage.getItem(CLAVE_CONSENTIMIENTO);
-    if (v === `${VERSION}:aceptado`) return "aceptado";
-    if (v === `${VERSION}:rechazado`) return "rechazado";
+    const m = /^(\d+):(aceptado|rechazado):(\d{1,15})$/.exec(localStorage.getItem(CLAVE_CONSENTIMIENTO) ?? "");
+    const edad = m ? Date.now() - Number(m[3]) : -1;
+    if (m && m[1] === VERSION && edad >= 0 && edad < CADUCIDAD_MS) return m[2] as Consentimiento;
   } catch { /* sin almacenamiento */ }
   return "pendiente";
 }
 
-// Guarda la elección y avisa a los componentes de la página (aceptar, rechazar o retirar en cualquier momento).
+// Guarda la elección con su fecha y avisa a los componentes de la página (aceptar, rechazar o retirar en cualquier momento).
 export function guardarConsentimiento(aceptado: boolean): void {
-  try { localStorage.setItem(CLAVE_CONSENTIMIENTO, `${VERSION}:${aceptado ? "aceptado" : "rechazado"}`); } catch { /* sin almacenamiento */ }
+  try { localStorage.setItem(CLAVE_CONSENTIMIENTO, `${VERSION}:${aceptado ? "aceptado" : "rechazado"}:${Date.now()}`); } catch { /* sin almacenamiento */ }
   window.dispatchEvent(new Event(EVENTO_CONSENTIMIENTO));
 }
 

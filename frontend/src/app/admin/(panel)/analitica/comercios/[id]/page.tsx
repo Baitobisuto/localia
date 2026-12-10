@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ErrorAdmin, peticionAdmin } from "@/lib/api-admin";
 import type { InformeComercio } from "@/lib/tipos-admin";
-import { CANALES, COMPARACIONES, METRICAS_INFORME, informeVacio, normalizarParametros, variacion, type ParametrosInforme } from "@/lib/informe-comercio";
+import { CANALES, COMPARACIONES, METRICAS_INFORME, informeVacio, normalizarParametros, periodoAbierto, variacion, type ParametrosInforme } from "@/lib/informe-comercio";
 import { BotonImprimir } from "@/components/admin/BotonImprimir";
 import { GraficoBarras } from "@/components/admin/GraficoBarras";
 
@@ -22,7 +22,7 @@ export default async function InformeNegocio({ params, searchParams }: { params:
   }
   const vacio = informeVacio(i);
   const metrica = (tipo: string) => i.metricas.find(m => m.tipo === tipo) ?? { tipo, total: 0, desdePromocion: 0, anterior: null };
-  const vistas = metrica("VISTA_COMERCIO"), compartida = metrica("CLIC_COMPARTIR");
+  const vistas = metrica("VISTA_COMERCIO"), compartida = metrica("CLIC_COMPARTIR"), impresiones = metrica("IMPRESION_PROMOCION");
   const compara = i.desdeComparacion !== null;
   const contactos = i.metricas.filter(m => METRICAS_INFORME[m.tipo]?.clase === "Intención de contacto").reduce((a, m) => a + m.total, 0);
   const contactosAntes = compara ? i.metricas.filter(m => METRICAS_INFORME[m.tipo]?.clase === "Intención de contacto").reduce((a, m) => a + (m.anterior ?? 0), 0) : null;
@@ -36,6 +36,7 @@ export default async function InformeNegocio({ params, searchParams }: { params:
       <p>{i.categoria} · {i.municipio}{!i.activo && <> · <span className="admin-etiqueta admin-etiqueta-neutra">No publicado</span></>}</p>
       <p>Periodo: <strong>{i.desde}</strong> a <strong>{i.hasta}</strong>{compara && <> · comparado con {i.desdeComparacion} a {i.hastaComparacion}</>}
         {i.incluyePrueba && <> · <strong>incluye tráfico de prueba (no presentar al negocio)</strong></>}</p>
+      {periodoAbierto(i.hasta) && <p className="admin-nota">El periodo incluye el día de hoy, que aún no está completo.</p>}
       <p className="admin-nota">Generado el {generado}. Ficha pública: proximolar.es/{i.municipioSlug}/comercios/{i.slug}</p>
     </header>
 
@@ -55,7 +56,8 @@ export default async function InformeNegocio({ params, searchParams }: { params:
         <dl className="informe-cifras">
           <div><dt>Vistas de la ficha</dt><dd>{vistas.total}</dd><dd className="admin-nota">{variacion(vistas.total, vistas.anterior)}</dd></div>
           <div><dt>Intenciones de contacto</dt><dd>{contactos}</dd><dd className="admin-nota">{variacion(contactos, contactosAntes)}</dd></div>
-          <div><dt>Veces compartida</dt><dd>{compartida.total}</dd><dd className="admin-nota">{variacion(compartida.total, compartida.anterior)}</dd></div>
+          <div><dt>Pulsaciones en «Compartir»</dt><dd>{compartida.total}</dd><dd className="admin-nota">{variacion(compartida.total, compartida.anterior)}</dd></div>
+          {(impresiones.total > 0 || !!impresiones.anterior) && <div><dt>Impresiones promocionadas</dt><dd>{impresiones.total}</dd><dd className="admin-nota">{variacion(impresiones.total, impresiones.anterior)}</dd></div>}
         </dl>
       </section>
       <section><h2>Detalle por acción</h2><div className="admin-tabla-envoltorio"><table className="admin-tabla">
@@ -66,7 +68,7 @@ export default async function InformeNegocio({ params, searchParams }: { params:
         <GraficoBarras titulo="Vistas de la ficha" dias={i.porDia} valor={n => i.porDia[n].vistas}/>
         <GraficoBarras titulo="Intenciones de contacto" dias={i.porDia} valor={n => i.porDia[n].contactos}/>
         <details className="informe-detalle"><summary>Tabla de evolución diaria</summary><div className="admin-tabla-envoltorio"><table className="admin-tabla">
-          <thead><tr><th scope="col">Día</th><th scope="col">Vistas</th><th scope="col">Intenciones de contacto</th><th scope="col">Compartida</th></tr></thead>
+          <thead><tr><th scope="col">Día</th><th scope="col">Vistas</th><th scope="col">Intenciones de contacto</th><th scope="col">«Compartir»</th></tr></thead>
           <tbody>{i.porDia.map(d => <tr key={d.fecha}><td>{d.fecha}</td><td>{d.vistas}</td><td>{d.contactos}</td><td>{d.compartidos}</td></tr>)}</tbody></table></div></details>
       </section>
       <section><h2>Canal de llegada a la ficha</h2>{canales.length === 0 ? <p className="admin-vacio">Sin vistas de la ficha en el periodo.</p> :
@@ -78,7 +80,8 @@ export default async function InformeNegocio({ params, searchParams }: { params:
       <li><strong>Vistas</strong>: aperturas de la ficha. Una misma conexión cuenta como mucho una vez al día, pero no son personas: no medimos visitantes únicos.</li>
       <li><strong>Intenciones de contacto</strong>: pulsaciones en Llamar, WhatsApp, Cómo llegar o la web. Indican interés, no llamadas, mensajes ni visitas realizadas.</li>
       <li><strong>Impresiones</strong>: veces que se mostró el negocio en una posición promocionada. No incluye su aparición en listados normales ni en Google.</li>
-      <li>«Directo o buscadores» agrupa las llegadas sin canal declarado en el enlace. Las búsquedas en Google se consultan en Search Console.</li>
+      <li>«Directo o buscadores» agrupa las llegadas sin canal declarado en el enlace (incluidas las que llegan desde una posición promocionada). Las búsquedas en Google no se miden aquí.</li>
+      <li>Comparación: con menos de 10 en el periodo anterior se indica la diferencia en unidades, no en porcentaje. Un periodo anterior a la puesta en marcha de la medición aparece a 0.</li>
       <li>Las cifras son un mínimo medido sin cookies ni datos personales: no cuentan a quien bloquea JavaScript, usa Global Privacy Control o Do Not Track, o lo ha desactivado.</li>
       <li>Aparecer en ProxiMolar es gratuito; este informe no implica ninguna relación comercial ni certifica la calidad del negocio.</li>
     </ul></section>

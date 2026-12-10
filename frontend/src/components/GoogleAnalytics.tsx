@@ -60,7 +60,8 @@ export function GoogleAnalytics({ id, dominio }: { id: string; dominio: string }
   useEffect(() => {
     if (!activo) return;
     if (estado === "aceptado") cargar(id);
-    else if (estado === "rechazado") retirar(id);
+    // Rechazo, retirada o elección caducada: nada activo y sin cookies _ga hasta una nueva aceptación.
+    else if (estado !== null) retirar(id);
   }, [activo, estado, id]);
 
   useEffect(() => {

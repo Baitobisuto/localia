@@ -19,7 +19,8 @@ function limpiar(d: unknown): Record<string, string | number> | null {
 }
 
 // Recibe la medición del navegador y la reenvía al backend con la IP solo para el límite de abuso (nunca se guarda).
-// Ignora robots y peticiones de otros sitios. Fuera de producción marca el tráfico como prueba.
+// Ignora robots y peticiones de otros sitios. Fuera de producción y en la instancia del panel (las páginas públicas que abre el
+// administrador desde el homelab) marca el tráfico como prueba, para que nunca cuente en informes ni rankings.
 export async function POST(peticion: Request): Promise<Response> {
   const vacio = new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   const cabeceras = await headers();
@@ -32,7 +33,8 @@ export async function POST(peticion: Request): Promise<Response> {
   try { datos = limpiar(JSON.parse(texto)); } catch { return vacio; }
   if (!datos) return vacio;
   const ip = cabeceras.get("x-real-ip") ?? cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const produccion = process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : process.env.NODE_ENV === "production";
+  const produccion = process.env.ADMIN_HABILITADO !== "true"
+    && (process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : process.env.NODE_ENV === "production");
   await registrarMetrica(datos, ip && /^[0-9a-fA-F:.]{2,45}$/.test(ip) ? ip : undefined, !produccion).catch(() => undefined);
   return vacio;
 }
