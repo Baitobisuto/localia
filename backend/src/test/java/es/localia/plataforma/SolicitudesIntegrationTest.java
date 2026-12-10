@@ -69,6 +69,9 @@ class SolicitudesIntegrationTest {
         r.add("spring.datasource.username", postgres::getUsername);
         r.add("spring.datasource.password", postgres::getPassword);
         r.add("spring.flyway.locations", () -> "classpath:db/migration");
+        // Las pruebas envían muchas solicitudes desde la misma IP; el límite se prueba en LimiteSolicitudesFilterTest.
+        r.add("localia.solicitudes.limite.por-origen", () -> "10000");
+        r.add("localia.solicitudes.limite.global", () -> "10000");
     }
 
     @BeforeEach

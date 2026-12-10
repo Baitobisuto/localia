@@ -21,6 +21,8 @@ spring:
 
 server:
   port: ${PORT:8080}
+  # Tomcat solo acepta X-Forwarded-For de proxies en redes privadas/loopback (Caddy); los clientes externos no pueden falsear su IP.
+  forward-headers-strategy: native
   error:
     include-message: never
     include-stacktrace: never
@@ -39,6 +41,15 @@ localia:
     from: ${RESEND_FROM:}
 
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
+  solicitudes:
+    # Secreto compartido con el frontend para aceptar la IP del visitante; vacío = se limita por IP de origen.
+    token-frontend: ${SOLICITUDES_TOKEN_FRONTEND:}
+    limite:
+      por-cliente: ${SOLICITUDES_LIMITE_CLIENTE:5}
+      por-origen: ${SOLICITUDES_LIMITE_ORIGEN:20}
+      global: ${SOLICITUDES_LIMITE_GLOBAL:100}
+      ventana: ${SOLICITUDES_LIMITE_VENTANA:PT10M}
 
 logging:
   level:

@@ -1,0 +1,77 @@
+package es.localia.plataforma.config;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockFilterChain;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.concurrent.atomic.AtomicLong;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class LimiteSolicitudesFilterTest {
+    private final AtomicLong ahora = new AtomicLong(1_000_000);
+    private final Clock reloj = new Clock() {
+        public ZoneOffset getZone() { return ZoneOffset.UTC; }
+        public Clock withZone(java.time.ZoneId zona) { return this; }
+        public Instant instant() { return Instant.ofEpochMilli(ahora.get()); }
+    };
+
+    // Crea un POST de solicitud con IP de origen y cabeceras opcionales del frontend.
+    private MockHttpServletRequest peticion(String origen, String ipCliente, String token) {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/solicitudes-comercio");
+        request.setRemoteAddr(origen);
+        if (ipCliente != null) request.addHeader(LimiteSolicitudesFilter.CABECERA_IP_CLIENTE, ipCliente);
+        if (token != null) request.addHeader(LimiteSolicitudesFilter.CABECERA_TOKEN, token);
+        return request;
+    }
+
+    // Ejecuta el filtro y devuelve el estado HTTP resultante.
+    private int ejecutar(LimiteSolicitudesFilter filtro, MockHttpServletRequest request) throws Exception {
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        filtro.doFilter(request, response, new MockFilterChain());
+        return response.getStatus();
+    }
+
+    @Test
+    void bloqueaAlSuperarElCupoDelOrigenYRecuperaTrasLaVentana() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(2, 3, 100, Duration.ofMinutes(10), "", reloj);
+        for (int i = 0; i < 3; i++) assertEquals(200, ejecutar(filtro, peticion("203.0.113.5", null, null)));
+        assertEquals(429, ejecutar(filtro, peticion("203.0.113.5", null, null)));
+        assertEquals(200, ejecutar(filtro, peticion("203.0.113.6", null, null)));
+        ahora.addAndGet(Duration.ofMinutes(10).toMillis());
+        assertEquals(200, ejecutar(filtro, peticion("203.0.113.5", null, null)));
+    }
+
+    @Test
+    void ignoraLaIpDelClienteSinTokenValido() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(1, 2, 100, Duration.ofMinutes(10), "secreto", reloj);
+        assertEquals("origen:198.51.100.1", filtro.identificarCliente(peticion("198.51.100.1", "192.0.2.9", "otro")));
+        assertEquals("origen:198.51.100.1", filtro.identificarCliente(peticion("198.51.100.1", "192.0.2.9", null)));
+        assertEquals("origen:198.51.100.1", filtro.identificarCliente(peticion("198.51.100.1", "<script>", "secreto")));
+        LimiteSolicitudesFilter sinToken = new LimiteSolicitudesFilter(1, 2, 100, Duration.ofMinutes(10), "", reloj);
+        assertEquals("origen:198.51.100.1", sinToken.identificarCliente(peticion("198.51.100.1", "192.0.2.9", "")));
+    }
+
+    @Test
+    void limitaPorVisitanteCuandoElFrontendSeIdentifica() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(1, 50, 100, Duration.ofMinutes(10), "secreto", reloj);
+        assertEquals(200, ejecutar(filtro, peticion("198.51.100.1", "192.0.2.9", "secreto")));
+        assertEquals(429, ejecutar(filtro, peticion("198.51.100.1", "192.0.2.9", "secreto")));
+        assertEquals(200, ejecutar(filtro, peticion("198.51.100.1", "192.0.2.10", "secreto")));
+    }
+
+    @Test
+    void aplicaUnLimiteGlobalYNoAfectaAlCatalogo() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(5, 5, 2, Duration.ofMinutes(10), "", reloj);
+        assertEquals(200, ejecutar(filtro, peticion("203.0.113.1", null, null)));
+        assertEquals(200, ejecutar(filtro, peticion("203.0.113.2", null, null)));
+        assertEquals(429, ejecutar(filtro, peticion("203.0.113.3", null, null)));
+        MockHttpServletRequest lectura = new MockHttpServletRequest("GET", "/api/comercios");
+        assertEquals(200, ejecutar(filtro, lectura));
+    }
+}

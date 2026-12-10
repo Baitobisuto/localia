@@ -48,12 +48,14 @@ export const obtenerComercioPorSlug = cache((slug: string, municipio?: string) =
     ? `/municipios/${encodeURIComponent(municipio)}/comercios/${encodeURIComponent(slug)}`
     : `/comercios/${encodeURIComponent(slug)}`));
 
-// Envía desde el servidor sin caché ni reintentos que pudieran duplicar solicitudes.
-export async function registrarSolicitud(tipo: TipoSolicitud, datos: Record<string, string | boolean>): Promise<void> {
+// Envía desde el servidor sin caché ni reintentos; identifica al visitante ante el límite del backend solo con token compartido.
+export async function registrarSolicitud(tipo: TipoSolicitud, datos: Record<string, string | boolean>, ipVisitante?: string): Promise<void> {
+  const token = process.env.SOLICITUDES_TOKEN_FRONTEND;
+  const identificacion: Record<string, string> = token && ipVisitante ? { "X-Cliente-IP": ipVisitante, "X-Frontend-Token": token } : {};
   let respuesta: Response;
   try {
     respuesta = await fetch(`${apiUrl}/solicitudes-${tipo}`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos),
+      method: "POST", headers: { "Content-Type": "application/json", ...identificacion }, body: JSON.stringify(datos),
       cache: "no-store", signal: AbortSignal.timeout(30000),
     });
   } catch {
