@@ -28,6 +28,6 @@ export default async function AltaComercio({ searchParams }: Props) {
     <p className="lead">{peticion?.intro ?? "¿Tienes un comercio o trabajas por tu cuenta en El Molar? Aparecer es gratis. Revisaremos la información antes de publicar una ficha."}</p>
     <ol className="pasos" aria-label="Cómo funciona"><li><strong>Envías</strong> la solicitud</li><li><strong>Revisamos</strong> los datos y, si hace falta, te contactamos</li><li><strong>Publicamos</strong> los cambios con su fuente</li></ol>
     {comercio && <p className="aviso-datos"><span>Hemos rellenado los datos actuales de <strong>{comercio.nombre}</strong>. Cambia solo lo que haya que corregir.</span></p>}
-    <FormularioSolicitud tipo="comercio" iniciales={iniciales} motivo={clave}/>
+    <FormularioSolicitud tipo="comercio" iniciales={iniciales} motivo={clave} ficha={comercio?.slug}/>
   </div>;
 }

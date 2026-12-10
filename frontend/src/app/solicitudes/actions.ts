@@ -25,6 +25,12 @@ export async function enviarSolicitud(tipo: TipoSolicitud, _previo: EstadoSolici
     datos[nombre] = valor ?? "";
   }
   datos.consentimientoPrivacidad = formulario.get("consentimientoPrivacidad") === "on";
+  // Clasifica la solicitud en la bandeja de moderación; valores no reconocidos se descartan sin bloquear el envío.
+  if (tipo === "comercio") {
+    const motivo = formulario.get("motivo"), ficha = formulario.get("fichaSlug");
+    if (typeof motivo === "string" && /^(correccion|fotos|propiedad|horario|menu)$/.test(motivo)) datos.motivo = motivo;
+    if (typeof ficha === "string" && ficha.length <= 160 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ficha)) datos.fichaSlug = ficha;
+  }
   if (tipo === "comercio" && formulario.get("motivo") === "fotos") {
     const anexo = anexoFotos(formulario);
     if (!anexo) return { exito: false, mensaje: "Indica un enlace https:// a las fotos, su autoría y confirma los derechos y la ausencia de personas identificables." };

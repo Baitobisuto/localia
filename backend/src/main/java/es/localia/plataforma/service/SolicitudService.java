@@ -23,9 +23,12 @@ public class SolicitudService {
     // El repositorio confirma su propia transacción antes del correo; nunca modifica el catálogo.
     public SolicitudRecibidaDto solicitarComercio(SolicitudComercioDto d) {
         Instant ahora = Instant.now();
-        SolicitudComercio s = comercios.saveAndFlush(new SolicitudComercio(d.nombreNegocio(), d.personaContacto(),
+        SolicitudComercio nueva = new SolicitudComercio(d.nombreNegocio(), d.personaContacto(),
                 d.email(), d.telefono(), d.whatsapp(), d.categoria(), d.direccion(), d.descripcion(), d.web(),
-                d.instagram(), d.observaciones(), "PENDIENTE", true, VERSION_PRIVACIDAD, ahora, ahora));
+                d.instagram(), d.observaciones(), "PENDIENTE", true, VERSION_PRIVACIDAD, ahora, ahora);
+        nueva.setMotivo(d.motivo());
+        nueva.setFichaSlug(d.fichaSlug());
+        SolicitudComercio s = comercios.saveAndFlush(nueva);
         notificaciones.notificarComercio(s);
         return new SolicitudRecibidaDto(s.getId(), s.getEstado());
     }

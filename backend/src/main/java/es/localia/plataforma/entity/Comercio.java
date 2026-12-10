@@ -37,21 +37,37 @@ public class Comercio {
     private java.math.BigDecimal longitud;
     private String servicios;
     private String notaHorario;
-    @Column(name = "created_at", nullable = false)
+    private String facebook;
+    private Instant eliminadoEn;
+    // Valores de la base de datos (DEFAULT y trigger); Hibernate los relee tras escribir.
+    @org.hibernate.annotations.Generated(event = org.hibernate.generator.EventType.INSERT)
+    @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt;
-    @Column(name = "updated_at", nullable = false)
+    @org.hibernate.annotations.Generated(event = {org.hibernate.generator.EventType.INSERT, org.hibernate.generator.EventType.UPDATE})
+    @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
     private Instant updatedAt;
     @OneToMany(mappedBy = "comercio")
     @OrderBy("diaSemana ASC, horaApertura ASC")
-    private List<HorarioComercio> horarios;
+    private List<HorarioComercio> horarios = new java.util.ArrayList<>();
     @OneToMany(mappedBy = "comercio")
     @OrderBy("orden ASC, id ASC")
-    private List<ImagenComercio> imagenes;
+    private List<ImagenComercio> imagenes = new java.util.ArrayList<>();
     @OneToMany(mappedBy = "comercio")
     @OrderBy("fechaConsulta DESC, id ASC")
-    private List<FuenteComercio> fuentes;
+    private List<FuenteComercio> fuentes = new java.util.ArrayList<>();
 
     protected Comercio() {}
+
+    // Crea una ficha nueva en un municipio y categoría; el resto de datos los fija el servicio con los setters.
+    public Comercio(Municipio municipio, Categoria categoria, String nombre, String slug) {
+        this.municipio = municipio;
+        this.categoria = categoria;
+        this.nombre = nombre;
+        this.slug = slug;
+        this.horarios = new java.util.ArrayList<>();
+        this.imagenes = new java.util.ArrayList<>();
+        this.fuentes = new java.util.ArrayList<>();
+    }
 
     public Long getId() { return id; }
     public Municipio getMunicipio() { return municipio; }
@@ -82,4 +98,31 @@ public class Comercio {
     public List<HorarioComercio> getHorarios() { return horarios; }
     public List<ImagenComercio> getImagenes() { return imagenes; }
     public List<FuenteComercio> getFuentes() { return fuentes; }
+    public String getFacebook() { return facebook; }
+    public Instant getEliminadoEn() { return eliminadoEn; }
+
+    public void setMunicipio(Municipio municipio) { this.municipio = municipio; }
+    public void setCategoria(Categoria categoria) { this.categoria = categoria; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setSlug(String slug) { this.slug = slug; }
+    public void setDescripcion(String descripcion) { this.descripcion = descripcion; }
+    public void setDireccion(String direccion) { this.direccion = direccion; }
+    public void setCodigoPostal(String codigoPostal) { this.codigoPostal = codigoPostal; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
+    public void setWhatsapp(String whatsapp) { this.whatsapp = whatsapp; }
+    public void setEmail(String email) { this.email = email; }
+    public void setWeb(String web) { this.web = web; }
+    public void setInstagram(String instagram) { this.instagram = instagram; }
+    public void setFacebook(String facebook) { this.facebook = facebook; }
+    public void setGoogleMapsUrl(String googleMapsUrl) { this.googleMapsUrl = googleMapsUrl; }
+    public void setDestacado(boolean destacado) { this.destacado = destacado; }
+    public void setActivo(boolean activo) { this.activo = activo; }
+    public void setVerificado(boolean verificado) { this.verificado = verificado; }
+    public void setFechaVerificacion(LocalDate fechaVerificacion) { this.fechaVerificacion = fechaVerificacion; }
+    public void setSubcategoria(String subcategoria) { this.subcategoria = subcategoria; }
+    public void setLatitud(java.math.BigDecimal latitud) { this.latitud = latitud; }
+    public void setLongitud(java.math.BigDecimal longitud) { this.longitud = longitud; }
+    public void setServicios(String servicios) { this.servicios = servicios; }
+    public void setNotaHorario(String notaHorario) { this.notaHorario = notaHorario; }
+    public void setEliminadoEn(Instant eliminadoEn) { this.eliminadoEn = eliminadoEn; }
 }

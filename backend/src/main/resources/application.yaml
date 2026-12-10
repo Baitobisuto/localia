@@ -19,6 +19,12 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  servlet:
+    multipart:
+      # Dos variantes WebP de hasta 5 MB cada una más los metadatos.
+      max-file-size: 5MB
+      max-request-size: 11MB
+
 server:
   port: ${PORT:8080}
   # Tomcat solo acepta X-Forwarded-For de proxies en redes privadas/loopback (Caddy); los clientes externos no pueden falsear su IP.
@@ -41,6 +47,11 @@ localia:
     from: ${RESEND_FROM:}
 
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
+
+  # Fotos subidas desde el panel: directorio persistente (volumen Docker, fuera del contenedor y de Git) y URL pública.
+  media:
+    directorio: ${MEDIA_DIR:./media-local}
+    url-publica: ${MEDIA_URL_PUBLICA:http://localhost:8080/media}
 
   solicitudes:
     # Secreto compartido con el frontend para aceptar la IP del visitante; vacío = se limita por IP de origen.

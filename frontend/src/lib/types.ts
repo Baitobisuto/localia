@@ -21,5 +21,7 @@ export type ComercioDetalle = Omit<ComercioResumen, "imagenPrincipal" | "horario
   googleMapsUrl: string | null; fechaVerificacion: string | null;
   horarios: Horario[]; imagenes: Imagen[]; fuentes: Fuente[];
   latitud?: number | null; longitud?: number | null; servicios?: string | null; notaHorario?: string | null;
+  facebook?: string | null; horariosEspeciales?: HorarioEspecial[];
 };
+export type HorarioEspecial = { fechaInicio: string; fechaFin: string; cerrado: boolean; horaApertura: string | null; horaCierre: string | null; motivo: string | null };
 export type Filtros = { buscar?: string; categoria?: string; municipio?: string; destacado?: string; verificado?: string };

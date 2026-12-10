@@ -36,6 +36,12 @@ public class SolicitudComercio {
     private boolean consentimientoPrivacidad;
     @Column(name = "version_privacidad", nullable = false, length = 30)
     private String versionPrivacidad;
+    private String motivo;
+    private String fichaSlug;
+    private String notaInterna;
+    private Instant revisadaEn;
+    private String revisadaPor;
+    private Long comercioId;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
@@ -80,4 +86,20 @@ public class SolicitudComercio {
     public String getVersionPrivacidad() { return versionPrivacidad; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public String getMotivo() { return motivo; }
+    public String getFichaSlug() { return fichaSlug; }
+    public String getNotaInterna() { return notaInterna; }
+    public Instant getRevisadaEn() { return revisadaEn; }
+    public String getRevisadaPor() { return revisadaPor; }
+    public Long getComercioId() { return comercioId; }
+
+    // Motivo y ficha de referencia que indica el formulario público (ambos opcionales).
+    public void setMotivo(String motivo) { this.motivo = motivo; }
+    public void setFichaSlug(String fichaSlug) { this.fichaSlug = fichaSlug; }
+    // Registro de la revisión administrativa.
+    public void setEstado(String estado) { this.estado = estado; }
+    public void setNotaInterna(String notaInterna) { this.notaInterna = notaInterna; }
+    public void setRevisadaEn(Instant revisadaEn) { this.revisadaEn = revisadaEn; }
+    public void setRevisadaPor(String revisadaPor) { this.revisadaPor = revisadaPor; }
+    public void setComercioId(Long comercioId) { this.comercioId = comercioId; }
 }

@@ -7,7 +7,7 @@ import { camposComunes, camposComercio, interesesPublicidad, type MotivoSolicitu
 
 // Comparte campos y estados accesibles de ambos formularios, admite valores iniciales y mantiene los datos si el envío falla.
 // Con el motivo «fotos» pide un enlace de descarga, la autoría y la confirmación expresa de derechos.
-export function FormularioSolicitud({ tipo, iniciales = {}, motivo }: { tipo: TipoSolicitud; iniciales?: Record<string, string>; motivo?: MotivoSolicitud }) {
+export function FormularioSolicitud({ tipo, iniciales = {}, motivo, ficha }: { tipo: TipoSolicitud; iniciales?: Record<string, string>; motivo?: MotivoSolicitud; ficha?: string }) {
   const [estado, accion, pendiente] = useActionState(enviarSolicitud.bind(null, tipo), { exito: false, mensaje: "" });
   if (estado.exito) return <div className="solicitud-confirmacion" role="status"><h2>Gracias por tu solicitud</h2><p>{estado.mensaje}</p><Link className="button" href="/comercios">Explorar negocios</Link></div>;
   return <form action={accion} className="solicitud-form" aria-busy={pendiente}>
@@ -31,6 +31,7 @@ export function FormularioSolicitud({ tipo, iniciales = {}, motivo }: { tipo: Ti
         <div className="solicitud-campo"><label htmlFor="mensaje">Cuéntanos tu propuesta</label><textarea id="mensaje" name="mensaje" rows={5} maxLength={2000} required/></div>
       </>}
       {motivo && <input type="hidden" name="motivo" value={motivo}/>}
+      {ficha && <input type="hidden" name="fichaSlug" value={ficha}/>}
       {motivo === "fotos" && <fieldset className="solicitud-fotos"><legend>Tus fotos</legend>
         <ul className="requisitos"><li>Fachada, interior, productos o equipo (con su permiso).</li><li>Fotos propias o con permiso del fotógrafo; sin marcas de agua ni fotos de Google Maps o de otras webs.</li><li>Horizontales y de buena luz si es posible; el tamaño original es mejor.</li></ul>
         <div className="solicitud-campo"><label htmlFor="enlaceFotos">Enlace para descargarlas (Google Drive, WeTransfer, Dropbox…)</label><input id="enlaceFotos" name="enlaceFotos" type="url" maxLength={500} required pattern="https://.*" placeholder="https://"/></div>

@@ -26,6 +26,9 @@ public class SolicitudPublicidad {
     private boolean consentimientoPrivacidad;
     @Column(name = "version_privacidad", nullable = false, length = 30)
     private String versionPrivacidad;
+    private String notaInterna;
+    private Instant revisadaEn;
+    private String revisadaPor;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
@@ -60,4 +63,13 @@ public class SolicitudPublicidad {
     public String getVersionPrivacidad() { return versionPrivacidad; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public String getNotaInterna() { return notaInterna; }
+    public Instant getRevisadaEn() { return revisadaEn; }
+    public String getRevisadaPor() { return revisadaPor; }
+
+    // Registro de la revisión administrativa.
+    public void setEstado(String estado) { this.estado = estado; }
+    public void setNotaInterna(String notaInterna) { this.notaInterna = notaInterna; }
+    public void setRevisadaEn(Instant revisadaEn) { this.revisadaEn = revisadaEn; }
+    public void setRevisadaPor(String revisadaPor) { this.revisadaPor = revisadaPor; }
 }

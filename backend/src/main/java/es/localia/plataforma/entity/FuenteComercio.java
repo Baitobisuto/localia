@@ -19,6 +19,16 @@ public class FuenteComercio {
 
     protected FuenteComercio() {}
 
+    // Registra una fuente consultada con su fecha real de consulta.
+    public FuenteComercio(Comercio comercio, String tipoFuente, String url, LocalDate fechaConsulta) {
+        this.comercio = comercio;
+        this.tipoFuente = tipoFuente;
+        this.url = url;
+        this.fechaConsulta = fechaConsulta;
+    }
+
+    public void setComercio(Comercio comercio) { this.comercio = comercio; }
+
     public Long getId() { return id; }
     public Comercio getComercio() { return comercio; }
     public String getTipoFuente() { return tipoFuente; }

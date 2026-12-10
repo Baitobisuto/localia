@@ -28,8 +28,29 @@ public class ImagenComercio {
     private String checksumSha256;
     private boolean muestraEstablecimiento;
     private java.time.LocalDate fechaCaptura;
+    private String autorizacionPublicacion;
 
     protected ImagenComercio() {}
+
+    // Publica una foto aprobada copiando su procedencia y licencia.
+    public ImagenComercio(Comercio comercio, String url, String textoAlternativo, int orden, String estadoPermiso, String autor,
+                          String licencia, String fuenteUrl, String autorizacionPublicacion, String requisitosAtribucion,
+                          LocalDate fechaVerificacion, String checksumSha256, boolean muestraEstablecimiento, LocalDate fechaCaptura) {
+        this.comercio = comercio;
+        this.url = url;
+        this.textoAlternativo = textoAlternativo;
+        this.orden = orden;
+        this.estadoPermiso = estadoPermiso;
+        this.autor = autor;
+        this.licencia = licencia;
+        this.fuenteUrl = fuenteUrl;
+        this.autorizacionPublicacion = autorizacionPublicacion;
+        this.requisitosAtribucion = requisitosAtribucion;
+        this.fechaVerificacion = fechaVerificacion;
+        this.checksumSha256 = checksumSha256;
+        this.muestraEstablecimiento = muestraEstablecimiento;
+        this.fechaCaptura = fechaCaptura;
+    }
 
     public Long getId() { return id; }
     public Comercio getComercio() { return comercio; }
@@ -46,4 +67,13 @@ public class ImagenComercio {
     public String getChecksumSha256() { return checksumSha256; }
     public boolean isMuestraEstablecimiento() { return muestraEstablecimiento; }
     public java.time.LocalDate getFechaCaptura() { return fechaCaptura; }
+    public String getAutorizacionPublicacion() { return autorizacionPublicacion; }
+    public void setComercio(Comercio comercio) { this.comercio = comercio; }
+    public void setOrden(int orden) { this.orden = orden; }
+    public void setTextoAlternativo(String textoAlternativo) { this.textoAlternativo = textoAlternativo; }
+    public void setAutor(String autor) { this.autor = autor; }
+    public void setLicencia(String licencia) { this.licencia = licencia; }
+    public void setRequisitosAtribucion(String requisitosAtribucion) { this.requisitosAtribucion = requisitosAtribucion; }
+    public void setFechaCaptura(java.time.LocalDate fechaCaptura) { this.fechaCaptura = fechaCaptura; }
+    public void setMuestraEstablecimiento(boolean muestraEstablecimiento) { this.muestraEstablecimiento = muestraEstablecimiento; }
 }

@@ -53,6 +53,15 @@ public class CatalogoController {
         return servicio.obtenerComercioPorSlug(slug, municipio);
     }
 
+    public record RedireccionDto(String ruta) {}
+
+    // Indica la ruta vigente de una ficha cuyo slug cambió o que se fusionó con otra (la web responde 308).
+    @GetMapping("/redirecciones/comercios/{municipioSlug}/{comercioSlug}")
+    public RedireccionDto resolverRedireccion(@PathVariable @Size(max = 120) @Pattern(regexp = SLUG) String municipioSlug,
+                                              @PathVariable @Size(max = 160) @Pattern(regexp = SLUG) String comercioSlug) {
+        return new RedireccionDto(servicio.resolverRedireccion(municipioSlug, comercioSlug));
+    }
+
     // Obtiene la ficha inequívoca dentro de un municipio.
     @GetMapping("/municipios/{municipioSlug}/comercios/{comercioSlug}")
     public ComercioDetalleDto obtenerComercioMunicipio(

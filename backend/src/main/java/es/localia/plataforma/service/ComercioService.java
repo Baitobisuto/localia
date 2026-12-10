@@ -15,11 +15,18 @@ public class ComercioService {
     private final ComercioRepository comercios;
     private final CategoriaRepository categorias;
     private final MunicipioRepository municipios;
+    private final HorarioEspecialComercioRepository especiales;
+    private final RedireccionComercioRepository redirecciones;
+    private final java.time.Clock reloj;
 
-    public ComercioService(ComercioRepository comercios, CategoriaRepository categorias, MunicipioRepository municipios) {
+    public ComercioService(ComercioRepository comercios, CategoriaRepository categorias, MunicipioRepository municipios,
+                           HorarioEspecialComercioRepository especiales, RedireccionComercioRepository redirecciones, java.time.Clock reloj) {
         this.comercios = comercios;
         this.categorias = categorias;
         this.municipios = municipios;
+        this.especiales = especiales;
+        this.redirecciones = redirecciones;
+        this.reloj = reloj;
     }
 
     // Expone los municipios activos sin acoplar el contrato HTTP a JPA.
@@ -56,7 +63,25 @@ public class ComercioService {
                 convertirHorarios(c),
                 c.getImagenes().stream().map(this::convertirImagen).toList(),
                 c.getFuentes().stream().map(f -> new FuenteComercioDto(f.getTipoFuente(), f.getUrl(), f.getFechaConsulta())).toList(),
-                c.getSubcategoria(), c.getLatitud(), c.getLongitud(), c.getServicios(), c.getNotaHorario());
+                c.getSubcategoria(), c.getLatitud(), c.getLongitud(), c.getServicios(), c.getNotaHorario(), c.getFacebook(),
+                horariosEspeciales(c.getId()));
+    }
+
+    // Horarios especiales y cierres que siguen vigentes o empiezan en los próximos 60 días (fecha de Madrid).
+    private List<HorarioEspecialDto> horariosEspeciales(Long comercioId) {
+        java.time.LocalDate hoy = java.time.LocalDate.now(reloj.withZone(java.time.ZoneId.of("Europe/Madrid")));
+        return especiales.obtenerVigentes(comercioId, hoy, hoy.plusDays(60)).stream()
+                .map(e -> new HorarioEspecialDto(e.getFechaInicio(), e.getFechaFin(), e.isCerrado(), e.getHoraApertura(), e.getHoraCierre(), e.getMotivo()))
+                .toList();
+    }
+
+    // Resuelve una URL antigua de ficha (slug cambiado o fusión) a la ruta vigente, solo si la ficha destino está publicada.
+    public String resolverRedireccion(String municipio, String slug) {
+        return redirecciones.findByMunicipioSlugAndSlugAntiguo(municipio, slug)
+                .map(RedireccionComercio::getComercio)
+                .filter(c -> c.isActivo() && c.getMunicipio().isActivo() && c.getCategoria().isActivo())
+                .map(c -> "/" + c.getMunicipio().getSlug() + "/comercios/" + c.getSlug())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No hay redirección para esa ficha"));
     }
 
     // Selecciona la imagen principal, limita la descripción e incluye horario y fecha de alta para «abierto ahora» y novedades.

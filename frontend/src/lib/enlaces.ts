@@ -44,9 +44,10 @@ export function esFotoReal(imagen: Imagen | null | undefined): imagen is Imagen 
   return Boolean(imagen && imagen.estadoPermiso && imagen.estadoPermiso !== "ILUSTRACION");
 }
 
-// Usa la variante reducida -640.webp generada junto a cada foto local de 1280 px.
+// Usa la variante reducida -640.webp generada junto a cada foto de 1280 px (locales en /images/ o subidas desde el panel en /media/).
 export function varianteImagen(url: string, ancho: 640 | 1280): string {
-  return url.startsWith("/images/") && url.endsWith("-1280.webp") ? url.replace(/-1280\.webp$/, `-${ancho}.webp`) : url;
+  const variable = (url.startsWith("/images/") && url.endsWith("-1280.webp")) || /\/media\/[a-f0-9]{32}-1280\.webp$/.test(url);
+  return variable ? url.replace(/-1280\.webp$/, `-${ancho}.webp`) : url;
 }
 
 // Elige una ilustración propia por categoría cuando todavía no hay fotografía real autorizada.

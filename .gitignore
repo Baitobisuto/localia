@@ -86,3 +86,6 @@ Thumbs.db
 .stylelintcache
 .node_repl_history
 .tern-port
+
+# Fotos subidas en desarrollo local (en producción: volumen MEDIA_DIR fuera del repositorio)
+media-local/

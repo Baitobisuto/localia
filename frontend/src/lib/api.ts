@@ -48,6 +48,17 @@ export const obtenerComercioPorSlug = cache((slug: string, municipio?: string) =
     ? `/municipios/${encodeURIComponent(municipio)}/comercios/${encodeURIComponent(slug)}`
     : `/comercios/${encodeURIComponent(slug)}`));
 
+// Ruta vigente de una ficha cuyo slug cambió o que se fusionó con otra; undefined si no hay redirección registrada.
+export async function buscarRedireccionComercio(municipio: string, slug: string): Promise<string | undefined> {
+  try {
+    const { ruta } = await consultarApi<{ ruta: string }>(`/redirecciones/comercios/${encodeURIComponent(municipio)}/${encodeURIComponent(slug)}`);
+    return /^\/[a-z0-9-]+\/comercios\/[a-z0-9-]+$/.test(ruta) ? ruta : undefined;
+  } catch (error) {
+    if (error instanceof ErrorApi && error.estado === 404) return undefined;
+    throw error;
+  }
+}
+
 // Envía desde el servidor sin caché ni reintentos; identifica al visitante ante el límite del backend solo con token compartido.
 export async function registrarSolicitud(tipo: TipoSolicitud, datos: Record<string, string | boolean>, ipVisitante?: string): Promise<void> {
   const token = process.env.SOLICITUDES_TOKEN_FRONTEND;

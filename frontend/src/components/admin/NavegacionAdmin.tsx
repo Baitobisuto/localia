@@ -3,6 +3,10 @@ import Link from "next/link";
 // Secciones del panel en un único sitio para la barra lateral (escritorio) y la barra desplazable (móvil).
 export const seccionesAdmin = [
   { ruta: "/admin", titulo: "Inicio" },
+  { ruta: "/admin/comercios", titulo: "Negocios" },
+  { ruta: "/admin/solicitudes", titulo: "Solicitudes" },
+  { ruta: "/admin/municipios", titulo: "Municipios" },
+  { ruta: "/admin/categorias", titulo: "Categorías" },
   { ruta: "/admin/auditoria", titulo: "Auditoría" },
   { ruta: "/admin/cuenta", titulo: "Mi cuenta" },
 ] as const;

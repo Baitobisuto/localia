@@ -20,6 +20,15 @@ public class HorarioComercio {
 
     protected HorarioComercio() {}
 
+    // Crea una franja (o un día cerrado) ya validada por el servicio.
+    public HorarioComercio(Comercio comercio, short diaSemana, LocalTime horaApertura, LocalTime horaCierre, boolean cerrado) {
+        this.comercio = comercio;
+        this.diaSemana = diaSemana;
+        this.horaApertura = horaApertura;
+        this.horaCierre = horaCierre;
+        this.cerrado = cerrado;
+    }
+
     public Long getId() { return id; }
     public Comercio getComercio() { return comercio; }
     public short getDiaSemana() { return diaSemana; }

@@ -18,8 +18,11 @@ public class Administrador {
     private Instant bloqueadoHasta;
     private Instant ultimoAcceso;
     private Instant contrasenaCambiadaEn;
+    // Valores de la base de datos (DEFAULT y trigger); Hibernate los relee tras escribir.
+    @org.hibernate.annotations.Generated(event = org.hibernate.generator.EventType.INSERT)
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
     private Instant createdAt;
+    @org.hibernate.annotations.Generated(event = {org.hibernate.generator.EventType.INSERT, org.hibernate.generator.EventType.UPDATE})
     @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
     private Instant updatedAt;
 

@@ -7,7 +7,7 @@ Encargo: `PROMPT_FASE_4.md`. Hitos A–F. Entorno: JDK 21 y Maven en el scratchp
 | Hito | Estado |
 |---|---|
 | A. Autenticación y base del panel | Completado (commit «feat(admin): autenticación…») |
-| B. Negocios, imágenes, municipios, categorías, moderación | En curso |
+| B. Negocios, imágenes, municipios, categorías, moderación | Completado (commit «feat(admin): gestión del catálogo…»). V13 + V14. Tests unitarios ejecutados; `GestionCatalogoIntegrationTest` y la ampliación del test de migración (V11 → última) **pendientes de ejecutar en el host con Docker** |
 | C. Agenda | Pendiente |
 | D. Fuentes, ingesta y n8n | Pendiente (fuentes investigadas en `datos/fuentes-eventos-2026-12.json`) |
 | E. Analítica, ranking, promociones, SEO | Pendiente |
@@ -17,6 +17,7 @@ Decisiones clave (revisión de arquitectura del agente Plan):
 - Solo `spring-security-crypto` (BCrypt) y filtro propio `AutorizacionApiFilter`. Sin el starter de Spring Security.
 - El panel `/admin` vive en el mismo Next.js, pero solo se habilita con `ADMIN_HABILITADO=true` en una instancia privada del homelab. En Vercel responde 404. Cookie `__Host-` httpOnly SameSite=Strict, y el token va al backend como Bearer.
 - Imágenes: se procesan con `sharp` en el servidor Next del panel (WebP, sin EXIF). El backend solo acepta WebP y vuelve a validarlo. Las subidas pendientes van en una tabla aparte hasta su aprobación.
+- Hito B: borrado lógico (papelera, fuerza `activo=false` por CHECK); borrado definitivo solo sin fuentes o demo y confirmando el slug. Cambios de slug y fusiones generan `redireccion_comercio` (la ficha pública responde 308). «Verificado» exige fecha y fuente; publicar un negocio real exige fuente. Fotos: `imagen_subida` (pendiente → aprobada/rechazada), ficheros en `MEDIA_DIR` (volumen persistente fuera del contenedor), servidos en `GET /media/{32hex}-{640|1280}.webp` solo si están aprobadas. V14 añade 12 municipios del norte **inactivos**.
 - Alta de administradores por CLI (`--crear-administrador=usuario`): contraseña aleatoria que se muestra una vez y que hay que cambiar.
 
 Última actualización: 2026-12-10 · Rama: `mejora-proximolar-claude` · **Fase 2 completada en el workspace. Pendiente: `./mvnw verify` con Docker en tu host, revisión y despliegue por el propietario.**

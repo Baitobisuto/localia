@@ -4,7 +4,9 @@ const proteccionesCsp = "base-uri 'self'; object-src 'none'; frame-ancestors 'se
 // Observa scripts de hidratación, JSON-LD y estilos inline sin romper páginas prerenderizadas.
 // Cloudflare Web Analytics solo se autoriza si hay token: sin él no se carga ningún script de terceros.
 const analitica = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN ? { script: " https://static.cloudflareinsights.com", conexion: " https://cloudflareinsights.com" } : { script: "", conexion: "" };
-const cspObservacion = `${proteccionesCsp}; default-src 'self'; script-src 'self'${analitica.script}; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'${analitica.conexion}`;
+// Las fotos subidas desde el panel se sirven desde el backend (MEDIA_URL_PUBLICA); solo se autoriza su origen.
+const origenMedios = (() => { try { return process.env.MEDIA_URL_PUBLICA ? ` ${new URL(process.env.MEDIA_URL_PUBLICA).origin}` : ""; } catch { return ""; } })();
+const cspObservacion = `${proteccionesCsp}; default-src 'self'; script-src 'self'${analitica.script}; style-src 'self'; img-src 'self'${origenMedios}; font-src 'self'; connect-src 'self'${analitica.conexion}`;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -12,6 +14,8 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   // Las imágenes autorizadas se sirven por su URL sin abrir un proxy remoto.
   images: { unoptimized: true },
+  // Las fotos del panel llegan a la acción de servidor antes de reducirse (máx. 15 MB más los datos del formulario).
+  experimental: { serverActions: { bodySizeLimit: "16mb" } },
   // Centraliza las defensas HTTP; HSTS no cubre subdominios hasta resolver su TLS.
   async headers() {
     return [{ source: "/:path*", headers: [

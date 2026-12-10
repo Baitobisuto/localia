@@ -45,7 +45,7 @@ class MigracionActualizacionIntegrationTest {
 
         var resultado = flyway(null).migrate();
         assertThat(resultado.success, is(true));
-        assertThat(resultado.targetSchemaVersion, is("11"));
+        assertThat(Integer.parseInt(resultado.targetSchemaVersion), greaterThanOrEqualTo(11));
         flyway(null).validate();
 
         assertThat(jdbc.queryForObject("SELECT count(*) FROM solicitud_comercio", Integer.class), is(1));
@@ -64,5 +64,49 @@ class MigracionActualizacionIntegrationTest {
         }
         assertThat(jdbc.queryForObject(conteo, String.class), is(trasMigrar));
         assertThat(flyway(null).migrate().migrationsExecuted, is(0));
+    }
+
+    // Ensayo de la fase 4 sobre el estado real de producción (V11): conserva datos, amplía restricciones sin romper filas
+    // existentes, crea los municipios nuevos inactivos y es idempotente.
+    @Test
+    void actualizaDesdeV11ProduccionConservandoDatos() throws Exception {
+        try (var limpio = new PostgreSQLContainer<>("postgres:17-alpine")) {
+            limpio.start();
+            var configuracion = Flyway.configure().dataSource(limpio.getJdbcUrl(), limpio.getUsername(), limpio.getPassword())
+                    .locations("classpath:db/migration");
+            configuracion.target("11").load().migrate();
+            var jdbc = new JdbcTemplate(new DriverManagerDataSource(limpio.getJdbcUrl(), limpio.getUsername(), limpio.getPassword()));
+            jdbc.update("""
+                    INSERT INTO solicitud_comercio (nombre_negocio, persona_contacto, email, telefono, categoria, direccion,
+                        descripcion, consentimiento_privacidad, version_privacidad, estado)
+                    VALUES ('Negocio de prueba', 'Persona', 'prueba@example.com', '600000000', 'Tiendas', 'Calle 1',
+                        'Solicitud previa', TRUE, '2026-09-15', 'RECHAZADA')""");
+            List<Map<String, Object>> antes = jdbc.queryForList("SELECT id, slug, nombre, activo, verificado, telefono FROM comercio ORDER BY id");
+            String imagenes = "SELECT count(*) || '/' || count(*) FILTER (WHERE estado_permiso <> 'ILUSTRACION') FROM imagen_comercio";
+            String imagenesAntes = jdbc.queryForObject(imagenes, String.class);
+
+            var resultado = Flyway.configure().dataSource(limpio.getJdbcUrl(), limpio.getUsername(), limpio.getPassword())
+                    .locations("classpath:db/migration").load().migrate();
+            assertThat(resultado.success, is(true));
+
+            assertThat(jdbc.queryForList("SELECT id, slug, nombre, activo, verificado, telefono FROM comercio ORDER BY id"), is(antes));
+            assertThat(jdbc.queryForObject(imagenes, String.class), is(imagenesAntes));
+            assertThat(jdbc.queryForObject("SELECT estado FROM solicitud_comercio", String.class), is("RECHAZADA"));
+            // Los nuevos estados de moderación se aceptan y los inventados se siguen rechazando.
+            jdbc.update("UPDATE solicitud_comercio SET estado = 'ARCHIVADA'");
+            org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> jdbc.update("UPDATE solicitud_comercio SET estado = 'OTRO'"));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(12));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio WHERE activo", Integer.class), is(1));
+            assertThat(jdbc.queryForObject("SELECT web_oficial FROM municipio WHERE slug = 'el-vellon'", String.class), is(nullValue()));
+            assertThat(jdbc.queryForObject("SELECT latitud IS NOT NULL FROM municipio WHERE slug = 'el-molar'", Boolean.class), is(true));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM subcategoria", Integer.class), greaterThan(0));
+            // Ningún negocio en papelera puede seguir publicado.
+            org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+                    () -> jdbc.update("UPDATE comercio SET eliminado_en = now() WHERE id = (SELECT min(id) FROM comercio)"));
+
+            String sql = new ClassPathResource("db/migration/V14__municipios_norte_de_madrid.sql").getContentAsString(StandardCharsets.UTF_8);
+            jdbc.execute(sql);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(12));
+        }
     }
 }

@@ -28,13 +28,15 @@ export async function peticionAdmin<T>(metodo: "GET" | "POST" | "PUT" | "DELETE"
   exigirAdminHabilitado();
   const token = (await cookies()).get(COOKIE_SESION)?.value;
   if (!token) redirect("/admin/acceso");
+  // FormData (subida de fotos) viaja como multipart y el propio fetch fija su Content-Type con el boundary.
+  const esFormulario = cuerpo instanceof FormData;
   const esBinario = cuerpo instanceof Blob;
   let respuesta: Response;
   try {
     respuesta = await fetch(`${apiUrl}/admin${ruta}`, {
       method: metodo, cache: "no-store", signal: AbortSignal.timeout(30000),
-      headers: { Authorization: `Bearer ${token}`, ...(cuerpo === undefined ? {} : { "Content-Type": esBinario ? "image/webp" : "application/json" }) },
-      body: cuerpo === undefined ? undefined : esBinario ? cuerpo : JSON.stringify(cuerpo),
+      headers: { Authorization: `Bearer ${token}`, ...(cuerpo === undefined || esFormulario ? {} : { "Content-Type": esBinario ? "image/webp" : "application/json" }) },
+      body: cuerpo === undefined ? undefined : esFormulario || esBinario ? cuerpo : JSON.stringify(cuerpo),
     });
   } catch {
     console.error(`operacion=consultar_admin metodo=${metodo} resultado=conexion_fallida`);
