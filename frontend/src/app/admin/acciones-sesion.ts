@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { COOKIE_SESION, ErrorAdmin, exigirAdminHabilitado, mensajeError, peticionAdmin, solicitarSesion } from "@/lib/api-admin";
 import type { EstadoFormulario } from "@/lib/tipos-admin";
+import { ipCliente } from "@/lib/ip-cliente";
 
 // Lee un campo de texto del formulario sin aceptar ficheros ni valores ausentes.
 function texto(formulario: FormData, nombre: string): string {
@@ -19,8 +20,7 @@ export async function iniciarSesion(_previo: EstadoFormulario, formulario: FormD
   let sesion;
   try {
     const cabeceras = await headers();
-    const ip = cabeceras.get("x-real-ip") ?? cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();
-    sesion = await solicitarSesion(usuario, contrasena, ip && /^[0-9a-fA-F:.]{2,45}$/.test(ip) ? ip : undefined);
+    sesion = await solicitarSesion(usuario, contrasena, ipCliente(cabeceras));
   } catch (error) {
     return { error: mensajeError(error), valores: { usuario } };
   }

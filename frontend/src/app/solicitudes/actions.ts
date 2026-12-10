@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { ErrorApi, registrarSolicitud } from "@/lib/api";
 import { camposComunes, camposComercio, type EstadoSolicitud, type TipoSolicitud } from "@/lib/solicitudes";
+import { ipCliente } from "@/lib/ip-cliente";
 
 // Valida el bloque de fotos y lo resume como texto revisable en observaciones; sin subida de ficheros al servidor.
 function anexoFotos(formulario: FormData): string | undefined {
@@ -40,8 +41,7 @@ export async function enviarSolicitud(tipo: TipoSolicitud, _previo: EstadoSolici
   }
   try {
     const cabeceras = await headers();
-    const ip = cabeceras.get("x-real-ip") ?? cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();
-    await registrarSolicitud(tipo, datos, ip && /^[0-9a-fA-F:.]{2,45}$/.test(ip) ? ip : undefined);
+    await registrarSolicitud(tipo, datos, ipCliente(cabeceras));
     return { exito: true, mensaje: tipo === "comercio"
       ? "Solicitud recibida. Revisaremos los datos antes de publicar el negocio."
       : "Solicitud recibida. Revisaremos tu propuesta y nos pondremos en contacto contigo." };

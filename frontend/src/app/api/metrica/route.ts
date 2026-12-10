@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { registrarMetrica } from "@/lib/api";
+import { ipCliente } from "@/lib/ip-cliente";
 
 const TIPOS = /^(VISTA_PAGINA|VISTA_COMERCIO|VISTA_EVENTO|VISTA_MUNICIPIO|BUSQUEDA|CLIC_LLAMAR|CLIC_WHATSAPP|CLIC_COMO_LLEGAR|CLIC_WEB|CLIC_INSCRIPCION|CLIC_COMPARTIR|IMPRESION_PROMOCION)$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -32,9 +33,8 @@ export async function POST(peticion: Request): Promise<Response> {
   let datos: Record<string, string | number> | null = null;
   try { datos = limpiar(JSON.parse(texto)); } catch { return vacio; }
   if (!datos) return vacio;
-  const ip = cabeceras.get("x-real-ip") ?? cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();
   const produccion = process.env.ADMIN_HABILITADO !== "true"
     && (process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : process.env.NODE_ENV === "production");
-  await registrarMetrica(datos, ip && /^[0-9a-fA-F:.]{2,45}$/.test(ip) ? ip : undefined, !produccion).catch(() => undefined);
+  await registrarMetrica(datos, ipCliente(cabeceras), !produccion).catch(() => undefined);
   return vacio;
 }
