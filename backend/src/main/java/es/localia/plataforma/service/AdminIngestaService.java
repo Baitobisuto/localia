@@ -252,12 +252,14 @@ public class AdminIngestaService {
         return convertir(c, referencias());
     }
 
-    // Rechaza a la vez varios candidatos PENDIENTES con un motivo común; los que no estén pendientes se informan.
+    // Rechaza a la vez varios candidatos PENDIENTES con un motivo común; los que no estén pendientes se informan. Los
+    // candidatos se bloquean en orden de id (sin interbloqueos entre operaciones simultáneas) y el resultado sigue el
+    // orden pedido.
     @Transactional
     public ResultadoMasivoDto rechazoMasivo(AdministradorAutenticado admin, RechazoMasivoDto d) {
         List<Long> ids = new ArrayList<>(new LinkedHashSet<>(d.ids()));
         Map<Long, CandidatoEvento> porId = new HashMap<>();
-        candidatos.findByIdIn(ids).forEach(c -> porId.put(c.getId(), c));
+        for (Long id : new TreeSet<>(ids)) candidatos.bloquearPorId(id).ifPresent(c -> porId.put(c.getId(), c));
         List<ResultadoElementoDto> resultados = new ArrayList<>();
         for (Long id : ids) {
             CandidatoEvento c = porId.get(id);
@@ -273,8 +275,9 @@ public class AdminIngestaService {
         return resumen(ids.size(), resultados);
     }
 
-    // Aprueba varios candidatos SOLO como borradores (nunca publica). Cada candidato se valida y se crea en su propia
-    // transacción: los que fallan se informan con su motivo y no afectan a los demás. Sin transacción externa a propósito.
+    // Aprueba varios candidatos SOLO como borradores (nunca publica). Cada candidato se bloquea, se valida y se crea en su
+    // propia transacción: los que fallan se informan con su motivo y no afectan a los demás, y una aprobación simultánea del
+    // mismo candidato lo encuentra ya aprobado (sin borradores duplicados). Sin transacción externa a propósito.
     public ResultadoMasivoDto aprobacionMasiva(AdministradorAutenticado admin, AprobacionMasivaDto d) {
         if (!Boolean.TRUE.equals(d.confirmacion())) throw ErrorNegocio.invalido("Confirma la aprobación a borrador");
         List<Long> ids = new ArrayList<>(new LinkedHashSet<>(d.ids()));
@@ -282,7 +285,7 @@ public class AdminIngestaService {
         for (Long id : ids) {
             try {
                 ResultadoElementoDto r = transaccion.execute(estado -> {
-                    CandidatoEvento c = candidatos.findById(id).orElse(null);
+                    CandidatoEvento c = candidatos.bloquearPorId(id).orElse(null);
                     if (c == null) return new ResultadoElementoDto(id, false, "No existe", null);
                     String motivo = motivoNoAprobable(c, LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)));
                     Long categoria = c.getCategoriaSugeridaId() != null ? c.getCategoriaSugeridaId() : d.categoriaId();
@@ -349,8 +352,9 @@ public class AdminIngestaService {
         return new ReclasificacionDto(n);
     }
 
+    // Carga el candidato bloqueado hasta el final de la transacción (revisar y aprobar no deben solaparse sobre el mismo).
     private CandidatoEvento buscar(Long id) {
-        return candidatos.findById(id).orElseThrow(() -> ErrorNegocio.noEncontrado("No se ha encontrado el candidato"));
+        return candidatos.bloquearPorId(id).orElseThrow(() -> ErrorNegocio.noEncontrado("No se ha encontrado el candidato"));
     }
 
     private static ResultadoMasivoDto resumen(int solicitados, List<ResultadoElementoDto> resultados) {

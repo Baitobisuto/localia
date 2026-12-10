@@ -34,7 +34,12 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
     public static final String ATRIBUTO_TOKEN_CONFIGURADO = "localia.tokenFrontendConfigurado";
     private static final Logger log = LoggerFactory.getLogger(LimiteSolicitudesFilter.class);
     private static final Pattern IP = Pattern.compile("^[0-9a-fA-F:.]{2,45}$");
-    private static final int MAXIMO_CLAVES = 10_000;
+    // A partir de MAXIMO_CLAVES se depuran las ventanas caducadas, como mucho una vez por segundo (un recorrido completo en
+    // cada petición sería CPU gratis para quien llene el mapa). Con MAXIMO_CLAVES_DURO claves vivas no se crean claves de
+    // visitante nuevas: el cupo global se sigue aplicando y la memoria queda acotada (hallazgo B3).
+    static final int MAXIMO_CLAVES = 10_000;
+    static final int MAXIMO_CLAVES_DURO = 50_000;
+    private static final long INTERVALO_DEPURACION_MS = 1_000;
 
     private record Ventana(long inicio, int cuenta) {}
     // Cupos por visitante, por IP de origen y global para cada tipo de escritura pública.
@@ -47,6 +52,7 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
     private final long ventanaMs;
     private final byte[] token;
     private final Clock reloj;
+    private volatile long ultimaDepuracion = Long.MIN_VALUE / 2;
 
     @Autowired
     public LimiteSolicitudesFilter(
@@ -110,7 +116,11 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         // En el acceso, el cupo global se separa por tipo de clave: quien llama directamente a la API (origen:) no puede agotar
         // el cupo de los inicios de sesión que llegan por el panel con el token del frontend (cliente:), como el administrador.
         String global = regla == acceso ? regla.nombre() + "|global|" + clave.substring(0, clave.indexOf(':')) : regla.nombre() + "|global";
-        if (!registrar(regla.nombre() + "|" + clave, maximo, ahora) || !registrar(global, regla.global(), ahora)) {
+        // El cupo global agotado se comprueba antes de crear la clave del visitante: así el número de claves vivas queda
+        // acotado por la suma de cupos globales y un cliente rechazado por su propio cupo no consume el global.
+        depurar(ahora);
+        if (agotado(global, regla.global(), ahora) || !registrar(regla.nombre() + "|" + clave, maximo, ahora, true)
+                || !registrar(global, regla.global(), ahora, false)) {
             log.warn("operacion=limitar_solicitud regla={} tipo_clave={}", regla.nombre(), clave.substring(0, clave.indexOf(':')));
             response.setStatus(429);
             response.setHeader("Retry-After", String.valueOf(Math.max(1, ventanaMs / 1000)));
@@ -121,6 +131,9 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         }
         chain.doFilter(request, response);
     }
+
+    // Número de claves guardadas (para las pruebas de memoria acotada).
+    int clavesEnMemoria() { return ventanas.size(); }
 
     // Usa la IP del visitante solo si la envía el frontend con su token; si no, la IP del par TCP resuelta por Tomcat.
     String identificarCliente(HttpServletRequest request) {
@@ -145,9 +158,23 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         }
     }
 
-    // Suma una petición en una ventana fija y depura claves caducadas para acotar la memoria.
-    private boolean registrar(String clave, int maximo, long ahora) {
-        if (ventanas.size() > MAXIMO_CLAVES) ventanas.entrySet().removeIf(e -> ahora - e.getValue().inicio() >= ventanaMs);
+    // Verdadero si la clave ya ha alcanzado su máximo en la ventana actual (consulta sin sumar).
+    private boolean agotado(String clave, int maximo, long ahora) {
+        Ventana v = ventanas.get(clave);
+        return v != null && ahora - v.inicio() < ventanaMs && v.cuenta() >= maximo;
+    }
+
+    // Elimina las ventanas caducadas cuando hay muchas claves, como mucho una vez por intervalo.
+    private void depurar(long ahora) {
+        if (ventanas.size() <= MAXIMO_CLAVES || ahora - ultimaDepuracion < INTERVALO_DEPURACION_MS) return;
+        ultimaDepuracion = ahora;
+        ventanas.entrySet().removeIf(e -> ahora - e.getValue().inicio() >= ventanaMs);
+    }
+
+    // Suma una petición en una ventana fija. Con el tope duro de claves alcanzado, la clave nueva de un visitante no se guarda
+    // y se admite (no bloquea a visitantes legítimos); las claves globales se guardan siempre y siguen limitando el total.
+    private boolean registrar(String clave, int maximo, long ahora, boolean visitante) {
+        if (visitante && ventanas.size() >= MAXIMO_CLAVES_DURO && !ventanas.containsKey(clave)) return true;
         Ventana ventana = ventanas.compute(clave, (k, v) ->
                 v == null || ahora - v.inicio() >= ventanaMs ? new Ventana(ahora, 1) : new Ventana(v.inicio(), v.cuenta() + 1));
         return ventana.cuenta() <= maximo;

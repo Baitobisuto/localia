@@ -60,10 +60,6 @@ public interface CandidatoEventoRepository extends JpaRepository<CandidatoEvento
                                          @Param("calidadMin") int calidadMin, @Param("calidadMax") int calidadMax,
                                          @Param("clasificacion") String clasificacion, @Param("falta") String falta, Pageable pageable);
 
-    // Candidatos de una lista de ids (operaciones masivas), con fuente y municipio cargados.
-    @EntityGraph(attributePaths = {"fuente", "municipio"})
-    java.util.List<CandidatoEvento> findByIdIn(java.util.Collection<Long> ids);
-
     // Pendientes de ingesta para reclasificar, los más recientes primero (con límite).
     @EntityGraph(attributePaths = {"fuente", "fuente.municipio", "municipio"})
     @Query("select c from CandidatoEvento c where c.estado = 'PENDIENTE' and c.origen = 'INGESTA' order by c.id desc")
@@ -72,6 +68,13 @@ public interface CandidatoEventoRepository extends JpaRepository<CandidatoEvento
     // Recuento de candidatos por fuente y estado para una lista de fuentes (una sola consulta): [fuenteId, estado, total].
     @Query("select c.fuente.id, c.estado, count(c) from CandidatoEvento c where c.fuente.id in :ids group by c.fuente.id, c.estado")
     java.util.List<Object[]> contarPorFuenteYEstado(@Param("ids") java.util.Collection<Long> ids);
+
+    // Candidato bloqueado para escritura hasta el final de la transacción (SELECT … FOR UPDATE): dos revisiones simultáneas
+    // del mismo candidato (doble envío, dos pestañas o dos administradores) se ejecutan una detrás de otra y la segunda ve
+    // el estado que dejó la primera, en lugar de crear dos borradores o pisar la decisión.
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from CandidatoEvento c where c.id = :id")
+    java.util.Optional<CandidatoEvento> bloquearPorId(@Param("id") Long id);
 
     long countByEstado(String estado);
 

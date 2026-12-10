@@ -12,6 +12,7 @@ import java.time.ZoneOffset;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LimiteSolicitudesFilterTest {
     private final AtomicLong ahora = new AtomicLong(1_000_000);
@@ -108,5 +109,32 @@ class LimiteSolicitudesFilterTest {
         panel.addHeader(LimiteSolicitudesFilter.CABECERA_IP_CLIENTE, "198.51.100.1");
         panel.addHeader(LimiteSolicitudesFilter.CABECERA_TOKEN, "secreto");
         assertEquals(200, ejecutar(filtro, panel));
+    }
+
+    // IPv4 distinta para cada índice (10.x.y.z), para simular muchos orígenes.
+    private static String ip(int i) {
+        return "10." + ((i >> 16) & 255) + "." + ((i >> 8) & 255) + "." + (i & 255);
+    }
+
+    // B3: con el cupo global agotado, los orígenes nuevos se rechazan sin crear su clave (memoria acotada por el cupo global).
+    @Test
+    void elCupoGlobalAgotadoNoCreaClavesDeVisitantesNuevos() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(5, 5, 3, Duration.ofMinutes(10), "", reloj);
+        int admitidas = 0;
+        for (int i = 0; i < 2_000; i++) if (ejecutar(filtro, peticion(ip(i), null, null)) == 200) admitidas++;
+        assertEquals(3, admitidas);
+        assertTrue(filtro.clavesEnMemoria() <= 4, "claves: " + filtro.clavesEnMemoria());
+    }
+
+    // B3: aunque los cupos globales configurados sean enormes, las claves de visitante no superan el tope duro y el cupo
+    // global se sigue aplicando; pasada la ventana, la depuración libera la memoria.
+    @Test
+    void lasClavesDeVisitanteTienenUnTopeDuroYSeDepuranAlCaducar() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(5, 5, 1_000_000, Duration.ofMinutes(10), "", reloj);
+        for (int i = 0; i < LimiteSolicitudesFilter.MAXIMO_CLAVES_DURO + 500; i++) assertEquals(200, ejecutar(filtro, peticion(ip(i), null, null)));
+        assertTrue(filtro.clavesEnMemoria() <= LimiteSolicitudesFilter.MAXIMO_CLAVES_DURO + 1, "claves: " + filtro.clavesEnMemoria());
+        ahora.addAndGet(Duration.ofMinutes(10).toMillis());
+        assertEquals(200, ejecutar(filtro, peticion("203.0.113.200", null, null)));
+        assertTrue(filtro.clavesEnMemoria() <= 2, "claves tras depurar: " + filtro.clavesEnMemoria());
     }
 }

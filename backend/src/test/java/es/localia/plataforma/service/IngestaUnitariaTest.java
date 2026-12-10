@@ -171,5 +171,10 @@ class IngestaUnitariaTest {
         f.setConfianza("ALTA");
         c.setClasificacion(ClasificadorCandidatos.FUERA_DE_AREA);
         assertFalse(activada.puedePublicarseSolo(f, c));
+        // I4: una fuente con riesgo de seguridad anotado (spam, posible compromiso) nunca publica sola, aunque sea ALTA.
+        c.setClasificacion(ClasificadorCandidatos.PROXIMO_EVENTO);
+        assertTrue(activada.puedePublicarseSolo(f, c));
+        f.setRestricciones("RIESGO: enlaces de spam en la portada");
+        assertFalse(activada.puedePublicarseSolo(f, c));
     }
 }

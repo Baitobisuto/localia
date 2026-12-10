@@ -181,4 +181,47 @@ class IngestaIntegrationTest extends IntegracionBase {
         mvc.perform(post("/api/admin/fuentes/masivo").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("ids", List.of(molarRss), "accion", "DESHABILITAR_INGESTA")))).andExpect(jsonPath("$.correctos").value(1));
     }
+
+    // Revisión de seguridad final: dos aprobaciones simultáneas del mismo candidato (doble envío, dos pestañas o dos
+    // administradores) crean un único borrador; la segunda encuentra el candidato ya aprobado (409). Pendiente de ejecutar
+    // con Docker.
+    @Test
+    void aprobacionesSimultaneasDelMismoCandidatoCreanUnSoloBorrador() throws Exception {
+        String candidatos = credencial("CANDIDATOS");
+        long fuente = jdbc.queryForObject("select min(id) from fuente_evento where municipio_id = (select id from municipio where slug = 'el-molar') and estrategia = 'RSS'", Long.class);
+        String titulo = "Concierto simultaneo " + sufijo;
+        jdbc.update("update fuente_evento set ingesta_habilitada = true where id = ?", fuente);
+        try {
+            var lote = Map.of("fuenteId", fuente, "candidatos", List.of(Map.of("idExterno", "doble-" + sufijo, "titulo", titulo,
+                    "fechaInicio", LocalDate.now(ZoneId.of("Europe/Madrid")).plusDays(20).toString(), "lugar", "Plaza", "url", "https://example.org/doble-" + sufijo)));
+            mvc.perform(post("/api/ingesta/candidatos").header("Authorization", "Bearer " + candidatos).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(lote))).andExpect(status().isOk()).andExpect(jsonPath("$.nuevos").value(1));
+        } finally {
+            jdbc.update("update fuente_evento set ingesta_habilitada = false where id = ?", fuente);
+        }
+        long candidato = jdbc.queryForObject("select id from candidato_evento where id_externo = ?", Long.class, "doble-" + sufijo);
+        long municipio = jdbc.queryForObject("select id from municipio where slug = 'el-molar'", Long.class);
+        long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'otros'", Long.class);
+        String cuerpo = json.writeValueAsString(Map.of("municipioId", municipio, "categoriaId", categoria));
+
+        var salida = new java.util.concurrent.CountDownLatch(1);
+        var hilos = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            List<java.util.concurrent.Future<Integer>> estados = new java.util.ArrayList<>();
+            for (int i = 0; i < 2; i++) {
+                estados.add(hilos.submit(() -> {
+                    salida.await();
+                    return mvc.perform(post("/api/admin/candidatos/" + candidato + "/aprobar").header("Authorization", "Bearer " + admin)
+                            .contentType(MediaType.APPLICATION_JSON).content(cuerpo)).andReturn().getResponse().getStatus();
+                }));
+            }
+            salida.countDown();
+            List<Integer> resultado = new java.util.ArrayList<>();
+            for (var f : estados) resultado.add(f.get(30, java.util.concurrent.TimeUnit.SECONDS));
+            assertThat(resultado).containsExactlyInAnyOrder(200, 409);
+        } finally {
+            hilos.shutdownNow();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from evento where titulo = ?", Integer.class, titulo)).isEqualTo(1);
+    }
 }

@@ -243,9 +243,11 @@ public class IngestaService {
     }
 
     // Política de publicación automática: todo debe cumplirse; por defecto la global está desactivada. Además, el
-    // clasificador debe considerarlo un próximo evento (sin incoherencias geográficas ni dudas de fecha).
+    // clasificador debe considerarlo un próximo evento (sin incoherencias geográficas ni dudas de fecha) y la fuente no puede
+    // tener un riesgo de seguridad anotado (spam o posible compromiso: hallazgo I4), aunque conserve confianza ALTA.
     boolean puedePublicarseSolo(FuenteEvento f, CandidatoEvento c) {
         return publicacionAutomaticaGlobal && f.isPublicacionAutomatica() && f.isVerificada() && "ALTA".equals(f.getConfianza())
+                && !AdminIngestaService.riesgoSeguridad(f)
                 && ClasificadorCandidatos.PROXIMO_EVENTO.equals(c.getClasificacion())
                 && c.getMunicipio() != null && c.getFechaInicio() != null && c.getLugar() != null && c.getUrlOriginal() != null
                 && "PROGRAMADO".equals(c.getEstadoEvento()) && c.getCalidad() >= CALIDAD_MINIMA_PUBLICACION;

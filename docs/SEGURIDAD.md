@@ -206,7 +206,7 @@ en el código los que se indican. **Nada está desplegado.**
 | M3 | Media | Bloqueo de cuentas sin autenticar: 5 intentos fallidos cada 15 min mantienen bloqueado a un administrador. | **Corregido en el código** (2026-12-10, ver «Seguimiento de la fase 4»): bloqueo por (cuenta, cliente) y sin bloqueo de la cuenta entera. Se mantiene la recomendación de restringir `/api/admin*` en Caddy. |
 | B1 | Baja | Con la publicación automática activada, los lotes enviados por n8n (ámbito CANDIDATOS) podían publicarse solos. | **Corregido**: los lotes nunca se publican solos; solo una descarga directa de la fuente podría (y sigue desactivada por defecto). |
 | B2 | Baja | La IP del visitante se toma de `x-real-ip`/`x-forwarded-for`; detrás de un proxy que no las sobrescriba, se podría falsear. | **Documentado**: en Vercel las fija la plataforma; en el homelab, el proxy del panel debe sobrescribir `X-Real-IP`. |
-| B3 | Baja | Memoria/CPU del mapa del limitador con muchas IP. | **Mitigado parcialmente** (IPv6 por /64). Pendiente: comprobar el cupo global antes de crear la clave y tope duro de claves. |
+| B3 | Baja | Memoria/CPU del mapa del limitador con muchas IP. | **Corregido** en la revisión final (ver «Revisión de seguridad final»). |
 | B4 | Baja | La descarga de una fuente no tenía tiempo total máximo (servidor lento byte a byte). | **Corregido**: la lectura se corta a los 30 s. |
 | B5 | Baja | Los datos de contacto de las propuestas de eventos no caducaban. | **Corregido**: anonimización automática a los 12 meses de las propuestas ya resueltas (03:20). |
 | B6 | Baja | Contraseñas de más de 72 bytes daban 500 (límite de BCrypt). | **Corregido**: validación con mensaje claro y test. |
@@ -214,7 +214,7 @@ en el código los que se indican. **Nada está desplegado.**
 | I1 | Info | Argumentos ligados de acciones del panel sin validar en tiempo de ejecución (solo los manipula un administrador con su token). | Pendiente (sin escalada posible). |
 | I2 | Info | La CSP aplicada no incluye `script-src`/`default-src` (solo la Report-Only completa). Viene de antes. | Pendiente: activar con nonce. |
 | I3 | Info | SSRF: *DNS rebinding* residual; robots.txt solo para la URL inicial; faltaban 6to4/Teredo/documentación. | Rangos 6to4, Teredo y documentación **bloqueados** (test). El resto, documentado. |
-| I4 | Info | Fuentes con spam documentado figuran como verificadas y de confianza ALTA. | Pendiente: bajar su confianza en el panel antes de plantear cualquier publicación automática. |
+| I4 | Info | Fuentes con spam documentado figuran como verificadas y de confianza ALTA. | **Mitigado en el código** en la revisión final; sigue recomendado bajar su confianza en el panel. |
 | I5 | Info | Credenciales de ingesta sin caducidad. | Pendiente: rotación manual mensual (`MANTENIMIENTO.md`). |
 | I6 | Info | `/api/admin` y `/api/ingesta` accesibles desde Internet según el `Caddyfile` actual. | Propuesta en `DESPLIEGUE.md` §4 (no aplicada: fichero del propietario). |
 
@@ -267,3 +267,108 @@ bloqueos por origen, que caducan solos a los 15 min) y no depender del orden de 
 
 Riesgo residual sin cambios: B2 (el proxy del panel debe sobrescribir `X-Real-IP`; si no, el cliente se puede falsear y el bloqueo
 por origen pierde eficacia). GA4 depende además de la configuración de la propiedad (`SEARCH_CONSOLE_Y_GA4.md` §B).
+
+
+## Revisión de seguridad final (fase final, 2026-12-10)
+
+Revisión del agente **Application Security Engineer** sobre `5905952..HEAD` (operaciones masivas, clasificador, V18, consultas
+y DTO nuevos, arreglo de formularios del panel) y sobre los pendientes anteriores. Sin Docker ni red: tests unitarios ejecutados;
+los de integración nuevos están escritos y **pendientes de ejecutar** con `./mvnw verify`. **Nada desplegado.**
+
+### Hallazgos y estado
+
+| Id | Sev. | Hallazgo | Estado |
+|---|---|---|---|
+| F1 | Media (condicionada) | El secreto `SOLICITUDES_TOKEN_FRONTEND` viaja en la cabecera `X-Frontend-Token` de cada medición y solicitud que Vercel envía a `api.proximolar.es`, y el `log { format json }` del `Caddyfile` registra las cabeceras de la petición: el secreto (y la IP del visitante en `X-Cliente-IP`) queda en claro en `docker logs`. Caddy solo oculta por defecto `Authorization`, `Cookie`, `Set-Cookie` y `Proxy-Authorization`. Quien lea los registros puede suplantar al frontend: inflar la analítica (anula M2) y agotar con IP inventadas el cupo global de acceso «cliente:», que es el del panel (reabre N2). | **Propuesta** de filtro de registro en el `Caddyfile` (abajo). Tras aplicarla, **rotar** el secreto en backend, Vercel y panel, porque los registros antiguos lo contienen. |
+| F2 | Baja (Media si el panel se publica) | `frontend/src/app/admin/acciones-sesion.ts:22` toma la IP de `x-real-ip` antes que de `x-forwarded-for`. Caddy no fija `X-Real-IP` por defecto y deja pasar la que envíe el cliente: detrás de Caddy sin `header_up`, el visitante elige su IP y el bloqueo por (cuenta, origen) de M3 pierde eficacia (es B2). | **Propuesta**: `header_up X-Real-IP {remote_host}` en el bloque del panel (abajo). Fichero de frontend fuera del alcance de este agente: pasado al coordinador. |
+| F3 | Baja | Revisión o aprobación simultánea del mismo candidato (doble envío, dos pestañas, dos administradores): sin bloqueo de fila, dos aprobaciones podían crear **dos borradores** y un rechazo masivo podía pisar una aprobación en curso. | **Corregido**: `CandidatoEventoRepository.bloquearPorId` (`SELECT … FOR UPDATE`) en revisar, aprobar, aprobación masiva y rechazo masivo (este último bloquea en orden de id, sin interbloqueos). Test de integración `aprobacionesSimultaneasDelMismoCandidatoCreanUnSoloBorrador` (**pendiente de Docker**). |
+| B3 | Baja | Memoria/CPU del limitador: cada petición recorría el mapa completo cuando había más de 10 000 claves, y un cliente nuevo creaba su clave aunque el cupo global ya estuviese agotado. | **Corregido**: el cupo global agotado se comprueba antes de crear la clave del visitante (las claves vivas quedan acotadas por la suma de cupos globales, y un cliente rechazado por su cupo sigue sin consumir el global); depuración como mucho una vez por segundo; tope duro de 50 000 claves de visitante (las globales se guardan siempre). Tests `elCupoGlobalAgotadoNoCreaClavesDeVisitantesNuevos` y `lasClavesDeVisitanteTienenUnTopeDuroYSeDepuranAlCaducar`. |
+| I4 | Info | Fuentes con spam documentado y confianza ALTA. | **Mitigado en el código**: no se puede habilitar su ingesta mientras tengan «RIESGO» anotado (regla de la fase final) y, además, `puedePublicarseSolo` exige ahora que la fuente no tenga riesgo anotado. Test en `IngestaUnitariaTest`. Sigue recomendado bajar su confianza en el panel. |
+| I7 | Info | DNS *rebinding* (I3): el `HttpClient` de Java vuelve a resolver el nombre al conectar y no permite fijar la IP validada sin romper SNI/TLS. | Sin cambio. El riesgo exige que un administrador registre un host cuyo DNS controle el atacante; el destino interno alcanzable sería la red Docker/LAN y la respuesta solo llega como candidatos. Mitigación de red recomendada abajo. |
+| I8 | Info | El historial y la bandeja muestran el usuario de acceso del administrador (`iniciadaPor`/`origenDetalle` = `admin:<usuario>`, `revisadoPor`) y el nombre de la credencial de n8n. | Aceptado: solo en `/api/admin/**`; ningún DTO expone tokens ni huellas (revisados `FuenteAdminDto`, `EjecucionDto`, `CandidatoDto`, `CredencialDto`, `ResultadoMasivoDto`). |
+| — | — | Revisado sin hallazgos: operaciones masivas (validación por elemento, tope de 100/25 ids, auditoría por elemento, la aprobación masiva solo crea borradores y exige `confirmacion=true` en el backend); filtros nuevos con valores en lista blanca y JPQL/SQL parametrizado (la consulta nativa con ventana solo recibe ids y un entero); patrón LIKE sin comodines del usuario; V18 aditiva (columnas nulas, CHECK, FK e índices); clasificador sin expresiones regulares con retroceso explosivo y con entradas acotadas; `FormularioAdmin.tsx` (POST a la acción de servidor antes de hidratar, confirmación obligatoria deshabilitada sin JavaScript); `api-admin.ts` (token solo en servidor, `no-store`, 401/403 traducidos); CSV con fórmulas neutralizadas. | — |
+
+Pendientes que siguen abiertos: I1 (argumentos ligados de acciones sin validar en tiempo de ejecución), I2 (CSP con nonce), I5
+(credenciales de ingesta sin caducidad: rotación manual mensual), I6 (rutas de administración expuestas: propuesta abajo).
+
+### Cambios propuestos en el `Caddyfile` (no aplicados: fichero del propietario)
+
+Bloque de la API, sustituyendo al actual:
+
+```caddy
+api.proximolar.es {
+    log {
+        output stdout
+        # F1: nunca registrar el secreto compartido ni la IP del visitante que reenvía el frontend.
+        format filter {
+            wrap json
+            fields {
+                request>headers>X-Frontend-Token delete
+                request>headers>X-Cliente-Ip delete
+            }
+        }
+    }
+
+    # I6: el panel (red interna, API_URL=http://backend:8080/api) y n8n no necesitan estas rutas desde Internet.
+    @privado path /api/admin /api/admin/* /api/ingesta /api/ingesta/*
+    respond @privado 404
+
+    # Fotos (2 × 5 MB) y formularios: nada legítimo supera este tamaño.
+    request_body {
+        max_size 12MB
+    }
+
+    reverse_proxy backend:8080
+}
+```
+
+Si el panel se sirve con Caddy (servicio de `compose.yml` llamado aquí `proximolar-panel`; ajusta nombre, puerto y redes):
+
+```caddy
+panel.proximolar.es {
+    # Solo LAN y Tailscale (ajusta a tus redes). No incluyas 172.16.0.0/12: es la red de Docker.
+    @fuera not remote_ip 192.168.1.0/24 100.64.0.0/10
+    respond @fuera 404
+
+    request_body {
+        max_size 16MB
+    }
+
+    reverse_proxy proximolar-panel:3000 {
+        # F2/B2: la IP del visitante la fija Caddy; la que envíe el cliente se sobrescribe.
+        header_up X-Real-IP {remote_host}
+    }
+}
+```
+
+Comprobaciones tras aplicarlo: `caddy validate --config /etc/caddy/Caddyfile`; en `docker logs proximolar-caddy`, una petición
+de medición desde la web pública **no** debe contener `X-Frontend-Token` (si el nombre de campo aparece con otra capitalización,
+ajusta la ruta del filtro a la que muestre el registro); `curl -i https://api.proximolar.es/api/admin/sesion` → 404;
+`curl -i https://api.proximolar.es/api/comercios` → 200; y que `remote_ip` del registro muestre IP públicas reales. Si muestra
+la puerta de enlace de Docker (172.x), el NAT de Docker oculta la IP de origen: la restricción `remote_ip` y los límites por
+origen dejan de distinguir clientes y hay que corregirlo antes de confiar en ellos. El certificado del panel se emite igualmente
+(Caddy resuelve el reto ACME antes de las rutas); con un nombre solo interno usa `tls internal`. El panel debe servirse por HTTPS:
+la cookie `__Host-` exige `Secure` y no se guarda por HTTP con `NODE_ENV=production`.
+
+Si n8n no está en la red `proximolar` de `compose.yml`, conéctalo a ella (o a una red compartida con el backend) antes de cerrar
+`/api/ingesta` en Caddy; si no, la automatización dejará de llegar.
+
+### Otras recomendaciones operativas
+
+- **Rotación** de `SOLICITUDES_TOKEN_FRONTEND` tras aplicar F1 (mismo valor en backend, Vercel y panel; reinicio de los tres).
+- **Red (I7)**: si el host lo permite, impide que el contenedor del backend abra conexiones a la LAN `192.168.1.0/24`
+  (regla en la cadena `DOCKER-USER`); la ingesta solo necesita salir a Internet y a PostgreSQL.
+- **Copias**: el volcado contiene hashes de contraseñas, huellas de sesiones y de credenciales y datos de contacto de las
+  propuestas. Créalo con `umask 077`, cífralo antes de sacarlo del servidor (p. ej. `age` o `gpg`) y conserva el procedimiento
+  de `DESPLIEGUE.md` §2 y §6 (copia antes de cada despliegue, restauración ensayada cada trimestre, nunca `flyway repair`).
+  V18 es aditiva: la versión anterior arranca contra el esquema V18 (columnas nuevas ignoradas por `ddl-auto=validate`), así
+  que la vuelta atrás de código no exige restaurar.
+- `backend/Dockerfile`: ejecutar como usuario no root (`USER 10001`, con permisos sobre `/data/media`), sin cambios respecto a
+  `DESPLIEGUE.md` §4.
+
+### Verificación de esta revisión
+
+- `LimiteSolicitudesFilterTest` (8/8), `IngestaUnitariaTest` (11/11), `ClasificacionCandidatosTest` (10/10),
+  `AutenticacionServiceTest` (9/9), `AutorizacionApiFilterTest` (6/6), `RutaCanonicaFilterTest` (3/3), con Java 21 y sin red.
+- Compilación de todos los tests, incluido el nuevo test de integración. **Pendiente**: `./mvnw verify` con Docker
+  (`IngestaIntegrationTest`, en particular el de aprobaciones simultáneas, y la validación al arrancar de la consulta con bloqueo).
