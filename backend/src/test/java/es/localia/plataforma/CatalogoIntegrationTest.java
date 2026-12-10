@@ -48,7 +48,7 @@ class CatalogoIntegrationTest {
         mvc.perform(get("/api/comercios")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(3)))
                 .andExpect(jsonPath("$[*].nombre", not(hasItem("Oculto"))));
         mvc.perform(get("/api/municipios")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
-        mvc.perform(get("/api/categorias")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(10)));
+        mvc.perform(get("/api/categorias")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(12)));
     }
 
     // Verifica cada filtro real, valores falsos, combinación y búsqueda literal.
@@ -143,5 +143,19 @@ class CatalogoIntegrationTest {
         String consulta = "SELECT count(*) FROM horario_comercio h JOIN comercio c ON c.id = h.comercio_id WHERE c.slug = ?";
         assertThat(jdbc.queryForObject(consulta, Integer.class, "bm-urban-el-molar"), is(7));
         assertThat(jdbc.queryForObject(consulta, Integer.class, "supermercado-dia-el-molar"), is(0));
+    }
+
+    // Comprueba que V8 importa el lote ampliado con trazabilidad mínima y horarios oficiales sin duplicados.
+    @Test
+    void migracionAmpliacionImportaComerciosConFuentes() {
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio WHERE NOT demo", Integer.class), is(81));
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM comercio c WHERE NOT c.demo
+                AND (SELECT count(*) FROM fuente_comercio f WHERE f.comercio_id = c.id) < 1""", Integer.class), is(0));
+        String horarios = "SELECT count(*) FROM horario_comercio h JOIN comercio c ON c.id = h.comercio_id WHERE c.slug = ?";
+        assertThat(jdbc.queryForObject(horarios, Integer.class, "cafe-plaza"), is(13));
+        assertThat(jdbc.queryForObject(horarios, Integer.class, "estacion-de-servicio-repsol-n-i-km-40-2"), is(7));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM categoria WHERE slug IN ('alojamiento', 'mascotas')", Integer.class), is(2));
+        assertThat(jdbc.queryForObject("SELECT subcategoria FROM comercio WHERE slug = 'bm-urban-el-molar'", String.class), is("Supermercado"));
     }
 }

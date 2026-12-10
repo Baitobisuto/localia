@@ -39,7 +39,7 @@ public class ComercioService {
                 .stream().map(this::convertirResumen).toList();
     }
 
-    // Obtiene la ficha publicada y obliga a indicar municipio si el slug es ambiguo.
+    // Obtiene la ficha publicada con sus datos ampliados y obliga a indicar municipio si el slug es ambiguo.
     public ComercioDetalleDto obtenerComercioPorSlug(String slug, String municipio) {
         List<Comercio> encontrados = comercios.obtenerPorSlug(slug, municipio);
         if (encontrados.isEmpty()) {
@@ -55,7 +55,8 @@ public class ComercioService {
                 c.isDestacado(), c.isVerificado(), c.isDemo(), c.getFechaVerificacion(),
                 c.getHorarios().stream().map(h -> new HorarioDto(h.getDiaSemana(), h.getHoraApertura(), h.getHoraCierre(), h.isCerrado())).toList(),
                 c.getImagenes().stream().map(this::convertirImagen).toList(),
-                c.getFuentes().stream().map(f -> new FuenteComercioDto(f.getTipoFuente(), f.getUrl(), f.getFechaConsulta())).toList());
+                c.getFuentes().stream().map(f -> new FuenteComercioDto(f.getTipoFuente(), f.getUrl(), f.getFechaConsulta())).toList(),
+                c.getSubcategoria(), c.getLatitud(), c.getLongitud(), c.getServicios());
     }
 
     // Selecciona la imagen principal y limita la descripción para el listado.
@@ -65,7 +66,7 @@ public class ComercioService {
         return new ComercioResumenDto(c.getId(), c.getNombre(), c.getSlug(), convertirCategoria(c.getCategoria()),
                 convertirMunicipio(c.getMunicipio()), descripcion, c.getDireccion(), c.getTelefono(), c.getWhatsapp(),
                 c.isDestacado(), c.isVerificado(), c.isDemo(),
-                c.getImagenes().isEmpty() ? null : convertirImagen(c.getImagenes().getFirst()));
+                c.getImagenes().isEmpty() ? null : convertirImagen(c.getImagenes().getFirst()), c.getSubcategoria());
     }
 
     // Copia únicamente los datos públicos de la categoría.
@@ -78,8 +79,9 @@ public class ComercioService {
         return new MunicipioDto(m.getId(), m.getNombre(), m.getSlug());
     }
 
-    // Conserva URL, descripción accesible y orden de la imagen.
+    // Conserva URL, descripción accesible, orden y la atribución pública exigida por la licencia.
     private ImagenDto convertirImagen(ImagenComercio i) {
-        return new ImagenDto(i.getUrl(), i.getTextoAlternativo(), i.getOrden());
+        return new ImagenDto(i.getUrl(), i.getTextoAlternativo(), i.getOrden(), i.getEstadoPermiso(), i.isMuestraEstablecimiento(),
+                i.getAutor(), i.getLicencia(), i.getFuenteUrl(), i.getRequisitosAtribucion());
     }
 }

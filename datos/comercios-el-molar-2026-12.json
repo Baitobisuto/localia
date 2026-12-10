@@ -1,0 +1,2338 @@
+{
+ "municipio": "el-molar",
+ "fechaRevision": "2026-12-10",
+ "criterio": "Directorio municipal + segunda fuente independiente (web oficial, OpenStreetMap o reseña fechada en 2026). verificado=true solo con web oficial u OSM.",
+ "comercios": [
+  {
+   "slug": "hostal-azul",
+   "nombre": "Hostal Azul",
+   "categoria": "alojamiento",
+   "subcategoria": "Hostal",
+   "descripcion": "Hostal Azul es un hostal de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 57",
+   "codigoPostal": "28710",
+   "telefono": "918410253",
+   "web": "https://www.hostalazul.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.hostalazul.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 188
+  },
+  {
+   "slug": "hostal-landhaus",
+   "nombre": "Hostal Landhaus",
+   "categoria": "alojamiento",
+   "subcategoria": "Hostal",
+   "descripcion": "Hostal Landhaus es un hostal de El Molar, en Antigua N-I.",
+   "direccion": "Antigua N-I, km 43",
+   "codigoPostal": "28710",
+   "telefono": "918412815",
+   "web": "https://www.hostallandhaus.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.hostallandhaus.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 206
+  },
+  {
+   "slug": "la-posada-de-lola",
+   "nombre": "La Posada de Lola",
+   "categoria": "alojamiento",
+   "subcategoria": "Casa rural",
+   "descripcion": "La Posada de Lola es una casa rural de El Molar, en C/ Ramón Gabriel.",
+   "direccion": "C/ Ramón Gabriel, 28",
+   "codigoPostal": "28710",
+   "telefono": "918412795",
+   "web": "https://www.posadadelola.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.posadadelola.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 189
+  },
+  {
+   "slug": "academy-centro-de-ensenanza",
+   "nombre": "Academy Centro de Enseñanza",
+   "categoria": "formacion",
+   "subcategoria": "Academia de apoyo escolar",
+   "descripcion": "Academy Centro de Enseñanza es una academia de apoyo escolar de El Molar, en C/ Jacoba Díaz Benito. Apoyo escolar de primaria, ESO y bachillerato; clases para adultos.",
+   "direccion": "C/ Jacoba Díaz Benito, 46",
+   "codigoPostal": "28710",
+   "telefono": "618988001",
+   "web": "https://www.centroacademy.com/",
+   "servicios": "Apoyo escolar de primaria, ESO y bachillerato; clases para adultos",
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.centroacademy.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 3
+  },
+  {
+   "slug": "autoescuela-el-chaparral",
+   "nombre": "Autoescuela El Chaparral",
+   "categoria": "formacion",
+   "subcategoria": "Autoescuela",
+   "descripcion": "Autoescuela El Chaparral es una autoescuela de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 30",
+   "codigoPostal": "28710",
+   "telefono": "918410491",
+   "web": "https://autoescuelachaparral.es/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://autoescuelachaparral.es/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 34
+  },
+  {
+   "slug": "escuela-infantil-con-tus-manitas",
+   "nombre": "Escuela Infantil Con Tus Manitas",
+   "categoria": "formacion",
+   "subcategoria": "Escuela infantil",
+   "descripcion": "Escuela Infantil Con Tus Manitas es una escuela infantil de El Molar, en C/ Las Viñas.",
+   "direccion": "C/ Las Viñas, 4",
+   "codigoPostal": "28710",
+   "telefono": "918440198",
+   "web": "https://www.escuelainfantilcontusmanitas.com",
+   "servicios": null,
+   "latitud": 40.734623,
+   "longitud": -3.580221,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497579",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 113
+  },
+  {
+   "slug": "escuela-infantil-la-casita-de-muriel",
+   "nombre": "Escuela Infantil la casita de Muriel",
+   "categoria": "formacion",
+   "subcategoria": "Escuela infantil",
+   "descripcion": "Escuela Infantil la casita de Muriel es una escuela infantil de El Molar, en Av. de Madrid. Primer ciclo de 0 a 3 años, comedor con cocina propia.",
+   "direccion": "Av. de Madrid, 23",
+   "codigoPostal": "28710",
+   "telefono": "916288338",
+   "web": null,
+   "servicios": "Primer ciclo de 0 a 3 años, comedor con cocina propia",
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.micole.net/madrid/el-molar/escuela-infantil-la-casita-de-muriel",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 112
+  },
+  {
+   "slug": "escuela-infantil-santa-cecilia",
+   "nombre": "Escuela Infantil Santa Cecilia",
+   "categoria": "formacion",
+   "subcategoria": "Escuela infantil",
+   "descripcion": "Escuela Infantil Santa Cecilia es una escuela infantil de El Molar, en Av. de la Constitución.",
+   "direccion": "Av. de la Constitución, 7",
+   "codigoPostal": "28710",
+   "telefono": "918411182",
+   "web": "https://escuelainfantil-santacecilia.com",
+   "servicios": null,
+   "latitud": 40.737262,
+   "longitud": -3.579677,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://escuelainfantil-santacecilia.com",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/266170646",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 111
+  },
+  {
+   "slug": "cerrajeria-onoro",
+   "nombre": "Cerrajería Oñoro",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Cerrajería",
+   "descripcion": "Cerrajería Oñoro es una cerrajería de El Molar, en C/ Fuente del Toro.",
+   "direccion": "C/ Fuente del Toro, 21",
+   "codigoPostal": "28710",
+   "telefono": "918410063",
+   "web": "https://www.cerrajeriaonoro.com/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.cerrajeriaonoro.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 68
+  },
+  {
+   "slug": "los-castanos-jardineria",
+   "nombre": "Los Castaños Jardinería",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Jardinería",
+   "descripcion": "Los Castaños Jardinería es una empresa de jardinería de El Molar, en C/ Las Arcas.",
+   "direccion": "C/ Las Arcas, 2",
+   "codigoPostal": "28710",
+   "telefono": "679446417",
+   "web": "https://jardineria-loscastanos.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://jardineria-loscastanos.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 128
+  },
+  {
+   "slug": "mafer",
+   "nombre": "Mafer",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Almacén de materiales de construcción",
+   "descripcion": "Mafer es un almacén de materiales de construcción de El Molar, en C/ Regimiento Asturias.",
+   "direccion": "C/ Regimiento Asturias, 19",
+   "codigoPostal": "28710",
+   "telefono": "918410970",
+   "web": "https://www.mafermat.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.mafermat.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 16
+  },
+  {
+   "slug": "pinturas-isaval",
+   "nombre": "Pinturas Isaval",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Tienda de pinturas",
+   "descripcion": "Pinturas Isaval es una tienda de pinturas de El Molar, en C/ Fuente del Toro.",
+   "direccion": "C/ Fuente del Toro, 21",
+   "codigoPostal": "28710",
+   "telefono": "918411001",
+   "web": "https://www.isaval.es/tiendas/isaval-el-molar",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.isaval.es/tiendas/isaval-el-molar",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 174
+  },
+  {
+   "slug": "piscina-y-spa",
+   "nombre": "Piscina y Spa",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Piscinas y spas",
+   "descripcion": "Piscina y Spa es una empresa de piscinas y spas de El Molar, en Ctra. N-I.",
+   "direccion": "Ctra. N-I, km 37,5",
+   "codigoPostal": "28710",
+   "telefono": "918412000",
+   "web": "https://www.piscinayspa.com/es/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.piscinayspa.com/es/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 92
+  },
+  {
+   "slug": "proner-electricidad",
+   "nombre": "Proner Electricidad",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Electricista",
+   "descripcion": "Proner Electricidad es una empresa de instalaciones eléctricas de El Molar, en C/ Pilar.",
+   "direccion": "C/ Pilar, 8",
+   "codigoPostal": "28710",
+   "telefono": "693404192",
+   "web": "https://pronerelectricidad.com/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://pronerelectricidad.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 108
+  },
+  {
+   "slug": "pvc-el-molar",
+   "nombre": "PVC El Molar",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Carpintería de PVC",
+   "descripcion": "PVC El Molar es una carpintería de PVC de El Molar, en C/ La Paloma.",
+   "direccion": "C/ La Paloma, 10",
+   "codigoPostal": "28710",
+   "telefono": "699072733",
+   "web": "https://pvcmolar.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://pvcmolar.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 70
+  },
+  {
+   "slug": "svm-materiales",
+   "nombre": "SVM Materiales",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Materiales de construcción",
+   "descripcion": "SVM Materiales es una empresa de materiales de construcción de El Molar, en C/ La Perdiz.",
+   "direccion": "C/ La Perdiz, 14",
+   "codigoPostal": "28710",
+   "telefono": "918410171",
+   "web": "https://www.svmmateriales.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.svmmateriales.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 17
+  },
+  {
+   "slug": "tecventana",
+   "nombre": "TECVentana",
+   "categoria": "hogar-y-reparaciones",
+   "subcategoria": "Ventanas y cerramientos",
+   "descripcion": "TECVentana es una empresa de ventanas y cerramientos de El Molar, en Av. de Madrid.",
+   "direccion": "Av. de Madrid, 23",
+   "codigoPostal": "28710",
+   "telefono": "918412610",
+   "web": "https://www.tecventana.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.tecventana.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 66
+  },
+  {
+   "slug": "atika-inversiones-inmobiliaria",
+   "nombre": "Atika Inversiones Inmobiliaria",
+   "categoria": "inmobiliaria",
+   "subcategoria": "Inmobiliaria",
+   "descripcion": "Atika Inversiones Inmobiliaria es una inmobiliaria de El Molar, en C/ Real.",
+   "direccion": "C/ Real, 13",
+   "codigoPostal": "28710",
+   "telefono": "918411277",
+   "web": "https://www.atikainversiones.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.atikainversiones.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 150
+  },
+  {
+   "slug": "centro-clinico-veterinario-soraya-sebastian",
+   "nombre": "Centro Clínico Veterinario Soraya Sebastián",
+   "categoria": "mascotas",
+   "subcategoria": "Clínica veterinaria",
+   "descripcion": "Centro Clínico Veterinario Soraya Sebastián es una clínica veterinaria de El Molar, en C/ Almirante Martell.",
+   "direccion": "C/ Almirante Martell, 1",
+   "codigoPostal": "28710",
+   "telefono": "918410669",
+   "web": "https://veterinariasorayasebastian.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://veterinariasorayasebastian.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 79
+  },
+  {
+   "slug": "durcan-montelua-escuela-de-adiestramiento",
+   "nombre": "Durcan-Montelúa Escuela de Adiestramiento",
+   "categoria": "mascotas",
+   "subcategoria": "Adiestramiento canino",
+   "descripcion": "Durcan-Montelúa Escuela de Adiestramiento es una escuela de adiestramiento canino de El Molar, en Camino de los Rosales.",
+   "direccion": "Camino de los Rosales, s/n",
+   "codigoPostal": "28710",
+   "telefono": "626890603",
+   "web": "https://www.durcanmontelua.com/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.durcanmontelua.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 182
+  },
+  {
+   "slug": "residencia-canina-jasmi",
+   "nombre": "Residencia Canina Jasmi",
+   "categoria": "mascotas",
+   "subcategoria": "Residencia canina",
+   "descripcion": "Residencia Canina Jasmi es una residencia canina de El Molar, en Camino Madrid-Burgos.",
+   "direccion": "Camino Madrid-Burgos, 604",
+   "codigoPostal": "28710",
+   "telefono": "636985022",
+   "web": "https://www.jasmi.es/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.jasmi.es/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 180
+  },
+  {
+   "slug": "cristalbox-el-molar",
+   "nombre": "Cristalbox El Molar",
+   "categoria": "motor",
+   "subcategoria": "Lunas de automóvil",
+   "descripcion": "Cristalbox El Molar es un taller de lunas de automóvil de El Molar, en C/ La Paloma. Reparación y cambio de lunas.",
+   "direccion": "C/ La Paloma, 12",
+   "codigoPostal": "28710",
+   "telefono": "918795751",
+   "web": "https://www.cristalbox.es/",
+   "servicios": "Reparación y cambio de lunas",
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.ocu.org/reclamar/lista-reclamaciones-publicas/defectuoso-cambio-de-la-luna-d/d4a0631a7044991aed",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 211
+  },
+  {
+   "slug": "estacion-de-servicio-repsol-a-1-km-41",
+   "nombre": "Estación de Servicio Repsol A-1 km 41",
+   "categoria": "motor",
+   "subcategoria": "Gasolinera",
+   "descripcion": "Estación de Servicio Repsol A-1 km 41 es una estación de servicio de El Molar, en Autovía A-1. Cafetería, tienda con pan y aparcamiento para camiones.",
+   "direccion": "Autovía A-1, km 41",
+   "codigoPostal": "28710",
+   "telefono": "918411733",
+   "web": "https://www.repsol.es/buscador-eess-y-puntos-de-recarga/madrid/molar-el/a-1-41/",
+   "servicios": "Cafetería, tienda con pan y aparcamiento para camiones",
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {
+    "1": [
+     [
+      "07:00",
+      "23:00"
+     ]
+    ],
+    "2": [
+     [
+      "07:00",
+      "23:00"
+     ]
+    ],
+    "3": [
+     [
+      "07:00",
+      "23:00"
+     ]
+    ],
+    "4": [
+     [
+      "07:00",
+      "23:00"
+     ]
+    ],
+    "5": [
+     [
+      "07:00",
+      "23:00"
+     ]
+    ],
+    "6": [
+     [
+      "07:00",
+      "23:00"
+     ]
+    ],
+    "7": [
+     [
+      "07:00",
+      "23:00"
+     ]
+    ]
+   },
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.repsol.es/buscador-eess-y-puntos-de-recarga/madrid/molar-el/a-1-41/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 141
+  },
+  {
+   "slug": "estacion-de-servicio-repsol-n-i-km-40-2",
+   "nombre": "Estación de Servicio Repsol N-I km 40,2",
+   "categoria": "motor",
+   "subcategoria": "Gasolinera",
+   "descripcion": "Estación de Servicio Repsol N-I km 40,2 es una estación de servicio de El Molar, en Ctra. N-I.",
+   "direccion": "Ctra. N-I, km 40,2",
+   "codigoPostal": "28710",
+   "telefono": null,
+   "web": "https://www.repsol.es/buscador-eess-y-puntos-de-recarga/madrid/molar-el/cr-n-1-402/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {
+    "1": [
+     [
+      "00:00",
+      "24:00"
+     ]
+    ],
+    "2": [
+     [
+      "00:00",
+      "24:00"
+     ]
+    ],
+    "3": [
+     [
+      "00:00",
+      "24:00"
+     ]
+    ],
+    "4": [
+     [
+      "00:00",
+      "24:00"
+     ]
+    ],
+    "5": [
+     [
+      "00:00",
+      "24:00"
+     ]
+    ],
+    "6": [
+     [
+      "00:00",
+      "24:00"
+     ]
+    ],
+    "7": [
+     [
+      "00:00",
+      "24:00"
+     ]
+    ]
+   },
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.repsol.es/buscador-eess-y-puntos-de-recarga/madrid/molar-el/cr-n-1-402/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 142
+  },
+  {
+   "slug": "lazaro-martin-toyota",
+   "nombre": "Lázaro Martín Toyota",
+   "categoria": "motor",
+   "subcategoria": "Concesionario y taller oficial",
+   "descripcion": "Lázaro Martín Toyota es un concesionario con taller oficial de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 70",
+   "codigoPostal": "28710",
+   "telefono": "918412555",
+   "web": "https://lazaromartin.toyota.es/",
+   "servicios": null,
+   "latitud": 40.736932,
+   "longitud": -3.584762,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/9334510315",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 217
+  },
+  {
+   "slug": "motos-cars",
+   "nombre": "Motos & Cars",
+   "categoria": "motor",
+   "subcategoria": "Taller de motos y coches",
+   "descripcion": "Motos & Cars es un taller de motos y coches de El Molar, en C/ La Perdiz.",
+   "direccion": "C/ La Perdiz, 5",
+   "codigoPostal": "28710",
+   "telefono": "918411345",
+   "web": "https://www.motos-cars.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.motos-cars.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 212
+  },
+  {
+   "slug": "power-regeneration",
+   "nombre": "Power Regeneration",
+   "categoria": "motor",
+   "subcategoria": "Baterías",
+   "descripcion": "Power Regeneration es una tienda de baterías de El Molar, en C/ Monja.",
+   "direccion": "C/ Monja, 1",
+   "codigoPostal": "28710",
+   "telefono": "675687088",
+   "web": "https://powerregeneration.es/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://powerregeneration.es/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 178
+  },
+  {
+   "slug": "talleres-fran",
+   "nombre": "Talleres Fran",
+   "categoria": "motor",
+   "subcategoria": "Taller mecánico",
+   "descripcion": "Talleres Fran es un taller mecánico de El Molar, en C/ Tejera Vieja.",
+   "direccion": "C/ Tejera Vieja, 11",
+   "codigoPostal": "28710",
+   "telefono": "918410384",
+   "web": null,
+   "servicios": null,
+   "latitud": 40.735884,
+   "longitud": -3.579408,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497581",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 213
+  },
+  {
+   "slug": "talleres-m-sato",
+   "nombre": "Talleres M. Sato",
+   "categoria": "motor",
+   "subcategoria": "Taller mecánico",
+   "descripcion": "Talleres M. Sato es un taller mecánico de El Molar, en Av. de Madrid.",
+   "direccion": "Av. de Madrid, 17",
+   "codigoPostal": "28710",
+   "telefono": "918411121",
+   "web": "https://www.msato.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.msato.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 218
+  },
+  {
+   "slug": "centro-hipico-la-dehesilla",
+   "nombre": "Centro Hípico La Dehesilla",
+   "categoria": "ocio-y-actividades",
+   "subcategoria": "Centro hípico",
+   "descripcion": "Centro Hípico La Dehesilla es un centro hípico de El Molar, en Camino de San Roque.",
+   "direccion": "Camino de San Roque, 109",
+   "codigoPostal": "28710",
+   "telefono": "610572437",
+   "web": "https://fincaladehesillamadrid.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://fincaladehesillamadrid.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 147
+  },
+  {
+   "slug": "escuela-de-vuelo-en-ultraligeros",
+   "nombre": "Escuela de Vuelo en Ultraligeros",
+   "categoria": "ocio-y-actividades",
+   "subcategoria": "Escuela de vuelo en ultraligero",
+   "descripcion": "Escuela de Vuelo en Ultraligeros es una escuela de vuelo en ultraligero de El Molar, en Ctra. N-I.",
+   "direccion": "Ctra. N-I, km 32",
+   "codigoPostal": "28710",
+   "telefono": "608822914",
+   "web": "https://www.aterriza.org/loring-el-molar-esc/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.aterriza.org/loring-el-molar-esc/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 237
+  },
+  {
+   "slug": "granja-escuela-once-olivos",
+   "nombre": "Granja Escuela Once Olivos",
+   "categoria": "ocio-y-actividades",
+   "subcategoria": "Granja escuela",
+   "descripcion": "Granja Escuela Once Olivos es una granja escuela de El Molar, en C/ Canal-Arrevueltas.",
+   "direccion": "C/ Canal-Arrevueltas, 11",
+   "codigoPostal": "28710",
+   "telefono": "918441059",
+   "web": "https://www.granjaescuelaonceolivos.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.granjaescuelaonceolivos.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 143
+  },
+  {
+   "slug": "molar-gym",
+   "nombre": "Molar Gym",
+   "categoria": "ocio-y-actividades",
+   "subcategoria": "Gimnasio",
+   "descripcion": "Molar Gym es un gimnasio de El Molar, en C/ La Paloma.",
+   "direccion": "C/ La Paloma, 6",
+   "codigoPostal": "28710",
+   "telefono": "699072733",
+   "web": "https://www.molargym.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.molargym.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 99
+  },
+  {
+   "slug": "trqm-rutas-en-quad-y-buggy-madrid",
+   "nombre": "TRQM Rutas en Quad y Buggy Madrid",
+   "categoria": "ocio-y-actividades",
+   "subcategoria": "Rutas en quad y buggy",
+   "descripcion": "TRQM Rutas en Quad y Buggy Madrid es una empresa de rutas en quad y buggy de El Molar, en Paseo Camino de Francia.",
+   "direccion": "Paseo Camino de Francia, s/n",
+   "codigoPostal": "28710",
+   "telefono": "669753966",
+   "web": "https://www.rutasenquadmadrid.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.rutasenquadmadrid.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 100
+  },
+  {
+   "slug": "asador-el-molar",
+   "nombre": "Asador El Molar",
+   "categoria": "restauracion",
+   "subcategoria": "Asador de pollos",
+   "descripcion": "Asador El Molar es un asador de pollos de El Molar, en C/ San Roque. Pollos asados y comida casera para llevar.",
+   "direccion": "C/ San Roque, 4A",
+   "codigoPostal": "28710",
+   "telefono": "918411340",
+   "web": null,
+   "servicios": "Pollos asados y comida casera para llevar",
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/asador-el-molar_214380/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 23
+  },
+  {
+   "slug": "bar-el-puerto",
+   "nombre": "Bar El Puerto",
+   "categoria": "restauracion",
+   "subcategoria": "Cervecería",
+   "descripcion": "Bar El Puerto es una cervecería de El Molar, en C/ Real.",
+   "direccion": "C/ Real, 12",
+   "codigoPostal": "28710",
+   "telefono": "638333745",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/el-puerto-cerveceria_221177/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 53
+  },
+  {
+   "slug": "bar-malibu",
+   "nombre": "Bar Malibu",
+   "categoria": "restauracion",
+   "subcategoria": "Bar",
+   "descripcion": "Bar Malibu es un bar de El Molar, en Pl. de Pedro Gabriel.",
+   "direccion": "Pl. de Pedro Gabriel, 1",
+   "codigoPostal": "28710",
+   "telefono": "642769606",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/bar-malibu_275190/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 39
+  },
+  {
+   "slug": "bodega-el-espada",
+   "nombre": "Bodega El Espada",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante en bodega",
+   "descripcion": "Bodega El Espada es un restaurante en una bodega tradicional de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta, 7",
+   "codigoPostal": "28710",
+   "telefono": "918411155",
+   "web": "https://www.restaurantebodegaelespada.com",
+   "servicios": null,
+   "latitud": 40.734853,
+   "longitud": -3.579176,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.restaurantebodegaelespada.com",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497573",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 194
+  },
+  {
+   "slug": "bodega-el-matador",
+   "nombre": "Bodega El Matador",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante en bodega",
+   "descripcion": "Bodega El Matador es un restaurante en una bodega tradicional de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta",
+   "codigoPostal": "28710",
+   "telefono": "918410393",
+   "web": "https://www.bodegaselmatador.com",
+   "servicios": null,
+   "latitud": 40.734745,
+   "longitud": -3.579165,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.bodegaselmatador.com",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497584",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 198
+  },
+  {
+   "slug": "bodega-el-tascon",
+   "nombre": "Bodega El Tascón",
+   "categoria": "restauracion",
+   "subcategoria": "Bodega y restaurante",
+   "descripcion": "Bodega El Tascón es una bodega restaurante de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta, 18",
+   "codigoPostal": "28710",
+   "telefono": "607776004",
+   "web": null,
+   "servicios": null,
+   "latitud": 40.734444,
+   "longitud": -3.579756,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497574",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 196
+  },
+  {
+   "slug": "bodega-la-parra",
+   "nombre": "Bodega La Parra",
+   "categoria": "restauracion",
+   "subcategoria": "Bodega y restaurante",
+   "descripcion": "Bodega La Parra es una bodega restaurante de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta, 72-A",
+   "codigoPostal": "28710",
+   "telefono": "623068477",
+   "web": null,
+   "servicios": null,
+   "latitud": 40.734779,
+   "longitud": -3.578794,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497582",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 197
+  },
+  {
+   "slug": "cafe-plaza",
+   "nombre": "Café Plaza",
+   "categoria": "restauracion",
+   "subcategoria": "Cafetería",
+   "descripcion": "Café Plaza es una cafetería de El Molar, en C/ Real. Desayunos, meriendas, bollería, tartas y helados.",
+   "direccion": "C/ Real, 4",
+   "codigoPostal": "28710",
+   "telefono": "910699547",
+   "web": "https://cafeplaza.eatbu.com/",
+   "servicios": "Desayunos, meriendas, bollería, tartas y helados",
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {
+    "2": [
+     [
+      "08:00",
+      "15:00"
+     ],
+     [
+      "17:00",
+      "22:30"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "15:00"
+     ],
+     [
+      "17:00",
+      "22:30"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "15:00"
+     ],
+     [
+      "17:00",
+      "22:30"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "15:00"
+     ],
+     [
+      "17:00",
+      "22:30"
+     ]
+    ],
+    "6": [
+     [
+      "09:00",
+      "16:00"
+     ],
+     [
+      "17:30",
+      "23:00"
+     ]
+    ],
+    "7": [
+     [
+      "09:00",
+      "16:00"
+     ],
+     [
+      "17:30",
+      "23:00"
+     ]
+    ],
+    "1": "cerrado"
+   },
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://cafeplaza.eatbu.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 40
+  },
+  {
+   "slug": "el-bodegon-de-olivares",
+   "nombre": "El Bodegón de Olivares",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante en bodega",
+   "descripcion": "El Bodegón de Olivares es un restaurante en una bodega tradicional de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta, 6",
+   "codigoPostal": "28710",
+   "telefono": "918411034",
+   "web": null,
+   "servicios": null,
+   "latitud": 40.73481,
+   "longitud": -3.579386,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497580",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 203
+  },
+  {
+   "slug": "el-patio-de-los-olivos",
+   "nombre": "El Patio de los Olivos",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante",
+   "descripcion": "El Patio de los Olivos es un restaurante de El Molar, en C/ San Roque.",
+   "direccion": "C/ San Roque, 8",
+   "codigoPostal": "28710",
+   "telefono": "609020228",
+   "web": "https://www.elpatiodelosolivos.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.elpatiodelosolivos.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 201
+  },
+  {
+   "slug": "finca-monteviejo",
+   "nombre": "Finca Monteviejo",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante y celebraciones",
+   "descripcion": "Finca Monteviejo es un restaurante con salones para celebraciones de El Molar, en Ctra. N-I.",
+   "direccion": "Ctra. N-I, km 37",
+   "codigoPostal": "28710",
+   "telefono": "918412099",
+   "web": "https://www.fincamonteviejo.com/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.fincamonteviejo.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 195
+  },
+  {
+   "slug": "la-bodega-del-picoteo",
+   "nombre": "La Bodega del Picoteo",
+   "categoria": "restauracion",
+   "subcategoria": "Bodega y tapas",
+   "descripcion": "La Bodega del Picoteo es una bodega de tapas de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta, 12",
+   "codigoPostal": "28710",
+   "telefono": "634038330",
+   "web": "https://la-bodega-del-picoteo.ueniweb.com/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://la-bodega-del-picoteo.ueniweb.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 193
+  },
+  {
+   "slug": "la-cueva-de-krusty",
+   "nombre": "La Cueva de Krusty",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante en cueva",
+   "descripcion": "La Cueva de Krusty es un restaurante en una cueva tradicional de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta, 58",
+   "codigoPostal": "28710",
+   "telefono": "630060659",
+   "web": "https://la-cueva-de-krusty.eatbu.com/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://la-cueva-de-krusty.eatbu.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 185
+  },
+  {
+   "slug": "la-cueva-del-lobo",
+   "nombre": "La Cueva del Lobo",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante en cueva",
+   "descripcion": "La Cueva del Lobo es un restaurante en una cueva tradicional de El Molar, en C/ Santa María de la Cuesta.",
+   "direccion": "C/ Santa María de la Cuesta, 14",
+   "codigoPostal": "28710",
+   "telefono": "918410128",
+   "web": "https://www.lacuevadelobo.com",
+   "servicios": null,
+   "latitud": 40.734384,
+   "longitud": -3.579902,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12526497569",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 190
+  },
+  {
+   "slug": "las-nuevas-bruxas",
+   "nombre": "Las Nuevas Bruxas",
+   "categoria": "restauracion",
+   "subcategoria": "Asador de pollos",
+   "descripcion": "Las Nuevas Bruxas es un asador de pollos de El Molar, en C/ Almirante Martell.",
+   "direccion": "C/ Almirante Martell, 1",
+   "codigoPostal": "28710",
+   "telefono": "649154396",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/las-nuevas-bruxas_169723/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 25
+  },
+  {
+   "slug": "meson-la-plazuela",
+   "nombre": "Mesón la Plazuela",
+   "categoria": "restauracion",
+   "subcategoria": "Mesón",
+   "descripcion": "Mesón la Plazuela es un mesón de El Molar, en Pl. Paraíso. Menú del día, pinchos y terraza.",
+   "direccion": "Pl. Paraíso, 2",
+   "codigoPostal": "28710",
+   "telefono": null,
+   "web": null,
+   "servicios": "Menú del día, pinchos y terraza",
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/meson-la-plazuela_254771/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 47
+  },
+  {
+   "slug": "normandie-ondarreta",
+   "nombre": "Normandie Ondarreta",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante y celebraciones",
+   "descripcion": "Normandie Ondarreta es un restaurante con salones para celebraciones de El Molar, en Ctra. N-I.",
+   "direccion": "Ctra. N-I, km 36,4",
+   "codigoPostal": "28710",
+   "telefono": "918410053",
+   "web": "https://ondarreta.es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://ondarreta.es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 208
+  },
+  {
+   "slug": "nostra-pizza",
+   "nombre": "Nostra Pizza",
+   "categoria": "restauracion",
+   "subcategoria": "Pizzería",
+   "descripcion": "Nostra Pizza es una pizzería de El Molar, en C/ Real.",
+   "direccion": "C/ Real, 5",
+   "codigoPostal": "28710",
+   "telefono": "918410696",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/nostra-pizza-4_256659/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 209
+  },
+  {
+   "slug": "pizzeria-toscana",
+   "nombre": "Pizzería Toscana",
+   "categoria": "restauracion",
+   "subcategoria": "Pizzería",
+   "descripcion": "Pizzería Toscana es una pizzería de El Molar, en Pl. Palacio. Pizzas y pedidos online.",
+   "direccion": "Pl. Palacio, 7",
+   "codigoPostal": "28710",
+   "telefono": null,
+   "web": "https://pizzatoscana.es/",
+   "servicios": "Pizzas y pedidos online",
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://pizzatoscana.es/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 204
+  },
+  {
+   "slug": "restaurante-las-cubas",
+   "nombre": "Restaurante Las Cubas",
+   "categoria": "restauracion",
+   "subcategoria": "Restaurante",
+   "descripcion": "Restaurante Las Cubas es un restaurante de El Molar, en Ctra. N-I. Menú del día y cocina castellana.",
+   "direccion": "Ctra. N-I, km 37",
+   "codigoPostal": "28710",
+   "telefono": "918411046",
+   "web": null,
+   "servicios": "Menú del día y cocina castellana",
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/restaurante-las-cubas_62615/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 202
+  },
+  {
+   "slug": "sidreria-paraiso-asturies",
+   "nombre": "Sidrería Paraíso Asturies",
+   "categoria": "restauracion",
+   "subcategoria": "Sidrería",
+   "descripcion": "Sidrería Paraíso Asturies es una sidrería de El Molar, en Pl. Paraíso. Menú del día y cocina asturiana.",
+   "direccion": "Pl. Paraíso, 10",
+   "codigoPostal": "28710",
+   "telefono": "918411365",
+   "web": null,
+   "servicios": "Menú del día y cocina asturiana",
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://gastroranking.es/r/sidreria-paraiso-asturies_134352/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 43
+  },
+  {
+   "slug": "centro-psicotecnico-coq-el-molar",
+   "nombre": "Centro Psicotécnico COQ El Molar",
+   "categoria": "salud",
+   "subcategoria": "Centro de reconocimiento de conductores",
+   "descripcion": "Centro Psicotécnico COQ El Molar es un centro de reconocimiento de conductores de El Molar, en C/ Real.",
+   "direccion": "C/ Real, 24",
+   "codigoPostal": "28710",
+   "telefono": "918410123",
+   "web": "https://www.certificados-medicos.com/el-molar/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.certificados-medicos.com/el-molar/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 76
+  },
+  {
+   "slug": "farmacia-el-molar",
+   "nombre": "Farmacia El Molar",
+   "categoria": "salud",
+   "subcategoria": "Farmacia",
+   "descripcion": "Farmacia El Molar es una farmacia de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 54",
+   "codigoPostal": "28710",
+   "telefono": "918410322",
+   "web": "https://www.farmaciaelmolar.com/",
+   "servicios": null,
+   "latitud": 40.73495,
+   "longitud": -3.582932,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.farmaciaelmolar.com/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/1624468439",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 119
+  },
+  {
+   "slug": "molardent",
+   "nombre": "Molardent",
+   "categoria": "salud",
+   "subcategoria": "Clínica dental",
+   "descripcion": "Molardent es una clínica dental de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 64",
+   "codigoPostal": "28710",
+   "telefono": "918412833",
+   "web": "https://www.molardent.eu/",
+   "servicios": null,
+   "latitud": 40.736277,
+   "longitud": -3.584146,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.molardent.eu/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/12407466620",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 78
+  },
+  {
+   "slug": "residencia-isla-de-kos",
+   "nombre": "Residencia Isla de Kos",
+   "categoria": "salud",
+   "subcategoria": "Residencia de mayores",
+   "descripcion": "Residencia Isla de Kos es una residencia de mayores de El Molar, en Av. de Madrid.",
+   "direccion": "Av. de Madrid, 8",
+   "codigoPostal": "28710",
+   "telefono": "918410812",
+   "web": "https://isladekos.com/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://isladekos.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 184
+  },
+  {
+   "slug": "coprent",
+   "nombre": "Coprent",
+   "categoria": "servicios-profesionales",
+   "subcategoria": "Alquiler de maquinaria",
+   "descripcion": "Coprent es una empresa de alquiler de maquinaria de El Molar, en C/ Arrevueltas. Alquiler y venta de maquinaria pesada y ligera.",
+   "direccion": "C/ Arrevueltas, 63 (A-1 km 41)",
+   "codigoPostal": "28710",
+   "telefono": "918412307",
+   "web": "https://www.coprent.es/",
+   "servicios": "Alquiler y venta de maquinaria pesada y ligera",
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.coprent.es/contacta-coprent.php",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 19
+  },
+  {
+   "slug": "gonerstudio-creative-agency",
+   "nombre": "GonerStudio Creative Agency",
+   "categoria": "servicios-profesionales",
+   "subcategoria": "Agencia de marketing y diseño web",
+   "descripcion": "GonerStudio Creative Agency es una agencia de marketing y diseño web de El Molar, en C/ San Roque. Webs y apps, branding, SEO y redes sociales.",
+   "direccion": "C/ San Roque, 4",
+   "codigoPostal": "28710",
+   "telefono": "910600511",
+   "web": "https://gonerstudio.com/",
+   "servicios": "Webs y apps, branding, SEO y redes sociales",
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {
+    "1": [
+     [
+      "10:00",
+      "14:00"
+     ],
+     [
+      "15:00",
+      "19:00"
+     ]
+    ],
+    "2": [
+     [
+      "10:00",
+      "14:00"
+     ],
+     [
+      "15:00",
+      "19:00"
+     ]
+    ],
+    "3": [
+     [
+      "10:00",
+      "14:00"
+     ],
+     [
+      "15:00",
+      "19:00"
+     ]
+    ],
+    "4": [
+     [
+      "10:00",
+      "14:00"
+     ],
+     [
+      "15:00",
+      "19:00"
+     ]
+    ],
+    "5": [
+     [
+      "10:00",
+      "14:00"
+     ],
+     [
+      "15:00",
+      "19:00"
+     ]
+    ]
+   },
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://gonerstudio.com/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 151
+  },
+  {
+   "slug": "mapfre-el-molar",
+   "nombre": "Mapfre El Molar",
+   "categoria": "servicios-profesionales",
+   "subcategoria": "Seguros",
+   "descripcion": "Mapfre El Molar es una oficina de seguros de El Molar, en Pl. Mayor. Seguros de coche, moto, hogar, salud y vida.",
+   "direccion": "Pl. Mayor, 12",
+   "codigoPostal": "28710",
+   "telefono": "918411022",
+   "web": "https://www.mapfre.es/oficina/es_ES/el-molar/L6500/",
+   "servicios": "Seguros de coche, moto, hogar, salud y vida",
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.mapfre.es/oficina/es_ES/el-molar/L6500/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 32
+  },
+  {
+   "slug": "taxis-norte",
+   "nombre": "Taxis Norte",
+   "categoria": "servicios-profesionales",
+   "subcategoria": "Taxi",
+   "descripcion": "Taxis Norte es un servicio de taxi de El Molar, en C/ Peña la Pala.",
+   "direccion": "C/ Peña la Pala, 55",
+   "codigoPostal": "28710",
+   "telefono": "670036035",
+   "web": "https://www.taxisnorte.com/es",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.taxisnorte.com/es",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 221
+  },
+  {
+   "slug": "viajes-zafiro-tours",
+   "nombre": "Viajes Zafiro Tours",
+   "categoria": "servicios-profesionales",
+   "subcategoria": "Agencia de viajes",
+   "descripcion": "Viajes Zafiro Tours es una agencia de viajes de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 24",
+   "codigoPostal": "28710",
+   "telefono": "918410044",
+   "web": "https://booking.elmolar.zafirotours.es/",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://booking.elmolar.zafirotours.es/",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 6
+  },
+  {
+   "slug": "herbolario-la-vid",
+   "nombre": "Herbolario la Vid",
+   "categoria": "tiendas",
+   "subcategoria": "Herbolario",
+   "descripcion": "Herbolario la Vid es un herbolario de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 3",
+   "codigoPostal": "28710",
+   "telefono": "918411952",
+   "web": "https://www.herbolariolavid.com",
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.herbolariolavid.com",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 144
+  },
+  {
+   "slug": "la-fruteria",
+   "nombre": "La Frutería",
+   "categoria": "tiendas",
+   "subcategoria": "Frutería",
+   "descripcion": "La Frutería es una frutería de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 33 bis",
+   "codigoPostal": "28710",
+   "telefono": "918440307",
+   "web": null,
+   "servicios": null,
+   "latitud": 40.734643,
+   "longitud": -3.582984,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/13111071584",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 137
+  },
+  {
+   "slug": "tinta-castiza",
+   "nombre": "Tinta Castiza",
+   "categoria": "tiendas",
+   "subcategoria": "Bodega y vinos",
+   "descripcion": "Tinta Castiza es una bodega de El Molar, en C/ Fuente del Toro. Vinos de elaboración local.",
+   "direccion": "C/ Fuente del Toro, 20",
+   "codigoPostal": "28710",
+   "telefono": "616763353",
+   "web": "https://tintacastiza.com",
+   "servicios": "Vinos de elaboración local",
+   "latitud": 40.738621,
+   "longitud": -3.577928,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/14157617584",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 94
+  },
+  {
+   "slug": "unide-market-el-molar",
+   "nombre": "Unide Market El Molar",
+   "categoria": "tiendas",
+   "subcategoria": "Supermercado",
+   "descripcion": "Unide Market El Molar es un supermercado de El Molar, en Av. de España.",
+   "direccion": "Av. de España, 41",
+   "codigoPostal": "28710",
+   "telefono": "918411199",
+   "web": null,
+   "servicios": null,
+   "latitud": 40.734887,
+   "longitud": -3.583137,
+   "verificado": true,
+   "fechaVerificacion": "2026-12-10",
+   "horario": {
+    "1": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "2": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "3": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "5": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "6": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ]
+   },
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.openstreetmap.org/node/1624468452",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 10
+  },
+  {
+   "slug": "unide-supermercado-c-murga",
+   "nombre": "Unide Supermercado C/ Murga",
+   "categoria": "tiendas",
+   "subcategoria": "Supermercado",
+   "descripcion": "Unide Supermercado C/ Murga es un supermercado de El Molar, en C/ Murga.",
+   "direccion": "C/ Murga, 34",
+   "codigoPostal": "28710",
+   "telefono": "918411210",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    {
+     "tipo": "AYUNTAMIENTO",
+     "url": "https://elmolar.org/municipio/directorio-de-comercios/",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "OTRO",
+     "url": "https://www.tiendeo.com/Tiendas/el-molar/unide-supermercados-murga/199132",
+     "fecha": "2026-12-10"
+    }
+   ],
+   "filaDirectorioMunicipal": 9
+  }
+ ]
+}

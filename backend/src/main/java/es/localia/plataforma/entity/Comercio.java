@@ -32,6 +32,10 @@ public class Comercio {
     private boolean demo;
     private boolean verificado;
     private LocalDate fechaVerificacion;
+    private String subcategoria;
+    private java.math.BigDecimal latitud;
+    private java.math.BigDecimal longitud;
+    private String servicios;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
@@ -67,6 +71,10 @@ public class Comercio {
     public boolean isDemo() { return demo; }
     public boolean isVerificado() { return verificado; }
     public LocalDate getFechaVerificacion() { return fechaVerificacion; }
+    public String getSubcategoria() { return subcategoria; }
+    public java.math.BigDecimal getLatitud() { return latitud; }
+    public java.math.BigDecimal getLongitud() { return longitud; }
+    public String getServicios() { return servicios; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public List<HorarioComercio> getHorarios() { return horarios; }

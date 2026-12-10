@@ -16,6 +16,15 @@ public class ImagenComercio {
     private String url;
     private String textoAlternativo;
     private int orden;
+    private String fuenteUrl;
+    private String sitioFuente;
+    private String autor;
+    private String licencia;
+    private String estadoPermiso;
+    private String requisitosAtribucion;
+    private LocalDate fechaVerificacion;
+    private String checksumSha256;
+    private boolean muestraEstablecimiento;
 
     protected ImagenComercio() {}
 
@@ -24,4 +33,13 @@ public class ImagenComercio {
     public String getUrl() { return url; }
     public String getTextoAlternativo() { return textoAlternativo; }
     public int getOrden() { return orden; }
+    public String getFuenteUrl() { return fuenteUrl; }
+    public String getSitioFuente() { return sitioFuente; }
+    public String getAutor() { return autor; }
+    public String getLicencia() { return licencia; }
+    public String getEstadoPermiso() { return estadoPermiso; }
+    public String getRequisitosAtribucion() { return requisitosAtribucion; }
+    public LocalDate getFechaVerificacion() { return fechaVerificacion; }
+    public String getChecksumSha256() { return checksumSha256; }
+    public boolean isMuestraEstablecimiento() { return muestraEstablecimiento; }
 }
