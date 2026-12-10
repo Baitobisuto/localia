@@ -193,7 +193,8 @@ public class AutenticacionService {
         return contrasena;
     }
 
-    // Recuperación por CLI: genera una contraseña temporal, desbloquea la cuenta y cierra todas sus sesiones.
+    // Recuperación por CLI: genera una contraseña temporal y cierra todas sus sesiones. Los bloqueos por origen viven en la
+    // memoria del servidor en marcha (el CLI es otro proceso), así que no los levanta: caducan solos a los 15 minutos.
     @Transactional
     public String restablecerContrasena(String usuario) {
         Administrador admin = administradores.findByUsuario(usuario.strip().toLowerCase(Locale.ROOT))

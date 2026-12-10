@@ -244,7 +244,8 @@ informe individual de negocio, GA4 con consentimiento). Ejecutó `AutenticacionS
 - El intento se **reserva antes de BCrypt** (operación atómica), así que una ráfaga en paralelo no supera el cupo.
 - Con 50 fallos de la cuenta en 15 min («bajo ataque»), cada origen pasa a tener **un** intento; un origen sin fallos sigue
   pudiendo entrar. La cuenta entera **nunca** se bloquea. `intentos_fallidos` en BD queda como dato informativo (sin migración).
-- Tests: `AutenticacionServiceTest` (9/9) cubre el bloqueo por origen, que un atacante no bloquea al administrador desde otro
+- Un atacante que llama directamente a la API tampoco agota el cupo global de los accesos que llegan por el panel (N2).
+- Tests: `AutenticacionServiceTest` (9/9) y `LimiteSolicitudesFilterTest` (6/6) cubre el bloqueo por origen, que un atacante no bloquea al administrador desde otro
   origen y el comportamiento bajo ataque distribuido.
 
 ### Hallazgos de la revisión y estado
@@ -252,12 +253,17 @@ informe individual de negocio, GA4 con consentimiento). Ejecutó `AutenticacionS
 | Id | Sev. | Hallazgo | Estado |
 |---|---|---|---|
 | N1 | Media | La primera versión de la corrección mantenía un freno global que bloqueaba la cuenta con 50 fallos (sin ventana temporal) y comprobaba el bloqueo antes de BCrypt sin reservar el intento: un atacante con varias IP (o goteando con una) podía seguir bloqueando al administrador. | **Corregido** (diseño descrito arriba; test de regresión). |
-| N2 | Baja | El cupo **global** del limitador de acceso (100 peticiones/10 min, anterior a este cambio) puede agotarse con unas pocas IP y devolver 429 también al administrador. | **Pendiente / mitigación operativa**: servir `/api/admin*` solo por red privada (Caddy, `DESPLIEGUE.md` §4); eso anula N1 y N2. |
+| N2 | Media (reclasificada por el Reality Checker) | El cupo **global** del limitador de acceso (100 peticiones/10 min) podía agotarse con unas 4 IP llamando directamente a la API y devolver 429 también al administrador: el mismo efecto que M3. | **Corregido**: en el acceso, el cupo global se cuenta por separado para las peticiones directas (`origen:`) y las que llegan por el panel con el token del frontend (`cliente:`). Test `elCupoGlobalDeAccesoDirectoNoBloqueaAlPanel`. Sigue recomendado servir `/api/admin*` solo por red privada (Caddy, `DESPLIEGUE.md` §4). |
 | N3 | Baja | Actualización perdida de `intentos_fallidos` con fallos concurrentes (sin `@Version`). | **Sin impacto tras N1**: ese campo ya no decide ningún bloqueo. |
 | N4 | Media | GA4 podía enviar el texto buscado en `page_referrer` (el buscador recarga la página con `?buscar=`). | **Corregido**: `page_referrer` saneado (mismo origen: solo `o`/`c`; otro origen: solo el origen). Comprobado con Node. |
 | N5 | Baja | Retirada incompleta: «No medir» no avisaba a GA4 en la página abierta y al recargar con rechazo no se borraban las `_ga`. | **Corregido**: «No medir» emite el evento de consentimiento y el rechazo borra siempre las cookies `_ga*`. |
 | I1 | Info | Permitir `https://www.googletagmanager.com` en `script-src` permite cargar cualquier contenedor GTM (solo en la CSP Report-Only). | Pendiente con I2: al activar la CSP con nonce, usar `'strict-dynamic'`. |
 | — | — | Revisado sin hallazgos: autorización del informe individual (`/api/admin/**`, ruta CSV a través de `peticionAdmin`), SQL parametrizado, CSV sin fórmulas ejecutables y con nombre de fichero saneado, `no-store`, solo contadores agregados, GA4 sin carga antes del consentimiento y excluido de `/admin`, previsualizaciones y desarrollo. | — |
+
+Revisión final del agente **Reality Checker** (commit b450894): además de N2, pidió condicionar la política de privacidad a la
+configuración real de GA4 (ahora la describe como requisito previo y `DESPLIEGUE.md` la hace obligatoria), reforzar el test de
+integración del informe (ahora exige el valor exacto), corregir el comentario de `--restablecer-contrasena` (ya no levanta los
+bloqueos por origen, que caducan solos a los 15 min) y no depender del orden de las métricas en el frontend. Todo corregido.
 
 Riesgo residual sin cambios: B2 (el proxy del panel debe sobrescribir `X-Real-IP`; si no, el cliente se puede falsear y el bloqueo
 por origen pierde eficacia). GA4 depende además de la configuración de la propiedad (`SEARCH_CONSOLE_Y_GA4.md` §B).

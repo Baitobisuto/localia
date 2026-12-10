@@ -88,4 +88,25 @@ class LimiteSolicitudesFilterTest {
         // El cupo de solicitudes es independiente del de acceso.
         assertEquals(200, ejecutar(filtro, peticion("203.0.113.9", null, null)));
     }
+
+    // Revisión de M3 (N2): agotar el cupo global de acceso llamando directamente a la API no deja sin acceso al panel.
+    @Test
+    void elCupoGlobalDeAccesoDirectoNoBloqueaAlPanel() throws Exception {
+        LimiteSolicitudesFilter filtro = new LimiteSolicitudesFilter(new LimiteSolicitudesFilter.Regla("solicitudes", 5, 5, 100),
+                new LimiteSolicitudesFilter.Regla("acceso", 10, 30, 3), new LimiteSolicitudesFilter.Regla("analitica", 5, 5, 100),
+                Duration.ofMinutes(10), "secreto", reloj);
+        for (int i = 1; i <= 3; i++) {
+            MockHttpServletRequest directo = new MockHttpServletRequest("POST", "/api/admin/sesion");
+            directo.setRemoteAddr("203.0.113." + i);
+            assertEquals(200, ejecutar(filtro, directo));
+        }
+        MockHttpServletRequest otro = new MockHttpServletRequest("POST", "/api/admin/sesion");
+        otro.setRemoteAddr("203.0.113.99");
+        assertEquals(429, ejecutar(filtro, otro));
+        MockHttpServletRequest panel = new MockHttpServletRequest("POST", "/api/admin/sesion");
+        panel.setRemoteAddr("10.0.0.5");
+        panel.addHeader(LimiteSolicitudesFilter.CABECERA_IP_CLIENTE, "198.51.100.1");
+        panel.addHeader(LimiteSolicitudesFilter.CABECERA_TOKEN, "secreto");
+        assertEquals(200, ejecutar(filtro, panel));
+    }
 }

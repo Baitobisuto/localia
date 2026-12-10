@@ -99,6 +99,7 @@ class AnaliticaIntegrationTest extends IntegracionBase {
     @Test
     void informeDeUnNegocioConComparacionYSinDatosInventados() throws Exception {
         long comercio = jdbc.queryForObject("select max(id) from comercio where activo", Long.class);
+        jdbc.update("delete from metrica_diaria where comercio_id = ?", comercio);
         String hoy = LocalDate.now(ZoneId.of("Europe/Madrid")).toString();
         String hace6 = LocalDate.now(ZoneId.of("Europe/Madrid")).minusDays(6).toString();
         String ruta = "/api/admin/analitica/comercios/" + comercio;
@@ -113,6 +114,7 @@ class AnaliticaIntegrationTest extends IntegracionBase {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.porDia.length()").value(7)).andExpect(jsonPath("$.comparacion").value("ANTERIOR"))
                 .andExpect(jsonPath("$.metricas[2].tipo").value("CLIC_WHATSAPP")).andExpect(jsonPath("$.metricas[2].total").value(0));
         mvc.perform(get(ruta).param("desde", hace6).param("hasta", hoy).param("incluirPrueba", "true").header("Authorization", "Bearer " + admin))
-                .andExpect(jsonPath("$.metricas[2].total").isNumber()).andExpect(jsonPath("$.porDia[6].contactos").isNumber());
+                .andExpect(jsonPath("$.metricas[2].total").value(1)).andExpect(jsonPath("$.metricas[2].desdePromocion").value(0))
+                .andExpect(jsonPath("$.porDia[6].contactos").value(1)).andExpect(jsonPath("$.porDia[6].vistas").value(0));
     }
 }

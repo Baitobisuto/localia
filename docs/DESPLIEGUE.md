@@ -50,7 +50,8 @@ Guárdala fuera del servidor. A partir de V13 haz también copia del volumen de 
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-LW58894E52` **solo en el entorno Production** | Google Analytics 4 con consentimiento previo. Es pública (va en el JavaScript), no es un secreto. Al ser `NEXT_PUBLIC_*` se fija **en el build**: tras cambiarla hay que redesplegar. No la definas en Preview ni Development (aunque el código también exige `VERCEL_ENV=production` y el dominio `proximolar.es`). |
 | `NEXT_PUBLIC_SITE_URL` | `https://proximolar.es` (ya existía) | GA4 solo actúa en este dominio. |
 
-Antes de definir `NEXT_PUBLIC_GA_MEASUREMENT_ID`, configura la propiedad de GA4 según `SEARCH_CONSOLE_Y_GA4.md` §B (sobre todo:
+**Obligatorio** antes de definir `NEXT_PUBLIC_GA_MEASUREMENT_ID` (la política de privacidad lo afirma): configura la propiedad
+de GA4 según `SEARCH_CONSOLE_Y_GA4.md` §B (sobre todo:
 desactivar «cambios de página basados en el historial del navegador», retención de 2 meses, Google Signals desactivado y
 redacción de parámetros). Search Console API: **no** se configura (no hay credenciales ni código).
 

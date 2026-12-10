@@ -21,6 +21,8 @@ export default async function InformeNegocio({ params, searchParams }: { params:
     throw error;
   }
   const vacio = informeVacio(i);
+  const metrica = (tipo: string) => i.metricas.find(m => m.tipo === tipo) ?? { tipo, total: 0, desdePromocion: 0, anterior: null };
+  const vistas = metrica("VISTA_COMERCIO"), compartida = metrica("CLIC_COMPARTIR");
   const compara = i.desdeComparacion !== null;
   const contactos = i.metricas.filter(m => METRICAS_INFORME[m.tipo]?.clase === "Intención de contacto").reduce((a, m) => a + m.total, 0);
   const contactosAntes = compara ? i.metricas.filter(m => METRICAS_INFORME[m.tipo]?.clase === "Intención de contacto").reduce((a, m) => a + (m.anterior ?? 0), 0) : null;
@@ -51,9 +53,9 @@ export default async function InformeNegocio({ params, searchParams }: { params:
       Esto no significa que nadie lo haya visto: la medición no cuenta a quien bloquea JavaScript o pide no ser medido.</p> : <>
       <section><h2>Resumen</h2>
         <dl className="informe-cifras">
-          <div><dt>Vistas de la ficha</dt><dd>{i.metricas[0].total}</dd><dd className="admin-nota">{variacion(i.metricas[0].total, i.metricas[0].anterior)}</dd></div>
+          <div><dt>Vistas de la ficha</dt><dd>{vistas.total}</dd><dd className="admin-nota">{variacion(vistas.total, vistas.anterior)}</dd></div>
           <div><dt>Intenciones de contacto</dt><dd>{contactos}</dd><dd className="admin-nota">{variacion(contactos, contactosAntes)}</dd></div>
-          <div><dt>Veces compartida</dt><dd>{i.metricas[5].total}</dd><dd className="admin-nota">{variacion(i.metricas[5].total, i.metricas[5].anterior)}</dd></div>
+          <div><dt>Veces compartida</dt><dd>{compartida.total}</dd><dd className="admin-nota">{variacion(compartida.total, compartida.anterior)}</dd></div>
         </dl>
       </section>
       <section><h2>Detalle por acción</h2><div className="admin-tabla-envoltorio"><table className="admin-tabla">

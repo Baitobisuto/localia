@@ -66,10 +66,10 @@ export default function Privacidad() {
         </tbody>
       </table></div>
       <p>
-        Base jurídica: tu consentimiento (art. 22.2 LSSI y art. 6.1.a RGPD). Configuración aplicada: sin señales de Google ni
-        personalización de anuncios, sin publicidad, con los anuncios y datos de usuario para anuncios denegados, conservación de
-        2 meses, y sin enviar el texto de las búsquedas ni otros parámetros de la dirección (solo el canal <code>?o=</code> y la
-        campaña <code>?c=</code>). Google puede tratar datos fuera del Espacio Económico Europeo con las garantías del Marco de
+        Base jurídica: tu consentimiento (art. 22.2 LSSI y art. 6.1.a RGPD). La web pide a Google que no use las señales de Google
+        ni la personalización de anuncios, deniega el almacenamiento y los datos para anuncios y no envía el texto de las búsquedas
+        ni otros parámetros de la dirección (solo el canal <code>?o=</code> y la campaña <code>?c=</code>). Antes de activar la
+        medición, la propiedad de Google Analytics se configura con una conservación de datos de 2 meses y sin señales de Google. Google puede tratar datos fuera del Espacio Económico Europeo con las garantías del Marco de
         Privacidad de Datos UE-EE. UU. El panel de administración nunca se mide. Si tu navegador envía Global Privacy Control o
         Do Not Track, o has elegido «No medir», Google Analytics no se carga.
       </p>

@@ -96,7 +96,7 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         return null;
     }
 
-    // Rechaza con 429 cuando el cliente o el total superan su cupo en la ventana actual.
+    // Rechaza con 429 cuando el cliente o el total superan su cupo en la ventana actual (en el acceso, total por tipo de clave).
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
@@ -107,7 +107,10 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         request.setAttribute(ATRIBUTO_CLAVE, clave);
         if (clave.startsWith("cliente:")) request.setAttribute(ATRIBUTO_CLIENTE, clave);
         int maximo = clave.startsWith("cliente:") ? regla.cliente() : regla.origen();
-        if (!registrar(regla.nombre() + "|" + clave, maximo, ahora) || !registrar(regla.nombre() + "|global", regla.global(), ahora)) {
+        // En el acceso, el cupo global se separa por tipo de clave: quien llama directamente a la API (origen:) no puede agotar
+        // el cupo de los inicios de sesión que llegan por el panel con el token del frontend (cliente:), como el administrador.
+        String global = regla == acceso ? regla.nombre() + "|global|" + clave.substring(0, clave.indexOf(':')) : regla.nombre() + "|global";
+        if (!registrar(regla.nombre() + "|" + clave, maximo, ahora) || !registrar(global, regla.global(), ahora)) {
             log.warn("operacion=limitar_solicitud regla={} tipo_clave={}", regla.nombre(), clave.substring(0, clave.indexOf(':')));
             response.setStatus(429);
             response.setHeader("Retry-After", String.valueOf(Math.max(1, ventanaMs / 1000)));

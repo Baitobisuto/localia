@@ -10,7 +10,8 @@ Todas las acciones quedan registradas en la auditoría con tu usuario.
 2. Copia la contraseña aleatoria que aparece **una sola vez**.
 3. Entra en `/admin/acceso` con tu usuario y esa contraseña.
 4. El panel te lleva a «Mi cuenta» para poner una contraseña nueva (mínimo 12 caracteres). Hasta hacerlo no podrás usar nada más.
-5. Si olvidas la contraseña: `--restablecer-contrasena=tu-usuario` (genera otra aleatoria y cierra tus sesiones).
+5. Si olvidas la contraseña: `--restablecer-contrasena=tu-usuario` (genera otra aleatoria y cierra tus sesiones). Si tu conexión
+   estaba bloqueada por intentos fallidos, el bloqueo no se levanta con esto: espera 15 minutos o entra desde otra conexión.
 
 Seguridad de la sesión: caduca a las 12 horas o tras 2 horas sin actividad. Tras 5 intentos fallidos **desde una misma
 conexión** esa conexión queda bloqueada 15 minutos para tu usuario (desde otra conexión puedes seguir entrando). Si alguien
