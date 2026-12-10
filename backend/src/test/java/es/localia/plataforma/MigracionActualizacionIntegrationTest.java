@@ -109,6 +109,17 @@ class MigracionActualizacionIntegrationTest {
             // V17: analítica y campañas nacen vacías (no se generan visitas ni promociones).
             assertThat(jdbc.queryForObject("SELECT count(*) FROM metrica_diaria", Integer.class), is(0));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM campana_promocion", Integer.class), is(0));
+            // V18: columnas de clasificación nulas (nada se clasifica ni se inventa al migrar) y valores fuera de la lista rechazados.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_name = 'candidato_evento' "
+                    + "AND column_name IN ('clasificacion', 'motivo_clasificacion', 'municipio_sugerido_id', 'categoria_sugerida_id', "
+                    + "'fecha_detectada', 'fecha_publicacion_origen', 'estrategia_extraccion', 'fragmento_evidencia') AND is_nullable = 'YES'",
+                    Integer.class), is(8));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM candidato_evento WHERE clasificacion IS NOT NULL", Integer.class), is(0));
+            String insercion = "INSERT INTO candidato_evento (origen, fuente_id, huella, titulo, clasificacion) "
+                    + "VALUES ('INGESTA', (SELECT min(id) FROM fuente_evento), repeat(?, 64), 'Candidato ficticio de prueba', ?)";
+            assertThat(jdbc.update(insercion, "a", "PROXIMO_EVENTO"), is(1));
+            org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> jdbc.update(insercion, "b", "INVENTADA"));
+            jdbc.update("DELETE FROM candidato_evento");
             // Ningún negocio en papelera puede seguir publicado.
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                     () -> jdbc.update("UPDATE comercio SET eliminado_en = now() WHERE id = (SELECT min(id) FROM comercio)"));

@@ -3,9 +3,10 @@
 # 1) Levanta un PostgreSQL 17 efímero en 127.0.0.1 con un puerto aleatorio.
 # 2) Arranca el backend de esta rama: Flyway migra hasta la última versión.
 # 3) Arranca el backend anterior (por defecto ce31609, el commit en producción con V1–V11, o el que se pase) desde un git
-#    worktree temporal contra ese mismo esquema (con V12–V17 aplicadas) y comprueba que GET /api/comercios responde 200
-#    (Flyway ignora las migraciones futuras y Hibernate valida solo las columnas que conoce; V12–V17 son aditivas).
+#    worktree temporal contra ese mismo esquema (con V12–V18 aplicadas) y comprueba que GET /api/comercios responde 200
+#    (Flyway ignora las migraciones futuras y Hibernate valida solo las columnas que conoce; V12–V18 son aditivas).
 # 4) Comprueba además que la versión anterior sigue aceptando una solicitud pública (inserción en tablas ampliadas en V13).
+# Para ensayar la vuelta de la fase final a la fase 4 validada en vista previa (V17), pasa 5905952.
 # Uso: scripts/probar-rollback.sh [commit-anterior]   (requiere Docker, Java 21 y curl)
 set -euo pipefail
 
@@ -69,4 +70,4 @@ solicitud='{"nombreNegocio":"Ensayo de rollback","personaContacto":"Ensayo","ema
 alta="$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "$solicitud" "http://127.0.0.1:18082/api/solicitudes-comercio")"
 echo "POST /api/solicitudes-comercio (versión anterior) -> $alta"
 [ "$alta" = "201" ] || { echo "ROLLBACK FALLIDO: la versión anterior no puede escribir en el esquema nuevo"; exit 1; }
-echo "ROLLBACK OK: la versión anterior arranca, lee y escribe contra el esquema nuevo. Los datos de V12–V17 quedan intactos pero sin uso."
+echo "ROLLBACK OK: la versión anterior arranca, lee y escribe contra el esquema nuevo. Los datos de las migraciones posteriores quedan intactos pero sin uso."
