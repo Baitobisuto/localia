@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { Categoria, ComercioDetalle, ComercioResumen, Filtros, Municipio } from "./types";
+import type { Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, EventoDetalle, Filtros, Municipio, PaginaEventos, PeriodoAgenda } from "./types";
 import type { TipoSolicitud } from "./solicitudes";
 
 export const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api").replace(/\/$/, "");
@@ -47,6 +47,22 @@ export const obtenerComercioPorSlug = cache((slug: string, municipio?: string) =
   consultarApi<ComercioDetalle>(municipio
     ? `/municipios/${encodeURIComponent(municipio)}/comercios/${encodeURIComponent(slug)}`
     : `/comercios/${encodeURIComponent(slug)}`));
+
+// Eventos publicados del periodo indicado con filtros opcionales (solo lectura, sin caché persistente).
+export const obtenerEventos = cache((periodo: PeriodoAgenda = "proximos", municipio = "", categoria = "", gratis = false, tamano = 60) => {
+  const q = new URLSearchParams({ periodo, municipio, categoria, gratis: String(gratis), tamano: String(tamano) });
+  return consultarApi<PaginaEventos>(`/eventos?${q}`);
+});
+
+// Categorías activas de la agenda.
+export const obtenerCategoriasEvento = cache(() => consultarApi<CategoriaEvento[]>("/eventos/categorias"));
+
+// Próximos eventos publicados por municipio (umbral de indexación de las agendas municipales).
+export const obtenerResumenAgenda = cache(() => consultarApi<{ municipio: string; proximos: number }[]>("/eventos/resumen-municipios"));
+
+// Ficha pública de un evento publicado.
+export const obtenerEvento = cache((municipio: string, slug: string) =>
+  consultarApi<EventoDetalle>(`/municipios/${encodeURIComponent(municipio)}/eventos/${encodeURIComponent(slug)}`));
 
 // Ruta vigente de una ficha cuyo slug cambió o que se fusionó con otra; undefined si no hay redirección registrada.
 export async function buscarRedireccionComercio(municipio: string, slug: string): Promise<string | undefined> {

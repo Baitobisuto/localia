@@ -7,7 +7,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { Buscador } from "@/components/Buscador";
 import { Icono } from "@/components/Icono";
 import { TarjetaComercio } from "@/components/TarjetaComercio";
-import type { ComercioResumen } from "@/lib/types";
+import type { ComercioResumen, EventoResumen } from "@/lib/types";
+import { obtenerEventos } from "@/lib/api";
+import { TarjetaEvento } from "@/components/TarjetaEvento";
 
 export const dynamic = "force-dynamic";
 export const metadata = crearMetadata("Comercios, bares y servicios en El Molar", "Encuentra comercios, restaurantes, talleres y profesionales de El Molar (Madrid): qué está abierto ahora, horarios publicados, teléfono y cómo llegar.", "/");
@@ -23,6 +25,8 @@ function recientesVariados(comercios: ComercioResumen[], cantidad: number): Come
 // Compone la portada con datos reales: búsqueda, accesos rápidos, abiertos ahora, categorías con recuento y novedades.
 export default async function Inicio() {
   const { landings, comercios } = await obtenerCatalogoLocal();
+  // La agenda es opcional en la portada: si el backend aún no la ofrece o falla, la portada se muestra igual.
+  const planes: EventoResumen[] = await obtenerEventos("fin-de-semana", "", "", false, 3).then(p => p.elementos).catch(() => []);
   const ahora = new Date();
   const conHorario = comercios.filter(c => c.horarios?.length);
   const abiertos = conHorario.filter(c => estadoApertura(c.horarios ?? [], ahora) === "abierto");
@@ -58,6 +62,13 @@ export default async function Inicio() {
         <p>Según el horario publicado por cada negocio. Solo {conHorario.length} de {comercios.length} lo tienen verificado: el resto puede estar abierto.</p></div>
         <Link className="text-link" href="/el-molar/abierto-ahora">Ver qué abre hoy <Icono nombre="arrow" size={18}/></Link></div>
       {abiertos.length > 0 && <div className="business-grid">{abiertos.slice(0, 3).map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>}
+    </section>}
+
+    {planes.length > 0 && <section className="container seccion" aria-labelledby="planes-titulo">
+      <div className="seccion-cabecera"><div><span className="eyebrow">AGENDA</span><h2 id="planes-titulo">Este fin de semana</h2>
+        <p>Eventos publicados con su fuente en los pueblos de la zona.</p></div>
+        <Link className="text-link" href="/agenda/fin-de-semana">Toda la agenda del fin de semana <Icono nombre="arrow" size={18}/></Link></div>
+      <div className="agenda-lista">{planes.map(e => <TarjetaEvento key={e.id} evento={e}/>)}</div>
     </section>}
 
     <section id="categorias" className="container seccion" aria-labelledby="categorias-titulo">

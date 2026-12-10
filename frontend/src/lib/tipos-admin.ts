@@ -33,3 +33,13 @@ export type SolicitudComercioAdmin = { id: number; motivo: string | null; fichaS
   observaciones: string | null; estado: string; notaInterna: string | null; revisadaEn: string | null; revisadaPor: string | null; comercioId: number | null; creadaEn: string };
 export type SolicitudPublicidadAdmin = { id: number; nombreNegocio: string; personaContacto: string; email: string; telefono: string | null; tipoInteres: string;
   mensaje: string; estado: string; notaInterna: string | null; revisadaEn: string | null; revisadaPor: string | null; creadaEn: string };
+export type CategoriaEventoAdmin = { id: number; nombre: string; slug: string };
+export type EventoFila = { id: number; titulo: string; slug: string; municipio: string; municipioSlug: string; categoria: string; fechaInicio: string;
+  horaInicio: string | null; estadoPublicacion: string; estadoEvento: string; terminado: boolean; conFuente: boolean; origen: string; eliminadoEn: string | null };
+export type EventoAdmin = { id: number; municipio: Referencia; categoria: Referencia; titulo: string; slug: string; resumen: string | null; descripcion: string | null;
+  fechaInicio: string; horaInicio: string | null; fechaFin: string | null; horaFin: string | null; finEfectivo: string; terminado: boolean; lugar: string | null;
+  direccion: string | null; latitud: number | null; longitud: number | null; gratuito: boolean | null; precio: string | null; organizador: string | null;
+  urlInformacion: string | null; urlEntradas: string | null; imagenUrl: string | null; imagenCredito: string | null; accesibilidad: string | null;
+  estadoPublicacion: string; estadoEvento: string; fechaInicioAnterior: string | null; notaEstado: string | null; fuenteNombre: string | null;
+  fuenteUrl: string | null; fechaConsulta: string | null; origen: string; destacado: boolean; eliminadoEn: string | null; creadoPor: string | null;
+  actualizadoPor: string | null; publicadoEn: string | null; createdAt: string; updatedAt: string; rutaPublica: string };

@@ -1,0 +1,161 @@
+import type { EventoDetalle, EventoResumen } from "./types";
+import { formatearHora, urlPublica } from "./enlaces";
+import { sitio } from "./seo";
+
+const ZONA = "Europe/Madrid";
+
+// Mínimo de eventos próximos para que un listado de agenda sea indexable (evita páginas casi vacías en buscadores).
+export const UMBRAL_INDEXACION_AGENDA = 3;
+const diaLargo = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const diaCorto = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+// Fecha de calendario sin desplazamientos de zona (las fechas llegan como AAAA-MM-DD locales de Madrid).
+function fecha(valor: string): Date {
+  return new Date(`${valor}T12:00:00Z`);
+}
+
+// Ruta canónica de un evento dentro de su municipio.
+export function rutaEvento(e: Pick<EventoResumen, "municipio" | "slug">): string {
+  return `/${e.municipio.slug}/agenda/${e.slug}`;
+}
+
+// «sábado, 16 de enero · 19:00–21:00» o «del 3 al 8 de septiembre», solo con los datos registrados.
+export function textoFechaEvento(e: Pick<EventoResumen, "fechaInicio" | "horaInicio" | "fechaFin" | "horaFin">, corto = false): string {
+  const f = corto ? diaCorto : diaLargo;
+  const horas = e.horaInicio ? ` · ${formatearHora(e.horaInicio)}${e.horaFin ? `–${formatearHora(e.horaFin)}` : ""}` : "";
+  if (e.fechaFin && e.fechaFin !== e.fechaInicio) return `Del ${f.format(fecha(e.fechaInicio))} al ${f.format(fecha(e.fechaFin))}${horas}`;
+  const texto = f.format(fecha(e.fechaInicio));
+  return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}${horas}`;
+}
+
+// Precio tal como consta: gratuito solo si la fuente lo dice; si no hay dato, se indica.
+export function textoPrecio(e: Pick<EventoResumen, "gratuito" | "precio">): string {
+  if (e.gratuito === true) return "Gratuito";
+  return e.precio ?? "Precio no indicado";
+}
+
+// Aviso de estado para eventos cancelados, aplazados o con nueva fecha.
+export function avisoEstado(e: Pick<EventoResumen, "estadoEvento" | "fechaInicioAnterior">): string | null {
+  if (e.estadoEvento === "CANCELADO") return "Cancelado";
+  if (e.estadoEvento === "APLAZADO") return "Aplazado: nueva fecha pendiente";
+  if (e.estadoEvento === "REPROGRAMADO" && e.fechaInicioAnterior) return `Nueva fecha (antes: ${diaCorto.format(fecha(e.fechaInicioAnterior))})`;
+  return null;
+}
+
+// Fecha y hora local como AAAAMMDDTHHMMSS (sin zona) para iCalendar con TZID y para Google Calendar con ctz.
+function local(fechaIso: string, hora: string | null): string {
+  return `${fechaIso.replaceAll("-", "")}T${(hora ?? "00:00").slice(0, 5).replace(":", "")}00`;
+}
+
+// Día siguiente a una fecha AAAA-MM-DD, en el mismo formato.
+function diaSiguiente(fechaIso: string): string {
+  const d = fecha(fechaIso);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+// Inicio y fin para calendarios. Sin hora: día completo (fin exclusivo). Con hora y sin fin conocido: dos horas,
+// sin pasar de medianoche. Hora de fin anterior a la de inicio el mismo día: termina de madrugada del día siguiente.
+function tramo(e: EventoDetalle): { inicio: string; fin: string; diaCompleto: boolean } {
+  if (!e.horaInicio) return { inicio: e.fechaInicio.replaceAll("-", ""), fin: diaSiguiente(e.fechaFin ?? e.fechaInicio).replaceAll("-", ""), diaCompleto: true };
+  const inicio = local(e.fechaInicio, e.horaInicio);
+  if (e.horaFin) {
+    return { inicio, fin: local(fechaFinReal(e), e.horaFin), diaCompleto: false };
+  }
+  if (e.fechaFin) return { inicio, fin: local(e.fechaFin, "23:59"), diaCompleto: false };
+  const hora = Number(e.horaInicio.slice(0, 2)) + 2;
+  return { inicio, fin: local(e.fechaInicio, hora > 23 ? "23:59" : `${String(hora).padStart(2, "0")}:${e.horaInicio.slice(3, 5)}`), diaCompleto: false };
+}
+
+// Escapa texto según RFC 5545 y pliega líneas largas.
+function textoIcs(valor: string): string {
+  return valor.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+
+// Pliega cada línea en trozos de como máximo 75 octetos UTF-8 sin partir caracteres (RFC 5545, 3.1).
+function plegar(linea: string): string {
+  const partes: string[] = [];
+  let actual = "", octetos = 0;
+  for (const caracter of linea) {
+    const tamano = Buffer.byteLength(caracter);
+    if (octetos + tamano > (partes.length ? 74 : 75)) { partes.push(actual); actual = ""; octetos = 0; }
+    actual += caracter;
+    octetos += tamano;
+  }
+  partes.push(actual);
+  return partes.join("\r\n ");
+}
+
+// Fichero iCalendar del evento (sin datos personales). Un evento cancelado se marca STATUS:CANCELLED.
+export function crearIcs(e: EventoDetalle, ahora = new Date()): string {
+  const t = tramo(e);
+  const url = new URL(rutaEvento(e), sitio).href;
+  const lugar = [e.lugar, e.direccion, e.municipio.nombre].filter(Boolean).join(", ");
+  const lineas = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ProxiMolar//Agenda//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VTIMEZONE", "TZID:Europe/Madrid",
+    "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
+    "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT",
+    "END:VTIMEZONE",
+    "BEGIN:VEVENT", `UID:evento-${e.id}@${sitio.host}`, `DTSTAMP:${ahora.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+    t.diaCompleto ? `DTSTART;VALUE=DATE:${t.inicio}` : `DTSTART;TZID=${ZONA}:${t.inicio}`,
+    t.diaCompleto ? `DTEND;VALUE=DATE:${t.fin}` : `DTEND;TZID=${ZONA}:${t.fin}`,
+    `SUMMARY:${textoIcs(e.titulo)}`, `DESCRIPTION:${textoIcs(`${e.resumen ?? ""}\n\nMás información: ${url}`.trim())}`,
+    ...(lugar ? [`LOCATION:${textoIcs(lugar)}`] : []), `URL:${url}`,
+    `STATUS:${e.estadoEvento === "CANCELADO" ? "CANCELLED" : e.estadoEvento === "APLAZADO" ? "TENTATIVE" : "CONFIRMED"}`,
+    "END:VEVENT", "END:VCALENDAR",
+  ];
+  return lineas.map(plegar).join("\r\n") + "\r\n";
+}
+
+// Enlace para añadir el evento a Google Calendar (sin cuenta ni scripts de terceros en la página).
+export function enlaceGoogleCalendar(e: EventoDetalle): string {
+  const t = tramo(e);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: e.titulo, dates: `${t.inicio}/${t.fin}`, details: new URL(rutaEvento(e), sitio).href,
+    location: [e.lugar, e.direccion, e.municipio.nombre].filter(Boolean).join(", "), ...(t.diaCompleto ? {} : { ctz: ZONA }) });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+// Enlace para compartir por WhatsApp con el origen marcado para la analítica agregada.
+export function enlaceWhatsApp(e: EventoResumen): string {
+  const url = new URL(rutaEvento(e), sitio);
+  url.searchParams.set("o", "whatsapp");
+  return `https://wa.me/?text=${encodeURIComponent(`${e.titulo} · ${textoFechaEvento(e, true)} · ${url.href}`)}`;
+}
+
+// Event de schema.org solo con datos registrados y con fuente; exige lugar (requisito de Google) y no aplica a eventos
+// terminados hace más de 30 días.
+export function crearSchemaEvento(e: EventoDetalle, ahora = new Date()): object | null {
+  if (!e.lugar || !e.fuenteUrl) return null;
+  if (e.terminado && ahora.getTime() - new Date(e.finEfectivo).getTime() > 30 * 86400000) return null;
+  const conHora = (f: string, h: string | null) => h ? `${f}T${h.slice(0, 5)}:00${desfaseMadrid(f)}` : f;
+  const estados = { PROGRAMADO: "EventScheduled", CANCELADO: "EventCancelled", APLAZADO: "EventPostponed", REPROGRAMADO: "EventRescheduled" } as const;
+  return {
+    "@context": "https://schema.org", "@type": "Event", name: e.titulo, description: e.resumen ?? e.descripcion ?? undefined,
+    url: new URL(rutaEvento(e), sitio).href,
+    startDate: conHora(e.fechaInicio, e.horaInicio),
+    endDate: e.fechaFin || e.horaFin ? conHora(fechaFinReal(e), e.horaFin) : undefined,
+    eventStatus: `https://schema.org/${estados[e.estadoEvento]}`,
+    previousStartDate: e.estadoEvento === "REPROGRAMADO" && e.fechaInicioAnterior ? e.fechaInicioAnterior : undefined,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: { "@type": "Place", name: e.lugar, address: { "@type": "PostalAddress", streetAddress: e.direccion ?? undefined, addressLocality: e.municipio.nombre, addressRegion: "Comunidad de Madrid", addressCountry: "ES" },
+      geo: e.latitud != null && e.longitud != null ? { "@type": "GeoCoordinates", latitude: e.latitud, longitude: e.longitud } : undefined },
+    organizer: e.organizador ? { "@type": "Organization", name: e.organizador } : undefined,
+    isAccessibleForFree: e.gratuito === true ? true : undefined,
+    offers: e.urlEntradas && urlPublica(e.urlEntradas) ? { "@type": "Offer", url: urlPublica(e.urlEntradas), ...(e.gratuito ? { price: 0, priceCurrency: "EUR" } : {}) } : undefined,
+    image: e.imagenUrl && urlPublica(e.imagenUrl) ? [urlPublica(e.imagenUrl)] : undefined,
+  };
+}
+
+// Día en que termina: el indicado, o el siguiente si acaba de madrugada (hora de fin no posterior a la de inicio).
+function fechaFinReal(e: Pick<EventoDetalle, "fechaInicio" | "fechaFin" | "horaInicio" | "horaFin">): string {
+  if (e.fechaFin) return e.fechaFin;
+  return e.horaInicio && e.horaFin && e.horaFin.slice(0, 5) <= e.horaInicio.slice(0, 5) ? diaSiguiente(e.fechaInicio) : e.fechaInicio;
+}
+
+// Desfase horario de Madrid (+01:00 o +02:00) en una fecha concreta.
+function desfaseMadrid(fechaIso: string): string {
+  const nombre = new Intl.DateTimeFormat("en-US", { timeZone: ZONA, timeZoneName: "shortOffset" }).formatToParts(fecha(fechaIso)).find(p => p.type === "timeZoneName")?.value ?? "GMT+1";
+  const horas = Number(nombre.replace("GMT", "")) || 1;
+  return `+${String(horas).padStart(2, "0")}:00`;
+}

@@ -8,7 +8,7 @@ Encargo: `PROMPT_FASE_4.md`. Hitos A–F. Entorno: JDK 21 y Maven en el scratchp
 |---|---|
 | A. Autenticación y base del panel | Completado (commit «feat(admin): autenticación…») |
 | B. Negocios, imágenes, municipios, categorías, moderación | Completado (commit «feat(admin): gestión del catálogo…»). V13 + V14. Tests unitarios ejecutados; `GestionCatalogoIntegrationTest` y la ampliación del test de migración (V11 → última) **pendientes de ejecutar en el host con Docker** |
-| C. Agenda | Pendiente |
+| C. Agenda | Completado (commit «feat(agenda)…»). V15 (17 categorías, 0 eventos). Unitarios ejecutados; `AgendaIntegrationTest` pendiente en el host. Pendiente menor: enlace a la agenda desde la guía municipal y formulario público de envío de eventos (va con el hito D, candidatos) |
 | D. Fuentes, ingesta y n8n | Pendiente (fuentes investigadas en `datos/fuentes-eventos-2026-12.json`) |
 | E. Analítica, ranking, promociones, SEO | Pendiente |
 | F. Revisión de seguridad independiente y documentación | Pendiente |

@@ -4,6 +4,7 @@ import Link from "next/link";
 export const seccionesAdmin = [
   { ruta: "/admin", titulo: "Inicio" },
   { ruta: "/admin/comercios", titulo: "Negocios" },
+  { ruta: "/admin/eventos", titulo: "Agenda" },
   { ruta: "/admin/solicitudes", titulo: "Solicitudes" },
   { ruta: "/admin/municipios", titulo: "Municipios" },
   { ruta: "/admin/categorias", titulo: "Categorías" },

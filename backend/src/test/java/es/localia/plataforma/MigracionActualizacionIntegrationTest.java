@@ -100,6 +100,9 @@ class MigracionActualizacionIntegrationTest {
             assertThat(jdbc.queryForObject("SELECT web_oficial FROM municipio WHERE slug = 'el-vellon'", String.class), is(nullValue()));
             assertThat(jdbc.queryForObject("SELECT latitud IS NOT NULL FROM municipio WHERE slug = 'el-molar'", Boolean.class), is(true));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM subcategoria", Integer.class), greaterThan(0));
+            // V15: taxonomía de la agenda sin ningún evento sembrado.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM categoria_evento", Integer.class), is(17));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM evento", Integer.class), is(0));
             // Ningún negocio en papelera puede seguir publicado.
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                     () -> jdbc.update("UPDATE comercio SET eliminado_en = now() WHERE id = (SELECT min(id) FROM comercio)"));

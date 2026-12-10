@@ -25,3 +25,18 @@ export type ComercioDetalle = Omit<ComercioResumen, "imagenPrincipal" | "horario
 };
 export type HorarioEspecial = { fechaInicio: string; fechaFin: string; cerrado: boolean; horaApertura: string | null; horaCierre: string | null; motivo: string | null };
 export type Filtros = { buscar?: string; categoria?: string; municipio?: string; destacado?: string; verificado?: string };
+export type CategoriaEvento = { id: number; nombre: string; slug: string };
+export type EstadoEvento = "PROGRAMADO" | "CANCELADO" | "APLAZADO" | "REPROGRAMADO";
+export type EventoResumen = {
+  id: number; titulo: string; slug: string; resumen: string | null; municipio: Municipio; categoria: CategoriaEvento;
+  fechaInicio: string; horaInicio: string | null; fechaFin: string | null; horaFin: string | null; lugar: string | null;
+  gratuito: boolean | null; precio: string | null; estadoEvento: EstadoEvento; fechaInicioAnterior: string | null;
+  imagenUrl: string | null; imagenCredito: string | null; destacado: boolean;
+};
+export type EventoDetalle = EventoResumen & {
+  descripcion: string | null; finEfectivo: string; terminado: boolean; direccion: string | null; latitud: number | null; longitud: number | null;
+  organizador: string | null; urlInformacion: string | null; urlEntradas: string | null; accesibilidad: string | null; notaEstado: string | null;
+  fuenteNombre: string | null; fuenteUrl: string | null; fechaConsulta: string | null; actualizadoEn: string;
+};
+export type PaginaEventos = { elementos: EventoResumen[]; pagina: number; tamano: number; total: number; totalPaginas: number };
+export type PeriodoAgenda = "proximos" | "hoy" | "fin-de-semana" | "recientes";
