@@ -23,6 +23,8 @@ public class ImagenComercio {
     private String estadoPermiso;
     private String requisitosAtribucion;
     private LocalDate fechaVerificacion;
+    @jakarta.persistence.Column(length = 64)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.CHAR)
     private String checksumSha256;
     private boolean muestraEstablecimiento;
     private java.time.LocalDate fechaCaptura;
