@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { obtenerCatalogoLocal } from "@/lib/seo-local";
+import { abiertoAhoraIndexable, obtenerCatalogoLocal } from "@/lib/seo-local";
 import { rutaComercio } from "@/lib/enlaces";
 import { indexable, sitio } from "@/lib/seo";
 export const dynamic = "force-dynamic";
@@ -8,6 +8,6 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!indexable) return [];
   const { municipio, comercios, reales, landings } = await obtenerCatalogoLocal();
-  const rutasLocales = municipio && comercios.length ? ["/el-molar", "/el-molar/comercios", ...landings.map(l => l.ruta)] : [];
+  const rutasLocales = municipio && comercios.length ? ["/el-molar", "/el-molar/comercios", ...(abiertoAhoraIndexable(comercios) ? ["/el-molar/abierto-ahora"] : []), ...landings.map(l => l.ruta)] : [];
   return ["/", ...rutasLocales, ...reales.map(rutaComercio)].map(ruta => ({ url: new URL(ruta, sitio).href }));
 }

@@ -7,7 +7,7 @@ import { obtenerCatalogoLocal } from "@/lib/seo-local";
 import { MigasPan } from "./MigasPan";
 import { JsonLd } from "./JsonLd";
 import { TarjetaComercio } from "./TarjetaComercio";
-import { esFotoReal, estadoApertura, formatearFecha, formatearTelefono, ilustracionCategoria, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
+import { detalleApertura, esFotoHistorica, esFotoReal, estadoApertura, formatearHora, formatearFecha, formatearTelefono, ilustracionCategoria, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
 import { sitio } from "@/lib/seo";
 import { Icono } from "./Icono";
 
@@ -52,6 +52,7 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
   const imagenPrincipal = fotos[0];
   const datosOsm = c.fuentes.some(f => f.url.includes("openstreetmap.org"));
   const apertura = estadoApertura(c.horarios);
+  const detalle = apertura ? detalleApertura(c.horarios) : null;
   const horario = resumirHorario(c.horarios);
   const nombreVisible = c.nombre.replace(" · Demo", "");
   const otros = tieneMunicipio ? catalogo.comercios.filter(o => o.id !== c.id) : [];
@@ -63,11 +64,13 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
     <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: c.municipio.nombre, ruta: rutaMunicipio }, ...(landing ? [{ nombre: landing.titulo, ruta: landing.ruta }] : []), { nombre: c.nombre, ruta: rutaComercio(c) }]}/>
     {c.demo && <p className="demo-notice"><span>Negocio ficticio · Demo</span> Esta ficha es un ejemplo de desarrollo, sin datos de contacto reales.</p>}
     <div className="detail-heading"><div><Link className="eyebrow" href={rutaCategoria}>{c.categoria.nombre}</Link><h1>{c.nombre}</h1><p className="inline-location"><Icono nombre="pin" size={18}/>{c.direccion ? `${c.direccion}, ${c.municipio.nombre}` : c.municipio.nombre}</p></div>
-      <div className="detail-badges">{apertura && <span className={`pill estado-${apertura}`}><Icono nombre="clock" size={15}/>{apertura === "abierto" ? "Abierto ahora" : "Cerrado ahora"}</span>}{c.destacado && <span className="pill">✦ Destacado</span>}{c.verificado && <span className="pill verified"><Icono nombre="check" size={17}/>Datos revisados</span>}</div></div>
-    <div className="detail-cover">{imagenPrincipal
-      ? <figure><Image src={urlImagen(imagenPrincipal.url)} alt={imagenPrincipal.textoAlternativo} width={1280} height={960} priority sizes="(max-width: 900px) 100vw, 1200px"/>
-        <figcaption>{imagenPrincipal.muestraEstablecimiento === false && "Entorno del negocio · "}{imagenPrincipal.textoAlternativo}{imagenPrincipal.autor && <> · Foto: {imagenPrincipal.autor}</>}{imagenPrincipal.licencia && <>{" · "}{urlPublica(imagenPrincipal.fuenteUrl) ? <a href={urlPublica(imagenPrincipal.fuenteUrl)} target="_blank" rel="noopener noreferrer license">{imagenPrincipal.licencia}</a> : imagenPrincipal.licencia}</>}</figcaption></figure>
-      : <><Image src={ilustracionCategoria(c.categoria.slug)} alt="" width={1200} height={560} priority/><span className="placeholder-badge">Ilustración · Fotografía real pendiente</span></>}</div>
+      <div className="detail-badges">{apertura && <span className={`pill estado-${apertura}`}><Icono nombre="clock" size={15}/>{apertura === "abierto" ? "Abierto ahora" : "Cerrado ahora"}{detalle && ` · ${detalle}`}</span>}{c.destacado && <span className="pill">✦ Destacado</span>}{c.verificado && <span className="pill verified"><Icono nombre="check" size={17}/>Datos revisados</span>}</div></div>
+    {imagenPrincipal
+      ? <figure className="ficha-foto"><div className="detail-cover"><Image src={urlImagen(imagenPrincipal.url)} alt={imagenPrincipal.textoAlternativo} width={1280} height={960} priority sizes="(max-width: 900px) 100vw, 1200px"/>
+          {esFotoHistorica(imagenPrincipal) && <span className="placeholder-badge">Fotografía histórica · {imagenPrincipal.fechaCaptura?.slice(0, 4)}</span>}</div>
+        <figcaption>{esFotoHistorica(imagenPrincipal) && <strong>Foto de archivo: el aspecto actual puede ser distinto. </strong>}{imagenPrincipal.muestraEstablecimiento === false && "Entorno del negocio. "}{imagenPrincipal.autor && <>Foto: {imagenPrincipal.autor}</>}{imagenPrincipal.licencia && <>{" · "}{urlPublica(imagenPrincipal.fuenteUrl) ? <a href={urlPublica(imagenPrincipal.fuenteUrl)} target="_blank" rel="noopener noreferrer license">{imagenPrincipal.licencia}</a> : imagenPrincipal.licencia}</>}
+          {" · "}<Link href={solicitud("fotos")}>¿Tienes fotos actuales?</Link></figcaption></figure>
+      : <div className="detail-cover"><Image src={ilustracionCategoria(c.categoria.slug)} alt="" width={1200} height={560} priority/><span className="placeholder-badge">Ilustración · Fotografía real pendiente</span></div>}
     {fotos.length > 1 && <div className="gallery">{fotos.slice(1).map((i, n) => <Image key={`${i.url}-${n}`} src={urlImagen(i.url)} alt={i.textoAlternativo} width={400} height={280} loading="lazy"/>)}</div>}
     <div className="detail-columns"><div>
       <section className="detail-section"><span className="eyebrow">CONOCE EL NEGOCIO</span><h2>Un poco sobre {nombreVisible}</h2><p className="description">{c.descripcion ?? "La descripción de este negocio todavía no está disponible."}</p>{c.servicios && <p><strong>Servicios:</strong> {c.servicios}</p>}</section>
@@ -83,7 +86,7 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
         {datosOsm && <p className="small-note">Parte de los datos procede de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© colaboradores de OpenStreetMap</a> (licencia ODbL).</p>}
       </section>
       {!c.demo && <section className="detail-section propietarios" aria-labelledby="propietarios-titulo"><h2 id="propietarios-titulo">¿Es tu negocio?</h2><p>Ayúdanos a mantener la ficha al día. Revisamos cada solicitud antes de publicar cambios.</p>
-        <ul><li><Link href={solicitud("correccion")}>Corregir o completar datos</Link></li><li><Link href={solicitud("fotos")}>Enviar fotografías del negocio</Link></li><li><Link href={solicitud("propiedad")}>Solicitar la gestión de esta ficha</Link></li></ul></section>}
+        <ul><li><Link href={solicitud("correccion")}>Corregir o completar datos</Link></li><li><Link href={solicitud("fotos")}>Enviar fotografías del negocio</Link></li><li><Link href={solicitud("horario")}>Enviar o actualizar el horario</Link></li><li><Link href={solicitud("menu")}>Enviar menú u oferta</Link></li><li><Link href={solicitud("propiedad")}>Solicitar la gestión de esta ficha</Link></li></ul></section>}
     </div><aside className="contact-panel"><h2>Hablamos de tú a tú</h2><p>Contacta directamente con el negocio.</p><div className="contact-actions">
       {telefono && c.telefono && <a className="button" href={`tel:${telefono}`}><Icono nombre="phone" size={18}/>Llamar · {formatearTelefono(c.telefono)}</a>}
       {whatsapp && <a className="button button-outline" href={`https://wa.me/${whatsapp.replace("+", "")}`} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Enviar WhatsApp</a>}
@@ -93,8 +96,13 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
       {c.email && /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(c.email) && <a className="contact-link" href={`mailto:${c.email}`}>Correo electrónico <Icono nombre="arrow" size={17}/></a>}
       {!telefono && !whatsapp && !web && !instagram && !c.email && <div className="unavailable"><Icono nombre="chat"/><span>Contacto todavía no disponible.</span></div>}
       {!c.demo && <a className="contact-link" href={`https://wa.me/?text=${encodeURIComponent(`${nombreVisible} en ${c.municipio.nombre}: ${urlFicha}`)}`} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Compartir por WhatsApp <Icono nombre="arrow" size={17}/></a>}
-    </div><div className="hours"><h2><Icono nombre="clock" size={20}/>Horario</h2>{c.horarios.length ? <><dl>{dias.map((dia, indice) => { const franjas = c.horarios.filter(h => h.diaSemana === indice + 1); return <div key={dia}><dt>{dia}</dt><dd>{franjas.length ? franjas.map((h, i) => <span key={i}>{h.cerrado ? "Cerrado" : `${h.horaApertura?.slice(0, 5)} – ${h.horaCierre?.slice(0, 5)}`}</span>) : "Sin confirmar"}</dd></div>; })}</dl><p>Horario según la fuente indicada. Puede variar en festivos.</p></> : <p>Horario pendiente de confirmar.</p>}</div></aside></div>
+    </div><div className="hours"><h2><Icono nombre="clock" size={20}/>Horario</h2>{c.horarios.length ? <><dl>{dias.map((dia, indice) => { const franjas = c.horarios.filter(h => h.diaSemana === indice + 1); return <div key={dia}><dt>{dia}</dt><dd>{franjas.length ? franjas.map((h, i) => <span key={i}>{h.cerrado ? "Cerrado" : `${formatearHora(h.horaApertura)} – ${formatearHora(h.horaCierre)}`}</span>) : "Sin confirmar"}</dd></div>; })}</dl>{c.notaHorario && <p className="nota-horario">{c.notaHorario}</p>}<p>Horario según la fuente indicada. Puede variar en festivos.</p></> : <><p>Horario pendiente de confirmar.</p>{!c.demo && <Link className="text-link" href={solicitud("horario")}>¿Conoces su horario? Envíanoslo <Icono nombre="arrow" size={16}/></Link>}</>}</div></aside></div>
     {relacionados.length > 0 && <section className="section" aria-labelledby="relacionados-titulo"><h2 id="relacionados-titulo">Más negocios en {c.municipio.nombre}</h2><div className="business-grid">{relacionados.map(o => <TarjetaComercio key={o.id} comercio={o}/>)}</div></section>}
+    {!c.demo && (telefono || comoLlegar) && <nav className="acciones-fijas" aria-label="Acciones rápidas">
+      {telefono && <a href={`tel:${telefono}`}><Icono nombre="phone" size={18}/>Llamar</a>}
+      {comoLlegar && <a href={comoLlegar} target="_blank" rel="noopener noreferrer"><Icono nombre="pin" size={18}/>Cómo llegar</a>}
+      <a href={`https://wa.me/?text=${encodeURIComponent(`${nombreVisible} en ${c.municipio.nombre}: ${urlFicha}`)}`} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Compartir</a>
+    </nav>}
     <Link className="text-link" href={rutaMunicipio}>Seguir explorando {c.municipio.nombre}<Icono nombre="arrow" size={18}/></Link>
   </div>;
 }

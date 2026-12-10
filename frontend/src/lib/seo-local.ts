@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { buscarComercios, obtenerCategorias, obtenerMunicipios } from "./api";
 import { esComercioIndexable } from "./seo";
+import type { ComercioResumen } from "./types";
 
 // Selección editorial acotada: las categorías amplias no se convierten en oficios específicos.
 const secciones: Record<string, { slug: string; titulo: string; introduccion: string }> = {
@@ -18,6 +19,11 @@ const secciones: Record<string, { slug: string; titulo: string; introduccion: st
   alojamiento: { slug: "alojamiento", titulo: "Alojamiento", introduccion: "Consulta los hostales y alojamientos publicados en el directorio. Confirma disponibilidad, tarifas y condiciones directamente con cada establecimiento." },
   mascotas: { slug: "mascotas", titulo: "Mascotas", introduccion: "Encuentra veterinarios, residencias y otros negocios para mascotas. Revisa la actividad descrita en cada ficha y contacta directamente para pedir cita o información." },
 };
+
+// La página «Abierto ahora» solo se indexa con al menos 10 horarios verificados, para no publicar un listado casi vacío.
+export function abiertoAhoraIndexable(comercios: ComercioResumen[]): boolean {
+  return comercios.filter(c => c.horarios?.length).length >= 10;
+}
 
 // Construye un único catálogo editorial por petición a partir de la API pública existente.
 export const obtenerCatalogoLocal = cache(async () => {

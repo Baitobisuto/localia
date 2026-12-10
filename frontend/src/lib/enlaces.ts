@@ -72,17 +72,62 @@ export function resumirHorario(horarios: Horario[]): string | undefined {
   const franja = horarios[0];
   const iguales = horarios.length === 7 && new Set(horarios.map(h => h.diaSemana)).size === 7
     && horarios.every(h => !h.cerrado && h.horaApertura === franja.horaApertura && h.horaCierre === franja.horaCierre);
-  return iguales ? `todos los días de ${franja.horaApertura?.slice(0, 5)} a ${franja.horaCierre?.slice(0, 5)}` : undefined;
+  return iguales ? `todos los días de ${formatearHora(franja.horaApertura)} a ${formatearHora(franja.horaCierre)}` : undefined;
 }
 
-// Indica si está abierto en la hora de Madrid usando exclusivamente el horario registrado del día.
-export function estadoApertura(horarios: Horario[], ahora = new Date()): "abierto" | "cerrado" | null {
+// Obtiene día (1 = lunes) y minuto actuales en Europe/Madrid, con independencia de la zona del servidor.
+export function momentoMadrid(ahora = new Date()): { dia: number; minuto: number } {
   const partes = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(ahora);
   const valor = (tipo: string) => partes.find(p => p.type === tipo)?.value ?? "";
-  const dia = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(valor("weekday")) + 1;
-  const minutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
-  const actual = minutos(`${valor("hour")}:${valor("minute")}`);
+  return { dia: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(valor("weekday")) + 1, minuto: minutos(`${valor("hour")}:${valor("minute")}`) };
+}
+
+// Convierte HH:MM en minutos; 23:59 representa el cierre a medianoche y cuenta como fin del día.
+function minutos(hora: string): number {
+  const total = Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3, 5));
+  return total === 1439 ? 1440 : total;
+}
+
+// Muestra la hora publicada; el cierre a medianoche (guardado como 23:59) se presenta como 24:00.
+export function formatearHora(hora: string | null): string {
+  const valor = hora?.slice(0, 5) ?? "";
+  return valor === "23:59" ? "24:00" : valor;
+}
+
+// Indica si está abierto en la hora de Madrid usando exclusivamente el horario registrado del día; sin datos devuelve null.
+export function estadoApertura(horarios: Horario[], ahora = new Date()): "abierto" | "cerrado" | null {
+  const { dia, minuto } = momentoMadrid(ahora);
   const franjas = horarios.filter(h => h.diaSemana === dia);
   if (!franjas.length) return null;
-  return franjas.some(h => !h.cerrado && h.horaApertura && h.horaCierre && minutos(h.horaApertura) <= actual && actual < minutos(h.horaCierre)) ? "abierto" : "cerrado";
+  return franjas.some(h => !h.cerrado && h.horaApertura && h.horaCierre && minutos(h.horaApertura) <= minuto && minuto < minutos(h.horaCierre)) ? "abierto" : "cerrado";
+}
+
+// Describe la franja relevante de hoy («hasta las 14:00» o «abre a las 17:00») solo con datos publicados.
+export function detalleApertura(horarios: Horario[], ahora = new Date()): string | null {
+  const { dia, minuto } = momentoMadrid(ahora);
+  const franjas = horarios.filter(h => h.diaSemana === dia && !h.cerrado && h.horaApertura && h.horaCierre);
+  const actual = franjas.find(h => minutos(h.horaApertura!) <= minuto && minuto < minutos(h.horaCierre!));
+  if (actual) return `hasta las ${formatearHora(actual.horaCierre)}`;
+  const siguiente = franjas.find(h => minutos(h.horaApertura!) > minuto);
+  return siguiente ? `abre hoy a las ${formatearHora(siguiente.horaApertura)}` : null;
+}
+
+// Indica si una foto se tomó hace más de dos años, para presentarla como histórica y no como el aspecto actual.
+export function esFotoHistorica(imagen: Imagen, hoy = new Date()): boolean {
+  if (!imagen.fechaCaptura) return false;
+  const captura = new Date(imagen.fechaCaptura);
+  return hoy.getTime() - captura.getTime() > 2 * 365 * 24 * 3600 * 1000;
+}
+
+// Devuelve hasta dos iniciales significativas para el monograma de las tarjetas sin foto.
+export function iniciales(nombre: string): string {
+  const palabras = nombre.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(p => p.length > 2 || /^\p{Lu}/u.test(p));
+  return (palabras.slice(0, 2).map(p => p[0]).join("") || nombre.slice(0, 1)).toUpperCase();
+}
+
+// Elige de forma estable uno de seis tonos para que las ilustraciones de una misma categoría no sean idénticas.
+export function tonoComercio(slug: string): number {
+  let suma = 0;
+  for (const caracter of slug) suma = (suma * 31 + caracter.charCodeAt(0)) % 997;
+  return suma % 6;
 }

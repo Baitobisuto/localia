@@ -57,6 +57,10 @@ export default async function Comercios({ searchParams }: Props) {
   const [comercios, categorias, municipios] = await Promise.all([buscarComercios(filtros), obtenerCategorias(), obtenerMunicipios()]);
   return <div className="container section directory"><div className="breadcrumb"><Link href="/">Inicio</Link><span>/</span><span>Negocios</span></div>
     <span className="eyebrow">ENCUENTRA ESO QUE TIENES CERCA</span><h1>Buscar negocios locales</h1><p className="lead">Filtra por nombre, categoría y municipio, o explora la <Link href="/el-molar">guía de negocios de El Molar</Link>.</p>
+    <nav className="chips" aria-label="Filtrar por categoría">
+      <Link href="/comercios" className={!filtros.categoria ? "chip activo" : "chip"} aria-current={!filtros.categoria ? "page" : undefined}>Todas</Link>
+      {categorias.map(c => <Link key={c.id} href={`/comercios?categoria=${c.slug}${filtros.municipio ? `&municipio=${filtros.municipio}` : ""}`} className={filtros.categoria === c.slug ? "chip activo" : "chip"} aria-current={filtros.categoria === c.slug ? "page" : undefined}><Icono nombre={c.icono ?? "store"} size={15}/>{c.nombre}</Link>)}
+    </nav>
     <form action="/comercios" className="filter-form" role="search">
       <div className="filter-search"><label htmlFor="buscar">Nombre del negocio</label><div className="input-icon"><Icono nombre="search" size={18} /><input id="buscar" name="buscar" defaultValue={filtros.buscar} placeholder="Busca por nombre…" maxLength={120} /></div></div>
       <div><label htmlFor="categoria">Categoría</label><select id="categoria" name="categoria" defaultValue={filtros.categoria ?? ""}><option value="">Todas las categorías</option>{categorias.map(c => <option key={c.id} value={c.slug}>{c.nombre}</option>)}</select></div>

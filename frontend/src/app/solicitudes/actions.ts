@@ -4,6 +4,15 @@ import { headers } from "next/headers";
 import { ErrorApi, registrarSolicitud } from "@/lib/api";
 import { camposComunes, camposComercio, type EstadoSolicitud, type TipoSolicitud } from "@/lib/solicitudes";
 
+// Valida el bloque de fotos y lo resume como texto revisable en observaciones; sin subida de ficheros al servidor.
+function anexoFotos(formulario: FormData): string | undefined {
+  const enlace = formulario.get("enlaceFotos"), autor = formulario.get("autorFotos");
+  if (typeof enlace !== "string" || typeof autor !== "string") return undefined;
+  if (!/^https:\/\/[^\s<>"']{4,490}$/.test(enlace) || !autor.trim() || autor.length > 120) return undefined;
+  if (formulario.get("derechosFotos") !== "on" || formulario.get("sinPersonas") !== "on") return undefined;
+  return `[FOTOS] Enlace: ${enlace} · Autoría: ${autor.trim()} · Derechos de publicación y ausencia de personas identificables confirmados por el solicitante.`;
+}
+
 // Selecciona solo los campos admitidos, pasa la IP fijada por la plataforma y devuelve mensajes propios sin reflejar el backend.
 export async function enviarSolicitud(tipo: TipoSolicitud, _previo: EstadoSolicitud, formulario: FormData): Promise<EstadoSolicitud> {
   if (tipo !== "comercio" && tipo !== "publicidad") return { exito: false, mensaje: "Tipo de solicitud inválido." };
@@ -16,6 +25,13 @@ export async function enviarSolicitud(tipo: TipoSolicitud, _previo: EstadoSolici
     datos[nombre] = valor ?? "";
   }
   datos.consentimientoPrivacidad = formulario.get("consentimientoPrivacidad") === "on";
+  if (tipo === "comercio" && formulario.get("motivo") === "fotos") {
+    const anexo = anexoFotos(formulario);
+    if (!anexo) return { exito: false, mensaje: "Indica un enlace https:// a las fotos, su autoría y confirma los derechos y la ausencia de personas identificables." };
+    const observaciones = `${datos.observaciones}\n\n${anexo}`.trim();
+    if (observaciones.length > 2000) return { exito: false, mensaje: "Las observaciones son demasiado largas. Acórtalas para poder añadir los datos de las fotos." };
+    datos.observaciones = observaciones;
+  }
   try {
     const cabeceras = await headers();
     const ip = cabeceras.get("x-real-ip") ?? cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();

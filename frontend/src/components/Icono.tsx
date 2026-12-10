@@ -20,6 +20,10 @@ const trazos: Record<string, React.ReactNode> = {
   clock: <><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></>,
   bed: <><path d="M3 18V6m0 7h18v5M7 13V9h6a4 4 0 0 1 4 4"/></>,
   paw: <><circle cx="7" cy="9" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/><path d="M12 12c-4 0-6 5-4 7s6 2 8 0-0-7-4-7Z"/></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16"/>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></>,
+  camera: <><path d="M4 8h3l2-3h6l2 3h3v12H4V8Z"/><circle cx="12" cy="14" r="3.5"/></>,
+  sparkle: <path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7Z"/>,
   store: <><path d="M3 10 5 3h14l2 7M3 10c0 4 4 4 4 0 0 4 5 4 5 0 0 4 5 4 5 0 0 4 4 4 4 0M5 13v8h14v-8M9 21v-6h6v6"/></>,
 };
 
