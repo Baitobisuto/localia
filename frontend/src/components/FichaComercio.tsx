@@ -26,6 +26,7 @@ export async function cargarFicha(slug: string, municipio?: string) {
 }
 
 // Comparte canonical municipal, construye título y descripción solo con datos registrados y excluye demos o fichas pobres.
+// La tarjeta social usa la primera foto real autorizada; sin ella, la imagen genérica del sitio.
 export async function metadataFicha(slug: string, municipio?: string) {
   const c = await cargarFicha(slug, municipio);
   const nombre = c.nombre.includes(c.municipio.nombre) ? c.nombre : `${c.nombre} en ${c.municipio.nombre}`;
@@ -38,10 +39,12 @@ export async function metadataFicha(slug: string, municipio?: string) {
     horario ? `Horario: ${horario}.` : "",
     telefono ? `Tel. ${telefono}.` : "",
   ].filter(Boolean).join(" ");
-  return crearMetadata(`${nombre}: ${datos}`, descripcion, rutaComercio(c), esComercioIndexable(c));
+  const foto = c.imagenes.find(esFotoReal);
+  return crearMetadata(`${nombre}: ${datos}`, descripcion, rutaComercio(c), esComercioIndexable(c), foto && !c.demo ? urlImagen(foto.url) : undefined);
 }
 
 // Renderiza una única ficha para ambas rutas, mostrando solo contactos comprobados, accesos útiles y negocios relacionados.
+// Las migas de pan solo enlazan páginas indexables: sin guía municipal publicada se omite el nivel del municipio.
 export async function FichaComercio({ slug, municipio }: { slug: string; municipio?: string }) {
   const c = await cargarFicha(slug, municipio);
   const telefono = numeroContacto(c.telefono);
@@ -49,8 +52,8 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
   const web = urlPublica(c.web), instagram = urlPublica(c.instagram), facebook = urlPublica(c.facebook ?? undefined), mapa = urlPublica(c.googleMapsUrl);
   const comoLlegar = urlComoLlegar(c);
   const schema = crearSchemaComercio(c);
-  const catalogo = await obtenerCatalogoLocal();
-  const tieneMunicipio = c.municipio.slug === catalogo.municipio?.slug && catalogo.comercios.length > 0;
+  const catalogo = await obtenerCatalogoLocal(c.municipio.slug);
+  const tieneMunicipio = Boolean(catalogo.municipio) && catalogo.comercios.length > 0;
   const rutaMunicipio = tieneMunicipio ? `/${c.municipio.slug}` : `/comercios?municipio=${c.municipio.slug}`;
   const landing = tieneMunicipio ? catalogo.landings.find(l => l.categoria.slug === c.categoria.slug) : undefined;
   const rutaCategoria = landing?.ruta ?? `/comercios?municipio=${c.municipio.slug}&categoria=${c.categoria.slug}`;
@@ -69,7 +72,7 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
   return <div className="container section detail" data-medir-comercio={c.id}>
     <MedirVista tipo="VISTA_COMERCIO" comercioId={c.id}/>
     {schema && <JsonLd datos={schema}/>}
-    <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: c.municipio.nombre, ruta: rutaMunicipio }, ...(landing ? [{ nombre: landing.titulo, ruta: landing.ruta }] : []), { nombre: c.nombre, ruta: rutaComercio(c) }]}/>
+    <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(tieneMunicipio ? [{ nombre: c.municipio.nombre, ruta: rutaMunicipio }] : []), ...(landing ? [{ nombre: landing.titulo, ruta: landing.ruta }] : []), { nombre: c.nombre, ruta: rutaComercio(c) }]}/>
     {c.demo && <p className="demo-notice"><span>Negocio ficticio · Demo</span> Esta ficha es un ejemplo de desarrollo, sin datos de contacto reales.</p>}
     <div className="detail-heading"><div><Link className="eyebrow" href={rutaCategoria}>{c.categoria.nombre}</Link><h1>{c.nombre}</h1><p className="inline-location"><Icono nombre="pin" size={18}/>{c.direccion ? `${c.direccion}, ${c.municipio.nombre}` : c.municipio.nombre}</p></div>
       <div className="detail-badges">{apertura && <span className={`pill estado-${apertura}`}><Icono nombre="clock" size={15}/>{apertura === "abierto" ? "Abierto ahora" : "Cerrado ahora"}{detalle && ` · ${detalle}`}</span>}{c.destacado && <span className="pill">✦ Destacado</span>}{c.verificado && <span className="pill verified"><Icono nombre="check" size={17}/>Datos revisados</span>}</div></div>

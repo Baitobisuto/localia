@@ -5,6 +5,7 @@ import { ErrorApi, obtenerEvento } from "@/lib/api";
 import { avisoEstado, crearSchemaEvento, enlaceGoogleCalendar, enlaceWhatsApp, rutaEvento, textoFechaEvento, textoPrecio } from "@/lib/agenda";
 import { formatearFecha, urlPublica } from "@/lib/enlaces";
 import { crearMetadata } from "@/lib/seo";
+import { tieneGuiaMunicipal } from "@/lib/seo-local";
 import { Icono } from "@/components/Icono";
 import { JsonLd } from "@/components/JsonLd";
 import { MigasPan } from "@/components/MigasPan";
@@ -21,19 +22,23 @@ async function cargarEvento(municipio: string, slug: string) {
   catch (error) { if (error instanceof ErrorApi && error.estado === 404) notFound(); throw error; }
 }
 
-// Un evento terminado sigue accesible (200) con aviso; deja de indexarse 30 días después de terminar.
+// Un evento terminado sigue accesible (200) con aviso; deja de indexarse 30 días después de terminar. El estado
+// (cancelado, aplazado) se antepone al título para que el resultado no lo presente como vigente.
 export async function generateMetadata({ params }: Props) {
   const { municipioSlug, eventoSlug } = await params;
   const e = await cargarEvento(municipioSlug, eventoSlug);
   const indexable = !e.terminado || Date.now() - new Date(e.finEfectivo).getTime() < TREINTA_DIAS;
+  const estado = e.estadoEvento === "CANCELADO" ? "Cancelado: " : e.estadoEvento === "APLAZADO" ? "Aplazado: " : "";
   const descripcion = `${textoFechaEvento(e)} en ${[e.lugar, e.municipio.nombre].filter(Boolean).join(", ")}. ${e.resumen ?? ""}`.trim().slice(0, 170);
-  return crearMetadata(`${e.titulo} · ${e.municipio.nombre}`, descripcion, rutaEvento(e), indexable);
+  return crearMetadata(`${estado}${e.titulo} · ${e.municipio.nombre}`, descripcion, rutaEvento(e), indexable, urlPublica(e.imagenUrl));
 }
 
-// Ficha de evento: fecha, lugar, precio, estado, fuente y acciones para guardar o compartir.
+// Ficha de evento: fecha, lugar, precio, estado, fuente, acciones para guardar o compartir y enlaces a su municipio.
 export default async function FichaEvento({ params }: Props) {
   const { municipioSlug, eventoSlug } = await params;
   const e = await cargarEvento(municipioSlug, eventoSlug);
+  // La guía municipal solo se enlaza si existe; un fallo del catálogo no impide mostrar el evento.
+  const conGuia = await tieneGuiaMunicipal(e.municipio.slug).catch(() => false);
   const aviso = avisoEstado(e);
   const schema = crearSchemaEvento(e);
   const informacion = urlPublica(e.urlInformacion), entradas = urlPublica(e.urlEntradas), fuente = urlPublica(e.fuenteUrl);
@@ -41,8 +46,8 @@ export default async function FichaEvento({ params }: Props) {
   return <div className="container section detalle-evento" data-medir-evento={e.id}>
     <MedirVista tipo="VISTA_EVENTO" eventoId={e.id}/>
     {schema && <JsonLd datos={schema}/>}
-    <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: e.municipio.nombre, ruta: `/${e.municipio.slug}` },
-      { nombre: "Agenda", ruta: `/${e.municipio.slug}/agenda` }, { nombre: e.titulo, ruta }]}/>
+    <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(conGuia ? [{ nombre: e.municipio.nombre, ruta: `/${e.municipio.slug}` }] : []),
+      { nombre: conGuia ? "Agenda" : `Agenda de ${e.municipio.nombre}`, ruta: `/${e.municipio.slug}/agenda` }, { nombre: e.titulo, ruta }]}/>
     <span className="eyebrow">{e.categoria.nombre}</span>
     <h1>{e.titulo}</h1>
     {e.terminado && <p className="aviso-evento" role="note">Este evento ya se celebró. <Link href={`/${e.municipio.slug}/agenda`}>Ver próximos eventos en {e.municipio.nombre}</Link></p>}
@@ -69,5 +74,10 @@ export default async function FichaEvento({ params }: Props) {
       <img src={urlPublica(e.imagenUrl)} alt="" loading="lazy"/>{e.imagenCredito && <figcaption>{e.imagenCredito}</figcaption>}</figure>}
     <p className="fuente-evento">Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer">{e.fuenteNombre ?? new URL(fuente).hostname}</a> : e.fuenteNombre ?? "no indicada"}
       {e.fechaConsulta && `, consultada el ${formatearFecha(e.fechaConsulta)}`}. Confirma la información con la organización.</p>
+    <nav aria-label={`Más sobre ${e.municipio.nombre}`}>
+      <p><Link className="text-link" href={`/${e.municipio.slug}/agenda`}>Más eventos en {e.municipio.nombre}</Link></p>
+      {conGuia && <p><Link className="text-link" href={`/${e.municipio.slug}`}>Negocios y servicios en {e.municipio.nombre}</Link></p>}
+      <p><Link className="text-link" href="/agenda">Agenda del norte de Madrid</Link></p>
+    </nav>
   </div>;
 }

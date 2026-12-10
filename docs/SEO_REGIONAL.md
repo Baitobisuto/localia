@@ -229,3 +229,36 @@ Implementación: una función `crearSchemaEvento(e)` en `lib/seo.ts`, junto a `c
 - Compra o intercambio de enlaces y directorios de enlaces.
 - Reseñas propias o ajenas, valoraciones en el marcado y tráfico artificial.
 - Publicación automática en redes y eventos sin fecha o lugar verificados.
+
+## 8. Estado tras la fase final (2026-12-10)
+
+Cambios de código revisados pero **no desplegados ni medidos**; lint, typecheck, build y `scripts/verificar-seo.mjs` los ejecuta el coordinador. Nada de esto garantiza indexación ni posiciones.
+
+| # | Estado | Qué se hizo / qué falta |
+|---|---|---|
+| P1 | **Resuelto** | La ficha de comercio, la ficha de evento y las agendas municipales solo incluyen el nivel «municipio» en la miga de pan (visible y `BreadcrumbList`) si la guía `/{m}` está publicada (`tieneGuiaMunicipal`). Ya no apuntan a `/comercios?municipio=…` ni a guías 404. El enlace de categoría de la ficha y «Seguir explorando» siguen yendo al buscador cuando no hay landing (herramienta de usuario, `noindex,follow`). |
+| P2 | **Resuelto** | El pie calcula sus categorías con las landings publicadas (`components/PieCategorias.tsx`); los chips «Lo más buscado» de la portada enlazan a la landing si existe. El pie se resuelve en cada petición (`connection()`), lo que convierte en dinámicas las pocas páginas que eran estáticas (p. ej. `/privacidad`, 404). |
+| P3 | **Resuelto (con puerta editorial)** | `el-molar` ya no está fijado en las rutas ni en el sitemap: hay una lista `guias` en `lib/seo-local.ts`. Añadir un municipio exige textos propios redactados a mano; no se generan guías automáticamente. La navegación global y la portada siguen orientadas a El Molar (ver P7). |
+| P4 | Pendiente | `/comercios` sin filtros sigue indexable (la prueba `verificar-seo.mjs` lo exige). Cambiarlo a `noindex,follow` requiere antes el informe GSC página + consulta (§3.4). |
+| P5 | Parcial | `docs/SEO.md` usa ya `https://proximolar.es`. Falta `README.md` (fuera del alcance de esta revisión). |
+| P6 | **Resuelto** | `crearMetadata` acepta una imagen: fichas con foto real autorizada (no demo) y eventos con imagen usan la suya en OG/Twitter. Sin ella, la tarjeta genérica, que sigue mencionando El Molar. **[Supuesto]** Las fotos son WebP; algunas apps de mensajería podrían no previsualizarlas. |
+| P7 | Pendiente | No se han cambiado título, descripción ni H1 de la portada ni la descripción global: hace falta el informe GSC (§3.4) para no perder las consultas que hoy capta la home. |
+| P8 | **Resuelto (comentario)** | El comentario de `abiertoAhoraIndexable` describe ahora lo que hace el código (≥10 negocios con horario publicado, sin exigir marca de verificación). El umbral no cambia. |
+| P9 | Pendiente | Las fichas siguen descargando el catálogo completo (una vez por petición, compartido con el pie). Requiere un endpoint acotado por municipio en el backend. |
+| P10 | **Resuelto en la portada** | La tarjeta «Agenda y planes» de la portada lleva a `/agenda`. La guía `/{m}` muestra los 3 próximos eventos del municipio y enlaza a su agenda. La agenda oficial del Ayuntamiento se mantiene como enlace útil en la guía de El Molar (fuente oficial). |
+| P11 | Pendiente | `Organization` sigue sin `logo` ni `sameAs`: no hay en el repositorio un logo raster comprobado ni perfiles oficiales confirmados; no se inventan. |
+
+Otros cambios:
+- `robots.txt` bloquea `/admin` y `/api/` (endpoints técnicos). La instancia con el panel (`ADMIN_HABILITADO=true`) nunca es indexable (`lib/seo.ts`), aunque tenga `INDEXABLE=true`.
+- Sitemap (§5): entran `/agenda/fin-de-semana`, `/agenda/gratis` y `/agenda/categoria/{c}` cuando superan el umbral de 3 próximos (el mismo que su metadata; los umbrales de 5/4 de §3.2 no se han aplicado). Los eventos solo entran si su fecha de fin (o inicio) es hoy o posterior en Madrid; los cancelados, hasta su fecha. Los terminados quedan fuera aunque sigan indexables 30 días. No se ha dividido en varios sitemaps.
+- `Event` (§4): `offers` solo con precio conocido (gratuidad declarada → 0 €, o un importe único registrado como «12 €»); se elimina la `Offer` sin precio. Se añade `@id`. `organizer` sigue sin `url` porque la API no la expone.
+- Ficha de evento: título con «Cancelado:» o «Aplazado:» cuando corresponde, y enlaces a la agenda municipal, a la guía (si existe) y a la agenda regional.
+- `LocalBusiness`: `addressRegion: "Comunidad de Madrid"`.
+
+Siguen pendientes:
+- La histéresis de §3.2 para `/{m}/agenda`.
+- La sección «Celebrados recientemente».
+- Los slugs reservados en el backend.
+- `lastmod` de eventos.
+- Los tests unitarios de `crearSchemaEvento`.
+- La validación en Rich Results Test y en Search Console tras el despliegue.

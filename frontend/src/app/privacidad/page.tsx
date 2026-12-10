@@ -58,7 +58,7 @@ export default function Privacidad() {
         Google Analytics 4{gaConfigurado ? "" : " (hoy no están activadas en este sitio)"}, y solo se instalan si las aceptas expresamente.
         Mientras no decidas, o si las rechazas, no se carga ningún script de Google.
       </p>
-      <div style={{ overflowX: "auto" }}><table className="tabla-cookies">
+      <div className="overflow-x-auto"><table className="tabla-cookies">
         <thead><tr><th scope="col">Cookie</th><th scope="col">Titular</th><th scope="col">Finalidad</th><th scope="col">Duración</th></tr></thead>
         <tbody>
           <tr><td>_ga</td><td>Google Ireland Ltd.</td><td>Distinguir navegadores de forma estadística</td><td>Hasta 2 años</td></tr>
@@ -74,7 +74,7 @@ export default function Privacidad() {
         Do Not Track, o has elegido «No medir», Google Analytics no se carga.
       </p>
       <p>Puedes aceptar, rechazar o retirar tu consentimiento en cualquier momento; al retirarlo se borran las cookies <code>_ga</code>.
-        Tu elección se guarda solo en este navegador.</p>
+        Tu elección se guarda solo en este navegador y, pasados 24 meses, te la volveremos a pedir.</p>
       {gaConfigurado && <PreferenciaCookies/>}
 
       {process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN && <>

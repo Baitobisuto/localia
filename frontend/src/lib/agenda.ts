@@ -123,16 +123,24 @@ export function enlaceWhatsApp(e: EventoResumen): string {
   return `https://wa.me/?text=${encodeURIComponent(`${e.titulo} · ${textoFechaEvento(e, true)} · ${url.href}`)}`;
 }
 
+// Importe único registrado («12 €», «12,50 euros»); cualquier otro texto (tramos, «desde», «consultar») no se interpreta.
+function importeRegistrado(precio: string | null): number | undefined {
+  const m = precio?.trim().match(/^(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|eur|euros?)$/i);
+  return m ? Number(m[1].replace(",", ".")) : undefined;
+}
+
 // Event de schema.org solo con datos registrados y con fuente; exige lugar (requisito de Google) y no aplica a eventos
-// terminados hace más de 30 días.
+// terminados hace más de 30 días. offers solo con precio conocido: gratuidad declarada por la fuente o importe único.
 export function crearSchemaEvento(e: EventoDetalle, ahora = new Date()): object | null {
   if (!e.lugar || !e.fuenteUrl) return null;
   if (e.terminado && ahora.getTime() - new Date(e.finEfectivo).getTime() > 30 * 86400000) return null;
   const conHora = (f: string, h: string | null) => h ? `${f}T${h.slice(0, 5)}:00${desfaseMadrid(f)}` : f;
   const estados = { PROGRAMADO: "EventScheduled", CANCELADO: "EventCancelled", APLAZADO: "EventPostponed", REPROGRAMADO: "EventRescheduled" } as const;
+  const precio = e.gratuito === true ? 0 : importeRegistrado(e.precio);
+  const url = new URL(rutaEvento(e), sitio).href;
   return {
-    "@context": "https://schema.org", "@type": "Event", name: e.titulo, description: e.resumen ?? e.descripcion ?? undefined,
-    url: new URL(rutaEvento(e), sitio).href,
+    "@context": "https://schema.org", "@type": "Event", "@id": `${url}#evento`, name: e.titulo, description: e.resumen ?? e.descripcion ?? undefined,
+    url,
     startDate: conHora(e.fechaInicio, e.horaInicio),
     endDate: e.fechaFin || e.horaFin ? conHora(fechaFinReal(e), e.horaFin) : undefined,
     eventStatus: `https://schema.org/${estados[e.estadoEvento]}`,
@@ -142,7 +150,7 @@ export function crearSchemaEvento(e: EventoDetalle, ahora = new Date()): object 
       geo: e.latitud != null && e.longitud != null ? { "@type": "GeoCoordinates", latitude: e.latitud, longitude: e.longitud } : undefined },
     organizer: e.organizador ? { "@type": "Organization", name: e.organizador } : undefined,
     isAccessibleForFree: e.gratuito === true ? true : undefined,
-    offers: e.urlEntradas && urlPublica(e.urlEntradas) ? { "@type": "Offer", url: urlPublica(e.urlEntradas), ...(e.gratuito ? { price: 0, priceCurrency: "EUR" } : {}) } : undefined,
+    offers: precio !== undefined ? { "@type": "Offer", price: precio, priceCurrency: "EUR", url: urlPublica(e.urlEntradas) ?? urlPublica(e.urlInformacion) } : undefined,
     image: e.imagenUrl && urlPublica(e.imagenUrl) ? [urlPublica(e.imagenUrl)] : undefined,
   };
 }

@@ -12,9 +12,10 @@ function obtenerSitio(): URL {
 }
 
 export const sitio = obtenerSitio();
-export const indexable = process.env.VERCEL_ENV
+// Política de indexación por entorno: previews y desarrollo nunca; la instancia con el panel privado tampoco.
+export const indexable = process.env.ADMIN_HABILITADO !== "true" && (process.env.VERCEL_ENV
   ? process.env.VERCEL_ENV === "production" && process.env.INDEXABLE !== "false"
-  : process.env.NODE_ENV === "production" && process.env.INDEXABLE === "true";
+  : process.env.NODE_ENV === "production" && process.env.INDEXABLE === "true");
 
 // Comparte el mínimo de contenido entre fichas, landings y sitemap sin exigir una marca de verificación.
 export function esComercioIndexable(c: Pick<ComercioResumen, "demo" | "nombre" | "descripcion" | "direccion" | "telefono" | "whatsapp">): boolean {
@@ -22,14 +23,16 @@ export function esComercioIndexable(c: Pick<ComercioResumen, "demo" | "nombre" |
     && (c.direccion?.trim() || numeroContacto(c.telefono) || numeroContacto(c.whatsapp)));
 }
 
-// Unifica canonical y tarjetas sociales de cada página pública.
-export function crearMetadata(titulo: string, descripcion: string, ruta: string, permitirIndice = true): Metadata {
+// Unifica canonical y tarjetas sociales de cada página pública. La imagen propia (foto real autorizada o cartel del
+// evento) sustituye a la tarjeta genérica solo cuando se indica; nunca se usan ilustraciones como imagen del lugar.
+export function crearMetadata(titulo: string, descripcion: string, ruta: string, permitirIndice = true, imagen?: string): Metadata {
   const url = new URL(ruta, sitio).href;
+  const imagenes = [imagen ?? "/opengraph-image"];
   return {
     title: titulo, description: descripcion, alternates: { canonical: url },
     robots: { index: indexable && permitirIndice, follow: true },
-    openGraph: { title: titulo, description: descripcion, url, siteName: "ProxiMolar", locale: "es_ES", type: "website", images: ["/opengraph-image"] },
-    twitter: { card: "summary_large_image", title: titulo, description: descripcion, images: ["/opengraph-image"] },
+    openGraph: { title: titulo, description: descripcion, url, siteName: "ProxiMolar", locale: "es_ES", type: "website", images: imagenes },
+    twitter: { card: "summary_large_image", title: titulo, description: descripcion, images: imagenes },
   };
 }
 
@@ -44,7 +47,7 @@ export function crearSchemaComercio(c: ComercioDetalle): object | null {
     name: c.nombre, description: c.descripcion ?? undefined,
     url: new URL(rutaComercio(c), sitio).href,
     telephone: c.telefono ?? undefined, email: c.email ?? undefined,
-    address: c.direccion ? { "@type": "PostalAddress", streetAddress: c.direccion, postalCode: c.codigoPostal ?? undefined, addressLocality: c.municipio.nombre, addressCountry: "ES" } : undefined,
+    address: c.direccion ? { "@type": "PostalAddress", streetAddress: c.direccion, postalCode: c.codigoPostal ?? undefined, addressLocality: c.municipio.nombre, addressRegion: "Comunidad de Madrid", addressCountry: "ES" } : undefined,
     image: c.imagenes.filter(esFotoReal).map(i => new URL(urlImagen(i.url), sitio).href),
     geo: c.latitud != null && c.longitud != null ? { "@type": "GeoCoordinates", latitude: c.latitud, longitude: c.longitud } : undefined,
     hasMap: urlPublica(c.googleMapsUrl) ?? urlComoLlegar(c),

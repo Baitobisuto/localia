@@ -2,6 +2,8 @@
 
 Revisión del código y validación local: 12 de septiembre de 2026. No se ha desplegado esta revisión ni modificado Vercel, Search Console, el backend, los datos o las migraciones. La lectura de la web pública desde este entorno falló y el navegador integrado no pudo conectarse; no se certifica el estado del despliegue actual ni su presentación visual.
 
+> **Actualización 2026-12-10 (fase final, rama `fase-4-administracion-agenda`).** Revisión de código sin despliegue ni consulta de Search Console. Cambios: las guías municipales salen de una lista editorial (`guias` en `lib/seo-local.ts`) en lugar de `el-molar` fijado en cada ruta; el sitemap incluye listados de agenda con contenido suficiente y solo eventos no terminados; robots bloquea también `/api/`; la instancia con el panel (`ADMIN_HABILITADO=true`) nunca es indexable; migas, pie y portada dejan de enlazar URLs de filtro o 404; imagen social propia en fichas con foto real y eventos con imagen; `Event.offers` solo con precio conocido. Detalle y pendientes en `docs/SEO_REGIONAL.md` §8. Las secciones siguientes conservan el informe original de septiembre salvo donde se indica.
+
 ## 1. Diagnóstico
 
 Next.js 16.3.4 con **App Router**. Portada, buscador y fichas son Server Components. Solo el error recuperable es un componente cliente. Los formularios usan GET y las tarjetas usan enlaces HTML. La capa única `lib/api.ts` consulta Spring Boot con `fetch`, `no-store` y timeout de ocho segundos; React comparte las consultas de detalle y catálogos durante el render. No hay contenido comercial que dependa de una petición desde el navegador.
@@ -53,7 +55,9 @@ La regla de dos negocios es una decisión editorial inicial de Localia, **no un 
 
 Las diez categorías del catálogo tienen una introducción específica y acotada. `restauracion` conserva su nombre amplio: no se transforma en restaurantes porque puede incluir bares. `motor` no se convierte en talleres y `hogar-y-reparaciones` no se convierte en fontaneros o electricistas. No se generan oficios inferidos a partir de palabras en nombres comerciales.
 
-`/el-molar/profesionales` usa exclusivamente `servicios-profesionales`. Cuando tenga dos fichas útiles, se habilitará automáticamente; `/el-molar/servicios-profesionales` redirigirá entonces con 308 a `/el-molar/profesionales`. Antes, ambas devuelven 404. Los municipios adicionales no generan landings automáticamente: requieren revisión editorial, aunque sus fichas existentes siguen funcionando.
+`/el-molar/profesionales` usa exclusivamente `servicios-profesionales`. Cuando tenga dos fichas útiles, se habilitará automáticamente; `/el-molar/servicios-profesionales` redirigirá entonces con 308 a `/el-molar/profesionales`. Antes, ambas devuelven 404. Los municipios adicionales no generan landings automáticamente: requieren revisión editorial, aunque sus fichas existentes siguen funcionando. Desde la fase final, publicar un municipio consiste en añadir su entrada (párrafos propios redactados a mano, foto con licencia opcional y enlaces oficiales) al objeto `guias` de `lib/seo-local.ts`; guía, listado, categorías, «abierto ahora» y sitemap se habilitan con los mismos criterios que El Molar. Criterio editorial recomendado antes de añadirlo: ≥10 negocios indexables (ESTRATEGIA §6.1).
+
+Agenda (fase 4): `/agenda`, `/agenda/fin-de-semana`, `/agenda/gratis`, `/agenda/categoria/{c}` y `/{m}/agenda` son indexables con al menos 3 eventos próximos (`UMBRAL_INDEXACION_AGENDA`); si no, `noindex,follow`. `/agenda/hoy` y `/agenda/enviar` son siempre noindex. La ficha `/{m}/agenda/{evento}` es indexable hasta 30 días después de terminar y después `noindex,follow`, sin dejar de responder 200.
 
 ## 5. Páginas noindex
 
@@ -63,11 +67,11 @@ Las diez categorías del catálogo tienen una introducción específica y acotad
 - Rutas ausentes/categorías insuficientes: 404 y el noindex de Next.
 - Vercel Preview y Development: noindex aunque `INDEXABLE=true`. Desarrollo local también. Fuera de Vercel solo permite índice una ejecución de producción con `INDEXABLE=true`.
 
-No existen rutas de administración, cuentas ni endpoints privados en el frontend. Los recursos técnicos e imágenes no aparecen en sitemap. `robots.txt` permite rastrear assets y páginas noindex; bloquearlos impediría que Google leyera la directiva. No es un mecanismo de privacidad. Referencia: [canonicalización de Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
+*(Fase 4)* Existe el panel `/admin`, solo en la instancia con `ADMIN_HABILITADO=true`, autenticado, con `noindex,nofollow` y bloqueado en `robots.txt` junto con `/api/`; esa instancia nunca es indexable aunque `INDEXABLE=true`. Los recursos técnicos e imágenes no aparecen en sitemap. `robots.txt` permite rastrear assets y páginas noindex; bloquearlos impediría que Google leyera la directiva. No es un mecanismo de privacidad. Referencia: [canonicalización de Google](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
 
 ## 6. Sitemap
 
-Se consulta la API en cada petición y se incluyen solo URLs absolutas del origen configurado. Si la API falla se devuelve error, sin sustituirlo por un sitemap vacío. No hay `lastModified`: la API pública no expone fechas reales de actualización de página. `fechaVerificacion` y las fechas de fuentes no equivalen a modificación de contenido. No se añade la fecha del build o del día. [Criterios de Google para sitemap y lastmod](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
+Se consulta la API en cada petición y se incluyen solo URLs absolutas del origen configurado. Desde la fase final también entran los listados de agenda que superan el umbral (mismo criterio que su metadata) y las fichas de eventos cuya fecha de fin (o de inicio) es hoy o posterior en hora de Madrid, incluidos los cancelados hasta su fecha; los terminados salen del sitemap aunque sigan indexables 30 días. Si la agenda falla, el sitemap se sirve sin ella. Si la API falla se devuelve error, sin sustituirlo por un sitemap vacío. No hay `lastModified`: la API pública no expone fechas reales de actualización de página. `fechaVerificacion` y las fechas de fuentes no equivalen a modificación de contenido. No se añade la fecha del build o del día. [Criterios de Google para sitemap y lastmod](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
 
 Con el contenido de **V3**, suponiendo que esté aplicado y activo en la API, el sitemap esperado contiene 16 URLs, anteponiendo `NEXT_PUBLIC_SITE_URL`:
 
@@ -115,7 +119,7 @@ Las imágenes actuales son SVG locales propios. La configuración global `unopti
 
 ## 9. Configuración manual de Vercel
 
-1. En **Production**, configurar `NEXT_PUBLIC_SITE_URL=https://localia-ten-bice.vercel.app` hasta disponer del dominio definitivo. Retirar `SITE_URL`, que ya no se utiliza.
+1. En **Production**, configurar `NEXT_PUBLIC_SITE_URL=https://proximolar.es` (dominio definitivo; también es el valor por defecto en `lib/seo.ts`). Retirar `SITE_URL`, que ya no se utiliza.
 2. Revisar `INDEXABLE`: si queda `false` de una configuración anterior, producción seguirá bloqueada. Establecer `true` o eliminarla únicamente tras revisar el catálogo. El código habilita Vercel Production por defecto, pero respeta ese bloqueo explícito.
 3. Configurar `API_URL` con el endpoint del backend público de producción, incluyendo `/api`, accesible desde las funciones de Vercel. Mantener datos demo fuera de producción.
 4. Para verificar la propiedad de prefijo de URL, copiar solo el valor `content` del meta tag de Google en `GOOGLE_SITE_VERIFICATION`. No copiar la etiqueta completa. También puede utilizarse otro método de verificación admitido.
@@ -141,7 +145,7 @@ Al conectar el dominio definitivo:
 Comandos desde `frontend`, sin backend ni Docker para esta suite:
 
 ```powershell
-$env:NEXT_PUBLIC_SITE_URL='https://localia-ten-bice.vercel.app'
+$env:NEXT_PUBLIC_SITE_URL='https://proximolar.es'
 $env:VERCEL_ENV='production'
 $env:INDEXABLE='true'
 npm.cmd run lint

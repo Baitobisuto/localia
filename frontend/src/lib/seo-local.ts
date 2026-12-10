@@ -20,22 +20,70 @@ const secciones: Record<string, { slug: string; titulo: string; introduccion: st
   mascotas: { slug: "mascotas", titulo: "Mascotas", introduccion: "Encuentra veterinarios, residencias y otros negocios para mascotas. Revisa la actividad descrita en cada ficha y contacta directamente para pedir cita o información." },
 };
 
-// La página «Abierto ahora» solo se indexa con al menos 10 horarios verificados, para no publicar un listado casi vacío.
+export type GuiaMunicipal = {
+  parrafos: string[];
+  foto?: { src: string; alt: string; pie: string; fuente: string; credito: string; licencia: string };
+  enlaces: { texto: string; url: string }[];
+};
+
+// Municipios con guía editorial revisada. Publicar otro municipio exige añadir aquí textos propios redactados y revisados
+// a mano (nunca generados ni copiados) y que tenga negocios indexables; sus fichas existen aunque no tenga guía.
+const guias: Record<string, GuiaMunicipal> = {
+  "el-molar": {
+    parrafos: [
+      "Explora los negocios de El Molar, Madrid, publicados en ProxiMolar. Puedes empezar por una categoría o consultar el directorio completo para localizar un negocio por su nombre.",
+      "Las fichas reúnen la actividad, ubicación, contacto y fuentes disponibles. Si un dato todavía no está confirmado, lo indicamos; consulta directamente con el negocio antes de tu visita.",
+    ],
+    foto: { src: "/images/el-molar/plaza-mayor-ayuntamiento-2021-1280.webp", alt: "Plaza Mayor de El Molar con el Ayuntamiento y las terrazas de los soportales",
+      pie: "Plaza Mayor de El Molar (2021). Foto: ", fuente: "https://commons.wikimedia.org/wiki/File:El_Molar_10.jpg", credito: "Zarateman, Wikimedia Commons", licencia: "dominio público (CC0)" },
+    enlaces: [{ texto: "Agenda municipal de El Molar (Ayuntamiento)", url: "https://elmolar.org/eventos/" }],
+  },
+};
+
+// Municipio editorial por defecto (portada, navegación global y abierto ahora).
+export const MUNICIPIO_PRINCIPAL = "el-molar";
+
+// Indica si el slug tiene guía editorial declarada, sin consultar la API (evita peticiones con slugs arbitrarios).
+export function esGuiaEditorial(slug: string): boolean {
+  return Object.hasOwn(guias, slug);
+}
+
+// La página «Abierto ahora» solo se indexa con al menos 10 negocios con horario publicado (el recuento no exige que el
+// horario esté marcado como verificado), para no publicar un listado casi vacío.
 export function abiertoAhoraIndexable(comercios: ComercioResumen[]): boolean {
   return comercios.filter(c => c.horarios?.length).length >= 10;
 }
 
-// Construye un único catálogo editorial por petición a partir de la API pública existente.
-export const obtenerCatalogoLocal = cache(async () => {
+// Descarga una sola vez por petición municipios, categorías y negocios indexables de la API pública.
+const obtenerDatosBase = cache(async () => {
   const [municipios, categorias, comercios] = await Promise.all([obtenerMunicipios(), obtenerCategorias(), buscarComercios()]);
-  const municipio = municipios.find(m => m.slug === "el-molar");
-  const reales = comercios.filter(esComercioIndexable);
-  const locales = reales.filter(c => c.municipio.slug === municipio?.slug);
+  return { municipios, categorias, reales: comercios.filter(esComercioIndexable) };
+});
+
+// Construye el catálogo editorial de un municipio con guía; sin guía declarada, municipio queda undefined y sin landings.
+export const obtenerCatalogoLocal = cache(async (slug: string = MUNICIPIO_PRINCIPAL) => {
+  const { municipios, categorias, reales } = await obtenerDatosBase();
+  const guia = esGuiaEditorial(slug) ? guias[slug] : undefined;
+  const municipio = guia ? municipios.find(m => m.slug === slug) : undefined;
+  const locales = municipio ? reales.filter(c => c.municipio.slug === municipio.slug) : [];
   const landings = municipio ? categorias.flatMap(categoria => {
     const seccion = secciones[categoria.slug];
     const negocios = locales.filter(c => c.categoria.slug === categoria.slug);
     if (!seccion || negocios.length < 2) return [];
     return [{ ...seccion, categoria, comercios: negocios, ruta: `/${municipio.slug}/${seccion.slug}` }];
   }) : [];
-  return { municipio, comercios: locales, reales, landings };
+  return { municipio, guia, comercios: locales, reales, landings };
 });
+
+// Guías publicables: declaradas, con municipio activo en la API y al menos un negocio indexable (mismo criterio que las páginas).
+export async function obtenerGuiasPublicadas() {
+  const catalogos = await Promise.all(Object.keys(guias).map(slug => obtenerCatalogoLocal(slug)));
+  return catalogos.filter(c => c.municipio && c.comercios.length > 0);
+}
+
+// Indica si /{municipio} existe como guía publicada, para no enlazar desde migas o fichas a páginas 404.
+export async function tieneGuiaMunicipal(slug: string): Promise<boolean> {
+  if (!esGuiaEditorial(slug)) return false;
+  const catalogo = await obtenerCatalogoLocal(slug);
+  return Boolean(catalogo.municipio && catalogo.comercios.length);
+}

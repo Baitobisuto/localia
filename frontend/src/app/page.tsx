@@ -107,7 +107,7 @@ export default async function Inicio() {
         <span className="categoria-nombre">{l.titulo}</span><span className="categoria-total">{l.comercios.length} {l.comercios.length === 1 ? "negocio" : "negocios"}</span>
       </Link>)}</nav> : <p>Las categorías aparecerán a medida que el directorio reúna negocios publicados.</p>}
       {descubrir?.criterioCategorias === "BUSQUEDAS" && descubrir.categorias.length > 0 && <nav className="chips" aria-label="Categorías más buscadas en los últimos 30 días">
-        <span className="small-note">Lo más buscado:</span>{descubrir.categorias.map(c => <Link key={c.slug} className="chip" href={`/comercios?municipio=el-molar&categoria=${c.slug}`}>{c.nombre}</Link>)}</nav>}
+        <span className="small-note">Lo más buscado:</span>{descubrir.categorias.map(c => <Link key={c.slug} className="chip" href={landings.find(l => l.categoria.slug === c.slug)?.ruta ?? `/comercios?municipio=el-molar&categoria=${c.slug}`}>{c.nombre}</Link>)}</nav>}
     </section>
 
     {(destacados.length > 0 || recientes.length > 0) && <section className="container seccion" aria-labelledby="novedades-titulo">
@@ -121,7 +121,7 @@ export default async function Inicio() {
       <div className="seccion-cabecera"><div><span className="eyebrow">EL DÍA A DÍA</span><h2 id="utiles-titulo">Útil para vecinos</h2></div></div>
       <div className="utiles">
         <a className="util" href="https://www.cofm.es/es/buscador-de-farmacias/" target="_blank" rel="noopener noreferrer"><Icono nombre="heart" size={22}/><strong>Farmacias de guardia</strong><span>Buscador oficial del Colegio de Farmacéuticos de Madrid.</span></a>
-        <a className="util" href="https://elmolar.org/eventos/" target="_blank" rel="noopener noreferrer"><Icono nombre="calendar" size={22}/><strong>Agenda y planes del fin de semana</strong><span>Eventos publicados por el Ayuntamiento de El Molar.</span></a>
+        <Link className="util" href="/agenda"><Icono nombre="calendar" size={22}/><strong>Agenda y planes del fin de semana</strong><span>Eventos de la zona con fecha, lugar y la fuente de cada uno.</span></Link>
         <Link className="util" href="/el-molar/abierto-ahora"><Icono nombre="clock" size={22}/><strong>¿Qué abre hoy?</strong><span>Negocios abiertos ahora y los que abren más tarde.</span></Link>
       </div>
     </section>

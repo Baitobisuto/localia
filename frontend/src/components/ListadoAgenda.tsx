@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Promociones } from "@/components/Promociones";
 import { obtenerCategoriasEvento, obtenerEventos } from "@/lib/api";
+import { tieneGuiaMunicipal } from "@/lib/seo-local";
 import type { PeriodoAgenda } from "@/lib/types";
 import { MigasPan } from "./MigasPan";
 import { TarjetaEvento } from "./TarjetaEvento";
@@ -10,15 +11,17 @@ type Props = { titulo: string; intro: string; ruta: string; periodo?: PeriodoAge
 
 export { UMBRAL_INDEXACION_AGENDA } from "@/lib/agenda";
 
-// Cuerpo común de las páginas de agenda: migas, filtros rápidos, resultados y estado vacío honesto.
+// Cuerpo común de las páginas de agenda: migas, filtros rápidos, resultados y estado vacío honesto. Las migas solo
+// enlazan la guía municipal si está publicada (si no, sería un 404); la agenda municipal enlaza a la regional.
 export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos", municipio, categoria = "", gratis = false, activa }: Props) {
-  const [datos, categorias] = await Promise.all([obtenerEventos(periodo, municipio?.slug ?? "", categoria, gratis), obtenerCategoriasEvento()]);
+  const [datos, categorias, conGuia] = await Promise.all([obtenerEventos(periodo, municipio?.slug ?? "", categoria, gratis), obtenerCategoriasEvento(),
+    municipio ? tieneGuiaMunicipal(municipio.slug).catch(() => false) : false]);
   const base = municipio ? `/${municipio.slug}/agenda` : "/agenda";
-  const filtros = municipio ? [{ ruta: base, titulo: "Próximos" }] : [
+  const filtros = municipio ? [{ ruta: base, titulo: "Próximos" }, { ruta: "/agenda", titulo: "Toda la zona" }] : [
     { ruta: "/agenda", titulo: "Próximos" }, { ruta: "/agenda/hoy", titulo: "Hoy" },
     { ruta: "/agenda/fin-de-semana", titulo: "Este fin de semana" }, { ruta: "/agenda/gratis", titulo: "Gratis" }];
   return <div className="container section agenda">
-    <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(municipio ? [{ nombre: municipio.nombre, ruta: `/${municipio.slug}` }] : []),
+    <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(municipio && conGuia ? [{ nombre: municipio.nombre, ruta: `/${municipio.slug}` }] : []),
       { nombre: "Agenda", ruta: base }, ...(ruta !== base ? [{ nombre: titulo, ruta }] : [])]}/>
     <span className="eyebrow">AGENDA</span>
     <h1>{titulo}</h1>
