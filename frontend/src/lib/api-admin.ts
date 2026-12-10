@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import { apiUrl } from "./api";
 
 // En producción la cookie usa el prefijo __Host- (Secure, Path=/, sin Domain); en desarrollo HTTP no puede llevarlo.
@@ -72,7 +72,9 @@ export async function solicitarSesion(usuario: string, contrasena: string, ipVis
   return datos;
 }
 
-// Convierte un error en un mensaje mostrable sin filtrar detalles internos.
+// Convierte un error en un mensaje mostrable sin filtrar detalles internos. Relanza las redirecciones y el 404 de Next
+// (sesión caducada, cambio de contraseña obligatorio, panel deshabilitado) para que una acción no las convierta en un error.
 export function mensajeError(error: unknown): string {
+  unstable_rethrow(error);
   return error instanceof ErrorAdmin ? error.message : "No se ha podido completar la operación.";
 }

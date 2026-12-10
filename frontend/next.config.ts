@@ -12,7 +12,13 @@ const ga = /^G-[A-Z0-9]{4,15}$/.test(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?
 const origenMedios = (() => { try { return process.env.MEDIA_URL_PUBLICA ? ` ${new URL(process.env.MEDIA_URL_PUBLICA).origin}` : ""; } catch { return ""; } })();
 const cspObservacion = `${proteccionesCsp}; default-src 'self'; script-src 'self'${analitica.script}${ga.script}; style-src 'self'; img-src 'self'${origenMedios}${ga.imagen}; font-src 'self'; connect-src 'self'${analitica.conexion}${ga.conexion}`;
 
+// Orígenes de red local autorizados a cargar los recursos de `next dev` (solo desarrollo; sin comodines).
+// Se configuran con ORIGENES_DESARROLLO (lista separada por comas); por defecto, el equipo del homelab de vista previa.
+const origenesDesarrollo = (process.env.ORIGENES_DESARROLLO ?? "192.168.1.10").split(",").map(o => o.trim())
+  .filter(o => o && !o.includes("*"));
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: origenesDesarrollo,
   poweredByHeader: false,
   // Espera al HTML y metadata completos para servir canonical y errores antes de enviar cabeceras.
   htmlLimitedBots: /.*/,
