@@ -85,7 +85,7 @@ public class ComercioService {
     }
 
     // Selecciona la imagen principal, limita la descripción e incluye horario y fecha de alta para «abierto ahora» y novedades.
-    private ComercioResumenDto convertirResumen(Comercio c) {
+    public ComercioResumenDto convertirResumen(Comercio c) {
         String descripcion = c.getDescripcion();
         if (descripcion != null && descripcion.length() > 180) descripcion = descripcion.substring(0, 177) + "…";
         return new ComercioResumenDto(c.getId(), c.getNombre(), c.getSlug(), convertirCategoria(c.getCategoria()),

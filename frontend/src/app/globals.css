@@ -414,3 +414,7 @@ p { color: var(--muted); }
 .evento-descripcion { white-space: pre-line; max-width: 46em; }
 .evento-imagen img { max-width: 100%; height: auto; border-radius: 12px; }
 .evento-imagen figcaption, .fuente-evento { font-size: 13px; color: #5b5f55; }
+
+/* Promociones (fase 4, hito E): etiqueta siempre visible sobre la tarjeta. */
+.promocion { display: flex; flex-direction: column; gap: 8px; }
+.promocion-etiqueta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

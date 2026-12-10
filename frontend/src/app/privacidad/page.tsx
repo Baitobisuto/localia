@@ -1,4 +1,5 @@
 import { crearMetadata } from "@/lib/seo";
+import { PreferenciaMedicion } from "@/components/PreferenciaMedicion";
 
 export const metadata = crearMetadata("Privacidad de las solicitudes", "Información sobre los datos recogidos para gestionar solicitudes de alta, publicidad y propuestas de eventos.", "/privacidad", false);
 
@@ -37,6 +38,16 @@ export default function Privacidad() {
         Se conservarán durante el tiempo necesario para gestionar la solicitud
         y, posteriormente, durante el plazo necesario para atender posibles responsabilidades legales.
       </p>
+
+      <h2>Medición propia de uso</h2>
+      <p>
+        Contamos de forma agregada las visitas a páginas, fichas y eventos y los clics en «Llamar», «WhatsApp», «Cómo llegar»,
+        web e inscripción. Solo guardamos contadores por día: no usamos cookies ni guardamos tu IP, tu navegador, las páginas
+        que visitas ni lo que escribes en el buscador (solo la categoría o el municipio elegidos). La IP se usa un instante
+        para frenar abusos y no se almacena. Los contadores se borran a los 25 meses. Si tu navegador envía la señal
+        «Global Privacy Control» o «Do Not Track», no medimos nada.
+      </p>
+      <PreferenciaMedicion/>
 
       {process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN && <>
         <h2>Estadísticas de visitas</h2>

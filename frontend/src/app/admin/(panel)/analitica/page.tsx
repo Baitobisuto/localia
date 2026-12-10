@@ -1,0 +1,59 @@
+import { peticionAdmin } from "@/lib/api-admin";
+import type { FilaInforme, InformeAnalitica, MunicipioAdmin } from "@/lib/tipos-admin";
+
+export const metadata = { title: "Analítica" };
+const NOMBRES: Record<string, string> = {
+  VISTA_PAGINA: "Páginas vistas", VISTA_COMERCIO: "Fichas de negocio vistas", VISTA_EVENTO: "Eventos vistos", VISTA_MUNICIPIO: "Guías municipales vistas",
+  BUSQUEDA: "Búsquedas", CLIC_LLAMAR: "Clics en «Llamar»", CLIC_WHATSAPP: "Clics en WhatsApp", CLIC_COMO_LLEGAR: "Clics en «Cómo llegar»",
+  CLIC_WEB: "Clics a la web del negocio", CLIC_INSCRIPCION: "Clics en entradas o inscripción", CLIC_COMPARTIR: "Veces compartido", IMPRESION_PROMOCION: "Impresiones de promociones",
+};
+type Filtros = { desde?: string; hasta?: string; municipioId?: string; prueba?: string };
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+// Fecha de hace N días en Madrid (AAAA-MM-DD), para el intervalo por defecto.
+function haceDias(dias: number): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(Date.now() - dias * 86400000));
+}
+
+function Tabla({ titulo, filas }: { titulo: string; filas: FilaInforme[] }) {
+  return <section><h2>{titulo}</h2>{filas.length === 0 ? <p className="admin-vacio">Sin datos en este periodo.</p> :
+    <div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Nombre</th><th>Vistas</th><th>Interacciones</th></tr></thead>
+      <tbody>{filas.map(f => <tr key={f.id}><td>{f.nombre}</td><td>{f.vistas}</td><td>{f.interacciones}</td></tr>)}</tbody></table></div>}</section>;
+}
+
+// Informe de analítica agregada por intervalo y municipio. Por defecto excluye el tráfico de prueba.
+export default async function Analitica({ searchParams }: { searchParams: Promise<Filtros> }) {
+  const p = await searchParams;
+  const hasta = FECHA.test(p.hasta ?? "") ? p.hasta! : haceDias(0);
+  const desde = FECHA.test(p.desde ?? "") ? p.desde! : haceDias(29);
+  const municipioId = /^\d{1,9}$/.test(p.municipioId ?? "") ? p.municipioId : undefined;
+  const prueba = p.prueba === "1";
+  const q = new URLSearchParams({ desde, hasta, incluirPrueba: String(prueba), ...(municipioId ? { municipioId } : {}) });
+  const [informe, municipios] = await Promise.all([peticionAdmin<InformeAnalitica>("GET", `/analitica?${q}`), peticionAdmin<MunicipioAdmin[]>("GET", "/municipios")]);
+  const totales = Object.entries(informe.totalesPorTipo);
+  const maximo = Math.max(1, ...informe.porDia.map(d => d.vistas));
+  return <>
+    <h1>Analítica</h1>
+    <p>Contadores diarios agregados, sin cookies ni datos personales. Solo se cuentan visitas reales; los robots y los navegadores que piden no ser rastreados quedan fuera,
+      así que las cifras son un mínimo, no un total exacto.</p>
+    <form className="admin-filtros">
+      <div className="admin-campo"><label htmlFor="desde">Desde</label><input id="desde" name="desde" type="date" defaultValue={desde}/></div>
+      <div className="admin-campo"><label htmlFor="hasta">Hasta</label><input id="hasta" name="hasta" type="date" defaultValue={hasta}/></div>
+      <div className="admin-campo"><label htmlFor="municipioId">Municipio</label><select id="municipioId" name="municipioId" defaultValue={municipioId ?? ""}>
+        <option value="">Todos</option>{municipios.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}</select></div>
+      <label className="admin-check"><input type="checkbox" name="prueba" value="1" defaultChecked={prueba}/> Incluir tráfico de prueba</label>
+      <button className="button">Ver informe</button>
+    </form>
+    {totales.length === 0 ? <p className="admin-vacio">No hay actividad registrada en este periodo{prueba ? "" : " (sin contar el tráfico de prueba)"}.</p> : <>
+      <section><h2>Resumen</h2><dl className="admin-datos">{totales.map(([tipo, total]) => <div key={tipo}><dt>{NOMBRES[tipo] ?? tipo}</dt><dd>{total}</dd></div>)}</dl></section>
+      <section><h2>Evolución diaria</h2><div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Día</th><th>Vistas</th><th>Interacciones</th><th aria-hidden="true"></th></tr></thead>
+        <tbody>{informe.porDia.map(d => <tr key={d.fecha}><td>{d.fecha}</td><td>{d.vistas}</td><td>{d.interacciones}</td>
+          <td aria-hidden="true"><span style={{ display: "inline-block", height: 8, width: `${Math.round(100 * d.vistas / maximo)}px`, background: "currentColor", opacity: 0.4 }}/></td></tr>)}</tbody></table></div></section>
+      <Tabla titulo="Negocios con más actividad" filas={informe.comercios}/>
+      <Tabla titulo="Eventos con más actividad" filas={informe.eventos}/>
+      <section><h2>Categorías más buscadas</h2>{informe.categoriasBuscadas.length ? <ul>{informe.categoriasBuscadas.map(c => <li key={c.id}>{c.nombre}: {c.total}</li>)}</ul> : <p className="admin-vacio">Sin búsquedas por categoría.</p>}</section>
+      {!municipioId && <section><h2>Municipios</h2><ul>{informe.municipios.map(m => <li key={m.id}>{m.nombre}: {m.total}</li>)}</ul></section>}
+      <section><h2>Canal de llegada (enlaces con ?o=)</h2><ul>{Object.entries(informe.origenes).map(([o, t]) => <li key={o}>{o}: {t}</li>)}</ul></section>
+    </>}
+  </>;
+}

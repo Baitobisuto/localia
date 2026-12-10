@@ -40,3 +40,11 @@ export type EventoDetalle = EventoResumen & {
 };
 export type PaginaEventos = { elementos: EventoResumen[]; pagina: number; tamano: number; total: number; totalPaginas: number };
 export type PeriodoAgenda = "proximos" | "hoy" | "fin-de-semana" | "recientes";
+
+// Descubrimiento (fase 4, hito E). El criterio dice cómo se eligió cada lista; las promociones llevan siempre su etiqueta.
+export type Promocion = { campanaId: number; tipo: "EDITORIAL" | "PROMOCION" | "PATROCINADO"; etiqueta: string; comercio: ComercioResumen | null; evento: EventoResumen | null };
+export type Descubrir = {
+  comercios: ComercioResumen[]; criterioComercios: "POPULARIDAD" | "EDITORIAL"; tendencia: ComercioResumen[];
+  categorias: { nombre: string; slug: string }[]; criterioCategorias: "BUSQUEDAS" | "CATALOGO"; recientes: ComercioResumen[];
+  eventos: EventoResumen[]; criterioEventos: "POPULARIDAD" | "PROXIMOS"; finDeSemana: EventoResumen[]; promociones: Promocion[];
+};

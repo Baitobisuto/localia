@@ -54,6 +54,20 @@ localia:
     publicacion-automatica: ${INGESTA_PUBLICACION_AUTOMATICA:false}
     maximo-bytes: ${INGESTA_MAXIMO_BYTES:2097152}
 
+  # Analítica agregada: fuera de producción todo se marca como tráfico de prueba y no cuenta en informes ni rankings.
+  analitica:
+    produccion: ${ANALITICA_PRODUCCION:false}
+    retencion-meses: ${ANALITICA_RETENCION_MESES:25}
+
+  # Ranking de descubrimiento: decaimiento exponencial y alternativa editorial con pocos datos.
+  ranking:
+    ventana-dias: 14
+    vida-media-dias: 7
+    peso-interaccion: 3
+    minimo-senales: 30
+    dias-novedad: 30
+    bonus-novedad: 0.25
+
   # Fotos subidas desde el panel: directorio persistente (volumen Docker, fuera del contenedor y de Git) y URL pública.
   media:
     directorio: ${MEDIA_DIR:./media-local}

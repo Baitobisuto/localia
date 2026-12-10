@@ -1,0 +1,127 @@
+package es.localia.plataforma.service;
+
+import es.localia.plataforma.dto.AnaliticaDtos.*;
+import es.localia.plataforma.entity.Comercio;
+import es.localia.plataforma.entity.Evento;
+import es.localia.plataforma.exception.ErrorNegocio;
+import es.localia.plataforma.repository.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.sql.Date;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+// Analítica agregada: cada evento suma 1 a un contador diario por dimensión. No guarda IP, agente de usuario, ruta, texto
+// buscado ni identificadores de visitante. Los eventos incoherentes se ignoran en silencio (no dan pistas a quien abusa).
+@Service
+public class AnaliticaService {
+    private static final Logger log = LoggerFactory.getLogger(AnaliticaService.class);
+    private static final Set<String> DE_COMERCIO = Set.of("VISTA_COMERCIO", "CLIC_LLAMAR", "CLIC_WHATSAPP", "CLIC_COMO_LLEGAR", "CLIC_WEB");
+    private static final Set<String> DE_EVENTO = Set.of("VISTA_EVENTO", "CLIC_INSCRIPCION");
+
+    private final MetricaRepository metricas;
+    private final ComercioRepository comercios;
+    private final EventoRepository eventos;
+    private final MunicipioRepository municipios;
+    private final CategoriaRepository categorias;
+    private final CampanaPromocionRepository campanas;
+    private final Clock reloj;
+    private final boolean produccion;
+    private final int retencionMeses;
+
+    public AnaliticaService(MetricaRepository metricas, ComercioRepository comercios, EventoRepository eventos, MunicipioRepository municipios,
+                            CategoriaRepository categorias, CampanaPromocionRepository campanas, Clock reloj,
+                            @Value("${localia.analitica.produccion:false}") boolean produccion,
+                            @Value("${localia.analitica.retencion-meses:25}") int retencionMeses) {
+        this.metricas = metricas;
+        this.comercios = comercios;
+        this.eventos = eventos;
+        this.municipios = municipios;
+        this.categorias = categorias;
+        this.campanas = campanas;
+        this.reloj = reloj;
+        this.produccion = produccion;
+        this.retencionMeses = retencionMeses;
+    }
+
+    // Registra un evento de medición. Fuera de producción, o si el frontend lo marca como prueba, se guarda separado (prueba = true).
+    @Transactional
+    public void registrar(EventoMetricaDto d, boolean marcadoPrueba) {
+        Long comercioId = null, eventoId = null, municipioId = null, categoriaId = null, campanaId = null;
+        if (d.comercioId() != null) {
+            Comercio c = comercios.findById(d.comercioId()).filter(Comercio::isActivo).orElse(null);
+            if (c == null) return;
+            comercioId = c.getId();
+            municipioId = c.getMunicipio().getId();
+            categoriaId = c.getCategoria().getId();
+        } else if (d.eventoId() != null) {
+            Evento e = eventos.findById(d.eventoId()).filter(ev -> "PUBLICADO".equals(ev.getEstadoPublicacion())).orElse(null);
+            if (e == null) return;
+            eventoId = e.getId();
+            municipioId = e.getMunicipio().getId();
+        } else {
+            if (d.municipio() != null) {
+                municipioId = municipios.findBySlug(d.municipio()).map(m -> m.getId()).orElse(null);
+                if (municipioId == null) return;
+            }
+            if (d.categoria() != null) {
+                categoriaId = categorias.findBySlug(d.categoria()).map(c -> c.getId()).orElse(null);
+                if (categoriaId == null) return;
+            }
+        }
+        if (d.campanaId() != null) {
+            campanaId = campanas.existsById(d.campanaId()) ? d.campanaId() : null;
+            if (campanaId == null) return;
+        }
+        if (!coherente(d.tipo(), comercioId, eventoId, municipioId, campanaId)) return;
+        metricas.incrementar(LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)), d.tipo(), comercioId, eventoId, municipioId, categoriaId,
+                campanaId, d.origen() == null ? "directo" : d.origen(), marcadoPrueba || !produccion);
+    }
+
+    // Cada tipo exige su objetivo: una vista de ficha sin ficha o una impresión sin campaña no se cuentan.
+    static boolean coherente(String tipo, Long comercioId, Long eventoId, Long municipioId, Long campanaId) {
+        if (DE_COMERCIO.contains(tipo)) return comercioId != null;
+        if (DE_EVENTO.contains(tipo)) return eventoId != null;
+        return switch (tipo) {
+            case "VISTA_MUNICIPIO" -> municipioId != null && comercioId == null && eventoId == null;
+            case "IMPRESION_PROMOCION" -> campanaId != null;
+            case "CLIC_COMPARTIR" -> comercioId != null || eventoId != null;
+            default -> comercioId == null && eventoId == null; // VISTA_PAGINA y BUSQUEDA
+        };
+    }
+
+    // Informe del panel para un intervalo (máximo 366 días) y, opcionalmente, un municipio.
+    @Transactional(readOnly = true)
+    public InformeAnaliticaDto informe(LocalDate desde, LocalDate hasta, Long municipioId, boolean incluirPrueba) {
+        if (hasta.isBefore(desde) || ChronoUnit.DAYS.between(desde, hasta) > 366) throw ErrorNegocio.invalido("Intervalo de fechas no válido (máximo un año)");
+        List<DiaInformeDto> dias = metricas.serieDiaria(desde, hasta, municipioId, incluirPrueba).stream()
+                .map(f -> new DiaInformeDto(((Date) f.get("fecha")).toLocalDate(), numero(f.get("vistas")), numero(f.get("interacciones")))).toList();
+        return new InformeAnaliticaDto(desde, hasta, municipioId, incluirPrueba, metricas.totalesPorTipo(desde, hasta, municipioId, incluirPrueba), dias,
+                filas(metricas.top("comercio", desde, hasta, municipioId, incluirPrueba)), filas(metricas.top("evento", desde, hasta, municipioId, incluirPrueba)),
+                metricas.categoriasBuscadas(desde, hasta, municipioId, incluirPrueba).stream().map(f -> new TotalDto(f.id(), f.nombre(), f.total())).toList(),
+                metricas.municipios(desde, hasta, incluirPrueba).stream().map(f -> new TotalDto(f.id(), f.nombre(), f.total())).toList(),
+                metricas.origenes(desde, hasta, municipioId, incluirPrueba));
+    }
+
+    private static List<FilaInformeDto> filas(List<Map<String, Object>> filas) {
+        return filas.stream().map(f -> new FilaInformeDto(((Number) f.get("id")).longValue(), (String) f.get("nombre"), numero(f.get("vistas")),
+                numero(f.get("interacciones")))).toList();
+    }
+
+    private static long numero(Object o) { return o == null ? 0 : ((Number) o).longValue(); }
+
+    // Retención: cada noche se borran los contadores con más antigüedad que la configurada (25 meses por defecto).
+    @Scheduled(cron = "0 40 3 * * *", zone = "Europe/Madrid")
+    public void purgar() {
+        int n = metricas.purgar(LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)).minusMonths(retencionMeses));
+        if (n > 0) log.info("operacion=purgar_metricas filas={}", n);
+    }
+}

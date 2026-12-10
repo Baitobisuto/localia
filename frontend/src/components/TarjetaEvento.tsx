@@ -4,11 +4,11 @@ import { avisoEstado, rutaEvento, textoFechaEvento, textoPrecio } from "@/lib/ag
 import { Icono } from "./Icono";
 
 // Tarjeta de evento: fecha, lugar, precio y estado tal como constan en la fuente.
-export function TarjetaEvento({ evento, mostrarMunicipio = true }: { evento: EventoResumen; mostrarMunicipio?: boolean }) {
+export function TarjetaEvento({ evento, mostrarMunicipio = true, campana }: { evento: EventoResumen; mostrarMunicipio?: boolean; campana?: number }) {
   const aviso = avisoEstado(evento);
   return <article className={`tarjeta-evento${evento.estadoEvento === "CANCELADO" ? " tarjeta-evento-cancelada" : ""}`}>
     <p className="tarjeta-evento-fecha"><Icono nombre="calendar" size={16}/>{textoFechaEvento(evento, true)}</p>
-    <h3><Link href={rutaEvento(evento)}>{evento.titulo}</Link></h3>
+    <h3><Link href={`${rutaEvento(evento)}${campana ? `?c=${campana}` : ""}`}>{evento.titulo}</Link></h3>
     {aviso && <p className="tarjeta-evento-aviso" role="note">{aviso}</p>}
     {evento.resumen && <p className="tarjeta-evento-resumen">{evento.resumen}</p>}
     <p className="tarjeta-evento-meta">

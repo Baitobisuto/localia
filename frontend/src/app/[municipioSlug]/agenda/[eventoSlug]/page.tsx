@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MedirVista } from "@/components/Medicion";
 import { notFound } from "next/navigation";
 import { ErrorApi, obtenerEvento } from "@/lib/api";
 import { avisoEstado, crearSchemaEvento, enlaceGoogleCalendar, enlaceWhatsApp, rutaEvento, textoFechaEvento, textoPrecio } from "@/lib/agenda";
@@ -37,7 +38,8 @@ export default async function FichaEvento({ params }: Props) {
   const schema = crearSchemaEvento(e);
   const informacion = urlPublica(e.urlInformacion), entradas = urlPublica(e.urlEntradas), fuente = urlPublica(e.fuenteUrl);
   const ruta = rutaEvento(e);
-  return <div className="container section detalle-evento">
+  return <div className="container section detalle-evento" data-medir-evento={e.id}>
+    <MedirVista tipo="VISTA_EVENTO" eventoId={e.id}/>
     {schema && <JsonLd datos={schema}/>}
     <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: e.municipio.nombre, ruta: `/${e.municipio.slug}` },
       { nombre: "Agenda", ruta: `/${e.municipio.slug}/agenda` }, { nombre: e.titulo, ruta }]}/>
@@ -55,11 +57,11 @@ export default async function FichaEvento({ params }: Props) {
       {e.accesibilidad && <div><dt><Icono nombre="check" size={18}/>Accesibilidad</dt><dd>{e.accesibilidad}</dd></div>}
     </dl>
     {!e.terminado && e.estadoEvento !== "CANCELADO" && <div className="evento-acciones">
-      {entradas && <a className="button" href={entradas} target="_blank" rel="noopener noreferrer">Entradas e inscripción</a>}
-      {informacion && <a className="button button-outline" href={informacion} target="_blank" rel="noopener noreferrer">Más información</a>}
+      {entradas && <a className="button" data-medir="CLIC_INSCRIPCION" href={entradas} target="_blank" rel="noopener noreferrer">Entradas e inscripción</a>}
+      {informacion && <a className="button button-outline" data-medir="CLIC_INSCRIPCION" href={informacion} target="_blank" rel="noopener noreferrer">Más información</a>}
       <a className="button button-outline" href={`${ruta}/calendario.ics`} download>Añadir al calendario (.ics)</a>
       <a className="button button-outline" href={enlaceGoogleCalendar(e)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
-      <a className="button button-outline" href={enlaceWhatsApp(e)} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Compartir por WhatsApp</a>
+      <a className="button button-outline" data-medir="CLIC_COMPARTIR" href={enlaceWhatsApp(e)} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Compartir por WhatsApp</a>
     </div>}
     {e.descripcion && <section aria-labelledby="t-descripcion"><h2 id="t-descripcion">Descripción</h2><p className="evento-descripcion">{e.descripcion}</p></section>}
     {e.imagenUrl && urlPublica(e.imagenUrl) && <figure className="evento-imagen">

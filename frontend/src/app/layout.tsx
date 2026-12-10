@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icono } from "@/components/Icono";
+import { Medicion } from "@/components/Medicion";
 import { sitio, indexable } from "@/lib/seo";
 import "./globals.css";
 
@@ -34,9 +35,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <footer className="pie"><div className="container pie-columnas">
       <div className="pie-marca"><span className="logo">ProxiMolar<span className="logo-dot">.</span></span><p>La guía local de comercios y servicios de El Molar (Madrid). Datos con fuente pública y fecha de consulta.</p></div>
       <nav aria-labelledby="pie-explora"><h2 id="pie-explora">Explora</h2><ul><li><Link href="/comercios">Todos los negocios</Link></li><li><Link href="/el-molar/abierto-ahora">Abierto ahora</Link></li><li><Link href="/agenda">Agenda de eventos</Link></li><li><Link href="/el-molar">Guía de El Molar</Link></li></ul></nav>
-      <nav aria-labelledby="pie-categorias"><h2 id="pie-categorias">Categorías</h2><ul><li><Link href="/comercios?municipio=el-molar&categoria=restauracion">Restaurantes y bares</Link></li><li><Link href="/comercios?municipio=el-molar&categoria=motor">Talleres y motor</Link></li><li><Link href="/comercios?municipio=el-molar&categoria=hogar-y-reparaciones">Hogar y reparaciones</Link></li><li><Link href="/comercios?municipio=el-molar&categoria=salud">Salud</Link></li></ul></nav>
+      <nav aria-labelledby="pie-categorias"><h2 id="pie-categorias">Categorías</h2><ul><li><Link href="/el-molar/restauracion">Restaurantes y bares</Link></li><li><Link href="/el-molar/motor">Talleres y motor</Link></li><li><Link href="/el-molar/hogar-y-reparaciones">Hogar y reparaciones</Link></li><li><Link href="/el-molar/salud">Salud</Link></li></ul></nav>
       <nav aria-labelledby="pie-negocios"><h2 id="pie-negocios">Para negocios</h2><ul><li><Link href="/alta-comercio">Añade tu negocio</Link></li><li><Link href="/alta-comercio?motivo=fotos">Envía fotos de tu negocio</Link></li><li><Link href="/publicidad">Anúnciate</Link></li><li><Link href="/privacidad">Privacidad</Link></li></ul></nav>
     </div><div className="container pie-legal"><span>© {new Date().getFullYear()} ProxiMolar</span><span>Fuentes: directorio municipal de El Molar, webs oficiales de cada negocio y © colaboradores de OpenStreetMap (ODbL).</span></div></footer>
+    <Medicion/>
     {tokenAnalitica && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: tokenAnalitica })}/>}
   </body></html>;
 }

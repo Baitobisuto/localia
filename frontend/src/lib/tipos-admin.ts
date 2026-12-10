@@ -58,3 +58,14 @@ export type CandidatoAdmin = { id: number; origen: string; fuenteId: number | nu
   estadoEvento: string; calidad: number; avisos: string | null; estado: string; motivoRevision: string | null; eventoId: number | null;
   contactoNombre: string | null; contactoEmail: string | null; recibidoEn: string; revisadoEn: string | null; revisadoPor: string | null };
 export type CredencialIngesta = { id: number; nombre: string; ambitos: string[]; activa: boolean; ultimoUso: string | null; creadaEn: string; revocadaEn: string | null };
+
+// Analítica y campañas (fase 4, hito E).
+export type FilaInforme = { id: number; nombre: string; vistas: number; interacciones: number };
+export type TotalInforme = { id: number; nombre: string; total: number };
+export type InformeAnalitica = { desde: string; hasta: string; municipioId: number | null; incluyePrueba: boolean; totalesPorTipo: Record<string, number>;
+  porDia: { fecha: string; vistas: number; interacciones: number }[]; comercios: FilaInforme[]; eventos: FilaInforme[];
+  categoriasBuscadas: TotalInforme[]; municipios: TotalInforme[]; origenes: Record<string, number> };
+export type CampanaAdmin = { id: number; nombre: string; tipo: "EDITORIAL" | "PROMOCION" | "PATROCINADO"; comercioId: number | null; comercio: string | null;
+  eventoId: number | null; evento: string | null; ubicacion: string; municipioId: number | null; municipio: string | null; categoriaId: number | null;
+  categoria: string | null; prioridad: number; fechaInicio: string; fechaFin: string; activa: boolean; vigente: boolean; notas: string | null;
+  creadaPor: string; createdAt: string; impresiones: number; interacciones: number };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Promociones } from "@/components/Promociones";
 import { obtenerCategoriasEvento, obtenerEventos } from "@/lib/api";
 import type { PeriodoAgenda } from "@/lib/types";
 import { MigasPan } from "./MigasPan";
@@ -26,6 +27,7 @@ export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos",
       {filtros.map(f => <Link key={f.ruta} href={f.ruta} aria-current={activa === f.ruta ? "page" : undefined}>{f.titulo}</Link>)}
       {!municipio && categorias.map(c => <Link key={c.slug} href={`/agenda/categoria/${c.slug}`} aria-current={activa === `/agenda/categoria/${c.slug}` ? "page" : undefined}>{c.nombre}</Link>)}
     </nav>
+    {activa === "/agenda" && <Promociones ubicacion="AGENDA" contenedor={false}/>}
     {datos.elementos.length ? <>
       <p className="agenda-total" role="status">{datos.total === 1 ? "1 evento" : `${datos.total} eventos`}</p>
       <div className="agenda-lista">{datos.elementos.map(e => <TarjetaEvento key={e.id} evento={e} mostrarMunicipio={!municipio}/>)}</div>

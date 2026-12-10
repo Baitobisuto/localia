@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Promociones } from "@/components/Promociones";
 import { notFound, permanentRedirect } from "next/navigation";
 import { obtenerCatalogoLocal } from "@/lib/seo-local";
 import { crearMetadata, crearSchemaListado } from "@/lib/seo";
@@ -33,6 +34,7 @@ export default async function CategoriaLocal({ params }: Props) {
   return <div className="container section directory">
     <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: "El Molar", ruta: "/el-molar" }, { nombre: landing.titulo, ruta: landing.ruta }]}/>
     <h1>{landing.titulo} en El Molar</h1><p className="lead">{landing.introduccion}</p>
+    <Promociones ubicacion="CATEGORIA" municipio="el-molar" categoria={landing.categoria.slug} contenedor={false}/>
     <div className="results-heading"><h2>{landing.comercios.length} negocios en El Molar</h2></div>
     <JsonLd datos={crearSchemaListado(landing.comercios)}/>
     <div className="business-grid">{landing.comercios.map(c => <TarjetaComercio key={c.id} comercio={c}/>)}</div>

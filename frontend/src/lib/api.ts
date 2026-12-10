@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, EventoDetalle, Filtros, Municipio, PaginaEventos, PeriodoAgenda } from "./types";
+import type { Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, Descubrir, EventoDetalle, Filtros, Municipio, PaginaEventos, PeriodoAgenda, Promocion } from "./types";
 import type { TipoSolicitud } from "./solicitudes";
 
 export const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api").replace(/\/$/, "");
@@ -90,3 +90,19 @@ export async function registrarSolicitud(tipo: TipoSolicitud | "evento", datos: 
   }
   if (!respuesta.ok) throw new ErrorApi(respuesta.status);
 }
+
+// Reenvía un evento de medición agregada; identifica al visitante ante el límite de abuso solo con el token compartido.
+export async function registrarMetrica(datos: Record<string, string | number>, ipVisitante: string | undefined, prueba: boolean): Promise<void> {
+  const token = process.env.SOLICITUDES_TOKEN_FRONTEND;
+  const identificacion: Record<string, string> = token && ipVisitante ? { "X-Cliente-IP": ipVisitante, "X-Frontend-Token": token } : {};
+  await fetch(`${apiUrl}/analitica/eventos`, {
+    method: "POST", headers: { "Content-Type": "application/json", ...identificacion, ...(prueba ? { "X-Trafico-Prueba": "1" } : {}) },
+    body: JSON.stringify(datos), cache: "no-store", signal: AbortSignal.timeout(5000),
+  });
+}
+
+// Secciones de descubrimiento y promociones vigentes (cada elemento indica su criterio o etiqueta).
+export const obtenerDescubrir = cache((municipio = "") =>
+  consultarApi<Descubrir>(`/descubrir${municipio ? `?municipio=${encodeURIComponent(municipio)}` : ""}`));
+export const obtenerPromociones = cache((ubicacion: "INICIO" | "MUNICIPIO" | "CATEGORIA" | "AGENDA", municipio = "", categoria = "") =>
+  consultarApi<Promocion[]>(`/promociones?${new URLSearchParams({ ubicacion, municipio, categoria })}`));

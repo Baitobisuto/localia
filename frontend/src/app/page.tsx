@@ -8,7 +8,8 @@ import { Buscador } from "@/components/Buscador";
 import { Icono } from "@/components/Icono";
 import { TarjetaComercio } from "@/components/TarjetaComercio";
 import type { ComercioResumen, EventoResumen } from "@/lib/types";
-import { obtenerEventos } from "@/lib/api";
+import { obtenerDescubrir, obtenerEventos } from "@/lib/api";
+import { Promociones } from "@/components/Promociones";
 import { TarjetaEvento } from "@/components/TarjetaEvento";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +27,13 @@ function recientesVariados(comercios: ComercioResumen[], cantidad: number): Come
 export default async function Inicio() {
   const { landings, comercios } = await obtenerCatalogoLocal();
   // La agenda es opcional en la portada: si el backend aún no la ofrece o falla, la portada se muestra igual.
-  const planes: EventoResumen[] = await obtenerEventos("fin-de-semana", "", "", false, 3).then(p => p.elementos).catch(() => []);
+  const [planes, descubrir] = await Promise.all([
+    obtenerEventos("fin-de-semana", "", "", false, 3).then(p => p.elementos).catch((): EventoResumen[] => []),
+    obtenerDescubrir().catch(() => null),
+  ]);
+  // Solo se muestran listas «más vistos» cuando hay actividad real suficiente; si no, queda la selección editorial.
+  const masVistos = descubrir?.criterioComercios === "POPULARIDAD" ? descubrir.comercios.slice(0, 3) : [];
+  const eventosVistos = descubrir?.criterioEventos === "POPULARIDAD" ? descubrir.eventos.slice(0, 3) : [];
   const ahora = new Date();
   const conHorario = comercios.filter(c => c.horarios?.length);
   const abiertos = conHorario.filter(c => estadoApertura(c.horarios ?? [], ahora) === "abierto");
@@ -64,11 +71,32 @@ export default async function Inicio() {
       {abiertos.length > 0 && <div className="business-grid">{abiertos.slice(0, 3).map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>}
     </section>}
 
+    <Promociones ubicacion="INICIO"/>
+
+    {masVistos.length > 0 && <section className="container seccion" aria-labelledby="vistos-titulo">
+      <div className="seccion-cabecera"><div><span className="eyebrow">LO MÁS VISTO</span><h2 id="vistos-titulo">Lo que más consultan los vecinos</h2>
+        <p>Según las visitas y contactos de los últimos 14 días en ProxiMolar, con más peso para lo reciente. No incluye posiciones promocionadas.</p></div></div>
+      <div className="business-grid">{masVistos.map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>
+    </section>}
+
+    {descubrir && descubrir.tendencia.length > 0 && <section className="container seccion" aria-labelledby="tendencia-titulo">
+      <div className="seccion-cabecera"><div><span className="eyebrow">TENDENCIA</span><h2 id="tendencia-titulo">Subiendo esta semana</h2>
+        <p>Negocios con más consultas esta semana que la anterior.</p></div></div>
+      <div className="business-grid">{descubrir.tendencia.slice(0, 3).map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>
+    </section>}
+
     {planes.length > 0 && <section className="container seccion" aria-labelledby="planes-titulo">
       <div className="seccion-cabecera"><div><span className="eyebrow">AGENDA</span><h2 id="planes-titulo">Este fin de semana</h2>
         <p>Eventos publicados con su fuente en los pueblos de la zona.</p></div>
         <Link className="text-link" href="/agenda/fin-de-semana">Toda la agenda del fin de semana <Icono nombre="arrow" size={18}/></Link></div>
       <div className="agenda-lista">{planes.map(e => <TarjetaEvento key={e.id} evento={e}/>)}</div>
+    </section>}
+
+    {eventosVistos.length > 0 && <section className="container seccion" aria-labelledby="eventos-vistos-titulo">
+      <div className="seccion-cabecera"><div><span className="eyebrow">AGENDA</span><h2 id="eventos-vistos-titulo">Eventos que más interesan</h2>
+        <p>Próximos eventos con más visitas en los últimos 14 días.</p></div>
+        <Link className="text-link" href="/agenda">Toda la agenda <Icono nombre="arrow" size={18}/></Link></div>
+      <div className="agenda-lista">{eventosVistos.map(e => <TarjetaEvento key={e.id} evento={e}/>)}</div>
     </section>}
 
     <section id="categorias" className="container seccion" aria-labelledby="categorias-titulo">
@@ -78,11 +106,13 @@ export default async function Inicio() {
         <span className="categoria-icono"><Icono nombre={l.categoria.icono ?? "store"} size={24}/></span>
         <span className="categoria-nombre">{l.titulo}</span><span className="categoria-total">{l.comercios.length} {l.comercios.length === 1 ? "negocio" : "negocios"}</span>
       </Link>)}</nav> : <p>Las categorías aparecerán a medida que el directorio reúna negocios publicados.</p>}
+      {descubrir?.criterioCategorias === "BUSQUEDAS" && descubrir.categorias.length > 0 && <nav className="chips" aria-label="Categorías más buscadas en los últimos 30 días">
+        <span className="small-note">Lo más buscado:</span>{descubrir.categorias.map(c => <Link key={c.slug} className="chip" href={`/comercios?municipio=el-molar&categoria=${c.slug}`}>{c.nombre}</Link>)}</nav>}
     </section>
 
     {(destacados.length > 0 || recientes.length > 0) && <section className="container seccion" aria-labelledby="novedades-titulo">
       <div className="seccion-cabecera"><div><span className="eyebrow">{destacados.length ? "DESTACADOS" : "NOVEDADES"}</span><h2 id="novedades-titulo">{destacados.length ? "Negocios destacados" : "Recién añadidos al directorio"}</h2>
-        {!destacados.length && <p>Cada ficha indica de dónde salen sus datos y cuándo se consultaron.</p>}</div>
+        <p>{destacados.length ? "Selección editorial de ProxiMolar: no depende de visitas ni de pagos." : "Cada ficha indica de dónde salen sus datos y cuándo se consultaron."}</p></div>
         <Link className="text-link" href="/el-molar/comercios">Todos los negocios de El Molar <Icono nombre="arrow" size={18}/></Link></div>
       <div className="business-grid">{(destacados.length ? destacados : recientes).slice(0, 3).map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>
     </section>}

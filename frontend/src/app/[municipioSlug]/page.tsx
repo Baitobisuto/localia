@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { MedirVista } from "@/components/Medicion";
+import { Promociones } from "@/components/Promociones";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerCatalogoLocal } from "@/lib/seo-local";
@@ -28,7 +30,8 @@ export async function generateMetadata({ params }: Props) {
 export default async function Municipio({ params }: Props) {
   const { comercios, landings } = await cargarMunicipio(params);
   const muestra = comercios.slice(0, 3);
-  return <div className="container section directory">
+  return <><div className="container section directory">
+    <MedirVista tipo="VISTA_MUNICIPIO" municipio="el-molar"/>
     <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: "El Molar", ruta: "/el-molar" }]}/>
     <h1>Negocios y servicios en El Molar</h1>
     <p className="lead">Explora los negocios de El Molar, Madrid, publicados en ProxiMolar. Puedes empezar por una categoría o consultar el directorio completo para localizar un negocio por su nombre.</p>
@@ -44,5 +47,5 @@ export default async function Municipio({ params }: Props) {
         <li><a className="text-link" href="https://elmolar.org/eventos/" target="_blank" rel="noopener noreferrer">Agenda municipal de El Molar (Ayuntamiento)</a></li>
       </ul></section>
     <section className="section"><h2>Un punto de partida en El Molar</h2><JsonLd datos={crearSchemaListado(muestra)}/><div className="business-grid">{muestra.map(c => <TarjetaComercio key={c.id} comercio={c}/>)}</div></section>
-  </div>;
+  </div><Promociones ubicacion="MUNICIPIO" municipio="el-molar"/></>;
 }

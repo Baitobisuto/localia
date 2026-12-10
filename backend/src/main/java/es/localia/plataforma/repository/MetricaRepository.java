@@ -1,0 +1,124 @@
+package es.localia.plataforma.repository;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+// Acceso a metrica_diaria con SQL directo: la tabla solo contiene contadores agregados por día y dimensión.
+@Repository
+public class MetricaRepository {
+    public record Fila(Long id, String nombre, long total) {}
+    public record Puntuacion(double puntos, long senales) {}
+
+    // Tipos que cuentan como interacción (intención de contacto o asistencia), con más peso que una vista.
+    public static final String INTERACCIONES = "('CLIC_LLAMAR','CLIC_WHATSAPP','CLIC_COMO_LLEGAR','CLIC_WEB','CLIC_INSCRIPCION','CLIC_COMPARTIR')";
+
+    private final JdbcTemplate jdbc;
+
+    public MetricaRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    // Suma 1 al contador del día; la restricción única NULLS NOT DISTINCT agrupa por todas las dimensiones.
+    public void incrementar(LocalDate fecha, String tipo, Long comercioId, Long eventoId, Long municipioId, Long categoriaId, Long campanaId,
+                            String origen, boolean prueba) {
+        jdbc.update("""
+                INSERT INTO metrica_diaria (fecha, tipo, comercio_id, evento_id, municipio_id, categoria_id, campana_id, origen, prueba, total)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                ON CONFLICT ON CONSTRAINT uq_metrica_diaria DO UPDATE SET total = metrica_diaria.total + 1""",
+                fecha, tipo, comercioId, eventoId, municipioId, categoriaId, campanaId, origen, prueba);
+    }
+
+    // Puntuación con decaimiento exponencial (vida media en días): la actividad antigua pierde peso y nadie domina para siempre.
+    public Map<Long, Puntuacion> puntuar(String columna, LocalDate hoy, int ventanaDias, double vidaMedia, double pesoInteraccion) {
+        if (!columna.equals("comercio_id") && !columna.equals("evento_id")) throw new IllegalArgumentException(columna);
+        Map<Long, Puntuacion> r = new HashMap<>();
+        jdbc.query("SELECT " + columna + " AS id, sum(total * (CASE WHEN tipo IN " + INTERACCIONES + " THEN ? ELSE 1 END)"
+                + " * power(0.5, (? - fecha) / ?::float)) AS puntos, sum(total) AS senales FROM metrica_diaria"
+                + " WHERE NOT prueba AND " + columna + " IS NOT NULL AND tipo <> 'IMPRESION_PROMOCION' AND campana_id IS NULL"
+                + " AND fecha > ? AND fecha <= ? GROUP BY " + columna,
+                rs -> { r.put(rs.getLong("id"), new Puntuacion(rs.getDouble("puntos"), rs.getLong("senales"))); },
+                pesoInteraccion, hoy, vidaMedia, hoy.minusDays(ventanaDias), hoy);
+        return r;
+    }
+
+    // Señales orgánicas por comercio en un intervalo (para la tendencia semanal).
+    public Map<Long, Long> senalesComercio(LocalDate desdeExclusivo, LocalDate hasta) {
+        Map<Long, Long> r = new HashMap<>();
+        jdbc.query("""
+                SELECT comercio_id, sum(total) AS t FROM metrica_diaria WHERE NOT prueba AND comercio_id IS NOT NULL AND campana_id IS NULL
+                AND tipo <> 'IMPRESION_PROMOCION' AND fecha > ? AND fecha <= ? GROUP BY comercio_id""",
+                rs -> { r.put(rs.getLong(1), rs.getLong(2)); }, desdeExclusivo, hasta);
+        return r;
+    }
+
+    // Categorías más buscadas (solo el filtro de categoría; el texto buscado nunca se guarda).
+    public List<Fila> categoriasBuscadas(LocalDate desde, LocalDate hasta, Long municipioId, boolean prueba) {
+        return jdbc.query("""
+                SELECT c.id, c.nombre, sum(m.total) AS t FROM metrica_diaria m JOIN categoria c ON c.id = m.categoria_id
+                WHERE m.tipo = 'BUSQUEDA' AND m.fecha BETWEEN ? AND ? AND (?::bigint IS NULL OR m.municipio_id = ?) AND (? OR NOT m.prueba)
+                GROUP BY c.id, c.nombre ORDER BY t DESC, c.nombre LIMIT 10""",
+                (rs, i) -> new Fila(rs.getLong(1), rs.getString(2), rs.getLong(3)), desde, hasta, municipioId, municipioId, prueba);
+    }
+
+    // Totales por tipo en el intervalo.
+    public Map<String, Long> totalesPorTipo(LocalDate desde, LocalDate hasta, Long municipioId, boolean prueba) {
+        Map<String, Long> r = new java.util.TreeMap<>();
+        jdbc.query("""
+                SELECT tipo, sum(total) FROM metrica_diaria WHERE fecha BETWEEN ? AND ? AND (?::bigint IS NULL OR municipio_id = ?) AND (? OR NOT prueba)
+                GROUP BY tipo""", rs -> { r.put(rs.getString(1), rs.getLong(2)); }, desde, hasta, municipioId, municipioId, prueba);
+        return r;
+    }
+
+    // Serie diaria de vistas e interacciones.
+    public List<Map<String, Object>> serieDiaria(LocalDate desde, LocalDate hasta, Long municipioId, boolean prueba) {
+        return jdbc.queryForList("SELECT fecha, sum(total) FILTER (WHERE tipo LIKE 'VISTA_%') AS vistas, sum(total) FILTER (WHERE tipo IN " + INTERACCIONES
+                + ") AS interacciones FROM metrica_diaria WHERE fecha BETWEEN ? AND ? AND (?::bigint IS NULL OR municipio_id = ?) AND (? OR NOT prueba)"
+                + " GROUP BY fecha ORDER BY fecha", desde, hasta, municipioId, municipioId, prueba);
+    }
+
+    // Negocios o eventos con más actividad: [id, nombre, vistas, interacciones].
+    public List<Map<String, Object>> top(String objetivo, LocalDate desde, LocalDate hasta, Long municipioId, boolean prueba) {
+        String tabla = objetivo.equals("comercio") ? "comercio" : "evento";
+        String nombre = objetivo.equals("comercio") ? "o.nombre" : "o.titulo";
+        return jdbc.queryForList("SELECT o.id, " + nombre + " AS nombre, sum(m.total) FILTER (WHERE m.tipo LIKE 'VISTA_%') AS vistas,"
+                + " sum(m.total) FILTER (WHERE m.tipo IN " + INTERACCIONES + ") AS interacciones FROM metrica_diaria m JOIN " + tabla
+                + " o ON o.id = m." + tabla + "_id WHERE m.fecha BETWEEN ? AND ? AND (?::bigint IS NULL OR m.municipio_id = ?) AND (? OR NOT m.prueba)"
+                + " AND m.tipo <> 'IMPRESION_PROMOCION' GROUP BY o.id, " + nombre + " ORDER BY vistas DESC NULLS LAST, interacciones DESC NULLS LAST LIMIT 20",
+                desde, hasta, municipioId, municipioId, prueba);
+    }
+
+    // Actividad por municipio (cualquier tipo atribuido a un municipio).
+    public List<Fila> municipios(LocalDate desde, LocalDate hasta, boolean prueba) {
+        return jdbc.query("""
+                SELECT mu.id, mu.nombre, sum(m.total) FROM metrica_diaria m JOIN municipio mu ON mu.id = m.municipio_id
+                WHERE m.fecha BETWEEN ? AND ? AND (? OR NOT m.prueba) AND m.tipo <> 'IMPRESION_PROMOCION' GROUP BY mu.id, mu.nombre ORDER BY 3 DESC""",
+                (rs, i) -> new Fila(rs.getLong(1), rs.getString(2), rs.getLong(3)), desde, hasta, prueba);
+    }
+
+    // Llegadas por canal declarado (?o=).
+    public Map<String, Long> origenes(LocalDate desde, LocalDate hasta, Long municipioId, boolean prueba) {
+        Map<String, Long> r = new java.util.TreeMap<>();
+        jdbc.query("""
+                SELECT origen, sum(total) FROM metrica_diaria WHERE tipo LIKE 'VISTA_%' AND fecha BETWEEN ? AND ?
+                AND (?::bigint IS NULL OR municipio_id = ?) AND (? OR NOT prueba) GROUP BY origen""",
+                rs -> { r.put(rs.getString(1), rs.getLong(2)); }, desde, hasta, municipioId, municipioId, prueba);
+        return r;
+    }
+
+    // Impresiones e interacciones atribuidas a cada campaña: campanaId → [impresiones, interacciones].
+    public Map<Long, long[]> resultadosCampanas() {
+        Map<Long, long[]> r = new HashMap<>();
+        jdbc.query("""
+                SELECT campana_id, sum(total) FILTER (WHERE tipo = 'IMPRESION_PROMOCION'), sum(total) FILTER (WHERE tipo <> 'IMPRESION_PROMOCION')
+                FROM metrica_diaria WHERE campana_id IS NOT NULL AND NOT prueba GROUP BY campana_id""",
+                rs -> { r.put(rs.getLong(1), new long[]{rs.getLong(2), rs.getLong(3)}); });
+        return r;
+    }
+
+    // Borra contadores más antiguos que la fecha indicada (retención).
+    public int purgar(LocalDate antesDe) {
+        return jdbc.update("DELETE FROM metrica_diaria WHERE fecha < ?", antesDe);
+    }
+}

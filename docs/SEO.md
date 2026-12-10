@@ -57,7 +57,7 @@ Las diez categorías del catálogo tienen una introducción específica y acotad
 
 ## 5. Páginas noindex
 
-- `/comercios`, con o sin filtros: herramienta de búsqueda, fuera del sitemap. Se concentra el contenido indexable en el directorio municipal y sus categorías, evitando duplicar el listado general inicial.
+- `/comercios` **con filtros**: herramienta de búsqueda, fuera del sitemap. `/comercios` sin filtros es indexable (canonical propio) aunque tampoco está en el sitemap; el contenido indexable principal es el directorio municipal y sus categorías. Revisión de fase 4: antes de cambiarlo a noindex hay que comprobar en Search Console si recibe impresiones (posible canibalización con `/el-molar/comercios`, ver `SEO_REGIONAL.md` P4).
 - Todas las búsquedas por nombre, combinaciones de municipio/categoría, destacado/verificado, valores inválidos o parámetros repetidos: `noindex,follow`.
 - Fichas demo y fichas sin descripción o ubicación/contacto útil: accesibles, `noindex,follow`, sin LocalBusiness ni sitemap.
 - Rutas ausentes/categorías insuficientes: 404 y el noindex de Next.

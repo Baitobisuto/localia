@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MedirVista } from "@/components/Medicion";
 import { buscarComercios, obtenerCategorias, obtenerMunicipios } from "@/lib/api";
 import { crearMetadata } from "@/lib/seo";
 import type { Filtros } from "@/lib/types";
@@ -55,7 +56,9 @@ export default async function Comercios({ searchParams }: Props) {
   }
   if (invalido) return <div className="container section empty-state"><h1>Revisa los filtros</h1><p>La búsqueda admite hasta 120 caracteres. Selecciona las opciones del directorio.</p><Link className="button" href="/comercios">Volver al directorio</Link></div>;
   const [comercios, categorias, municipios] = await Promise.all([buscarComercios(filtros), obtenerCategorias(), obtenerMunicipios()]);
-  return <div className="container section directory"><div className="breadcrumb"><Link href="/">Inicio</Link><span>/</span><span>Negocios</span></div>
+  return <div className="container section directory">
+    {(filtros.buscar || filtros.categoria || filtros.municipio) && <MedirVista tipo="BUSQUEDA" categoria={filtros.categoria} municipio={filtros.municipio}/>}
+    <div className="breadcrumb"><Link href="/">Inicio</Link><span>/</span><span>Negocios</span></div>
     <span className="eyebrow">ENCUENTRA ESO QUE TIENES CERCA</span><h1>Buscar negocios locales</h1><p className="lead">Filtra por nombre, categoría y municipio, o explora la <Link href="/el-molar">guía de negocios de El Molar</Link>.</p>
     <nav className="chips" aria-label="Filtrar por categoría">
       <Link href="/comercios" className={!filtros.categoria ? "chip activo" : "chip"} aria-current={!filtros.categoria ? "page" : undefined}>Todas</Link>
