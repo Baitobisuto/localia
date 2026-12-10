@@ -6,6 +6,8 @@ import es.localia.plataforma.dto.AnaliticaDtos.*;
 import es.localia.plataforma.service.AdminCampanaService;
 import es.localia.plataforma.service.AnaliticaService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +32,16 @@ public class AdminAnaliticaController {
                                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
                                        @RequestParam(required = false) Long municipioId, @RequestParam(defaultValue = "false") boolean incluirPrueba) {
         return analitica.informe(desde, hasta, municipioId, incluirPrueba);
+    }
+
+    // Informe individual de un negocio con comparación opcional (lista cerrada de valores).
+    @GetMapping("/analitica/comercios/{id}")
+    public InformeComercioDto informeComercio(@PathVariable @Positive long id,
+                                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+                                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+                                              @RequestParam(defaultValue = "ANTERIOR") @Pattern(regexp = "ANTERIOR|ANIO_ANTERIOR|NINGUNA") String comparar,
+                                              @RequestParam(defaultValue = "false") boolean incluirPrueba) {
+        return analitica.informeComercio(id, desde, hasta, comparar, incluirPrueba);
     }
 
     @GetMapping("/campanas")

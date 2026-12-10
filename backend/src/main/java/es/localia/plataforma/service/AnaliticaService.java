@@ -140,6 +140,48 @@ public class AnaliticaService {
                 metricas.origenes(desde, hasta, municipioId, incluirPrueba));
     }
 
+    // Orden fijo de las métricas del informe de un negocio: vista, intenciones de contacto, compartir e impresiones de promoción.
+    static final List<String> METRICAS_COMERCIO = List.of("VISTA_COMERCIO", "CLIC_LLAMAR", "CLIC_WHATSAPP", "CLIC_COMO_LLEGAR", "CLIC_WEB",
+            "CLIC_COMPARTIR", "IMPRESION_PROMOCION");
+
+    // Informe individual de un negocio (máximo un año) con comparación opcional con el periodo anterior de igual duración
+    // («ANTERIOR») o con las mismas fechas del año anterior («ANIO_ANTERIOR»). Los días sin datos se devuelven a cero.
+    @Transactional(readOnly = true)
+    public InformeComercioDto informeComercio(long comercioId, LocalDate desde, LocalDate hasta, String comparacion, boolean incluirPrueba) {
+        if (hasta.isBefore(desde) || ChronoUnit.DAYS.between(desde, hasta) > 366) throw ErrorNegocio.invalido("Intervalo de fechas no válido (máximo un año)");
+        Comercio c = comercios.findById(comercioId).orElseThrow(() -> ErrorNegocio.noEncontrado("Negocio no encontrado"));
+        LocalDate[] previo = periodoComparacion(desde, hasta, comparacion);
+        Map<String, long[]> actual = metricas.totalesComercio(comercioId, desde, hasta, incluirPrueba);
+        Map<String, long[]> anterior = previo == null ? Map.of() : metricas.totalesComercio(comercioId, previo[0], previo[1], incluirPrueba);
+        List<MetricaComercioDto> lista = METRICAS_COMERCIO.stream().map(t -> {
+            long[] a = actual.getOrDefault(t, new long[2]);
+            return new MetricaComercioDto(t, a[0], a[1], previo == null ? null : anterior.getOrDefault(t, new long[2])[0]);
+        }).toList();
+        Map<LocalDate, DiaComercioDto> conDatos = new java.util.HashMap<>();
+        for (Map<String, Object> f : metricas.serieComercio(comercioId, desde, hasta, incluirPrueba)) {
+            LocalDate fecha = ((Date) f.get("fecha")).toLocalDate();
+            conDatos.put(fecha, new DiaComercioDto(fecha, numero(f.get("vistas")), numero(f.get("contactos")), numero(f.get("compartidos"))));
+        }
+        List<DiaComercioDto> dias = desde.datesUntil(hasta.plusDays(1)).map(d -> conDatos.getOrDefault(d, new DiaComercioDto(d, 0, 0, 0))).toList();
+        return new InformeComercioDto(c.getId(), c.getNombre(), c.getSlug(), c.getMunicipio().getNombre(), c.getMunicipio().getSlug(),
+                c.getCategoria().getNombre(), c.isActivo(), desde, hasta, previo == null ? "NINGUNA" : comparacion,
+                previo == null ? null : previo[0], previo == null ? null : previo[1], incluirPrueba, lista, dias,
+                metricas.canalesComercio(comercioId, desde, hasta, incluirPrueba),
+                previo == null ? Map.of() : metricas.canalesComercio(comercioId, previo[0], previo[1], incluirPrueba));
+    }
+
+    // Periodo con el que se compara: el inmediatamente anterior de igual duración o las mismas fechas un año antes; null si no se compara.
+    static LocalDate[] periodoComparacion(LocalDate desde, LocalDate hasta, String comparacion) {
+        return switch (comparacion) {
+            case "ANTERIOR" -> {
+                long dias = ChronoUnit.DAYS.between(desde, hasta) + 1;
+                yield new LocalDate[]{desde.minusDays(dias), desde.minusDays(1)};
+            }
+            case "ANIO_ANTERIOR" -> new LocalDate[]{desde.minusYears(1), hasta.minusYears(1)};
+            default -> null;
+        };
+    }
+
     private static List<FilaInformeDto> filas(List<Map<String, Object>> filas) {
         return filas.stream().map(f -> new FilaInformeDto(((Number) f.get("id")).longValue(), (String) f.get("nombre"), numero(f.get("vistas")),
                 numero(f.get("interacciones")))).toList();

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icono } from "@/components/Icono";
 import { Medicion } from "@/components/Medicion";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { sitio, indexable } from "@/lib/seo";
 import "./globals.css";
 
@@ -15,6 +16,11 @@ export const metadata: Metadata = {
 
 // Analítica sin cookies, desactivada por defecto; solo se activa con un token válido configurado en el entorno.
 const tokenAnalitica = /^[a-f0-9]{32}$/.test(process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN ?? "") ? process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN : undefined;
+
+// Google Analytics 4: solo con un ID válido, en el despliegue de producción de Vercel y nunca en la instancia del panel.
+// Las previsualizaciones (VERCEL_ENV=preview) y el desarrollo quedan excluidos; además solo actúa en el dominio canónico.
+const idGoogleAnalytics = /^G-[A-Z0-9]{4,15}$/.test(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "") && process.env.VERCEL_ENV === "production"
+  && process.env.NODE_ENV === "production" && process.env.ADMIN_HABILITADO !== "true" ? process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID : undefined;
 
 // Mantiene la navegación, el acceso directo al contenido y el pie compartidos.
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -36,9 +42,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <div className="pie-marca"><span className="logo">ProxiMolar<span className="logo-dot">.</span></span><p>La guía local de comercios y servicios de El Molar (Madrid). Datos con fuente pública y fecha de consulta.</p></div>
       <nav aria-labelledby="pie-explora"><h2 id="pie-explora">Explora</h2><ul><li><Link href="/comercios">Todos los negocios</Link></li><li><Link href="/el-molar/abierto-ahora">Abierto ahora</Link></li><li><Link href="/agenda">Agenda de eventos</Link></li><li><Link href="/el-molar">Guía de El Molar</Link></li></ul></nav>
       <nav aria-labelledby="pie-categorias"><h2 id="pie-categorias">Categorías</h2><ul><li><Link href="/el-molar/restauracion">Restaurantes y bares</Link></li><li><Link href="/el-molar/motor">Talleres y motor</Link></li><li><Link href="/el-molar/hogar-y-reparaciones">Hogar y reparaciones</Link></li><li><Link href="/el-molar/salud">Salud</Link></li></ul></nav>
-      <nav aria-labelledby="pie-negocios"><h2 id="pie-negocios">Para negocios</h2><ul><li><Link href="/alta-comercio">Añade tu negocio</Link></li><li><Link href="/alta-comercio?motivo=fotos">Envía fotos de tu negocio</Link></li><li><Link href="/publicidad">Anúnciate</Link></li><li><Link href="/privacidad">Privacidad</Link></li></ul></nav>
+      <nav aria-labelledby="pie-negocios"><h2 id="pie-negocios">Para negocios</h2><ul><li><Link href="/alta-comercio">Añade tu negocio</Link></li><li><Link href="/alta-comercio?motivo=fotos">Envía fotos de tu negocio</Link></li><li><Link href="/publicidad">Anúnciate</Link></li><li><Link href="/privacidad">Privacidad</Link></li>{idGoogleAnalytics && <li><Link href="/privacidad#cookies">Preferencias de cookies</Link></li>}</ul></nav>
     </div><div className="container pie-legal"><span>© {new Date().getFullYear()} ProxiMolar</span><span>Fuentes: directorio municipal de El Molar, webs oficiales de cada negocio y © colaboradores de OpenStreetMap (ODbL).</span></div></footer>
     <Medicion/>
+    {idGoogleAnalytics && <GoogleAnalytics id={idGoogleAnalytics} dominio={sitio.hostname}/>}
     {tokenAnalitica && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: tokenAnalitica })}/>}
   </body></html>;
 }

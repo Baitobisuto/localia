@@ -28,6 +28,8 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
     static final String CABECERA_TOKEN = "X-Frontend-Token";
     // Visitante identificado por el frontend con su token (IPv6 agrupada por /64); null si no se pudo verificar.
     public static final String ATRIBUTO_CLIENTE = "localia.clienteVerificado";
+    // Clave del cliente que ha superado el límite (cliente:IP verificada u origen:IP del par TCP); la usa el bloqueo de acceso.
+    public static final String ATRIBUTO_CLAVE = "localia.claveCliente";
     // TRUE si el backend tiene configurado el token compartido con el frontend.
     public static final String ATRIBUTO_TOKEN_CONFIGURADO = "localia.tokenFrontendConfigurado";
     private static final Logger log = LoggerFactory.getLogger(LimiteSolicitudesFilter.class);
@@ -102,6 +104,7 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         Regla regla = regla(request);
         String clave = identificarCliente(request);
         request.setAttribute(ATRIBUTO_TOKEN_CONFIGURADO, token.length > 0);
+        request.setAttribute(ATRIBUTO_CLAVE, clave);
         if (clave.startsWith("cliente:")) request.setAttribute(ATRIBUTO_CLIENTE, clave);
         int maximo = clave.startsWith("cliente:") ? regla.cliente() : regla.origen();
         if (!registrar(regla.nombre() + "|" + clave, maximo, ahora) || !registrar(regla.nombre() + "|global", regla.global(), ahora)) {

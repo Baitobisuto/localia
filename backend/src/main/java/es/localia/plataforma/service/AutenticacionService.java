@@ -24,8 +24,13 @@ import java.util.Optional;
 public class AutenticacionService {
     static final Duration DURACION_MAXIMA = Duration.ofHours(12);
     static final Duration INACTIVIDAD_MAXIMA = Duration.ofHours(2);
+    // Bloqueo por (cuenta, cliente): un tercero solo bloquea su propio origen, no al administrador legítimo (hallazgo M3).
     static final int MAXIMO_INTENTOS = 5;
+    // Con 50 fallos de la cuenta en 15 min se considera «bajo ataque»: cada origen pasa a tener un único intento, pero un origen
+    // sin fallos recientes (el administrador) sigue pudiendo entrar. Nunca se bloquea la cuenta entera.
+    static final int MAXIMO_INTENTOS_CUENTA = 50;
     static final Duration BLOQUEO = Duration.ofMinutes(15);
+    static final int MAXIMO_PARES = 10_000;
     private static final Duration REFRESCO_ACTIVIDAD = Duration.ofSeconds(60);
     private static final String MENSAJE_CREDENCIALES = "Usuario o contraseña incorrectos, o acceso bloqueado temporalmente";
     private static final Logger log = LoggerFactory.getLogger(AutenticacionService.class);
@@ -37,6 +42,16 @@ public class AutenticacionService {
     private final BCryptPasswordEncoder cifrado = new BCryptPasswordEncoder(12);
     // Hash de referencia para igualar el tiempo de respuesta cuando el usuario no existe.
     private final String hashReferencia = cifrado.encode(TokenSeguro.generar());
+    // Intentos recientes por huella de (cuenta, cliente) y por cuenta («cuenta|id»), solo en memoria; nunca la IP en claro.
+    private record Intentos(Instant desde, int cuenta, Instant bloqueadoHasta) {
+        // Caduca al terminar su bloqueo o, sin bloqueo, al terminar su ventana de 15 minutos.
+        boolean caducado(Instant ahora) {
+            return bloqueadoHasta != null ? !bloqueadoHasta.isAfter(ahora) : !desde.plus(BLOQUEO).isAfter(ahora);
+        }
+        int vigente(Instant ahora) { return caducado(ahora) ? 0 : cuenta; }
+    }
+    private static final Intentos SIN_FALLOS = new Intentos(Instant.EPOCH, 0, null);
+    private final java.util.concurrent.ConcurrentHashMap<String, Intentos> intentos = new java.util.concurrent.ConcurrentHashMap<>();
 
     public AutenticacionService(AdministradorRepository administradores, SesionAdministradorRepository sesiones,
                                 AuditoriaService auditoria, Clock reloj) {
@@ -46,24 +61,29 @@ public class AutenticacionService {
         this.reloj = reloj;
     }
 
-    // Comprueba credenciales con bloqueo por intentos y crea una sesión opaca. Los fallos se confirman aunque se lance el error.
+    // Comprueba credenciales con bloqueo por intentos y crea una sesión opaca. El intento se reserva antes de comprobar la
+    // contraseña (BCrypt tarda), para que una ráfaga en paralelo desde un origen no supere su cupo.
+    // «cliente» es la clave del visitante que calcula LimiteSolicitudesFilter (IP verificada por el frontend o IP del par TCP).
     @Transactional(noRollbackFor = ErrorNegocio.class)
-    public SesionIniciadaDto iniciarSesion(String usuario, String contrasena) {
+    public SesionIniciadaDto iniciarSesion(String usuario, String contrasena, String cliente) {
         Instant ahora = reloj.instant();
         Administrador admin = administradores.findByUsuario(usuario.strip().toLowerCase(Locale.ROOT)).orElse(null);
         if (admin == null || !admin.isActivo()) {
             cifrado.matches(contrasena, hashReferencia);
             throw credencialesInvalidas();
         }
-        if (admin.getBloqueadoHasta() != null && admin.getBloqueadoHasta().isAfter(ahora)) {
+        String par = TokenSeguro.huella(admin.getId() + "|" + (cliente == null ? "desconocido" : cliente));
+        boolean bajoAtaque = intentos.getOrDefault("cuenta|" + admin.getId(), SIN_FALLOS).vigente(ahora) >= MAXIMO_INTENTOS_CUENTA;
+        if (!reservarIntento(admin, par, bajoAtaque ? 1 : MAXIMO_INTENTOS, ahora)) {
             cifrado.matches(contrasena, hashReferencia);
-            log.warn("operacion=iniciar_sesion resultado=bloqueado administrador_id={}", admin.getId());
+            log.warn("operacion=iniciar_sesion resultado=bloqueado bajo_ataque={} administrador_id={}", bajoAtaque, admin.getId());
             throw credencialesInvalidas();
         }
         if (!cifrado.matches(contrasena, admin.getHashContrasena())) {
             registrarFallo(admin, ahora);
             throw credencialesInvalidas();
         }
+        intentos.remove(par);
         admin.setIntentosFallidos(0);
         admin.setBloqueadoHasta(null);
         admin.setUltimoAcceso(ahora);
@@ -75,17 +95,35 @@ public class AutenticacionService {
         return new SesionIniciadaDto(token, expira, convertir(admin));
     }
 
-    // Suma un intento fallido y bloquea temporalmente al alcanzar el máximo.
-    private void registrarFallo(Administrador admin, Instant ahora) {
-        int intentos = admin.getIntentosFallidos() + 1;
-        if (intentos >= MAXIMO_INTENTOS) {
-            admin.setBloqueadoHasta(ahora.plus(BLOQUEO));
-            admin.setIntentosFallidos(0);
-            auditoria.registrarComo(admin.getId(), admin.getUsuario(), "BLOQUEAR_ACCESO", "SESION", null, "Bloqueo temporal por intentos fallidos");
-        } else {
-            admin.setIntentosFallidos(intentos);
+    // Reserva de forma atómica un intento del par (cuenta, cliente) en su ventana de 15 min. Al agotar el cupo, el par queda
+    // bloqueado 15 min desde ese momento. Devuelve false si no quedan intentos. Un acceso correcto borra la reserva.
+    private boolean reservarIntento(Administrador admin, String par, int limite, Instant ahora) {
+        if (intentos.size() >= MAXIMO_PARES) intentos.entrySet().removeIf(e -> e.getValue().caducado(ahora));
+        if (!intentos.containsKey(par) && intentos.size() >= MAXIMO_PARES) return true; // memoria llena: queda el limitador de peticiones
+        boolean[] admitido = {false}, recienBloqueado = {false};
+        intentos.compute(par, (k, v) -> {
+            Intentos base = v == null || v.caducado(ahora) ? new Intentos(ahora, 0, null) : v;
+            if (base.bloqueadoHasta() != null) return base;
+            if (base.cuenta() >= limite) {
+                recienBloqueado[0] = true;
+                return new Intentos(base.desde(), base.cuenta(), ahora.plus(BLOQUEO));
+            }
+            admitido[0] = true;
+            return new Intentos(base.desde(), base.cuenta() + 1, null);
+        });
+        if (recienBloqueado[0]) {
+            auditoria.registrarComo(admin.getId(), admin.getUsuario(), "BLOQUEAR_ACCESO", "SESION", null, "Bloqueo temporal de un origen por intentos fallidos");
         }
-        log.warn("operacion=iniciar_sesion resultado=fallo administrador_id={} intentos={}", admin.getId(), intentos);
+        return admitido[0];
+    }
+
+    // Suma el fallo al contador de la cuenta en ventana de 15 min (solo en memoria) y al contador histórico en base de datos,
+    // que es informativo (se pone a cero con un acceso correcto) y ya no bloquea la cuenta.
+    private void registrarFallo(Administrador admin, Instant ahora) {
+        Intentos cuenta = intentos.compute("cuenta|" + admin.getId(), (k, v) ->
+                v == null || v.caducado(ahora) ? new Intentos(ahora, 1, null) : new Intentos(v.desde(), v.cuenta() + 1, null));
+        admin.setIntentosFallidos(admin.getIntentosFallidos() + 1);
+        log.warn("operacion=iniciar_sesion resultado=fallo administrador_id={} fallos_cuenta_15min={}", admin.getId(), cuenta.cuenta());
     }
 
     // Resuelve un token a su administrador si la sesión no ha caducado; refresca la actividad como mucho una vez por minuto.

@@ -69,3 +69,8 @@ export type CampanaAdmin = { id: number; nombre: string; tipo: "EDITORIAL" | "PR
   eventoId: number | null; evento: string | null; ubicacion: string; municipioId: number | null; municipio: string | null; categoriaId: number | null;
   categoria: string | null; prioridad: number; fechaInicio: string; fechaFin: string; activa: boolean; vigente: boolean; notas: string | null;
   creadaPor: string; createdAt: string; impresiones: number; interacciones: number };
+export type MetricaComercio = { tipo: string; total: number; desdePromocion: number; anterior: number | null };
+export type InformeComercio = { comercioId: number; nombre: string; slug: string; municipio: string; municipioSlug: string; categoria: string; activo: boolean;
+  desde: string; hasta: string; comparacion: "ANTERIOR" | "ANIO_ANTERIOR" | "NINGUNA"; desdeComparacion: string | null; hastaComparacion: string | null;
+  incluyePrueba: boolean; metricas: MetricaComercio[]; porDia: { fecha: string; vistas: number; contactos: number; compartidos: number }[];
+  canales: Record<string, number>; canalesComparacion: Record<string, number> };

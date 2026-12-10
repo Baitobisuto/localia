@@ -13,6 +13,9 @@ y qué queda fuera.
   - `PROMOCION` → «Promocionado» (promoción gratuita, p. ej. para lanzar un negocio nuevo o un evento benéfico).
   - `PATROCINADO` → «Patrocinado». **Reservado** para un futuro acuerdo comercial; hoy no hay contratos, importes ni facturas.
 - **Medición** de impresiones e interacciones por campaña, separada de la popularidad orgánica (ver `ANALITICA.md`).
+- **Informes individuales de actividad** (`/admin/analitica/comercios/{id}`): vistas de la ficha, intenciones de contacto por
+  canal (llamar, WhatsApp, cómo llegar, web), veces compartida, impresiones promocionadas, canales de llegada, evolución y
+  comparación de periodos, en CSV o impresos. Hoy los genera el administrador y puede entregarlos gratis a cualquier negocio.
 - **Formulario de interés publicitario** (`/publicidad`), que solo recoge la solicitud.
 
 ## 2. Qué NO hay (y no se debe activar sin una decisión expresa del propietario)
@@ -29,7 +32,16 @@ guarda importes. La palabra «Patrocinado» no implica un pago hoy: si algún d�
 3. No se inventan precios, descuentos, valoraciones, visitas ni métricas para vender una promoción: el informe de la campaña muestra
    solo lo medido.
 
-## 4. Siguiente paso posible (fuera de esta fase)
+## 4. Cómo podrían encajar los informes en un plan futuro (sin implementar)
+
+El informe ya separa bloques (actividad propia; en el futuro, un bloque «Google Search» de Search Console) y periodos, de modo que
+un posible plan podría ofrecer, por ejemplo, el envío mensual del informe o el bloque de Search Console. Reglas si se decide:
+- La ficha y su visibilidad orgánica nunca dependerían del pago; solo el servicio de informes o la promoción etiquetada.
+- Ningún informe mostrará cifras estimadas, proyectadas ni «de ejemplo»: solo lo medido, con sus limitaciones.
+- Antes de vender nada: decisión expresa del propietario, revisión legal (contrato, facturación, IVA, RGPD si el negocio accede
+  a datos) y, si los negocios tuvieran acceso propio, un sistema de cuentas y autorización por negocio que hoy **no existe**.
+
+## 5. Siguiente paso posible (fuera de esta fase)
 
 Validar con 3–5 negocios reales si pagarían por una ficha completa (fotos propias, horario verificado, posición destacada
 etiquetada) antes de construir cualquier cobro. Ver experimentos en `CRECIMIENTO.md` §4.

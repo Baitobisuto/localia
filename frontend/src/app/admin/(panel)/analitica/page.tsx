@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { peticionAdmin } from "@/lib/api-admin";
 import type { FilaInforme, InformeAnalitica, MunicipioAdmin } from "@/lib/tipos-admin";
 
@@ -15,10 +16,11 @@ function haceDias(dias: number): string {
   return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid" }).format(new Date(Date.now() - dias * 86400000));
 }
 
-function Tabla({ titulo, filas }: { titulo: string; filas: FilaInforme[] }) {
+// Tabla de los más activos; los negocios enlazan a su informe individual.
+function Tabla({ titulo, filas, enlace }: { titulo: string; filas: FilaInforme[]; enlace?: (id: number) => string }) {
   return <section><h2>{titulo}</h2>{filas.length === 0 ? <p className="admin-vacio">Sin datos en este periodo.</p> :
     <div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Nombre</th><th>Vistas</th><th>Interacciones</th></tr></thead>
-      <tbody>{filas.map(f => <tr key={f.id}><td>{f.nombre}</td><td>{f.vistas}</td><td>{f.interacciones}</td></tr>)}</tbody></table></div>}</section>;
+      <tbody>{filas.map(f => <tr key={f.id}><td>{enlace ? <Link href={enlace(f.id)}>{f.nombre}</Link> : f.nombre}</td><td>{f.vistas}</td><td>{f.interacciones}</td></tr>)}</tbody></table></div>}</section>;
 }
 
 // Informe de analítica agregada por intervalo y municipio. Por defecto excluye el tráfico de prueba.
@@ -34,6 +36,7 @@ export default async function Analitica({ searchParams }: { searchParams: Promis
   const maximo = Math.max(1, ...informe.porDia.map(d => d.vistas));
   return <>
     <h1>Analítica</h1>
+    <p><Link href="/admin/analitica/comercios">Informes individuales de negocios</Link> (comparación de periodos, CSV e impresión).</p>
     <p>Contadores diarios agregados, sin cookies ni datos personales. Solo se cuentan visitas reales; los robots y los navegadores que piden no ser rastreados quedan fuera,
       así que las cifras son un mínimo, no un total exacto.</p>
     <form className="admin-filtros">
@@ -49,7 +52,7 @@ export default async function Analitica({ searchParams }: { searchParams: Promis
       <section><h2>Evolución diaria</h2><div className="admin-tabla-envoltorio"><table className="admin-tabla"><thead><tr><th>Día</th><th>Vistas</th><th>Interacciones</th><th aria-hidden="true"></th></tr></thead>
         <tbody>{informe.porDia.map(d => <tr key={d.fecha}><td>{d.fecha}</td><td>{d.vistas}</td><td>{d.interacciones}</td>
           <td aria-hidden="true"><span style={{ display: "inline-block", height: 8, width: `${Math.round(100 * d.vistas / maximo)}px`, background: "currentColor", opacity: 0.4 }}/></td></tr>)}</tbody></table></div></section>
-      <Tabla titulo="Negocios con más actividad" filas={informe.comercios}/>
+      <Tabla titulo="Negocios con más actividad" filas={informe.comercios} enlace={id => `/admin/analitica/comercios/${id}?${new URLSearchParams({ desde, hasta })}`}/>
       <Tabla titulo="Eventos con más actividad" filas={informe.eventos}/>
       <section><h2>Categorías más buscadas</h2>{informe.categoriasBuscadas.length ? <ul>{informe.categoriasBuscadas.map(c => <li key={c.id}>{c.nombre}: {c.total}</li>)}</ul> : <p className="admin-vacio">Sin búsquedas por categoría.</p>}</section>
       {!municipioId && <section><h2>Municipios</h2><ul>{informe.municipios.map(m => <li key={m.id}>{m.nombre}: {m.total}</li>)}</ul></section>}

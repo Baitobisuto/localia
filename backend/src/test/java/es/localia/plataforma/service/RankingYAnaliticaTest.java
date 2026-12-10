@@ -95,4 +95,14 @@ class RankingYAnaliticaTest {
         assertTrue(AnaliticaService.coherente("BUSQUEDA", null, null, 1L, null));
         assertFalse(AnaliticaService.coherente("VISTA_PAGINA", 1L, null, 1L, null));
     }
+
+    // Informe de un negocio: el periodo anterior tiene la misma duración y termina el día antes; el interanual, mismas fechas un año antes.
+    @Test
+    void periodosDeComparacionDelInformeDeUnNegocio() {
+        var d = java.time.LocalDate.parse("2026-12-01");
+        var h = java.time.LocalDate.parse("2026-12-10");
+        assertArrayEquals(new java.time.LocalDate[]{java.time.LocalDate.parse("2026-11-21"), java.time.LocalDate.parse("2026-11-30")}, AnaliticaService.periodoComparacion(d, h, "ANTERIOR"));
+        assertArrayEquals(new java.time.LocalDate[]{java.time.LocalDate.parse("2025-12-01"), java.time.LocalDate.parse("2025-12-10")}, AnaliticaService.periodoComparacion(d, h, "ANIO_ANTERIOR"));
+        assertNull(AnaliticaService.periodoComparacion(d, h, "NINGUNA"));
+    }
 }

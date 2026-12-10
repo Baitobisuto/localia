@@ -67,3 +67,28 @@
 .admin-texto-largo { white-space: pre-wrap; }
 .admin-form-linea { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .admin-fila-sub { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* Informe individual de un negocio: pantalla e impresión. */
+.informe-cabecera { border-bottom: 1px solid var(--line); margin-bottom: 16px; padding-bottom: 8px; }
+.informe-marca { color: var(--muted); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+.informe-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.informe-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 12px 0; }
+.informe-cifras > div { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card, #fff); }
+.informe-cifras dt { font-size: 14px; color: var(--muted); }
+.informe-cifras dd { margin: 4px 0 0; font-size: 28px; font-weight: 700; }
+.informe-cifras dd.admin-nota { font-size: 13px; font-weight: 400; }
+.informe-grafico { margin: 12px 0 20px; }
+.informe-grafico figcaption { font-weight: 700; margin-bottom: 6px; }
+.informe-grafico svg { width: 100%; height: auto; max-width: 760px; display: block; }
+.informe-barra { fill: var(--green); }
+.informe-eje { stroke: var(--muted); stroke-width: 1; }
+.informe-rejilla { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.informe-etiqueta { fill: var(--muted); font-size: 11px; }
+.informe-notas { margin-top: 24px; font-size: 14px; }
+@media print {
+  .cabecera, .pie, .skip-link, .admin-lateral, .no-imprimir { display: none !important; }
+  .admin-marco { display: block !important; }
+  .informe-barra { fill: #000; }
+  .informe section, .informe-grafico { break-inside: avoid; }
+  body { background: #fff; color: #000; }
+}

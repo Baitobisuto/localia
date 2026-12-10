@@ -39,6 +39,17 @@ public final class AnaliticaDtos {
                                       List<DiaInformeDto> porDia, List<FilaInformeDto> comercios, List<FilaInformeDto> eventos,
                                       List<TotalDto> categoriasBuscadas, List<TotalDto> municipios, Map<String, Long> origenes) {}
 
+    // Una métrica del informe de un negocio: total del periodo, parte llegada desde promociones y total del periodo de
+    // comparación (null si no se compara).
+    public record MetricaComercioDto(String tipo, long total, long desdePromocion, Long anterior) {}
+    public record DiaComercioDto(LocalDate fecha, long vistas, long contactos, long compartidos) {}
+
+    // Informe individual de un negocio para el panel (y para presentárselo al propio negocio). Solo cifras medidas.
+    public record InformeComercioDto(Long comercioId, String nombre, String slug, String municipio, String municipioSlug, String categoria,
+                                     boolean activo, LocalDate desde, LocalDate hasta, String comparacion, LocalDate desdeComparacion,
+                                     LocalDate hastaComparacion, boolean incluyePrueba, List<MetricaComercioDto> metricas,
+                                     List<DiaComercioDto> porDia, Map<String, Long> canales, Map<String, Long> canalesComparacion) {}
+
     public record CampanaAdminDto(Long id, String nombre, String tipo, Long comercioId, String comercio, Long eventoId, String evento, String ubicacion,
                                   Long municipioId, String municipio, Long categoriaId, String categoria, int prioridad, LocalDate fechaInicio,
                                   LocalDate fechaFin, boolean activa, boolean vigente, String notas, String creadaPor, Instant createdAt,

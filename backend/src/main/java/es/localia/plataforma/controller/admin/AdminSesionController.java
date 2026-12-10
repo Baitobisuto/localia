@@ -1,6 +1,7 @@
 package es.localia.plataforma.controller.admin;
 
 import es.localia.plataforma.config.AutorizacionApiFilter;
+import es.localia.plataforma.config.LimiteSolicitudesFilter;
 import es.localia.plataforma.dto.AdminSesionDtos.*;
 import es.localia.plataforma.dto.AdministradorAutenticado;
 import es.localia.plataforma.service.AutenticacionService;
@@ -15,10 +16,11 @@ public class AdminSesionController {
 
     public AdminSesionController(AutenticacionService autenticacion) { this.autenticacion = autenticacion; }
 
-    // Inicia sesión; único endpoint administrativo sin token, protegido por el límite de intentos.
+    // Inicia sesión; único endpoint administrativo sin token, protegido por el límite de peticiones y el bloqueo por (cuenta, cliente).
     @PostMapping
-    public ResponseEntity<SesionIniciadaDto> iniciar(@Valid @RequestBody CredencialesDto credenciales) {
-        return ResponseEntity.status(201).body(autenticacion.iniciarSesion(credenciales.usuario(), credenciales.contrasena()));
+    public ResponseEntity<SesionIniciadaDto> iniciar(@Valid @RequestBody CredencialesDto credenciales,
+                                                     @RequestAttribute(value = LimiteSolicitudesFilter.ATRIBUTO_CLAVE, required = false) String cliente) {
+        return ResponseEntity.status(201).body(autenticacion.iniciarSesion(credenciales.usuario(), credenciales.contrasena(), cliente));
     }
 
     // Devuelve la cuenta de la sesión vigente (el panel lo usa para comprobar la sesión).

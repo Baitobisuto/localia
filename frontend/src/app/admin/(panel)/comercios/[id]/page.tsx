@@ -34,6 +34,7 @@ export default async function EditarComercio({ params, searchParams }: { params:
   return <>
     <p><Link href="/admin/comercios">← Negocios</Link></p>
     <h1>{c.nombre}</h1>
+    <p><Link href={`/admin/analitica/comercios/${id}`}>Ver su informe de actividad</Link></p>
     {creado && <p className="admin-ok" role="status">Negocio guardado. Completa ahora el horario, las fuentes y las fotos.</p>}
     <p>{c.eliminadoEn ? <span className="admin-etiqueta admin-etiqueta-alerta">En la papelera</span> :
       <span className={`admin-etiqueta ${c.activo ? "admin-etiqueta-ok" : "admin-etiqueta-neutra"}`}>{c.activo ? "Publicado" : "No publicado"}</span>}

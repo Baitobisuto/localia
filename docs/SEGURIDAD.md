@@ -203,7 +203,7 @@ en el código los que se indican. **Nada está desplegado.**
 | C1 | Crítica | Los filtros decidían con `getRequestURI()` (ruta en bruto). `/api/%61dmin/...` o `/api;x/admin/...` llegaban al controlador **sin autenticar** (GET del panel con datos personales) y se saltaban los límites de abuso. Verificado por el agente con MockMvc (200 con datos). | **Corregido**: nuevo `RutaCanonicaFilter` (el primero de la cadena) responde 400 a cualquier URI con `%`, `;`, `//`, `\` o segmentos `.`/`..`; los tres filtros deciden con la ruta normalizada del contenedor. Test de regresión `RutaCanonicaFilterTest` (ninguna variante llega al controlador). |
 | M1 | Media | ReDoS cuadrático en `ExtractorEventos` (regex de JSON-LD y de `<script>/<style>`): 40 KB ≈ 1 s; 2 MB, decenas de minutos de CPU. | **Corregido**: recorridos lineales con `indexOf`, recorte previo de la entrada. Test con 2 MB hostiles (0,05 s). |
 | M2 | Media | Se podía inflar el ranking llamando directamente a `POST /api/analitica/eventos` (300 clics por IP cada 10 min; IPv6 rotando). | **Corregido**: con `SOLICITUDES_TOKEN_FRONTEND` solo cuenta lo que llega por el frontend; tope de 1 por visitante, día, tipo y objetivo (huellas con sal diaria solo en memoria); IPv6 agrupada por /64. Tests unitarios. |
-| M3 | Media | Bloqueo de cuentas sin autenticar: 5 intentos fallidos cada 15 min mantienen bloqueado a un administrador. | **Pendiente (mitigación operativa)**: restringir `/api/admin*` en Caddy a la red privada (`DESPLIEGUE.md` §4). Mejora de código propuesta: contar fallos por (cuenta, IP) o retraso progresivo. |
+| M3 | Media | Bloqueo de cuentas sin autenticar: 5 intentos fallidos cada 15 min mantienen bloqueado a un administrador. | **Corregido en el código** (2026-12-10, ver «Seguimiento de la fase 4»): bloqueo por (cuenta, cliente) y sin bloqueo de la cuenta entera. Se mantiene la recomendación de restringir `/api/admin*` en Caddy. |
 | B1 | Baja | Con la publicación automática activada, los lotes enviados por n8n (ámbito CANDIDATOS) podían publicarse solos. | **Corregido**: los lotes nunca se publican solos; solo una descarga directa de la fuente podría (y sigue desactivada por defecto). |
 | B2 | Baja | La IP del visitante se toma de `x-real-ip`/`x-forwarded-for`; detrás de un proxy que no las sobrescriba, se podría falsear. | **Documentado**: en Vercel las fija la plataforma; en el homelab, el proxy del panel debe sobrescribir `X-Real-IP`. |
 | B3 | Baja | Memoria/CPU del mapa del limitador con muchas IP. | **Mitigado parcialmente** (IPv6 por /64). Pendiente: comprobar el cupo global antes de crear la clave y tope duro de claves. |
@@ -230,3 +230,34 @@ acciones de servidor con comprobación de origen y cookie `__Host-` SameSite=Str
 con cinco condiciones y CHECK en base de datos. Analítica sin datos personales. Sin secretos en el diff ni en `n8n/*.json`.
 V12–V17 aditivas.
 
+
+## Seguimiento de la fase 4: analítica, GA4 y M3 (2026-12-10)
+
+Revisión de solo lectura del agente **Application Security Engineer** sobre los cambios de este seguimiento (corrección de M3,
+informe individual de negocio, GA4 con consentimiento). Ejecutó `AutenticacionServiceTest`; sin red ni Docker. **Nada desplegado.**
+
+### Corrección de M3 (bloqueo de cuentas)
+
+- Los fallos se cuentan **por (cuenta, cliente)**, en memoria y como huella SHA-256 (nunca la IP en claro). Cliente = la clave de
+  `LimiteSolicitudesFilter` (IP verificada con el token del frontend o IP del par TCP; IPv6 por /64). 5 intentos en 15 min →
+  ese origen queda bloqueado 15 min **solo para esa cuenta**. El administrador entra desde otra conexión.
+- El intento se **reserva antes de BCrypt** (operación atómica), así que una ráfaga en paralelo no supera el cupo.
+- Con 50 fallos de la cuenta en 15 min («bajo ataque»), cada origen pasa a tener **un** intento; un origen sin fallos sigue
+  pudiendo entrar. La cuenta entera **nunca** se bloquea. `intentos_fallidos` en BD queda como dato informativo (sin migración).
+- Tests: `AutenticacionServiceTest` (9/9) cubre el bloqueo por origen, que un atacante no bloquea al administrador desde otro
+  origen y el comportamiento bajo ataque distribuido.
+
+### Hallazgos de la revisión y estado
+
+| Id | Sev. | Hallazgo | Estado |
+|---|---|---|---|
+| N1 | Media | La primera versión de la corrección mantenía un freno global que bloqueaba la cuenta con 50 fallos (sin ventana temporal) y comprobaba el bloqueo antes de BCrypt sin reservar el intento: un atacante con varias IP (o goteando con una) podía seguir bloqueando al administrador. | **Corregido** (diseño descrito arriba; test de regresión). |
+| N2 | Baja | El cupo **global** del limitador de acceso (100 peticiones/10 min, anterior a este cambio) puede agotarse con unas pocas IP y devolver 429 también al administrador. | **Pendiente / mitigación operativa**: servir `/api/admin*` solo por red privada (Caddy, `DESPLIEGUE.md` §4); eso anula N1 y N2. |
+| N3 | Baja | Actualización perdida de `intentos_fallidos` con fallos concurrentes (sin `@Version`). | **Sin impacto tras N1**: ese campo ya no decide ningún bloqueo. |
+| N4 | Media | GA4 podía enviar el texto buscado en `page_referrer` (el buscador recarga la página con `?buscar=`). | **Corregido**: `page_referrer` saneado (mismo origen: solo `o`/`c`; otro origen: solo el origen). Comprobado con Node. |
+| N5 | Baja | Retirada incompleta: «No medir» no avisaba a GA4 en la página abierta y al recargar con rechazo no se borraban las `_ga`. | **Corregido**: «No medir» emite el evento de consentimiento y el rechazo borra siempre las cookies `_ga*`. |
+| I1 | Info | Permitir `https://www.googletagmanager.com` en `script-src` permite cargar cualquier contenedor GTM (solo en la CSP Report-Only). | Pendiente con I2: al activar la CSP con nonce, usar `'strict-dynamic'`. |
+| — | — | Revisado sin hallazgos: autorización del informe individual (`/api/admin/**`, ruta CSV a través de `peticionAdmin`), SQL parametrizado, CSV sin fórmulas ejecutables y con nombre de fichero saneado, `no-store`, solo contadores agregados, GA4 sin carga antes del consentimiento y excluido de `/admin`, previsualizaciones y desarrollo. | — |
+
+Riesgo residual sin cambios: B2 (el proxy del panel debe sobrescribir `X-Real-IP`; si no, el cliente se puede falsear y el bloqueo
+por origen pierde eficacia). GA4 depende además de la configuración de la propiedad (`SEARCH_CONSOLE_Y_GA4.md` §B).

@@ -12,8 +12,10 @@ Todas las acciones quedan registradas en la auditoría con tu usuario.
 4. El panel te lleva a «Mi cuenta» para poner una contraseña nueva (mínimo 12 caracteres). Hasta hacerlo no podrás usar nada más.
 5. Si olvidas la contraseña: `--restablecer-contrasena=tu-usuario` (genera otra aleatoria y cierra tus sesiones).
 
-Seguridad de la sesión: caduca a las 12 horas o tras 2 horas sin actividad. Tras 5 intentos fallidos la cuenta se bloquea 15
-minutos. «Cerrar sesión» la revoca en el servidor.
+Seguridad de la sesión: caduca a las 12 horas o tras 2 horas sin actividad. Tras 5 intentos fallidos **desde una misma
+conexión** esa conexión queda bloqueada 15 minutos para tu usuario (desde otra conexión puedes seguir entrando). Si alguien
+prueba contraseñas desde muchas conexiones, cada una tiene un solo intento, pero la cuenta nunca se bloquea entera. «Cerrar sesión»
+la revoca en el servidor.
 
 ## 1. Inicio
 
@@ -98,6 +100,16 @@ fichas sin fuentes o de demostración, y pide escribir el slug para confirmar.
 
 Elige fechas y municipio. Las cifras son un mínimo (ver `ANALITICA.md`). «Incluir tráfico de prueba» sirve para comprobar que la
 medición funciona en pruebas; los informes normales no lo incluyen.
+
+### Informe de un negocio (`/admin/analitica/comercios`)
+
+1. Busca el negocio (o pulsa su nombre en «Negocios con más actividad», o «Ver su informe de actividad» en su ficha del panel).
+2. Elige fechas (hasta un año) y con qué comparar: el periodo anterior de igual duración, las mismas fechas del año anterior o nada.
+3. Lee los bloques: **vistas** de la ficha (no son personas), **intenciones de contacto** (pulsaciones en Llamar, WhatsApp, Cómo
+   llegar o web, no contactos hechos), **veces compartida** e **impresiones** (solo si tuvo una posición promocionada).
+4. «Descargar CSV» para una hoja de cálculo; «Imprimir o guardar como PDF» para entregarlo al negocio. No presentes nunca un
+   informe con «Incluir tráfico de prueba» marcado, ni añadas cifras que no salgan en él.
+5. Si sale «No hay actividad medida», díselo así: no significa que nadie lo haya visto (ver «Cómo leer este informe»).
 
 ## 8. Campañas (`/admin/campanas`)
 

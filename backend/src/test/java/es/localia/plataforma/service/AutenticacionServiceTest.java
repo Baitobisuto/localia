@@ -38,7 +38,7 @@ class AutenticacionServiceTest {
 
     @Test
     void iniciaSesionGuardandoSoloLaHuellaDelToken() {
-        var sesion = servicio.iniciarSesion("Propietario", "clave-correcta-2026");
+        var sesion = servicio.iniciarSesion("Propietario", "clave-correcta-2026", "cliente:198.51.100.1");
         ArgumentCaptor<SesionAdministrador> guardada = ArgumentCaptor.forClass(SesionAdministrador.class);
         verify(sesiones).save(guardada.capture());
         assertThat(guardada.getValue().getHashToken()).isEqualTo(TokenSeguro.huella(sesion.token())).isNotEqualTo(sesion.token());
@@ -47,21 +47,46 @@ class AutenticacionServiceTest {
     }
 
     @Test
-    void bloqueaTrasCincoFallosAunqueLaContrasenaSeaCorrectaDespues() {
+    void bloqueaElOrigenTrasCincoFallosAunqueLaContrasenaSeaCorrectaDespues() {
+        String atacante = "cliente:203.0.113.9";
         for (int i = 0; i < AutenticacionService.MAXIMO_INTENTOS; i++) {
-            assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "incorrecta")).isInstanceOf(ErrorNegocio.class);
+            assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "incorrecta", atacante)).isInstanceOf(ErrorNegocio.class);
         }
-        assertThat(admin.getBloqueadoHasta()).isEqualTo(reloj.instant().plus(AutenticacionService.BLOQUEO));
-        assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "clave-correcta-2026")).isInstanceOf(ErrorNegocio.class);
+        assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "clave-correcta-2026", atacante)).isInstanceOf(ErrorNegocio.class);
+        assertThat(admin.getBloqueadoHasta()).isNull();
+        verify(auditoria).registrarComo(any(), eq("propietario"), eq("BLOQUEAR_ACCESO"), any(), any(), any());
         reloj.avanzar(AutenticacionService.BLOQUEO.plusSeconds(1));
-        assertThat(servicio.iniciarSesion("propietario", "clave-correcta-2026").token()).isNotBlank();
+        assertThat(servicio.iniciarSesion("propietario", "clave-correcta-2026", atacante).token()).isNotBlank();
         assertThat(admin.getIntentosFallidos()).isZero();
+    }
+
+    // Regresión del hallazgo M3: los fallos desde un origen no impiden el acceso del administrador desde otro.
+    @Test
+    void unAtacanteNoBloqueaAlAdministradorDesdeOtroOrigen() {
+        for (int i = 0; i < AutenticacionService.MAXIMO_INTENTOS * 3; i++) {
+            assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "incorrecta", "cliente:203.0.113.9")).isInstanceOf(ErrorNegocio.class);
+        }
+        assertThat(servicio.iniciarSesion("propietario", "clave-correcta-2026", "cliente:198.51.100.1").token()).isNotBlank();
+    }
+
+    // Revisión de M3 (N1): un ataque distribuido no bloquea la cuenta; solo deja un intento por origen y el administrador,
+    // desde un origen sin fallos, sigue entrando. Nada se persiste como bloqueo de la cuenta.
+    @Test
+    void bajoAtaqueDistribuidoCadaOrigenTieneUnIntentoPeroElAdministradorEntra() {
+        for (int i = 0; i < AutenticacionService.MAXIMO_INTENTOS_CUENTA; i++) {
+            String origen = "cliente:203.0.113." + (i % 10);
+            assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "incorrecta", origen)).isInstanceOf(ErrorNegocio.class);
+        }
+        assertThat(admin.getBloqueadoHasta()).isNull();
+        assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "incorrecta", "cliente:192.0.2.7")).isInstanceOf(ErrorNegocio.class);
+        assertThatThrownBy(() -> servicio.iniciarSesion("propietario", "clave-correcta-2026", "cliente:192.0.2.7")).isInstanceOf(ErrorNegocio.class);
+        assertThat(servicio.iniciarSesion("propietario", "clave-correcta-2026", "cliente:198.51.100.1").token()).isNotBlank();
     }
 
     @Test
     void usuarioInexistenteYContrasenaErroneaDanElMismoError() {
-        var inexistente = catchThrowableOfType(() -> servicio.iniciarSesion("nadie", "x"), ErrorNegocio.class);
-        var erronea = catchThrowableOfType(() -> servicio.iniciarSesion("propietario", "x"), ErrorNegocio.class);
+        var inexistente = catchThrowableOfType(() -> servicio.iniciarSesion("nadie", "x", null), ErrorNegocio.class);
+        var erronea = catchThrowableOfType(() -> servicio.iniciarSesion("propietario", "x", null), ErrorNegocio.class);
         assertThat(inexistente.getMessage()).isEqualTo(erronea.getMessage());
         assertThat(inexistente.getEstado().value()).isEqualTo(401);
     }

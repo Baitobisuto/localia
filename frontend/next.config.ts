@@ -4,9 +4,13 @@ const proteccionesCsp = "base-uri 'self'; object-src 'none'; frame-ancestors 'se
 // Observa scripts de hidratación, JSON-LD y estilos inline sin romper páginas prerenderizadas.
 // Cloudflare Web Analytics solo se autoriza si hay token: sin él no se carga ningún script de terceros.
 const analitica = process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN ? { script: " https://static.cloudflareinsights.com", conexion: " https://cloudflareinsights.com" } : { script: "", conexion: "" };
+// Google Analytics 4 solo se autoriza con un ID de medición; el script solo se carga tras el consentimiento expreso.
+const ga = /^G-[A-Z0-9]{4,15}$/.test(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "") && process.env.ADMIN_HABILITADO !== "true"
+  ? { script: " https://www.googletagmanager.com", conexion: " https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com", imagen: " https://*.google-analytics.com https://www.googletagmanager.com" }
+  : { script: "", conexion: "", imagen: "" };
 // Las fotos subidas desde el panel se sirven desde el backend (MEDIA_URL_PUBLICA); solo se autoriza su origen.
 const origenMedios = (() => { try { return process.env.MEDIA_URL_PUBLICA ? ` ${new URL(process.env.MEDIA_URL_PUBLICA).origin}` : ""; } catch { return ""; } })();
-const cspObservacion = `${proteccionesCsp}; default-src 'self'; script-src 'self'${analitica.script}; style-src 'self'; img-src 'self'${origenMedios}; font-src 'self'; connect-src 'self'${analitica.conexion}`;
+const cspObservacion = `${proteccionesCsp}; default-src 'self'; script-src 'self'${analitica.script}${ga.script}; style-src 'self'; img-src 'self'${origenMedios}${ga.imagen}; font-src 'self'; connect-src 'self'${analitica.conexion}${ga.conexion}`;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

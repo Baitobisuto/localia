@@ -47,9 +47,19 @@ Guárdala fuera del servidor. A partir de V13 haz también copia del volumen de 
 | `MEDIA_URL_PUBLICA` | `https://api.proximolar.es/media` | Añade el origen a la CSP de imágenes. |
 | `ADMIN_HABILITADO` | **sin definir** | El panel debe responder 404 en Vercel. |
 
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-LW58894E52` **solo en el entorno Production** | Google Analytics 4 con consentimiento previo. Es pública (va en el JavaScript), no es un secreto. Al ser `NEXT_PUBLIC_*` se fija **en el build**: tras cambiarla hay que redesplegar. No la definas en Preview ni Development (aunque el código también exige `VERCEL_ENV=production` y el dominio `proximolar.es`). |
+| `NEXT_PUBLIC_SITE_URL` | `https://proximolar.es` (ya existía) | GA4 solo actúa en este dominio. |
+
+Antes de definir `NEXT_PUBLIC_GA_MEASUREMENT_ID`, configura la propiedad de GA4 según `SEARCH_CONSOLE_Y_GA4.md` §B (sobre todo:
+desactivar «cambios de página basados en el historial del navegador», retención de 2 meses, Google Signals desactivado y
+redacción de parámetros). Search Console API: **no** se configura (no hay credenciales ni código).
+
 ### Frontend del panel (instancia privada en el homelab)
 
-`ADMIN_HABILITADO=true`, `API_URL=http://backend:8080/api` (red interna), `MEDIA_URL_PUBLICA`, `NODE_ENV=production`. Sirve el panel
+`ADMIN_HABILITADO=true`, `API_URL=http://backend:8080/api` (red interna), `MEDIA_URL_PUBLICA`, `NODE_ENV=production` y
+`SOLICITUDES_TOKEN_FRONTEND` (mismo valor que el backend: sin él, el bloqueo de acceso por conexión no distingue al visitante y
+todos los intentos cuentan como el mismo origen). **No** definas `NEXT_PUBLIC_GA_MEASUREMENT_ID` en esta instancia (de todos modos
+se ignora con `ADMIN_HABILITADO=true`). El proxy delante del panel debe sobrescribir `X-Real-IP` con la IP real. Sirve el panel
 solo a través de una red privada (VPN, Tailscale o acceso restringido por IP); no lo publiques en Internet.
 
 ## 4. Cambios propuestos (no aplicados) en ficheros del propietario
@@ -93,7 +103,11 @@ api.proximolar.es {
    `docker exec -it proximolar-backend java -jar app.jar --crear-administrador=tu-usuario --nombre="Tu nombre"`. La contraseña
    aleatoria aparece una sola vez; el panel obliga a cambiarla en el primer acceso.
 5. Despliega el frontend público en Vercel y el panel en el homelab.
-6. Verifica la ficha de un negocio, `/agenda`, `/agenda/enviar` y `/privacidad` (nueva versión 2026-12-10).
+6. Verifica la ficha de un negocio, `/agenda`, `/agenda/enviar` y `/privacidad` (versión 2026-12-10, revisión 2).
+7. GA4: en una ventana privada sin GPC, el aviso de cookies aparece y **no** hay peticiones a Google antes de aceptar (pestaña
+   Red). Tras aceptar, en GA4 → Tiempo real / DebugView: una vista por navegación y `page_location` sin parámetros salvo `o`/`c`.
+   «Rechazar o retirar» en `/privacidad#cookies` borra las cookies `_ga`. En una previsualización de Vercel no debe salir el aviso.
+8. Panel: abre `/admin/analitica/comercios`, un informe, descarga el CSV e imprime una página de prueba.
 
 ## 6. Rollback
 

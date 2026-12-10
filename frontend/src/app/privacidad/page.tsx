@@ -1,14 +1,16 @@
 import { crearMetadata } from "@/lib/seo";
 import { PreferenciaMedicion } from "@/components/PreferenciaMedicion";
+import { PreferenciaCookies } from "@/components/GoogleAnalytics";
 
-export const metadata = crearMetadata("Privacidad de las solicitudes", "Información sobre los datos recogidos para gestionar solicitudes de alta, publicidad y propuestas de eventos.", "/privacidad", false);
+export const metadata = crearMetadata("Privacidad y cookies", "Información sobre los datos de las solicitudes, la medición propia de uso y las cookies opcionales de estadística.", "/privacidad", false);
+const gaConfigurado = /^G-[A-Z0-9]{4,15}$/.test(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "");
 
-// Explica el tratamiento de datos asociado a las solicitudes de alta, publicidad y propuestas de eventos.
+// Explica el tratamiento de datos de las solicitudes, la medición propia y la política de cookies (con sus controles).
 export default function Privacidad() {
   return (
     <article className="container section solicitud-pagina">
-      <h1>Privacidad de las solicitudes</h1>
-      <p>Versión: 10 de diciembre de 2026.</p>
+      <h1>Privacidad y cookies</h1>
+      <p>Versión: 10 de diciembre de 2026 (revisión 2: cookies opcionales de estadística).</p>
 
       <p>
         <strong>Responsable del tratamiento:</strong> ProxiMolar, proyecto gestionado por Oscar Fernandez.
@@ -49,6 +51,31 @@ export default function Privacidad() {
         «Global Privacy Control» o «Do Not Track», no medimos nada.
       </p>
       <PreferenciaMedicion/>
+
+      <h2 id="cookies">Política de cookies</h2>
+      <p>
+        La web pública no usa cookies propias. Las únicas cookies posibles son las <strong>opcionales de estadística</strong> de
+        Google Analytics 4{gaConfigurado ? "" : " (hoy no están activadas en este sitio)"}, y solo se instalan si las aceptas expresamente.
+        Mientras no decidas, o si las rechazas, no se carga ningún script de Google.
+      </p>
+      <div style={{ overflowX: "auto" }}><table className="tabla-cookies">
+        <thead><tr><th scope="col">Cookie</th><th scope="col">Titular</th><th scope="col">Finalidad</th><th scope="col">Duración</th></tr></thead>
+        <tbody>
+          <tr><td>_ga</td><td>Google Ireland Ltd.</td><td>Distinguir navegadores de forma estadística</td><td>Hasta 2 años</td></tr>
+          <tr><td>_ga_&lt;ID&gt;</td><td>Google Ireland Ltd.</td><td>Mantener el estado de la sesión estadística</td><td>Hasta 2 años</td></tr>
+        </tbody>
+      </table></div>
+      <p>
+        Base jurídica: tu consentimiento (art. 22.2 LSSI y art. 6.1.a RGPD). Configuración aplicada: sin señales de Google ni
+        personalización de anuncios, sin publicidad, con los anuncios y datos de usuario para anuncios denegados, conservación de
+        2 meses, y sin enviar el texto de las búsquedas ni otros parámetros de la dirección (solo el canal <code>?o=</code> y la
+        campaña <code>?c=</code>). Google puede tratar datos fuera del Espacio Económico Europeo con las garantías del Marco de
+        Privacidad de Datos UE-EE. UU. El panel de administración nunca se mide. Si tu navegador envía Global Privacy Control o
+        Do Not Track, o has elegido «No medir», Google Analytics no se carga.
+      </p>
+      <p>Puedes aceptar, rechazar o retirar tu consentimiento en cualquier momento; al retirarlo se borran las cookies <code>_ga</code>.
+        Tu elección se guarda solo en este navegador.</p>
+      {gaConfigurado && <PreferenciaCookies/>}
 
       {process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN && <>
         <h2>Estadísticas de visitas</h2>

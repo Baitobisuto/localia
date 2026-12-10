@@ -13,6 +13,8 @@ Encargo: `PROMPT_FASE_4.md`. Hitos A–F. Entorno: JDK 21 y Maven en el scratchp
 | E. Analítica, ranking, promociones, SEO | Completado (commit «feat(analitica)…»). V17: `metrica_diaria` (contadores diarios sin IP, agente, ruta ni texto buscado; `UNIQUE NULLS NOT DISTINCT`; tráfico de prueba separado, `ANALITICA_PRODUCCION=false` por defecto) y `campana_promocion` (EDITORIAL / PROMOCION / PATROCINADO, sin importes). Medición por `sendBeacon` a `/api/metrica` (Next) → `/api/analitica/eventos`, respeta GPC/DNT y exclusión manual en /privacidad. Ranking con decaimiento (vida media 7 días, ventana 14) y alternativa editorial con menos de 30 señales; lo promocionado se excluye de lo «más visto». Paneles `/admin/analitica` y `/admin/campanas`. `RankingYAnaliticaTest` 4/4 ejecutado; `AnaliticaIntegrationTest` pendiente en el host. SEO: pie con enlaces a landings indexables; resto de puntos de `docs/SEO_REGIONAL.md` (P1, P3, P6, P7, P9–P11) documentados como pendientes |
 | F. Revisión de seguridad independiente y documentación | Completado (commit «fix(seguridad)…/docs»). Revisión del agente Application Security Engineer: 1 crítica (C1, salto de autenticación con rutas codificadas), 3 medias, 7 bajas y 6 informativas. Corregidas C1, M1, M2, B1, B4, B5, B6, B7 y parte de I3/B3, con tests de regresión; M3 y el resto, documentados en `docs/SEGURIDAD.md`. Documentación completa en `docs/`. `scripts/probar-rollback.sh` ampliado a V12–V17 (no ejecutado). |
 
+| G. Seguimiento: analítica, GA4 y M3 (`PROMPT_FASE_4_ANALITICA.md`) | Completado en el código (commit «feat(analitica): informes por negocio, GA4 con consentimiento y corrección de M3»). Sin migraciones nuevas. Informe individual `/admin/analitica/comercios/{id}` (fechas, comparación con periodo anterior o año anterior, vistas, llamar, WhatsApp, cómo llegar, web, compartir, impresiones promocionadas, canales, evolución, CSV sin fórmulas e impresión). GA4 `G-LW58894E52` solo con consentimiento expreso, solo en producción de Vercel y en `proximolar.es`, nunca en `/admin`, URL y referrer saneados, retirada en `/privacidad#cookies`. M3 corregido (bloqueo por cuenta y origen, sin bloqueo de la cuenta entera). Search Console: solo evaluación (`docs/SEARCH_CONSOLE_Y_GA4.md`), sin credenciales. Revisión del agente Application Security Engineer: N1, N4 y N5 corregidos; N2 e I1 pendientes |
+
 Decisiones clave (revisión de arquitectura del agente Plan):
 - Solo `spring-security-crypto` (BCrypt) y filtro propio `AutorizacionApiFilter`. Sin el starter de Spring Security.
 - El panel `/admin` vive en el mismo Next.js, pero solo se habilita con `ADMIN_HABILITADO=true` en una instancia privada del homelab. En Vercel responde 404. Cookie `__Host-` httpOnly SameSite=Strict, y el token va al backend como Bearer.
@@ -133,6 +135,14 @@ Fase 4 (10/12/2026), ejecutado de verdad en este entorno (sin Docker):
 - Frontend: `npm run lint` (0 problemas), `npm run typecheck`, `npm run build`: OK.
 - Comprobaciones con Node: salida de `sharp` (VP8, sin EXIF, orientación) y funciones de `lib/agenda.ts` (.ics plegado por octetos,
   escape, fin tras medianoche) con datos ficticios.
+- Seguimiento G (10/12/2026), ejecutado: `AutenticacionServiceTest` 9/9, `RankingYAnaliticaTest` 6/6, `LimiteSolicitudesFilterTest` 5/5;
+  `test-compile` (incluye el nuevo caso de `AnaliticaIntegrationTest`); `npm run lint` y `npm run typecheck` tras el último cambio;
+  `npm run build` una vez con `NEXT_PUBLIC_GA_MEASUREMENT_ID` y `VERCEL_ENV=production` (antes de las correcciones N4/N5, que
+  solo tocaron dos componentes cliente y una función, validadas con lint, typecheck y Node); `next start` local: CSP con los
+  orígenes de Google, ningún script de Google en el HTML antes del consentimiento, ruta CSV del panel con 404 sin
+  `ADMIN_HABILITADO`; 19 comprobaciones con Node de URL/referrer saneados, CSV y variaciones (datos ficticios).
+  **No ejecutado:** el nuevo caso `informeDeUnNegocioConComparacionYSinDatosInventados` (Docker), prueba en navegador del aviso
+  de cookies y de la impresión, y cualquier envío real a GA4 (requiere el despliegue de producción).
 - **No ejecutado (requiere Docker en el host):** `AdministracionIntegrationTest`, `GestionCatalogoIntegrationTest`,
   `AgendaIntegrationTest`, `IngestaIntegrationTest`, `AnaliticaIntegrationTest`, `MigracionActualizacionIntegrationTest`
   (V11 → V17), las suites de integración anteriores y `scripts/probar-rollback.sh`. Las migraciones V12–V17 **no se han aplicado
@@ -152,8 +162,9 @@ Fase 4 (10/12/2026), ejecutado de verdad en este entorno (sin Docker):
 
 ## Próximas acciones recomendadas
 
-Fase 4: seguir `docs/DESPLIEGUE.md` (verify, rollback, copia, variables, Caddy, primer administrador). Pendientes de código: M3
-(bloqueo de cuentas), B3, I1, I2, I4, I5 (`docs/SEGURIDAD.md`); SEO P1, P3 (municipios fijados a El Molar), P6, P7, P9–P11
+Fase 4: seguir `docs/DESPLIEGUE.md` (verify, rollback, copia, variables, Caddy, primer administrador). Antes de definir
+`NEXT_PUBLIC_GA_MEASUREMENT_ID` en Vercel (solo Production), configurar la propiedad GA4 según `docs/SEARCH_CONSOLE_Y_GA4.md` §B.
+Search Console API: decidir si se autoriza (pasos en §A.7). Pendientes de código: N2, B3, I1, I2, I4, I5 (`docs/SEGURIDAD.md`); SEO P1, P3 (municipios fijados a El Molar), P6, P7, P9–P11
 (`docs/SEO_REGIONAL.md`); probar los flujos de n8n en una instancia real.
 
 Fases anteriores:

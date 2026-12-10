@@ -94,4 +94,25 @@ class AnaliticaIntegrationTest extends IntegracionBase {
         mvc.perform(post("/api/admin/campanas").header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(campana))).andExpect(status().isBadRequest());
     }
+
+    // Informe individual: exige sesión, valida la entrada, rellena los días sin datos y no mezcla el tráfico de prueba.
+    @Test
+    void informeDeUnNegocioConComparacionYSinDatosInventados() throws Exception {
+        long comercio = jdbc.queryForObject("select max(id) from comercio where activo", Long.class);
+        String hoy = LocalDate.now(ZoneId.of("Europe/Madrid")).toString();
+        String hace6 = LocalDate.now(ZoneId.of("Europe/Madrid")).minusDays(6).toString();
+        String ruta = "/api/admin/analitica/comercios/" + comercio;
+        mvc.perform(get(ruta).param("desde", hace6).param("hasta", hoy)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).param("desde", hace6).param("hasta", hoy).param("comparar", "DROP TABLE").header("Authorization", "Bearer " + admin))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/admin/analitica/comercios/999999999").param("desde", hace6).param("hasta", hoy).header("Authorization", "Bearer " + admin))
+                .andExpect(status().isNotFound());
+        mvc.perform(post("/api/analitica/eventos").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("tipo", "CLIC_WHATSAPP", "comercioId", comercio)))).andExpect(status().isNoContent());
+        mvc.perform(get(ruta).param("desde", hace6).param("hasta", hoy).header("Authorization", "Bearer " + admin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.porDia.length()").value(7)).andExpect(jsonPath("$.comparacion").value("ANTERIOR"))
+                .andExpect(jsonPath("$.metricas[2].tipo").value("CLIC_WHATSAPP")).andExpect(jsonPath("$.metricas[2].total").value(0));
+        mvc.perform(get(ruta).param("desde", hace6).param("hasta", hoy).param("incluirPrueba", "true").header("Authorization", "Bearer " + admin))
+                .andExpect(jsonPath("$.metricas[2].total").isNumber()).andExpect(jsonPath("$.porDia[6].contactos").isNumber());
+    }
 }

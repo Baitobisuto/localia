@@ -23,7 +23,8 @@ QR de escaparate usa `?o=qr` y para carteles `?o=cartel`.
 
 - **Solo contadores diarios** (`metrica_diaria`): fecha, tipo, identificadores de negocio/evento/municipio/categoría/campaña, canal,
   marca de prueba y total. No hay IP, agente de usuario, ruta completa, referer, texto buscado, cookies ni identificadores de
-  visitante. Sin datos personales no hay perfiles ni consentimiento de cookies que gestionar.
+  visitante. Sin datos personales no hay perfiles ni cookies propias. (Las cookies **opcionales** de Google Analytics 4 son un
+  sistema aparte, con consentimiento previo: ver §9.)
 - La IP se usa **solo en memoria** para el límite de abuso (`LimiteSolicitudesFilter`, 300 eventos por visitante cada 10 minutos por
   defecto; IPv6 agrupada por /64) y no se guarda.
 - **Tope por visitante**: cada visitante suma como mucho **una vez al día** por tipo y objetivo (50 vistas de página). Para ello se
@@ -51,7 +52,13 @@ QR de escaparate usa `?o=qr` y para carteles `?o=cartel`.
 - No hay usuarios únicos ni sesiones (no se puede, por diseño). «Vistas» no son «personas».
 - Los clics en «Llamar» o «WhatsApp» miden intención, no llamadas realizadas.
 - Los robots que se hacen pasar por navegadores pueden colarse; el límite por visitante acota el daño.
-- Es complementaria de Search Console (impresiones y consultas de Google) y, si se activa, de Cloudflare Web Analytics.
+- Es complementaria de Search Console (impresiones y consultas de Google), de GA4 (solo quien acepta cookies, §9) y, si se
+  activa, de Cloudflare Web Analytics. **Nunca se suman cifras de sistemas distintos.**
+- La deduplicación es por conexión (IP, IPv6 por /64): varias personas detrás de la misma IP (wifi de un bar, CGNAT de operadores
+  móviles) cuentan **una sola vez al día** por ficha. En un municipio pequeño esto puede infravalorar bastante las vistas.
+- La deduplicación vive en memoria: un reinicio del backend a mitad del día permite que la misma conexión vuelva a contar ese día.
+  Con varias instancias del backend cada una deduplicaría por separado (hoy hay una sola).
+- Impresiones: solo existen para **posiciones promocionadas**. No se mide la aparición de un negocio en listados orgánicos.
 
 ## 5. Ranking y secciones de descubrimiento (`GET /api/descubrir`)
 
@@ -76,9 +83,78 @@ el criterio es `POPULARIDAD`.
 
 `/admin/analitica`: intervalo de fechas (máx. 1 año) y municipio. Muestra totales por tipo, evolución diaria, negocios y eventos
 con más actividad, categorías buscadas, municipios y canales. `/admin/campanas` muestra impresiones e interacciones por campaña.
+Los negocios de la tabla enlazan a su informe individual (§8).
 
 ## 7. Comprobación tras desplegar
 
 1. Con `ANALITICA_PRODUCCION=true`, abre una ficha desde un navegador sin GPC y pulsa «Llamar» (cancela la llamada).
 2. En `/admin/analitica` del día deben aparecer `VISTA_COMERCIO` y `CLIC_LLAMAR`.
 3. Activa GPC (o «No medir» en `/privacidad`) y repite: no debe sumar.
+
+## 8. Informe individual de un negocio (`/admin/analitica/comercios/{id}`)
+
+API: `GET /api/admin/analitica/comercios/{id}?desde&hasta&comparar=ANTERIOR|ANIO_ANTERIOR|NINGUNA&incluirPrueba` (solo con sesión
+de administrador; intervalo máximo de un año; `comparar` de lista cerrada). Se abre desde `/admin/analitica/comercios`
+(buscador), desde la tabla de negocios más activos y desde la ficha del panel.
+
+| Bloque | Contenido | Naturaleza |
+|---|---|---|
+| Vistas de la ficha | `VISTA_COMERCIO` | **Vista** (aperturas; máx. 1 por conexión y día). No son visitantes |
+| Llamar, WhatsApp, Cómo llegar, Web | `CLIC_*` | **Intención de contacto**; no prueba que el contacto ocurriera |
+| Veces compartida | `CLIC_COMPARTIR` | Difusión |
+| Impresiones en posiciones promocionadas | `IMPRESION_PROMOCION` de sus campañas | **Impresión** (se mostró; no implica que se viera ni se abriera) |
+| Desde promociones | Parte de cada total llegada con `?c=` o desde un bloque promocionado | Separada de lo orgánico |
+| Canal de llegada | `?o=` de las vistas de la ficha; «directo» agrupa buscadores, enlaces sin etiqueta y accesos directos | — |
+| Comparación | Periodo anterior de igual duración o mismas fechas del año anterior. Si la base es 0 no se calcula porcentaje | — |
+| Evolución | Barras diarias de vistas y de intenciones de contacto (días sin datos a 0), con tabla equivalente | — |
+
+**Visitantes**: no existen en la analítica propia (por diseño, sin identificadores). El informe lo dice en «Cómo leer este informe».
+Si algún día se quisieran visitantes, solo GA4 (con consentimiento y cobertura parcial) o Search Console (clics desde Google)
+podrían dar una aproximación, siempre en un bloque separado.
+
+- **Estado vacío**: si todo es 0 en ambos periodos se muestra «No hay actividad medida…» y se explica que no significa cero visitas.
+- **CSV**: botón «Descargar CSV» (`…/csv`), UTF-8 con BOM y separador `;` (Excel en español). Los textos que empiezan por `=`, `+`,
+  `-`, `@` o tabulador se prefijan con `'` para que una hoja de cálculo no los ejecute como fórmula.
+- **Impresión**: «Imprimir o guardar como PDF» oculta el menú, los filtros y los botones; incluye cabecera, periodo, fecha de
+  generación, cifras, gráficos y notas de lectura. La tabla diaria solo se imprime si se ha desplegado.
+- Con «Incluir tráfico de prueba» la cabecera lo advierte: ese informe **no** debe presentarse a un negocio.
+- Pensado para un futuro plan comercial (ver `MODELO_NEGOCIO.md`), sin cobros, suscripciones ni acceso de negocios: hoy solo lo
+  ve el administrador, que decide si lo imprime y lo entrega.
+
+## 9. Google Analytics 4 (complementario, con consentimiento)
+
+- Se activa solo si se cumplen **todas**: `NEXT_PUBLIC_GA_MEASUREMENT_ID` con formato `G-…` (valor previsto: `G-LW58894E52`),
+  `VERCEL_ENV=production`, `NODE_ENV=production`, `ADMIN_HABILITADO` distinto de `true` y el navegador está en el dominio de
+  `NEXT_PUBLIC_SITE_URL` (`proximolar.es`). Quedan fuera desarrollo, previsualizaciones de Vercel, el alias `*.vercel.app`, la
+  instancia del panel y cualquier ruta `/admin` o `/api`.
+- **Desactivado por defecto**: hasta que la persona pulsa «Aceptar» en el aviso no se carga ningún script de Google ni se crea
+  ninguna cookie. «Rechazar» tiene el mismo peso visual. GPC, Do Not Track o «No medir» de `/privacidad` equivalen a un rechazo y
+  ni siquiera se muestra el aviso.
+- Retirada: en `/privacidad#cookies` (enlazado desde el pie). Deniega `analytics_storage`, activa `ga-disable-<ID>` y borra
+  `_ga` y `_ga_<ID>`. La elección se guarda solo en `localStorage` (`proximolar-cookies-estadistica`, versionada).
+- Consent Mode v2: `ad_storage`, `ad_user_data` y `ad_personalization` siempre denegados; `allow_google_signals: false` y
+  `allow_ad_personalization_signals: false`.
+- **Sin vistas duplicadas**: `send_page_view: false` y un `page_view` manual por cambio de ruta del App Router, con
+  deduplicación de la última URL enviada. Exige **desactivar en GA4** «Cambios de página basados en eventos del historial del
+  navegador» (ver `SEARCH_CONSOLE_Y_GA4.md` §B.1). Los cambios solo de parámetros (filtros de `/comercios`) no generan otra vista.
+- **Sin datos personales en la URL**: `page_location` se reescribe (también con `gtag('set')`, para que los eventos de la medición
+  mejorada la usen) conservando solo `?o=` y `?c=`. El texto buscado, filtros y cualquier otro parámetro nunca se envían.
+- GA4 **no** recibe los clics de contacto: esos los mide la analítica propia (evita un sistema redundante). GA4 aporta lo que la
+  propia no puede: sesiones, usuarios estimados, páginas de entrada, dispositivo y fuentes de tráfico de quien acepta.
+- Configuración necesaria en la propiedad (retención 2 meses, Signals desactivado, medición mejorada, redacción de datos,
+  tráfico interno…): lista de comprobación en `docs/SEARCH_CONSOLE_Y_GA4.md` §B.2.
+
+## 10. Search Console
+
+Evaluación de una integración futura de solo lectura (autenticación, cuotas, agregación por URL y limitaciones) en
+`docs/SEARCH_CONSOLE_Y_GA4.md` §A. **No está implementada ni hay credenciales**; requiere autorización expresa.
+
+## 11. Revisión de la medición propia (2026-12-10)
+
+| Aspecto | Conclusión |
+|---|---|
+| Deduplicación | Correcta para su propósito (1 por conexión, día, tipo y objetivo; 50 vistas de página). Limitaciones de NAT/CGNAT y reinicios documentadas en §4 |
+| Privacidad | Se mantiene: ninguna columna personal (lo comprueba `AnaliticaIntegrationTest`); huellas con sal diaria solo en memoria. El informe individual solo agrega contadores |
+| Abuso del ranking | Sin el token del frontend no cuenta nada; con él, cada IP suma 1 al día por objetivo. Riesgo residual: muchas IP (proxies residenciales) pueden superar el umbral de 30 señales. Mitigación: decaimiento, ventana de 14 días, revisión editorial; vigilar subidas bruscas en «Subiendo esta semana» |
+| Saturación | Con 100 000 huellas en un día deja de contar entradas nuevas (falla «cerrado»). Alguien con muchas IP podría suprimir la medición ese día; no infla nada |
+| Redundancia | GA4 no duplica eventos de contacto; Cloudflare Web Analytics sigue desactivado salvo token |

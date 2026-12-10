@@ -16,6 +16,9 @@ public class MetricaRepository {
     // Tipos que cuentan como interacción (intención de contacto o asistencia), con más peso que una vista.
     public static final String INTERACCIONES = "('CLIC_LLAMAR','CLIC_WHATSAPP','CLIC_COMO_LLEGAR','CLIC_WEB','CLIC_INSCRIPCION','CLIC_COMPARTIR')";
 
+    // Intenciones de contacto con un negocio (no incluye compartir): miden la intención, no el contacto realizado.
+    public static final String CONTACTOS = "('CLIC_LLAMAR','CLIC_WHATSAPP','CLIC_COMO_LLEGAR','CLIC_WEB')";
+
     private final JdbcTemplate jdbc;
 
     public MetricaRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
@@ -104,6 +107,36 @@ public class MetricaRepository {
                 SELECT origen, sum(total) FROM metrica_diaria WHERE tipo LIKE 'VISTA_%' AND fecha BETWEEN ? AND ?
                 AND (?::bigint IS NULL OR municipio_id = ?) AND (? OR NOT prueba) GROUP BY origen""",
                 rs -> { r.put(rs.getString(1), rs.getLong(2)); }, desde, hasta, municipioId, municipioId, prueba);
+        return r;
+    }
+
+    // Totales de un negocio por tipo: [total, de ellos llegados desde una campaña]. Las impresiones de promoción no llevan
+    // comercio_id, así que se atribuyen a través de las campañas del negocio.
+    public Map<String, long[]> totalesComercio(long comercioId, LocalDate desde, LocalDate hasta, boolean prueba) {
+        Map<String, long[]> r = new java.util.TreeMap<>();
+        jdbc.query("""
+                SELECT tipo, sum(total), coalesce(sum(total) FILTER (WHERE campana_id IS NOT NULL), 0) FROM metrica_diaria
+                WHERE fecha BETWEEN ? AND ? AND (? OR NOT prueba)
+                AND (comercio_id = ? OR (tipo = 'IMPRESION_PROMOCION' AND campana_id IN (SELECT id FROM campana_promocion WHERE comercio_id = ?)))
+                GROUP BY tipo""", rs -> { r.put(rs.getString(1), new long[]{rs.getLong(2), rs.getLong(3)}); },
+                desde, hasta, prueba, comercioId, comercioId);
+        return r;
+    }
+
+    // Serie diaria de un negocio: fecha, vistas de ficha, intenciones de contacto y veces compartido (solo días con datos).
+    public List<Map<String, Object>> serieComercio(long comercioId, LocalDate desde, LocalDate hasta, boolean prueba) {
+        return jdbc.queryForList("SELECT fecha, sum(total) FILTER (WHERE tipo = 'VISTA_COMERCIO') AS vistas, sum(total) FILTER (WHERE tipo IN " + CONTACTOS
+                + ") AS contactos, sum(total) FILTER (WHERE tipo = 'CLIC_COMPARTIR') AS compartidos FROM metrica_diaria"
+                + " WHERE comercio_id = ? AND fecha BETWEEN ? AND ? AND (? OR NOT prueba) GROUP BY fecha ORDER BY fecha",
+                comercioId, desde, hasta, prueba);
+    }
+
+    // Vistas de la ficha de un negocio por canal declarado (?o=).
+    public Map<String, Long> canalesComercio(long comercioId, LocalDate desde, LocalDate hasta, boolean prueba) {
+        Map<String, Long> r = new java.util.TreeMap<>();
+        jdbc.query("""
+                SELECT origen, sum(total) FROM metrica_diaria WHERE comercio_id = ? AND tipo = 'VISTA_COMERCIO' AND fecha BETWEEN ? AND ?
+                AND (? OR NOT prueba) GROUP BY origen""", rs -> { r.put(rs.getString(1), rs.getLong(2)); }, comercioId, desde, hasta, prueba);
         return r;
     }
 
