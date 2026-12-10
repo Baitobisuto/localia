@@ -14,7 +14,8 @@ import java.util.*;
 
 @Service
 public class CredencialIngestaService {
-    // Ámbitos cerrados: crear candidatos, lanzar ejecuciones programadas y leer informes. Ninguno permite publicar ni administrar.
+    // Ámbitos cerrados: crear candidatos, lanzar ejecuciones programadas y leer informes. Ninguno permite administrar; solo una
+    // ejecución (EJECUTAR) podría publicar si la publicación automática estuviera activada en el servidor (desactivada por defecto).
     public static final Set<String> AMBITOS = Set.of("CANDIDATOS", "EJECUTAR", "LEER_INFORMES");
     public record CredencialDto(Long id, String nombre, List<String> ambitos, boolean activa, Instant ultimoUso, Instant creadaEn, Instant revocadaEn) {}
     public record CredencialCreadaDto(CredencialDto credencial, String token) {}

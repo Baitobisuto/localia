@@ -38,7 +38,7 @@ public class AutorizacionApiFilter extends OncePerRequestFilter {
     // Solo intercepta las rutas protegidas (incluidas sus variantes con barra final o mayúsculas, que nunca quedan abiertas).
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String ruta = request.getRequestURI().toLowerCase();
+        String ruta = RutaCanonicaFilter.ruta(request);
         return !ruta.startsWith("/api/admin") && !ruta.startsWith("/api/ingesta");
     }
 
@@ -46,7 +46,7 @@ public class AutorizacionApiFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String ruta = request.getRequestURI().toLowerCase();
+        String ruta = RutaCanonicaFilter.ruta(request);
         if ("OPTIONS".equals(request.getMethod())) {
             responder(response, 403, "PROHIBIDO", "Ruta no disponible desde el navegador");
             return;

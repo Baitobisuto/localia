@@ -2,14 +2,16 @@
 # Ensayo de rollback, SOLO en el host de desarrollo con Docker. Nunca contra producción.
 # 1) Levanta un PostgreSQL 17 efímero en 127.0.0.1 con un puerto aleatorio.
 # 2) Arranca el backend de esta rama: Flyway migra hasta la última versión.
-# 3) Arranca el backend anterior (por defecto la rama desplegada con V5, o el commit que se pase) desde un git worktree temporal
-#    contra ese mismo esquema y comprueba que GET /api/comercios responde 200 (Flyway ignora las migraciones futuras).
+# 3) Arranca el backend anterior (por defecto ce31609, el commit en producción con V1–V11, o el que se pase) desde un git
+#    worktree temporal contra ese mismo esquema (con V12–V17 aplicadas) y comprueba que GET /api/comercios responde 200
+#    (Flyway ignora las migraciones futuras y Hibernate valida solo las columnas que conoce; V12–V17 son aditivas).
+# 4) Comprueba además que la versión anterior sigue aceptando una solicitud pública (inserción en tablas ampliadas en V13).
 # Uso: scripts/probar-rollback.sh [commit-anterior]   (requiere Docker, Java 21 y curl)
 set -euo pipefail
 
 raiz="$(cd "$(dirname "$0")/.." && pwd)"
-# Por defecto, la rama que se desplegó en producción (la que aplicó V5); pasa otro commit si producción ejecuta otro.
-anterior="${1:-origin/feature/supermercados-el-molar-20261012}"
+# Por defecto, el commit desplegado en producción al empezar la fase 4 (V1–V11); pasa otro si producción ejecuta otro.
+anterior="${1:-ce31609}"
 nombre="proximolar-rollback-$$"
 trabajo="$(mktemp -d)"
 clave="$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')"
@@ -62,4 +64,9 @@ arrancar_backend "$trabajo/anterior" 18082 "$trabajo/anterior.log"
 estado="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:18082/api/comercios")"
 total="$(curl -s "http://127.0.0.1:18082/api/comercios" | grep -o '"slug"' | wc -l)"
 echo "GET /api/comercios -> $estado ($total comercios en la respuesta)"
-[ "$estado" = "200" ] && echo "ROLLBACK OK: la versión anterior arranca contra el esquema nuevo." || { echo "ROLLBACK FALLIDO"; exit 1; }
+[ "$estado" = "200" ] || { echo "ROLLBACK FALLIDO: la API pública no responde"; exit 1; }
+solicitud='{"nombreNegocio":"Ensayo de rollback","personaContacto":"Ensayo","email":"ensayo@example.com","telefono":"600000000","categoria":"Prueba","direccion":"Calle de prueba 1","descripcion":"Solicitud ficticia del ensayo de rollback","consentimientoPrivacidad":true,"sitioWeb":""}'
+alta="$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "$solicitud" "http://127.0.0.1:18082/api/solicitudes-comercio")"
+echo "POST /api/solicitudes-comercio (versión anterior) -> $alta"
+[ "$alta" = "201" ] || { echo "ROLLBACK FALLIDO: la versión anterior no puede escribir en el esquema nuevo"; exit 1; }
+echo "ROLLBACK OK: la versión anterior arranca, lee y escribe contra el esquema nuevo. Los datos de V12–V17 quedan intactos pero sin uso."

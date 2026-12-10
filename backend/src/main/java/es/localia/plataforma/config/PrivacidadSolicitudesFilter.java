@@ -17,7 +17,7 @@ public class PrivacidadSolicitudesFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String ruta = request.getRequestURI().toLowerCase();
+        String ruta = RutaCanonicaFilter.ruta(request);
         if (ruta.startsWith("/api/solicitudes-") || ruta.startsWith("/api/admin") || ruta.startsWith("/api/ingesta") || ruta.startsWith("/api/analitica")) {
             response.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
             response.setHeader("Cache-Control", "no-store");

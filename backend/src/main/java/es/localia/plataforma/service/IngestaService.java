@@ -76,13 +76,14 @@ public class IngestaService {
             URI url = URI.create(fuente.getUrlFeed() != null ? fuente.getUrlFeed() : fuente.getUrl());
             var respuesta = http.descargar(url, hostsRegistrados());
             List<EventoExtraido> extraidos = ExtractorEventos.extraer(fuente.getEstrategia(), respuesta.cuerpo());
-            return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, iniciadaPor), null);
+            return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, iniciadaPor, true), null);
         } catch (ClienteHttpSeguro.DescargaRechazada | IllegalArgumentException e) {
             return finalizar(ejecucion, fuente, new int[5], e.getMessage());
         }
     }
 
     // Lote de candidatos enviado por n8n para una fuente (p. ej. una página que n8n procesa con su propio flujo).
+    // Nunca se publican solos: no proceden de una descarga directa de la fuente y el ámbito CANDIDATOS no permite publicar.
     public ResultadoEjecucionDto recibirLote(LoteCandidatosDto lote, String credencial) {
         FuenteEvento fuente = fuenteEjecutable(lote.fuenteId());
         EjecucionIngesta ejecucion = iniciar(fuente, credencial);
@@ -91,7 +92,7 @@ public class IngestaService {
                 c.fechaFin(), c.horaFin(), ExtractorEventos.limpiar(c.lugar(), 200), ExtractorEventos.limpiar(c.direccion(), 300), c.gratuito(),
                 ExtractorEventos.limpiar(c.precio(), 120), ExtractorEventos.limpiar(c.organizador(), 200), ExtractorEventos.urlSegura(c.url()),
                 "PROGRAMADO")).filter(e -> e.titulo() != null).toList();
-        return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, credencial), null);
+        return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, credencial, false), null);
     }
 
     private FuenteEvento fuenteEjecutable(Long fuenteId) {
@@ -113,11 +114,11 @@ public class IngestaService {
     }
 
     // Registra los candidatos y devuelve [recibidos, nuevos, duplicados, descartados, publicados].
-    private int[] procesar(FuenteEvento fuente, EjecucionIngesta ejecucion, List<EventoExtraido> extraidos, String iniciadaPor) {
+    private int[] procesar(FuenteEvento fuente, EjecucionIngesta ejecucion, List<EventoExtraido> extraidos, String iniciadaPor, boolean permitirPublicacion) {
         int[] c = new int[5];
         c[0] = extraidos.size();
         for (EventoExtraido e : extraidos.subList(0, Math.min(extraidos.size(), ExtractorEventos.MAXIMO_EVENTOS))) {
-            switch (registrar(fuente, ejecucion, e, iniciadaPor)) {
+            switch (registrar(fuente, ejecucion, e, iniciadaPor, permitirPublicacion)) {
                 case NUEVO -> c[1]++;
                 case DUPLICADO -> c[2]++;
                 case DESCARTADO -> c[3]++;
@@ -143,8 +144,8 @@ public class IngestaService {
     }
 
     // Registra un evento extraído: descarta los pasados, deduplica por id externo, huella y eventos ya existentes,
-    // puntúa su calidad y, solo si la política lo permite, lo publica.
-    Resultado registrar(FuenteEvento fuente, EjecucionIngesta ejecucion, EventoExtraido e, String iniciadaPor) {
+    // puntúa su calidad y, solo si la política lo permite (y el origen es una descarga directa), lo publica.
+    Resultado registrar(FuenteEvento fuente, EjecucionIngesta ejecucion, EventoExtraido e, String iniciadaPor, boolean permitirPublicacion) {
         LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
         if (e.titulo() == null) return Resultado.DESCARTADO;
         LocalDate ultimoDia = e.fechaFin() != null ? e.fechaFin() : e.fechaInicio();
@@ -169,7 +170,7 @@ public class IngestaService {
             return Resultado.DUPLICADO;
         }
         if (existente != null) return Resultado.DUPLICADO;
-        if (puedePublicarseSolo(fuente, c)) {
+        if (permitirPublicacion && puedePublicarseSolo(fuente, c)) {
             Long id = adminEventos.crearPublicadoDesdeIngesta(entradaEvento(c, categoriaPorDefecto(), fuente), iniciadaPor);
             c.setEstado("APROBADO");
             c.setEventoId(id);
@@ -319,6 +320,14 @@ public class IngestaService {
     public void caducarCandidatos() {
         int n = candidatos.caducar(LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)));
         if (n > 0) log.info("operacion=caducar_candidatos total={}", n);
+    }
+
+    // Retención: los datos de contacto de propuestas públicas resueltas se anonimizan a los 12 meses de recibirlas.
+    @Scheduled(cron = "0 20 3 * * *", zone = "Europe/Madrid")
+    @Transactional
+    public void anonimizarContactos() {
+        int n = candidatos.anonimizarContactos(reloj.instant().minus(Duration.ofDays(365)));
+        if (n > 0) log.info("operacion=anonimizar_contactos_eventos total={}", n);
     }
 
     // Hosts de todas las fuentes registradas: la única lista a la que el cliente HTTP puede conectarse.

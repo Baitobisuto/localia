@@ -43,8 +43,9 @@ export default function Privacidad() {
       <p>
         Contamos de forma agregada las visitas a páginas, fichas y eventos y los clics en «Llamar», «WhatsApp», «Cómo llegar»,
         web e inscripción. Solo guardamos contadores por día: no usamos cookies ni guardamos tu IP, tu navegador, las páginas
-        que visitas ni lo que escribes en el buscador (solo la categoría o el municipio elegidos). La IP se usa un instante
-        para frenar abusos y no se almacena. Los contadores se borran a los 25 meses. Si tu navegador envía la señal
+        que visitas ni lo que escribes en el buscador (solo la categoría o el municipio elegidos). La IP solo se usa en memoria
+        para frenar abusos y para que una misma conexión no cuente varias veces el mismo clic en un día (como una huella cifrada
+        con una clave aleatoria que se descarta cada día); nunca se guarda. Los contadores se borran a los 25 meses. Si tu navegador envía la señal
         «Global Privacy Control» o «Do Not Track», no medimos nada.
       </p>
       <PreferenciaMedicion/>

@@ -98,4 +98,12 @@ class AutenticacionServiceTest {
         assertThatThrownBy(() -> servicio.crearAdministrador("a", null)).isInstanceOf(ErrorNegocio.class);
         assertThatThrownBy(() -> servicio.crearAdministrador("propietario", null)).isInstanceOf(ErrorNegocio.class);
     }
+
+    // Regresión del hallazgo B6: más de 72 bytes (límite de BCrypt) se rechaza con un error de validación, no con un 500.
+    @org.junit.jupiter.api.Test
+    void rechazaContrasenasDeMasDe72Bytes() {
+        org.junit.jupiter.api.Assertions.assertThrows(es.localia.plataforma.exception.ErrorNegocio.class,
+                () -> AutenticacionService.validarPolitica("admin", "ñ".repeat(39) + "1"));
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() -> AutenticacionService.validarPolitica("admin", "clave-larga-2027"));
+    }
 }

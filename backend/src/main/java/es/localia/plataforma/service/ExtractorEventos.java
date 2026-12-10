@@ -27,8 +27,7 @@ public final class ExtractorEventos {
     private static final ZoneId MADRID = CalendarioEventos.MADRID;
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Pattern ENTIDAD_NUMERICA = Pattern.compile("&#(x?)([0-9a-fA-F]{1,6});");
-    private static final Pattern JSON_LD = Pattern.compile("<script[^>]+type\\s*=\\s*[\"']application/ld\\+json[\"'][^>]*>(.*?)</script>",
-            Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern TIPO_JSON_LD = Pattern.compile("type\\s*=\\s*[\"']?application/ld\\+json", Pattern.CASE_INSENSITIVE);
 
     private ExtractorEventos() {}
 
@@ -199,10 +198,10 @@ public final class ExtractorEventos {
     // Datos estructurados schema.org/Event incrustados como JSON-LD en una página HTML.
     static List<EventoExtraido> jsonLd(String html) {
         List<EventoExtraido> eventos = new ArrayList<>();
-        Matcher m = JSON_LD.matcher(html);
-        while (m.find() && eventos.size() < MAXIMO_EVENTOS) {
+        for (String bloque : bloquesJsonLd(html)) {
+            if (eventos.size() >= MAXIMO_EVENTOS) break;
             try {
-                Deque<JsonNode> pendientes = new ArrayDeque<>(List.of(JSON.readTree(m.group(1))));
+                Deque<JsonNode> pendientes = new ArrayDeque<>(List.of(JSON.readTree(bloque)));
                 int visitados = 0;
                 while (!pendientes.isEmpty() && visitados++ < 2000) {
                     JsonNode n = pendientes.pop();
@@ -217,6 +216,26 @@ public final class ExtractorEventos {
             } catch (Exception ignorado) { /* bloque JSON-LD mal formado: se ignora */ }
         }
         return eventos;
+    }
+
+    // Contenido de los <script type="application/ld+json"> con búsquedas indexOf (lineal; sin expresiones regulares que
+    // puedan disparar retroceso cuadrático con HTML hostil).
+    static List<String> bloquesJsonLd(String html) {
+        List<String> bloques = new ArrayList<>();
+        String minusculas = html.toLowerCase(Locale.ROOT);
+        int desde = 0;
+        while (bloques.size() < 50) {
+            int inicio = minusculas.indexOf("<script", desde);
+            if (inicio < 0) break;
+            int finEtiqueta = minusculas.indexOf('>', inicio);
+            if (finEtiqueta < 0) break;
+            int cierre = minusculas.indexOf("</script", finEtiqueta);
+            if (cierre < 0) break;
+            String etiqueta = html.substring(inicio, Math.min(finEtiqueta, inicio + 300));
+            if (TIPO_JSON_LD.matcher(etiqueta).find()) bloques.add(html.substring(finEtiqueta + 1, cierre));
+            desde = cierre + 8;
+        }
+        return bloques;
     }
 
     private static boolean esEvento(JsonNode tipo) {
@@ -290,7 +309,9 @@ public final class ExtractorEventos {
     // Texto plano seguro: quita HTML y entidades, caracteres de control y de reordenación bidireccional, y recorta.
     public static String limpiar(String valor, int maximo) {
         if (valor == null) return null;
-        String t = valor.replaceAll("(?is)<(script|style)[^>]*>.*?</\\1>", " ").replaceAll("<[^>]*>", " ");
+        // Se recorta antes de procesar y las etiquetas se quitan con un recorrido lineal (sin regex con retroceso).
+        String t = sinEtiquetas(valor.length() > maximo * 4 + 1000 ? valor.substring(0, maximo * 4 + 1000) : valor)
+                .replace("\r\n", "\n").replace('\r', '\n');
         t = t.replace("&nbsp;", " ").replace("&quot;", "\"").replace("&#039;", "'").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">");
         Matcher m = ENTIDAD_NUMERICA.matcher(t);
         StringBuilder sb = new StringBuilder();
@@ -303,6 +324,27 @@ public final class ExtractorEventos {
         t = t.replaceAll("[\\p{Cc}\\p{Cf}&&[^\\n]]", " ").replaceAll("[ \\t\\x0B\\f]+", " ").replaceAll("\\s*\\n\\s*", "\n").strip();
         t = t.replaceAll("[<>]", "");
         return t.isEmpty() ? null : recortar(t, maximo);
+    }
+
+    // Quita etiquetas HTML y el contenido de <script> y <style> en una sola pasada.
+    static String sinEtiquetas(String v) {
+        StringBuilder sb = new StringBuilder(v.length());
+        String minusculas = v.toLowerCase(Locale.ROOT);
+        int i = 0;
+        while (i < v.length()) {
+            char c = v.charAt(i);
+            if (c != '<') { sb.append(c); i++; continue; }
+            int fin = v.indexOf('>', i);
+            if (fin < 0) break; // etiqueta sin cerrar: se descarta el resto
+            String bloque = minusculas.startsWith("<script", i) ? "</script" : minusculas.startsWith("<style", i) ? "</style" : null;
+            if (bloque != null) {
+                int cierre = minusculas.indexOf(bloque, fin);
+                fin = cierre < 0 ? v.length() - 1 : Math.max(fin, minusculas.indexOf('>', cierre) < 0 ? v.length() - 1 : minusculas.indexOf('>', cierre));
+            }
+            sb.append(' ');
+            i = fin + 1;
+        }
+        return sb.toString();
     }
 
     private static String recortar(String t, int maximo) {

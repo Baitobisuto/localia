@@ -133,9 +133,11 @@ public class AutenticacionService {
         auditoria.registrar(sesion, "CAMBIAR_CONTRASENA", "ADMINISTRADOR", admin.getId(), null);
     }
 
-    // Política mínima: 12–128 caracteres, sin contener el usuario y con al menos letras y números.
+    // Política mínima: 12–128 caracteres y como mucho 72 bytes, sin contener el usuario y con al menos letras y números.
     static void validarPolitica(String usuario, String contrasena) {
         if (contrasena.length() < 12 || contrasena.length() > 128) throw ErrorNegocio.invalido("La contraseña debe tener entre 12 y 128 caracteres");
+        // BCrypt solo admite 72 bytes: más larga (p. ej. con muchas letras acentuadas) se rechaza en vez de fallar con 500.
+        if (contrasena.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) throw ErrorNegocio.invalido("La contraseña es demasiado larga (máximo 72 bytes; las letras acentuadas ocupan 2)");
         if (contrasena.toLowerCase(Locale.ROOT).contains(usuario.toLowerCase(Locale.ROOT))) throw ErrorNegocio.invalido("La contraseña no puede contener el usuario");
         if (!contrasena.matches(".*\\p{L}.*") || !contrasena.matches(".*\\d.*")) throw ErrorNegocio.invalido("La contraseña debe combinar letras y números");
     }

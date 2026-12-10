@@ -26,6 +26,10 @@ import java.util.regex.Pattern;
 public class LimiteSolicitudesFilter extends OncePerRequestFilter {
     static final String CABECERA_IP_CLIENTE = "X-Cliente-IP";
     static final String CABECERA_TOKEN = "X-Frontend-Token";
+    // Visitante identificado por el frontend con su token (IPv6 agrupada por /64); null si no se pudo verificar.
+    public static final String ATRIBUTO_CLIENTE = "localia.clienteVerificado";
+    // TRUE si el backend tiene configurado el token compartido con el frontend.
+    public static final String ATRIBUTO_TOKEN_CONFIGURADO = "localia.tokenFrontendConfigurado";
     private static final Logger log = LoggerFactory.getLogger(LimiteSolicitudesFilter.class);
     private static final Pattern IP = Pattern.compile("^[0-9a-fA-F:.]{2,45}$");
     private static final int MAXIMO_CLAVES = 10_000;
@@ -83,7 +87,7 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
 
     // Asocia cada ruta de escritura pública a su regla de cupos.
     private Regla regla(HttpServletRequest request) {
-        String ruta = request.getRequestURI().toLowerCase();
+        String ruta = RutaCanonicaFilter.ruta(request);
         if (ruta.startsWith("/api/solicitudes-")) return solicitudes;
         if (ruta.startsWith(AutorizacionApiFilter.RUTA_SESION)) return acceso;
         if (ruta.startsWith("/api/analitica")) return analitica;
@@ -97,6 +101,8 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         long ahora = reloj.millis();
         Regla regla = regla(request);
         String clave = identificarCliente(request);
+        request.setAttribute(ATRIBUTO_TOKEN_CONFIGURADO, token.length > 0);
+        if (clave.startsWith("cliente:")) request.setAttribute(ATRIBUTO_CLIENTE, clave);
         int maximo = clave.startsWith("cliente:") ? regla.cliente() : regla.origen();
         if (!registrar(regla.nombre() + "|" + clave, maximo, ahora) || !registrar(regla.nombre() + "|global", regla.global(), ahora)) {
             log.warn("operacion=limitar_solicitud regla={} tipo_clave={}", regla.nombre(), clave.substring(0, clave.indexOf(':')));
@@ -116,9 +122,21 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         String recibido = request.getHeader(CABECERA_TOKEN);
         if (token.length > 0 && recibido != null && ip != null && IP.matcher(ip).matches()
                 && MessageDigest.isEqual(token, recibido.getBytes(StandardCharsets.UTF_8))) {
-            return "cliente:" + ip;
+            return "cliente:" + agrupar(ip);
         }
-        return "origen:" + request.getRemoteAddr();
+        return "origen:" + agrupar(request.getRemoteAddr());
+    }
+
+    // Agrupa IPv6 por su prefijo /64 (una conexión doméstica suele tener un /64 entero); IPv4 se deja igual.
+    static String agrupar(String ip) {
+        if (ip == null || !ip.contains(":")) return ip;
+        try {
+            byte[] b = java.net.InetAddress.getByName(ip).getAddress(); // literal: no hay consulta DNS
+            if (b.length != 16) return ip;
+            return java.util.HexFormat.of().formatHex(b, 0, 8) + "::/64";
+        } catch (java.net.UnknownHostException e) {
+            return ip;
+        }
     }
 
     // Suma una petición en una ventana fija y depura claves caducadas para acotar la memoria.

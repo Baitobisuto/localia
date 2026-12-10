@@ -15,7 +15,8 @@ const nextConfig: NextConfig = {
   // Las imágenes autorizadas se sirven por su URL sin abrir un proxy remoto.
   images: { unoptimized: true },
   // Las fotos del panel llegan a la acción de servidor antes de reducirse (máx. 15 MB más los datos del formulario).
-  experimental: { serverActions: { bodySizeLimit: "16mb" } },
+  // Solo la instancia con el panel lo necesita; la web pública conserva el límite por defecto de 1 MB.
+  experimental: { serverActions: { bodySizeLimit: process.env.ADMIN_HABILITADO === "true" ? "16mb" : "1mb" } },
   // Centraliza las defensas HTTP; HSTS no cubre subdominios hasta resolver su TLS.
   async headers() {
     return [{ source: "/:path*", headers: [

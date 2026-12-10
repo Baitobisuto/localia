@@ -36,6 +36,13 @@ public class AnaliticaService {
     private final Clock reloj;
     private final boolean produccion;
     private final int retencionMeses;
+    // Huellas del día (visitante + tipo + objetivo) solo en memoria, con sal aleatoria diaria: limitan cuánto puede sumar un
+    // mismo visitante sin guardar nunca su IP. Se vacían al cambiar de día.
+    private final java.util.concurrent.ConcurrentHashMap<String, Integer> vistosHoy = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile LocalDate diaHuellas;
+    private volatile String salDiaria;
+    static final int MAXIMO_HUELLAS = 100_000;
+    static final int MAXIMO_VISTAS_PAGINA = 50;
 
     public AnaliticaService(MetricaRepository metricas, ComercioRepository comercios, EventoRepository eventos, MunicipioRepository municipios,
                             CategoriaRepository categorias, CampanaPromocionRepository campanas, Clock reloj,
@@ -53,8 +60,11 @@ public class AnaliticaService {
     }
 
     // Registra un evento de medición. Fuera de producción, o si el frontend lo marca como prueba, se guarda separado (prueba = true).
+    // Con el token del frontend configurado, solo cuenta lo que llega por el frontend con el visitante identificado; cada
+    // visitante suma como mucho una vez al día por tipo y objetivo (50 vistas de página), para que no se pueda inflar el ranking.
     @Transactional
-    public void registrar(EventoMetricaDto d, boolean marcadoPrueba) {
+    public void registrar(EventoMetricaDto d, boolean marcadoPrueba, String cliente, boolean exigirCliente) {
+        if (exigirCliente && cliente == null) return;
         Long comercioId = null, eventoId = null, municipioId = null, categoriaId = null, campanaId = null;
         if (d.comercioId() != null) {
             Comercio c = comercios.findById(d.comercioId()).filter(Comercio::isActivo).orElse(null);
@@ -82,8 +92,27 @@ public class AnaliticaService {
             if (campanaId == null) return;
         }
         if (!coherente(d.tipo(), comercioId, eventoId, municipioId, campanaId)) return;
+        LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
+        if (cliente != null && !admitir(hoy, cliente + "|" + d.tipo() + "|" + comercioId + "|" + eventoId + "|" + municipioId + "|" + categoriaId + "|" + campanaId,
+                "VISTA_PAGINA".equals(d.tipo()) ? MAXIMO_VISTAS_PAGINA : 1)) return;
         metricas.incrementar(LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)), d.tipo(), comercioId, eventoId, municipioId, categoriaId,
                 campanaId, d.origen() == null ? "directo" : d.origen(), marcadoPrueba || !produccion);
+    }
+
+    // Cuenta la clave del día y devuelve si aún está dentro de su máximo. Con la memoria llena no se cuenta nada nuevo.
+    boolean admitir(LocalDate hoy, String clave, int maximo) {
+        if (!hoy.equals(diaHuellas)) {
+            synchronized (this) {
+                if (!hoy.equals(diaHuellas)) {
+                    vistosHoy.clear();
+                    salDiaria = TokenSeguro.generar();
+                    diaHuellas = hoy;
+                }
+            }
+        }
+        String huella = TokenSeguro.huella(salDiaria + "|" + clave).substring(0, 32);
+        if (!vistosHoy.containsKey(huella) && vistosHoy.size() >= MAXIMO_HUELLAS) return false;
+        return vistosHoy.merge(huella, 1, Integer::sum) <= maximo;
     }
 
     // Cada tipo exige su objetivo: una vista de ficha sin ficha o una impresión sin campaña no se cuentan.

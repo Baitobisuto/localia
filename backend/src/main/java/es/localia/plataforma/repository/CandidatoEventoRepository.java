@@ -32,4 +32,13 @@ public interface CandidatoEventoRepository extends JpaRepository<CandidatoEvento
     @Modifying
     @Query("update CandidatoEvento c set c.estado = 'CADUCADO' where c.estado = 'PENDIENTE' and coalesce(c.fechaFin, c.fechaInicio) < :hoy")
     int caducar(@Param("hoy") LocalDate hoy);
+
+    // Anonimiza el contacto de propuestas públicas ya resueltas y antiguas. El email no puede quedar vacío (CHECK de V16):
+    // se sustituye por una dirección del dominio reservado .invalid, que no pertenece a nadie.
+    @Modifying
+    @Query("""
+        update CandidatoEvento c set c.contactoNombre = null, c.contactoEmail = 'anonimizado@proximolar.invalid'
+        where c.origen = 'PUBLICO' and c.estado <> 'PENDIENTE' and c.recibidoEn < :limite
+          and c.contactoEmail <> 'anonimizado@proximolar.invalid'""")
+    int anonimizarContactos(@Param("limite") java.time.Instant limite);
 }

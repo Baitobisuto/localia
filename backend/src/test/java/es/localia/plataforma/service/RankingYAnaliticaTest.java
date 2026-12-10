@@ -1,6 +1,7 @@
 package es.localia.plataforma.service;
 
 import es.localia.plataforma.dto.*;
+import es.localia.plataforma.dto.AnaliticaDtos;
 import es.localia.plataforma.dto.AnaliticaDtos.DescubrirDto;
 import es.localia.plataforma.repository.CampanaPromocionRepository;
 import es.localia.plataforma.repository.CategoriaRepository;
@@ -68,6 +69,20 @@ class RankingYAnaliticaTest {
         assertEquals("Patrocinado", DescubrimientoService.etiqueta("PATROCINADO"));
         assertEquals("Promocionado", DescubrimientoService.etiqueta("PROMOCION"));
         assertEquals("Recomendado por ProxiMolar", DescubrimientoService.etiqueta("EDITORIAL"));
+    }
+
+    // Regresión del hallazgo M2: un mismo visitante no puede sumar más de una vez al día por tipo y objetivo.
+    @Test
+    void unVisitanteSumaComoMuchoUnaVezAlDiaPorObjetivo() {
+        AnaliticaService analitica = new AnaliticaService(metricas, null, null, null, null, null, RELOJ, true, 25);
+        LocalDate hoy = LocalDate.of(2027, 3, 10);
+        assertTrue(analitica.admitir(hoy, "cliente:1.2.3.4|CLIC_LLAMAR|7", 1));
+        assertFalse(analitica.admitir(hoy, "cliente:1.2.3.4|CLIC_LLAMAR|7", 1));
+        assertTrue(analitica.admitir(hoy, "cliente:5.6.7.8|CLIC_LLAMAR|7", 1));
+        assertTrue(analitica.admitir(hoy.plusDays(1), "cliente:1.2.3.4|CLIC_LLAMAR|7", 1));
+        // Sin visitante verificado y con el token del frontend configurado, no se cuenta nada.
+        analitica.registrar(new AnaliticaDtos.EventoMetricaDto("VISTA_PAGINA", null, null, null, null, null, null), false, null, true);
+        verifyNoInteractions(metricas);
     }
 
     @Test

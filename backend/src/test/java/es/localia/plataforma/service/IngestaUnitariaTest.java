@@ -93,10 +93,23 @@ class IngestaUnitariaTest {
         assertNull(ExtractorEventos.esGratis(""));
     }
 
+    // Regresión del hallazgo M1 (ReDoS): entradas hostiles de 2 MB se procesan en tiempo lineal.
+    @Test
+    void contenidoHostilGrandeNoBloqueaElExtractor() {
+        String scripts = "<script".repeat(300_000), estilos = "<style>".repeat(300_000), abiertos = "<a".repeat(1_000_000);
+        long inicio = System.nanoTime();
+        assertTrue(ExtractorEventos.jsonLd(scripts).isEmpty());
+        ExtractorEventos.limpiar(estilos, 5000);
+        ExtractorEventos.limpiar(abiertos, 5000);
+        ExtractorEventos.limpiar("\r \r".repeat(500_000), 5000);
+        assertTrue(System.nanoTime() - inicio < 3_000_000_000L, "demasiado lento");
+        assertEquals(List.of("{\"a\":1}"), ExtractorEventos.bloquesJsonLd("<script src=x></script><SCRIPT type='application/ld+json'>{\"a\":1}</SCRIPT>"));
+    }
+
     @Test
     void bloqueaDireccionesNoPublicas() throws Exception {
         for (String ip : List.of("127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0",
-                "::1", "fc00::1", "fd12::1", "fe80::1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "224.0.0.1")) {
+                "::1", "fc00::1", "fd12::1", "fe80::1", "::ffff:127.0.0.1", "64:ff9b::a00:1", "224.0.0.1", "2002:7f00:1::1", "2001:0:4136:e378::1", "2001:db8::1", "192.0.2.10", "203.0.113.5")) {
             assertFalse(ClienteHttpSeguro.esDireccionPublica(InetAddress.getByName(ip)), ip);
         }
         assertTrue(ClienteHttpSeguro.esDireccionPublica(InetAddress.getByName("8.8.8.8")));

@@ -11,7 +11,7 @@ Encargo: `PROMPT_FASE_4.md`. Hitos A–F. Entorno: JDK 21 y Maven en el scratchp
 | C. Agenda | Completado (commit «feat(agenda)…»). V15 (17 categorías, 0 eventos). Unitarios ejecutados; `AgendaIntegrationTest` pendiente en el host. El enlace desde la guía municipal se añadió en el hito D |
 | D. Fuentes, ingesta y n8n | Completado (commit «feat(ingesta)…»). V16: 35 fuentes registradas, **ninguna con ingesta ni publicación automática habilitadas**. Extractores iCal / WordPress Tribe / RSS / JSON-LD, cliente HTTP anti-SSRF con lista cerrada de hosts y robots.txt, candidatos con huella, `/api/ingesta/**` por ámbitos, bandeja en `/admin/ingesta`, propuesta pública en `/agenda/enviar`, 3 flujos n8n (`n8n/`, `active: false`, no probados en una instancia real). `IngestaUnitariaTest` 10/10 ejecutado; `IngestaIntegrationTest` y las aserciones V16 del test de migración, pendientes en el host |
 | E. Analítica, ranking, promociones, SEO | Completado (commit «feat(analitica)…»). V17: `metrica_diaria` (contadores diarios sin IP, agente, ruta ni texto buscado; `UNIQUE NULLS NOT DISTINCT`; tráfico de prueba separado, `ANALITICA_PRODUCCION=false` por defecto) y `campana_promocion` (EDITORIAL / PROMOCION / PATROCINADO, sin importes). Medición por `sendBeacon` a `/api/metrica` (Next) → `/api/analitica/eventos`, respeta GPC/DNT y exclusión manual en /privacidad. Ranking con decaimiento (vida media 7 días, ventana 14) y alternativa editorial con menos de 30 señales; lo promocionado se excluye de lo «más visto». Paneles `/admin/analitica` y `/admin/campanas`. `RankingYAnaliticaTest` 4/4 ejecutado; `AnaliticaIntegrationTest` pendiente en el host. SEO: pie con enlaces a landings indexables; resto de puntos de `docs/SEO_REGIONAL.md` (P1, P3, P6, P7, P9–P11) documentados como pendientes |
-| F. Revisión de seguridad independiente y documentación | Pendiente |
+| F. Revisión de seguridad independiente y documentación | Completado (commit «fix(seguridad)…/docs»). Revisión del agente Application Security Engineer: 1 crítica (C1, salto de autenticación con rutas codificadas), 3 medias, 7 bajas y 6 informativas. Corregidas C1, M1, M2, B1, B4, B5, B6, B7 y parte de I3/B3, con tests de regresión; M3 y el resto, documentados en `docs/SEGURIDAD.md`. Documentación completa en `docs/`. `scripts/probar-rollback.sh` ampliado a V12–V17 (no ejecutado). Reality Checker: ver §Fase 4 en «Resultados de pruebas» |
 
 Decisiones clave (revisión de arquitectura del agente Plan):
 - Solo `spring-security-crypto` (BCrypt) y filtro propio `AutorizacionApiFilter`. Sin el starter de Spring Security.
@@ -21,7 +21,7 @@ Decisiones clave (revisión de arquitectura del agente Plan):
 - Hito D: la ingesta crea **candidatos**, nunca eventos publicados. Aprobar un candidato crea un BORRADOR. La publicación automática exige a la vez `INGESTA_PUBLICACION_AUTOMATICA=true` (por defecto `false`), la marca de la fuente, fuente verificada con confianza ALTA y candidato completo con calidad ≥ 80. Riesgo residual documentado: *DNS rebinding* entre la validación y la conexión. El `Caddyfile` preexistente **no bloquea** `/api/ingesta`: está protegido por token, pero conviene `respond /api/ingesta* 404` en el host público (no se ha modificado). Política de privacidad: versión 2026-12-10 (añade las propuestas de eventos).
 - Alta de administradores por CLI (`--crear-administrador=usuario`): contraseña aleatoria que se muestra una vez y que hay que cambiar.
 
-Última actualización: 2026-12-10 · Rama: `mejora-proximolar-claude` · **Fase 2 completada en el workspace. Pendiente: `./mvnw verify` con Docker en tu host, revisión y despliegue por el propietario.**
+Última actualización: 2026-12-10 · Rama: `fase-4-administracion-agenda` · **Fase 4 completada en el código (hitos A–F, commits locales sin push). Pendiente del propietario: `./mvnw verify` y `scripts/probar-rollback.sh` con Docker, revisión y despliegue (`docs/DESPLIEGUE.md`).**
 
 ## Contexto verificado
 
@@ -126,6 +126,18 @@ Fase 3 (10/12/2026):
   - `./mvnw verify`, que incluye `MigracionActualizacionIntegrationTest`;
   - `scripts/probar-rollback.sh`.
 
+Fase 4 (10/12/2026), ejecutado de verdad en este entorno (sin Docker):
+- Backend, tests unitarios: `AutorizacionApiFilterTest` 6/6, `LimiteSolicitudesFilterTest` 5/5, `RutaCanonicaFilterTest` 3/3,
+  `AutenticacionServiceTest` 7/7, `CalendarioEventosTest` 4/4, `IngestaUnitariaTest` 11/11, `RankingYAnaliticaTest` 5/5,
+  `ValidacionesCatalogoTest` 7/7 (48 en total, 0 fallos). `test-compile` compila también todos los tests de integración.
+- Frontend: `npm run lint` (0 problemas), `npm run typecheck`, `npm run build`: OK.
+- Comprobaciones con Node: salida de `sharp` (VP8, sin EXIF, orientación) y funciones de `lib/agenda.ts` (.ics plegado por octetos,
+  escape, fin tras medianoche) con datos ficticios.
+- **No ejecutado (requiere Docker en el host):** `AdministracionIntegrationTest`, `GestionCatalogoIntegrationTest`,
+  `AgendaIntegrationTest`, `IngestaIntegrationTest`, `AnaliticaIntegrationTest`, `MigracionActualizacionIntegrationTest`
+  (V11 → V17), las suites de integración anteriores y `scripts/probar-rollback.sh`. Las migraciones V12–V17 **no se han aplicado
+  nunca contra PostgreSQL**. Tampoco se han tomado capturas con navegador en esta fase ni se han probado los flujos de n8n.
+
 ## Problemas conocidos y avisos
 
 - Mesón Elcano: activo según reseñas de 2026 (fuente añadida en V10). Falta una foto actual.
@@ -139,6 +151,12 @@ Fase 3 (10/12/2026):
 81 negocios: 1 foto real con licencia (histórica, de 2002), 80 con ilustración marcada, 58 candidatas pendientes de permiso y 23 sin fuente. Detalle en `docs/IMAGENES.md` y `docs/FOTOS_CHECKLIST.md`.
 
 ## Próximas acciones recomendadas
+
+Fase 4: seguir `docs/DESPLIEGUE.md` (verify, rollback, copia, variables, Caddy, primer administrador). Pendientes de código: M3
+(bloqueo de cuentas), B3, I1, I2, I4, I5 (`docs/SEGURIDAD.md`); SEO P1, P3 (municipios fijados a El Molar), P6, P7, P9–P11
+(`docs/SEO_REGIONAL.md`); probar los flujos de n8n en una instancia real.
+
+Fases anteriores:
 
 1. En tu host:
    - `cd backend && ./mvnw verify`;

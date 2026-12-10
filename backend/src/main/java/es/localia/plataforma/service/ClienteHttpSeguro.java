@@ -87,7 +87,7 @@ public class ClienteHttpSeguro {
         }
     }
 
-    // Rechaza loopback, privadas, enlace local, CGNAT, multicast, reservadas, ULA IPv6 y prefijos de traducción.
+    // Rechaza loopback, privadas, enlace local, CGNAT, multicast, reservadas, documentación, ULA IPv6 y prefijos de traducción o túnel.
     static boolean esDireccionPublica(InetAddress d) {
         if (d.isAnyLocalAddress() || d.isLoopbackAddress() || d.isLinkLocalAddress() || d.isSiteLocalAddress() || d.isMulticastAddress()) return false;
         byte[] b = d.getAddress();
@@ -100,10 +100,15 @@ public class ClienteHttpSeguro {
             if (a == 169 && s == 254) return false;
             if (a == 192 && s == 0 && (b[2] & 0xFF) == 0) return false; // 192.0.0.0/24
             if (a == 198 && (s == 18 || s == 19)) return false;         // 198.18.0.0/15
+            int t = b[2] & 0xFF;                                        // redes de documentación (TEST-NET-1/2/3)
+            if ((a == 192 && s == 0 && t == 2) || (a == 198 && s == 51 && t == 100) || (a == 203 && s == 0 && t == 113)) return false;
             return true;
         }
         if ((b[0] & 0xFE) == 0xFC) return false;                        // fc00::/7 (ULA)
         if ((b[0] & 0xFF) == 0xFE && (b[1] & 0xC0) == 0x80) return false; // fe80::/10
+        if ((b[0] & 0xFF) == 0x20 && (b[1] & 0xFF) == 0x02) return false; // 2002::/16 (6to4: encapsula IPv4 arbitraria)
+        if ((b[0] & 0xFF) == 0x20 && (b[1] & 0xFF) == 0x01 && b[2] == 0 && b[3] == 0) return false; // 2001::/32 (Teredo)
+        if ((b[0] & 0xFF) == 0x20 && (b[1] & 0xFF) == 0x01 && (b[2] & 0xFF) == 0x0D && (b[3] & 0xFF) == 0xB8) return false; // 2001:db8::/32
         if ((b[0] & 0xFF) == 0x00 && (b[1] & 0xFF) == 0x64 && (b[2] & 0xFF) == 0xFF && (b[3] & 0xFF) == 0x9B) return false; // 64:ff9b::/96
         boolean prefijoCero = true;
         for (int i = 0; i < 10; i++) prefijoCero &= b[i] == 0;
@@ -163,17 +168,29 @@ public class ClienteHttpSeguro {
         }
     }
 
-    // Lee como máximo el límite configurado; si la respuesta es mayor, se rechaza entera.
+    // Cierra el cuerpo si la lectura completa supera 30 s (un servidor que envía byte a byte no retiene el hilo).
+    private static final java.util.concurrent.ScheduledExecutorService VIGILANTE = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "ingesta-limite-lectura");
+        t.setDaemon(true);
+        return t;
+    });
+    private static final Duration LECTURA_MAXIMA = Duration.ofSeconds(30);
+
+    // Lee como máximo el límite configurado y en un tiempo máximo; si la respuesta es mayor o más lenta, se rechaza entera.
     private String leerLimitado(HttpResponse<InputStream> respuesta, String tipo) {
+        java.util.concurrent.atomic.AtomicBoolean agotado = new java.util.concurrent.atomic.AtomicBoolean();
+        var limite = VIGILANTE.schedule(() -> { agotado.set(true); cerrar(respuesta); }, LECTURA_MAXIMA.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
         try (InputStream cuerpo = respuesta.body()) {
-            byte[] datos = cuerpo.readNBytes(maximoBytes + 1);
+            byte[] datos;
+            try { datos = cuerpo.readNBytes(maximoBytes + 1); } finally { limite.cancel(false); }
+            if (agotado.get()) throw new DescargaRechazada("La descarga tardó demasiado");
             if (datos.length > maximoBytes) throw new DescargaRechazada("La respuesta supera el tamaño máximo");
             Matcher m = CHARSET.matcher(tipo);
             Charset juego = StandardCharsets.UTF_8;
             if (m.find()) { try { juego = Charset.forName(m.group(1)); } catch (RuntimeException ignorado) { /* UTF-8 por defecto */ } }
             return new String(datos, juego);
         } catch (IOException e) {
-            throw new DescargaRechazada("Error al leer la respuesta");
+            throw new DescargaRechazada(agotado.get() ? "La descarga tardó demasiado" : "Error al leer la respuesta");
         }
     }
 

@@ -77,14 +77,15 @@ Ensayo recomendado sin riesgo: restaurar un `pg_dump` de producción en un conte
 ## 2 bis. Ensayo de rollback (versión anterior con el esquema nuevo)
 
 ```bash
-scripts/probar-rollback.sh            # por defecto: origin/feature/supermercados-el-molar-20261012 (la que aplicó V5)
+scripts/probar-rollback.sh            # por defecto: ce31609 (producción al empezar la fase 4, V1–V11)
 scripts/probar-rollback.sh <commit>   # si producción ejecuta otro commit
 ```
 
 Necesita Docker, Java 21 y curl en el host. El script:
 1. Levanta un PostgreSQL 17 efímero, accesible solo en 127.0.0.1 y con un puerto aleatorio.
-2. Arranca el backend de esta rama, que migra hasta V11.
-3. Arranca el backend anterior desde un `git worktree` temporal contra ese mismo esquema y exige que `GET /api/comercios` devuelva 200.
+2. Arranca el backend de esta rama, que migra hasta la última versión (V17 en la fase 4).
+3. Arranca el backend anterior desde un `git worktree` temporal contra ese mismo esquema y exige que `GET /api/comercios` devuelva 200
+   y que `POST /api/solicitudes-comercio` devuelva 201 (la versión anterior sigue escribiendo en las tablas ampliadas).
 4. Al terminar lo elimina todo.
 
 Nunca usa la base de producción.
@@ -162,3 +163,11 @@ Para importar fotos autorizadas, sigue [FOTOS_CHECKLIST.md](FOTOS_CHECKLIST.md),
 Genera el token con `openssl rand -hex 32`. No lo guardes en Git.
 
 **Cabeceras del proxy:** el backend usa `server.forward-headers-strategy: native`. Tomcat solo confía en `X-Forwarded-For` si la conexión viene de una red privada o loopback (Caddy en la red Docker). Caddy, por defecto, **reemplaza** la cabecera `X-Forwarded-For` que envía el cliente, así que no hay que tocar el Caddyfile. Si algún día el backend se expone sin Caddy, desactiva esa opción.
+
+## 6. Fase 4 (V12–V17)
+
+- Variables nuevas, cambios propuestos en `compose.yml`/`Caddyfile` y procedimiento de despliegue y rollback: `DESPLIEGUE.md`.
+- Esquema y migraciones: `BASE_DATOS.md`. Tareas periódicas: `MANTENIMIENTO.md`.
+- Pruebas de integración nuevas que hay que ejecutar en el host con Docker antes de desplegar: `AdministracionIntegrationTest`,
+  `GestionCatalogoIntegrationTest`, `AgendaIntegrationTest`, `IngestaIntegrationTest`, `AnaliticaIntegrationTest` y la ampliación
+  de `MigracionActualizacionIntegrationTest` (V11 → V17).

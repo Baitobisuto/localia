@@ -189,3 +189,44 @@ curl.exe -i -X OPTIONS "$backend/api/solicitudes-comercio" -H "Origin: https://p
 Esperado: herramientas internas 404, filtro inválido 400 genérico sin trace/SQL; lectura/preflight autorizado con origen exacto y sin Allow-Credentials; origen ajeno y preflight POST rechazados. Revisar también caché, headers y HTTPS del servicio público del backend.
 
 Reversión: revertir los archivos de código y reconstruir. No hay migración que deshacer. HSTS requiere tratar su persistencia explícitamente como se indica arriba. DNS y certificados tienen su propio ciclo de propagación y no se revierten con un cambio Git.
+
+## Fase 4: revisión de seguridad independiente (2026-12-10)
+
+Revisión de solo lectura del agente **Application Security Engineer** sobre `ce31609..HEAD` (hitos A–E). El agente verificó los
+hallazgos con programas propios contra las clases compiladas y con los tests unitarios; no usó Docker ni red. Después se corrigieron
+en el código los que se indican. **Nada está desplegado.**
+
+### Hallazgos y estado
+
+| Id | Severidad | Hallazgo | Estado |
+|---|---|---|---|
+| C1 | Crítica | Los filtros decidían con `getRequestURI()` (ruta en bruto). `/api/%61dmin/...` o `/api;x/admin/...` llegaban al controlador **sin autenticar** (GET del panel con datos personales) y se saltaban los límites de abuso. Verificado por el agente con MockMvc (200 con datos). | **Corregido**: nuevo `RutaCanonicaFilter` (el primero de la cadena) responde 400 a cualquier URI con `%`, `;`, `//`, `\` o segmentos `.`/`..`; los tres filtros deciden con la ruta normalizada del contenedor. Test de regresión `RutaCanonicaFilterTest` (ninguna variante llega al controlador). |
+| M1 | Media | ReDoS cuadrático en `ExtractorEventos` (regex de JSON-LD y de `<script>/<style>`): 40 KB ≈ 1 s; 2 MB, decenas de minutos de CPU. | **Corregido**: recorridos lineales con `indexOf`, recorte previo de la entrada. Test con 2 MB hostiles (0,05 s). |
+| M2 | Media | Se podía inflar el ranking llamando directamente a `POST /api/analitica/eventos` (300 clics por IP cada 10 min; IPv6 rotando). | **Corregido**: con `SOLICITUDES_TOKEN_FRONTEND` solo cuenta lo que llega por el frontend; tope de 1 por visitante, día, tipo y objetivo (huellas con sal diaria solo en memoria); IPv6 agrupada por /64. Tests unitarios. |
+| M3 | Media | Bloqueo de cuentas sin autenticar: 5 intentos fallidos cada 15 min mantienen bloqueado a un administrador. | **Pendiente (mitigación operativa)**: restringir `/api/admin*` en Caddy a la red privada (`DESPLIEGUE.md` §4). Mejora de código propuesta: contar fallos por (cuenta, IP) o retraso progresivo. |
+| B1 | Baja | Con la publicación automática activada, los lotes enviados por n8n (ámbito CANDIDATOS) podían publicarse solos. | **Corregido**: los lotes nunca se publican solos; solo una descarga directa de la fuente podría (y sigue desactivada por defecto). |
+| B2 | Baja | La IP del visitante se toma de `x-real-ip`/`x-forwarded-for`; detrás de un proxy que no las sobrescriba, se podría falsear. | **Documentado**: en Vercel las fija la plataforma; en el homelab, el proxy del panel debe sobrescribir `X-Real-IP`. |
+| B3 | Baja | Memoria/CPU del mapa del limitador con muchas IP. | **Mitigado parcialmente** (IPv6 por /64). Pendiente: comprobar el cupo global antes de crear la clave y tope duro de claves. |
+| B4 | Baja | La descarga de una fuente no tenía tiempo total máximo (servidor lento byte a byte). | **Corregido**: la lectura se corta a los 30 s. |
+| B5 | Baja | Los datos de contacto de las propuestas de eventos no caducaban. | **Corregido**: anonimización automática a los 12 meses de las propuestas ya resueltas (03:20). |
+| B6 | Baja | Contraseñas de más de 72 bytes daban 500 (límite de BCrypt). | **Corregido**: validación con mensaje claro y test. |
+| B7 | Baja | Límite de 16 MB para las acciones de servidor también en la web pública. | **Corregido**: 16 MB solo con `ADMIN_HABILITADO=true`; 1 MB en la web pública. |
+| I1 | Info | Argumentos ligados de acciones del panel sin validar en tiempo de ejecución (solo los manipula un administrador con su token). | Pendiente (sin escalada posible). |
+| I2 | Info | La CSP aplicada no incluye `script-src`/`default-src` (solo la Report-Only completa). Viene de antes. | Pendiente: activar con nonce. |
+| I3 | Info | SSRF: *DNS rebinding* residual; robots.txt solo para la URL inicial; faltaban 6to4/Teredo/documentación. | Rangos 6to4, Teredo y documentación **bloqueados** (test). El resto, documentado. |
+| I4 | Info | Fuentes con spam documentado figuran como verificadas y de confianza ALTA. | Pendiente: bajar su confianza en el panel antes de plantear cualquier publicación automática. |
+| I5 | Info | Credenciales de ingesta sin caducidad. | Pendiente: rotación manual mensual (`MANTENIMIENTO.md`). |
+| I6 | Info | `/api/admin` y `/api/ingesta` accesibles desde Internet según el `Caddyfile` actual. | Propuesta en `DESPLIEGUE.md` §4 (no aplicada: fichero del propietario). |
+
+### Controles comprobados por el revisor
+
+Sesiones con token de 256 bits guardado como SHA-256, caducidad de 12 h e inactividad de 2 h, revocación al cerrar y al cambiar la
+contraseña; inicio de sesión con mensaje único y tiempos igualados (sin enumeración); cambio obligatorio de contraseña aplicado en el
+filtro; sin contraseña por defecto. Ámbitos de ingesta por endpoint y rechazo de sesiones de administrador en `/api/ingesta`. DTOs
+en todos los contratos; SQL parametrizado (los nombres de columna de `MetricaRepository` salen de una lista blanca). Medios:
+nombres aleatorios, ruta normalizada, solo WebP aprobados con `nosniff`. XXE desactivado en RSS. SSRF: lista cerrada de hosts, IP
+públicas en cada redirección, 2 MB. XSS: el único `dangerouslySetInnerHTML` es el JSON-LD, que escapa `<`. CSRF del panel:
+acciones de servidor con comprobación de origen y cookie `__Host-` SameSite=Strict. Publicación automática desactivada por defecto
+con cinco condiciones y CHECK en base de datos. Analítica sin datos personales. Sin secretos en el diff ni en `n8n/*.json`.
+V12–V17 aditivas.
+

@@ -1,5 +1,6 @@
 package es.localia.plataforma.controller;
 
+import es.localia.plataforma.config.LimiteSolicitudesFilter;
 import es.localia.plataforma.dto.AnaliticaDtos.*;
 import es.localia.plataforma.service.AnaliticaService;
 import es.localia.plataforma.service.DescubrimientoService;
@@ -24,8 +25,10 @@ public class AnaliticaController {
 
     // Suma un evento a los contadores diarios. Responde siempre 204 para no revelar qué se ha contado.
     @PostMapping("/analitica/eventos")
-    public ResponseEntity<Void> registrar(@Valid @RequestBody EventoMetricaDto datos, @RequestHeader(value = "X-Trafico-Prueba", required = false) String prueba) {
-        analitica.registrar(datos, "1".equals(prueba));
+    public ResponseEntity<Void> registrar(@Valid @RequestBody EventoMetricaDto datos, @RequestHeader(value = "X-Trafico-Prueba", required = false) String prueba,
+                                          @RequestAttribute(value = LimiteSolicitudesFilter.ATRIBUTO_CLIENTE, required = false) String cliente,
+                                          @RequestAttribute(value = LimiteSolicitudesFilter.ATRIBUTO_TOKEN_CONFIGURADO, required = false) Boolean tokenConfigurado) {
+        analitica.registrar(datos, "1".equals(prueba), cliente, Boolean.TRUE.equals(tokenConfigurado));
         return ResponseEntity.noContent().build();
     }
 
