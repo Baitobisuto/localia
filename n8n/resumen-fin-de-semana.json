@@ -120,7 +120,19 @@
             {
               "id": "d50b8bd5-9b89-5f1e-a227-75c655606162",
               "name": "numeroEventos",
-              "value": "={{ ($json.eventos || []).length }}",
+              "value": "={{ ($json.eventos || []).filter(e => e.estadoEvento !== 'CANCELADO').length }}",
+              "type": "number"
+            },
+            {
+              "id": "3f0c2a61-6b7e-5d1a-9c4e-2a7b8d9e0f11",
+              "name": "numeroCancelados",
+              "value": "={{ ($json.eventos || []).filter(e => e.estadoEvento === 'CANCELADO').length }}",
+              "type": "number"
+            },
+            {
+              "id": "4a1d3b72-7c8f-5e2b-8d5f-3b8c9e0f1a22",
+              "name": "numeroAplazados",
+              "value": "={{ ($json.eventos || []).filter(e => e.estadoEvento === 'APLAZADO').length }}",
               "type": "number"
             },
             {
@@ -132,7 +144,7 @@
             {
               "id": "57f09ad2-5f32-5a32-8a65-3a7310e5b45b",
               "name": "instrucciones",
-              "value": "Borrador. Una persona debe revisarlo y publicarlo A MANO. Este flujo no envía ni publica nada.",
+              "value": "Borrador. Una persona debe revisarlo y publicarlo A MANO. Este flujo no envía ni publica nada. Solo incluye eventos ya publicados en la agenda; candidatosPendientes son propuestas sin revisar y no deben anunciarse. El texto no marca los eventos aplazados: compruébalos (numeroAplazados) antes de difundirlo.",
               "type": "string"
             }
           ]
@@ -173,6 +185,21 @@
         "includeOtherFields": false,
         "options": {}
       }
+    },
+    {
+      "id": "5b2e4c83-8d90-5f3c-9e6a-4c9d0f1a2b33",
+      "name": "Marcar ejecución como fallida",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        880,
+        400
+      ],
+      "parameters": {
+        "errorMessage": "=No se pudo obtener el informe de fin de semana: {{ $json.error }}"
+      },
+      "notes": "Hace visible el fallo en Executions (y en un flujo de errores, si existe).",
+      "notesInFlow": true
     }
   ],
   "connections": {
@@ -210,6 +237,17 @@
         [
           {
             "node": "Error al obtener el informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error al obtener el informe": {
+      "main": [
+        [
+          {
+            "node": "Marcar ejecución como fallida",
             "type": "main",
             "index": 0
           }

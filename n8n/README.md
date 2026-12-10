@@ -8,7 +8,7 @@ Esta carpeta contiene tres flujos de n8n exportados en JSON que orquestan la API
 | [`resumen-fin-de-semana.json`](resumen-fin-de-semana.json) | Jueves 18:00 | Obtiene el informe de fin de semana y deja `textoSugerido` como borrador | `LEER_INFORMES` |
 | [`informe-calidad.json`](informe-calidad.json) | Lunes 08:00 | Obtiene el informe de calidad y lo formatea como texto (email opcional, **desactivado**) | `LEER_INFORMES` |
 
-> **Estado: no probados.** Los flujos se entregan con `"active": false` y **no se ha comprobado que funcionen en una instancia real de n8n**. Están escritos a partir del contrato de la API y de los formatos de nodo estándar de n8n; antes de activarlos hay que importarlos y probarlos a mano como se describe abajo.
+> **Estado.** Según el propietario, la versión anterior de estos tres flujos está importada en su n8n de vista previa con credencial de ámbito restringido: la ingesta programada se ejecutó completa (11 fuentes, 84 candidatos, sin errores ni publicación automática) y los dos informes respondieron bien. Los ajustes posteriores de esta carpeta (ver [`docs/N8N_PRODUCCION.md`](../docs/N8N_PRODUCCION.md) §1) **no se han probado en n8n**. Se entregan con `"active": false`. El paso a producción está en [`docs/N8N_PRODUCCION.md`](../docs/N8N_PRODUCCION.md).
 
 ## Reglas de negocio que estos flujos respetan
 
@@ -122,6 +122,8 @@ Gestión de errores:
 
 - Todos los nodos HTTP tienen *Retry on fail* (3 intentos = 1 + 2 reintentos, 30 s entre intentos) y *continue on fail* (`onError: continueRegularOutput`), así que un fallo en una fuente no detiene las demás: queda registrado como `estado: "ERROR"` con su mensaje.
 - Si falla `GET /ingesta/fuentes`, el nodo de selección lanza un error explícito y la ejecución aparece como fallida en *Executions*.
+- Si **todas** las fuentes ejecutadas fallan (credencial revocada, ámbito insuficiente, backend caído), `Agregar resultados` lanza un error con el resumen y la ejecución aparece como fallida. Con fallos parciales la ejecución termina bien y el resumen lista las fuentes con error.
+- En los dos flujos de informes, un fallo al obtener el informe también deja la ejecución como fallida (nodo `Marcar ejecución como fallida` en el resumen de fin de semana; error lanzado en `Preparar texto del informe` en el de calidad).
 - `409` (ejecución ya en curso o ingesta no habilitada) se trata como error de esa fuente; no se insiste más allá de los reintentos.
 - Sin bucles infinitos: el bucle recorre una lista finita (máximo 40 elementos) y cada vuelta consume una fuente; el flujo tiene además un tiempo máximo de ejecución de 1 hora.
 
@@ -152,6 +154,7 @@ Para fuentes que el backend no sabe leer, un flujo futuro de n8n podría estruct
 - **Reintentar un POST de ejecución.** Si la primera petición expira por tiempo pero el backend la completa, el reintento puede recibir `409` (ejecución en curso) o lanzar una segunda ejecución si la primera ya terminó. No duplica candidatos (el backend deduplica), pero puede dejar dos ejecuciones en el historial.
 - **Acceso a `$env`.** Si `N8N_BLOCK_ENV_ACCESS_IN_NODE` está a `true`, las URLs se resuelven vacías y las peticiones fallan.
 - **Datos del resumen.** El resumen incluye nombres de fuentes y mensajes de error; no contiene datos personales, pero quien tenga acceso a n8n podrá leerlos en el historial de ejecuciones.
+- **Ejecuciones solapadas.** n8n no impide que una ejecución manual («Execute workflow») coincida con la programada, ni que dos copias activas del mismo flujo se disparen a la vez. El backend lo frena por fuente (`409` si hay una ejecución `EN_CURSO` de menos de 10 minutos) y deduplica candidatos, pero el resumen mostrará esos `409` como errores. No pruebes a mano entre 06:25 y 07:30 y no tengas activas dos copias del mismo flujo.
 - **Email opcional.** Si se activa, envía el informe solo a `PROXIMOLAR_EMAIL_ADMIN` usando el SMTP del propietario (credencial SMTP `SMTP administrador ProxiMolar` en n8n). No debe apuntarse a listas ni a terceros.
 
 ## Supuestos sobre versiones de nodos
@@ -166,6 +169,7 @@ Para fuentes que el backend no sabe leer, un flujo futuro de n8n podría estruct
 | Edit Fields (Set) | `n8n-nodes-base.set` | 3.4 |
 | If | `n8n-nodes-base.if` | 2 |
 | No Operation | `n8n-nodes-base.noOp` | 1 |
+| Stop and Error | `n8n-nodes-base.stopAndError` | 1 |
 | Send Email | `n8n-nodes-base.emailSend` | 2.1 |
 
 Los nodos HTTP llevan a la vez `onError: "continueRegularOutput"` (formato actual) y `continueOnFail: true` (formato antiguo) para que el comportamiento sea el mismo en versiones anteriores de n8n.

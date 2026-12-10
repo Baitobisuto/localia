@@ -78,7 +78,7 @@ Los «agentes» de la plataforma en producción son únicamente los flujos de n8
 
 ## Flujos de n8n
 
-Flujos exportables de n8n que orquestan la API de ingesta (`/api/ingesta/**`) por la red interna. Se entregan con `"active": false` y no se han probado en una instancia real de n8n. Ninguno publica eventos ni envía mensajes a terceros: los candidatos quedan pendientes de revisión manual en `/admin`.
+Flujos exportables de n8n que orquestan la API de ingesta (`/api/ingesta/**`) por la red interna. Se entregan con `"active": false`. El propietario los importó y probó en su n8n de vista previa (ingesta completa sin errores ni publicación automática; informes correctos); los ajustes posteriores del repositorio no se han probado en n8n. Paso a producción: [`N8N_PRODUCCION.md`](N8N_PRODUCCION.md). Ninguno publica eventos ni envía mensajes a terceros: los candidatos quedan pendientes de revisión manual en `/admin`.
 
 - [`n8n/ingesta-programada.json`](../n8n/ingesta-programada.json): diario 06:30; ejecuta, una a una, las fuentes que tocan según su frecuencia y deja un resumen para revisión (ámbito `EJECUTAR`).
 - [`n8n/resumen-fin-de-semana.json`](../n8n/resumen-fin-de-semana.json): jueves 18:00; deja `textoSugerido` como borrador para publicar a mano (ámbito `LEER_INFORMES`).
