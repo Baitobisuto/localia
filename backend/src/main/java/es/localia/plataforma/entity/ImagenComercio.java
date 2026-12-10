@@ -25,6 +25,7 @@ public class ImagenComercio {
     private LocalDate fechaVerificacion;
     private String checksumSha256;
     private boolean muestraEstablecimiento;
+    private java.time.LocalDate fechaCaptura;
 
     protected ImagenComercio() {}
 
@@ -42,4 +43,5 @@ public class ImagenComercio {
     public LocalDate getFechaVerificacion() { return fechaVerificacion; }
     public String getChecksumSha256() { return checksumSha256; }
     public boolean isMuestraEstablecimiento() { return muestraEstablecimiento; }
+    public java.time.LocalDate getFechaCaptura() { return fechaCaptura; }
 }

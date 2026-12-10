@@ -1,7 +1,7 @@
 {
  "municipio": "el-molar",
  "fechaRevision": "2026-12-10",
- "criterio": "Directorio municipal + segunda fuente independiente (web oficial, OpenStreetMap o reseña fechada en 2026). verificado=true solo con web oficial u OSM.",
+ "criterio": "Directorio municipal + segunda fuente independiente (web oficial, OpenStreetMap o reseña fechada en 2026). verificado=true solo con web oficial u OSM. Teléfonos y direcciones corregidos con la web oficial cuando difieren del directorio municipal.",
  "comercios": [
   {
    "slug": "hostal-azul",
@@ -11,7 +11,7 @@
    "descripcion": "Hostal Azul es un hostal de El Molar, en Av. de España.",
    "direccion": "Av. de España, 57",
    "codigoPostal": "28710",
-   "telefono": "918410253",
+   "telefono": "918410255",
    "web": "https://www.hostalazul.es",
    "servicios": null,
    "latitud": null,
@@ -38,10 +38,10 @@
    "nombre": "Hostal Landhaus",
    "categoria": "alojamiento",
    "subcategoria": "Hostal",
-   "descripcion": "Hostal Landhaus es un hostal de El Molar, en Antigua N-I.",
-   "direccion": "Antigua N-I, km 43",
+   "descripcion": "Hostal Landhaus es un hostal de El Molar, en Av. de Madrid.",
+   "direccion": "Av. de Madrid, 68",
    "codigoPostal": "28710",
-   "telefono": "918412815",
+   "telefono": "681313077",
    "web": "https://www.hostallandhaus.es",
    "servicios": null,
    "latitud": null,
@@ -344,9 +344,9 @@
    "categoria": "hogar-y-reparaciones",
    "subcategoria": "Tienda de pinturas",
    "descripcion": "Pinturas Isaval es una tienda de pinturas de El Molar, en C/ Fuente del Toro.",
-   "direccion": "C/ Fuente del Toro, 21",
+   "direccion": "C/ Fuente del Toro, 21, nave 2",
    "codigoPostal": "28710",
-   "telefono": "918411001",
+   "telefono": "682450352",
    "web": "https://www.isaval.es/tiendas/isaval-el-molar",
    "servicios": null,
    "latitud": null,
@@ -493,10 +493,10 @@
    "nombre": "TECVentana",
    "categoria": "hogar-y-reparaciones",
    "subcategoria": "Ventanas y cerramientos",
-   "descripcion": "TECVentana es una empresa de ventanas y cerramientos de El Molar, en Av. de Madrid.",
-   "direccion": "Av. de Madrid, 23",
+   "descripcion": "TECVentana es una empresa de ventanas y cerramientos de El Molar, en C/ Fuente del Toro.",
+   "direccion": "C/ Fuente del Toro, 21, nave 10",
    "codigoPostal": "28710",
-   "telefono": "918412610",
+   "telefono": "916288407",
    "web": "https://www.tecventana.com",
    "servicios": null,
    "latitud": null,
@@ -513,6 +513,11 @@
     {
      "tipo": "WEB_OFICIAL",
      "url": "https://www.tecventana.com",
+     "fecha": "2026-12-10"
+    },
+    {
+     "tipo": "WEB_OFICIAL",
+     "url": "https://www.tecventana.com/contacto",
      "fecha": "2026-12-10"
     }
    ],
@@ -760,43 +765,43 @@
     "1": [
      [
       "00:00",
-      "24:00"
+      "23:59"
      ]
     ],
     "2": [
      [
       "00:00",
-      "24:00"
+      "23:59"
      ]
     ],
     "3": [
      [
       "00:00",
-      "24:00"
+      "23:59"
      ]
     ],
     "4": [
      [
       "00:00",
-      "24:00"
+      "23:59"
      ]
     ],
     "5": [
      [
       "00:00",
-      "24:00"
+      "23:59"
      ]
     ],
     "6": [
      [
       "00:00",
-      "24:00"
+      "23:59"
      ]
     ],
     "7": [
      [
       "00:00",
-      "24:00"
+      "23:59"
      ]
     ]
    },
@@ -972,7 +977,7 @@
    "descripcion": "Centro Hípico La Dehesilla es un centro hípico de El Molar, en Camino de San Roque.",
    "direccion": "Camino de San Roque, 109",
    "codigoPostal": "28710",
-   "telefono": "610572437",
+   "telefono": "629642663",
    "web": "https://fincaladehesillamadrid.com",
    "servicios": null,
    "latitud": null,
@@ -1032,7 +1037,7 @@
    "descripcion": "Granja Escuela Once Olivos es una granja escuela de El Molar, en C/ Canal-Arrevueltas.",
    "direccion": "C/ Canal-Arrevueltas, 11",
    "codigoPostal": "28710",
-   "telefono": "918441059",
+   "telefono": "656448438",
    "web": "https://www.granjaescuelaonceolivos.com",
    "servicios": null,
    "latitud": null,
@@ -1062,7 +1067,7 @@
    "descripcion": "Molar Gym es un gimnasio de El Molar, en C/ La Paloma.",
    "direccion": "C/ La Paloma, 6",
    "codigoPostal": "28710",
-   "telefono": "699072733",
+   "telefono": "615845172",
    "web": "https://www.molargym.es",
    "servicios": null,
    "latitud": null,

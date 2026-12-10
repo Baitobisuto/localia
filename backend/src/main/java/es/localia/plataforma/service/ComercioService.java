@@ -53,20 +53,26 @@ public class ComercioService {
                 convertirMunicipio(c.getMunicipio()), c.getDescripcion(), c.getDireccion(), c.getCodigoPostal(),
                 c.getTelefono(), c.getWhatsapp(), c.getEmail(), c.getWeb(), c.getInstagram(), c.getGoogleMapsUrl(),
                 c.isDestacado(), c.isVerificado(), c.isDemo(), c.getFechaVerificacion(),
-                c.getHorarios().stream().map(h -> new HorarioDto(h.getDiaSemana(), h.getHoraApertura(), h.getHoraCierre(), h.isCerrado())).toList(),
+                convertirHorarios(c),
                 c.getImagenes().stream().map(this::convertirImagen).toList(),
                 c.getFuentes().stream().map(f -> new FuenteComercioDto(f.getTipoFuente(), f.getUrl(), f.getFechaConsulta())).toList(),
-                c.getSubcategoria(), c.getLatitud(), c.getLongitud(), c.getServicios());
+                c.getSubcategoria(), c.getLatitud(), c.getLongitud(), c.getServicios(), c.getNotaHorario());
     }
 
-    // Selecciona la imagen principal y limita la descripción para el listado.
+    // Selecciona la imagen principal, limita la descripción e incluye horario y fecha de alta para «abierto ahora» y novedades.
     private ComercioResumenDto convertirResumen(Comercio c) {
         String descripcion = c.getDescripcion();
         if (descripcion != null && descripcion.length() > 180) descripcion = descripcion.substring(0, 177) + "…";
         return new ComercioResumenDto(c.getId(), c.getNombre(), c.getSlug(), convertirCategoria(c.getCategoria()),
                 convertirMunicipio(c.getMunicipio()), descripcion, c.getDireccion(), c.getTelefono(), c.getWhatsapp(),
                 c.isDestacado(), c.isVerificado(), c.isDemo(),
-                c.getImagenes().isEmpty() ? null : convertirImagen(c.getImagenes().getFirst()), c.getSubcategoria());
+                c.getImagenes().isEmpty() ? null : convertirImagen(c.getImagenes().getFirst()), c.getSubcategoria(),
+                convertirHorarios(c), c.getCreatedAt());
+    }
+
+    // Copia las franjas horarias registradas, ya ordenadas por día y apertura.
+    private List<HorarioDto> convertirHorarios(Comercio c) {
+        return c.getHorarios().stream().map(h -> new HorarioDto(h.getDiaSemana(), h.getHoraApertura(), h.getHoraCierre(), h.isCerrado())).toList();
     }
 
     // Copia únicamente los datos públicos de la categoría.
@@ -82,6 +88,6 @@ public class ComercioService {
     // Conserva URL, descripción accesible, orden y la atribución pública exigida por la licencia.
     private ImagenDto convertirImagen(ImagenComercio i) {
         return new ImagenDto(i.getUrl(), i.getTextoAlternativo(), i.getOrden(), i.getEstadoPermiso(), i.isMuestraEstablecimiento(),
-                i.getAutor(), i.getLicencia(), i.getFuenteUrl(), i.getRequisitosAtribucion());
+                i.getAutor(), i.getLicencia(), i.getFuenteUrl(), i.getRequisitosAtribucion(), i.getFechaCaptura());
     }
 }

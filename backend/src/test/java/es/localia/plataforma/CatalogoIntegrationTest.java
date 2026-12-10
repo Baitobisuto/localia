@@ -46,7 +46,9 @@ class CatalogoIntegrationTest {
     @Test
     void contextoYListadoFuncionan() throws Exception {
         mvc.perform(get("/api/comercios")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(3)))
-                .andExpect(jsonPath("$[*].nombre", not(hasItem("Oculto"))));
+                .andExpect(jsonPath("$[*].nombre", not(hasItem("Oculto"))))
+                .andExpect(jsonPath("$[?(@.slug == 'cafe-prueba')].horarios[0].diaSemana", contains(1)))
+                .andExpect(jsonPath("$[?(@.slug == 'cafe-prueba')].fechaAlta", hasSize(1)));
         mvc.perform(get("/api/municipios")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(2)));
         mvc.perform(get("/api/categorias")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(12)));
     }
@@ -56,7 +58,7 @@ class CatalogoIntegrationTest {
     @CsvSource({
         "buscar=CAFÉ,1", "categoria=salud,1", "municipio=el-molar,2", "destacado=true,1",
         "verificado=true,1", "destacado=false,2", "verificado=false,2",
-        "municipio=el-molar&categoria=restauracion&destacado=true,1", "buscar=inexistente,0", "buscar=%,0"
+        "municipio=el-molar&categoria=restauracion&destacado=true,1", "buscar=inexistente,0", "buscar=%,0", "buscar=tiendas,1"
     })
     void filtrosFuncionan(String filtros, int cantidad) throws Exception {
         mvc.perform(get("/api/comercios?" + filtros)).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(cantidad)));
@@ -157,5 +159,23 @@ class CatalogoIntegrationTest {
         assertThat(jdbc.queryForObject(horarios, Integer.class, "estacion-de-servicio-repsol-n-i-km-40-2"), is(7));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM categoria WHERE slug IN ('alojamiento', 'mascotas')", Integer.class), is(2));
         assertThat(jdbc.queryForObject("SELECT subcategoria FROM comercio WHERE slug = 'bm-urban-el-molar'", String.class), is("Supermercado"));
+    }
+
+    // Comprueba V10 y V11: horarios verificados sin duplicar, notas literales, foto histórica y revisión de Taller Miguel.
+    @Test
+    void migracionesRevisionYHorariosVerificados() {
+        assertThat(jdbc.queryForObject("""
+                SELECT count(DISTINCT c.id) FROM comercio c JOIN horario_comercio h ON h.comercio_id = c.id
+                WHERE NOT c.demo""", Integer.class), is(22));
+        String horarios = "SELECT count(*) FROM horario_comercio h JOIN comercio c ON c.id = h.comercio_id WHERE c.slug = ?";
+        assertThat(jdbc.queryForObject(horarios, Integer.class, "peluqueria-roxy"), is(7));
+        assertThat(jdbc.queryForObject(horarios, Integer.class, "cafe-plaza"), is(13));
+        assertThat(jdbc.queryForObject("SELECT nota_horario FROM comercio WHERE slug = 'mapfre-el-molar'", String.class),
+                startsWith("Horario de verano"));
+        assertThat(jdbc.queryForObject("SELECT verificado FROM comercio WHERE slug = 'taller-miguel'", Boolean.class), is(false));
+        assertThat(jdbc.queryForObject("SELECT telefono FROM comercio WHERE slug = 'molar-gym'", String.class), is("615845172"));
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM imagen_comercio WHERE fecha_captura = DATE '2002-07-11'
+                AND estado_permiso = 'LICENCIA_LIBRE'""", Integer.class), is(1));
     }
 }

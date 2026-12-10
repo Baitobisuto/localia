@@ -8,12 +8,14 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface ComercioRepository extends JpaRepository<Comercio, Long> {
-    // Busca por nombre literal y filtros combinables, excluyendo catálogos inactivos.
+    // Busca el texto literal en nombre, subcategoría o categoría y aplica filtros combinables, excluyendo catálogos inactivos.
     @EntityGraph(attributePaths = {"municipio", "categoria"})
     @Query("""
         select c from Comercio c where c.activo = true
         and c.municipio.activo = true and c.categoria.activo = true
-        and (:buscar = '' or locate(lower(:buscar), lower(c.nombre)) > 0)
+        and (:buscar = '' or locate(lower(:buscar), lower(c.nombre)) > 0
+             or locate(lower(:buscar), lower(coalesce(c.subcategoria, ''))) > 0
+             or locate(lower(:buscar), lower(c.categoria.nombre)) > 0)
         and (:categoria = '' or c.categoria.slug = :categoria)
         and (:municipio = '' or c.municipio.slug = :municipio)
         and (:destacado is null or c.destacado = :destacado)

@@ -36,6 +36,7 @@ public class Comercio {
     private java.math.BigDecimal latitud;
     private java.math.BigDecimal longitud;
     private String servicios;
+    private String notaHorario;
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
@@ -75,6 +76,7 @@ public class Comercio {
     public java.math.BigDecimal getLatitud() { return latitud; }
     public java.math.BigDecimal getLongitud() { return longitud; }
     public String getServicios() { return servicios; }
+    public String getNotaHorario() { return notaHorario; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public List<HorarioComercio> getHorarios() { return horarios; }

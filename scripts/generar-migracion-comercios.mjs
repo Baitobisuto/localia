@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Valida un lote de comercios reales (JSON) y genera una migración Flyway idempotente.
-// Uso: node scripts/generar-migracion-comercios.mjs datos/<lote>.json backend/src/main/resources/db/migration/V<n>__<nombre>.sql
+// Uso: node scripts/generar-migracion-comercios.mjs [--horarios] datos/<lote>.json backend/src/main/resources/db/migration/V<n>__<nombre>.sql
 // Solo inserta comercios cuyo slug no exista en el municipio; fuentes y horarios no se duplican.
+// Con --horarios el lote solo aporta horarios verificados (slug, horario, notaHorario, fuente) para negocios ya existentes.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const CATEGORIAS = new Set(["restauracion", "salud", "belleza", "tiendas", "hogar-y-reparaciones", "motor", "formacion",
@@ -9,7 +10,8 @@ const CATEGORIAS = new Set(["restauracion", "salud", "belleza", "tiendas", "hoga
 const TIPOS_FUENTE = new Set(["WEB_OFICIAL", "AYUNTAMIENTO", "GOOGLE_MAPS", "RED_SOCIAL", "OTRO"]);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
-const HORA = /^(?:[01]\d|2[0-3]):[0-5]\d$|^24:00$/;
+// Medianoche se guarda como 23:59: LocalTime no representa 24:00.
+const HORA = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 // Acumula todos los errores del lote para corregirlos de una vez.
 function validarLote(lote) {
@@ -36,13 +38,39 @@ function validarLote(lote) {
     for (const f of c.fuentes ?? []) {
       if (!TIPOS_FUENTE.has(f.tipo) || !/^https?:\/\/\S+$/.test(f.url ?? "") || !FECHA.test(f.fecha ?? "")) e(`fuente inválida ${f.url}`);
     }
-    for (const [dia, franjas] of Object.entries(c.horario ?? {})) {
-      if (!/^[1-7]$/.test(dia)) e(`día ${dia} inválido`);
-      if (franjas === "cerrado") continue;
-      for (const [apertura, cierre] of franjas) {
-        if (!HORA.test(apertura) || !HORA.test(cierre) || apertura >= cierre) e(`franja ${dia} ${apertura}-${cierre} inválida`);
-      }
+    validarHorario(c.horario, e);
+  }
+  return errores;
+}
+
+// Exige días 1-7, franjas HH:MM crecientes y sin solapes; los días ausentes quedan sin dato.
+function validarHorario(horario, e) {
+  for (const [dia, franjas] of Object.entries(horario ?? {})) {
+    if (!/^[1-7]$/.test(dia)) e(`día ${dia} inválido`);
+    if (franjas === "cerrado") continue;
+    if (!Array.isArray(franjas) || !franjas.length) { e(`día ${dia} sin franjas`); continue; }
+    let anterior = "";
+    for (const [apertura, cierre] of franjas) {
+      if (!HORA.test(apertura) || !HORA.test(cierre) || apertura >= cierre || apertura < anterior) e(`franja ${dia} ${apertura}-${cierre} inválida`);
+      anterior = cierre;
     }
+  }
+}
+
+// Valida un lote de horarios: negocio por slug, horario no vacío y una fuente con URL y fecha.
+function validarLoteHorarios(lote) {
+  const errores = [];
+  const slugs = new Set();
+  if (!SLUG.test(lote.municipio ?? "")) errores.push("municipio inválido");
+  for (const [n, c] of (lote.comercios ?? []).entries()) {
+    const e = (m) => errores.push(`#${n} ${c.slug ?? "?"}: ${m}`);
+    if (!SLUG.test(c.slug ?? "") || slugs.has(c.slug)) e("slug inválido o duplicado");
+    slugs.add(c.slug);
+    if (!c.horario || !Object.keys(c.horario).length) e("horario vacío");
+    if (c.notaHorario != null && (typeof c.notaHorario !== "string" || c.notaHorario.length > 300)) e("nota de horario inválida");
+    const f = c.fuente ?? {};
+    if (!TIPOS_FUENTE.has(f.tipo) || !/^https?:\/\/\S+$/.test(f.url ?? "") || !FECHA.test(f.fecha ?? "")) e("fuente inválida");
+    validarHorario(c.horario, e);
   }
   return errores;
 }
@@ -52,7 +80,7 @@ const sql = (v) => v == null ? "NULL" : typeof v === "number" ? String(v) : type
 
 // Construye las sentencias de un comercio con guardas NOT EXISTS para no duplicar ni sobrescribir.
 function sentenciasComercio(municipio, c) {
-  const comercio = `(SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = ${sql(municipio)} AND co.slug = ${sql(c.slug)})`;
+  const comercio = idComercio(municipio, c.slug);
   const partes = [`-- ${c.nombre}
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
@@ -65,23 +93,51 @@ WHERE m.slug = ${sql(municipio)} AND NOT EXISTS (SELECT 1 FROM comercio x WHERE 
   partes.push(`INSERT INTO fuente_comercio (comercio_id, tipo_fuente, url, fecha_consulta)
 SELECT ${comercio}, v.tipo, v.url, v.fecha FROM (VALUES ${fuentes}) AS v(tipo, url, fecha)
 WHERE ${comercio} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM fuente_comercio f WHERE f.comercio_id = ${comercio} AND f.url = v.url AND f.tipo_fuente = v.tipo);`);
-  const franjas = Object.entries(c.horario ?? {}).flatMap(([dia, valor]) => valor === "cerrado"
-    ? [`(${dia}, NULL::time, NULL::time, TRUE)`]
-    : valor.map(([a, b]) => `(${dia}, TIME ${sql(a)}, TIME ${sql(b)}, FALSE)`));
-  if (franjas.length) partes.push(`INSERT INTO horario_comercio (comercio_id, dia_semana, hora_apertura, hora_cierre, cerrado)
-SELECT ${comercio}, v.dia, v.apertura, v.cierre, v.cerrado FROM (VALUES ${franjas.join(", ")}) AS v(dia, apertura, cierre, cerrado)
-WHERE ${comercio} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM horario_comercio h WHERE h.comercio_id = ${comercio});`);
+  const horario = sentenciaHorario(comercio, c.horario);
+  if (horario) partes.push(horario);
   return partes.join("\n");
 }
 
-const [entrada, salida] = process.argv.slice(2);
-if (!entrada || !salida) { console.error("Uso: node scripts/generar-migracion-comercios.mjs <lote.json> <V__migracion.sql>"); process.exit(2); }
+// Subconsulta que resuelve el id del comercio por municipio y slug.
+const idComercio = (municipio, slug) => `(SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = ${sql(municipio)} AND co.slug = ${sql(slug)})`;
+
+// Inserta todas las franjas solo si el negocio no tiene ningún horario, para no mezclar fuentes.
+function sentenciaHorario(comercio, horario) {
+  const franjas = Object.entries(horario ?? {}).flatMap(([dia, valor]) => valor === "cerrado"
+    ? [`(${dia}, NULL::time, NULL::time, TRUE)`]
+    : valor.map(([a, b]) => `(${dia}, TIME ${sql(a)}, TIME ${sql(b)}, FALSE)`));
+  if (!franjas.length) return "";
+  return `INSERT INTO horario_comercio (comercio_id, dia_semana, hora_apertura, hora_cierre, cerrado)
+SELECT ${comercio}, v.dia, v.apertura, v.cierre, v.cerrado FROM (VALUES ${franjas.join(", ")}) AS v(dia, apertura, cierre, cerrado)
+WHERE ${comercio} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM horario_comercio h WHERE h.comercio_id = ${comercio});`;
+}
+
+// Añade horario, nota y fuente a un negocio existente; la nota solo se fija si el horario es nuevo.
+function sentenciasHorarios(municipio, c) {
+  const comercio = idComercio(municipio, c.slug);
+  const f = c.fuente;
+  return [`-- ${c.slug}`,
+    c.notaHorario == null ? "" : `UPDATE comercio SET nota_horario = ${sql(c.notaHorario)} WHERE id = ${comercio} AND nota_horario IS NULL
+  AND NOT EXISTS (SELECT 1 FROM horario_comercio h WHERE h.comercio_id = ${comercio});`,
+    sentenciaHorario(comercio, c.horario),
+    `INSERT INTO fuente_comercio (comercio_id, tipo_fuente, url, fecha_consulta)
+SELECT ${comercio}, ${sql(f.tipo)}, ${sql(f.url)}, DATE ${sql(f.fecha)}
+WHERE ${comercio} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM fuente_comercio x WHERE x.comercio_id = ${comercio} AND x.url = ${sql(f.url)} AND x.tipo_fuente = ${sql(f.tipo)});`,
+    `UPDATE comercio SET fecha_verificacion = DATE ${sql(f.fecha)} WHERE id = ${comercio} AND verificado
+  AND (fecha_verificacion IS NULL OR fecha_verificacion < DATE ${sql(f.fecha)});`].filter(Boolean).join("\n");
+}
+
+const argumentos = process.argv.slice(2);
+const soloHorarios = argumentos[0] === "--horarios";
+const [entrada, salida] = soloHorarios ? argumentos.slice(1) : argumentos;
+if (!entrada || !salida) { console.error("Uso: node scripts/generar-migracion-comercios.mjs [--horarios] <lote.json> <V__migracion.sql>"); process.exit(2); }
 if (existsSync(salida)) { console.error(`${salida} ya existe: no se sobrescriben migraciones (pueden estar aplicadas).`); process.exit(2); }
 const lote = JSON.parse(readFileSync(entrada, "utf8"));
-const errores = validarLote(lote);
+const errores = soloHorarios ? validarLoteHorarios(lote) : validarLote(lote);
 if (errores.length) { console.error(errores.join("\n")); process.exit(1); }
 const cabecera = `-- Generado por scripts/generar-migracion-comercios.mjs desde ${entrada}. No editar a mano una vez aplicado.
 -- Revisión: ${lote.fechaRevision}. Criterio: ${lote.criterio}
 -- Idempotente: no inserta slugs existentes ni duplica fuentes u horarios.\n`;
-writeFileSync(salida, cabecera + "\n" + lote.comercios.map(c => sentenciasComercio(lote.municipio, c)).join("\n\n") + "\n");
+const generar = soloHorarios ? sentenciasHorarios : sentenciasComercio;
+writeFileSync(salida, cabecera + "\n" + lote.comercios.map(c => generar(lote.municipio, c)).join("\n\n") + "\n");
 console.log(`${lote.comercios.length} comercios validados -> ${salida}`);

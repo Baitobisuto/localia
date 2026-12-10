@@ -1,11 +1,11 @@
 -- Generado por scripts/generar-migracion-comercios.mjs desde datos/comercios-el-molar-2026-12.json. No editar a mano una vez aplicado.
--- Revisión: 2026-12-10. Criterio: Directorio municipal + segunda fuente independiente (web oficial, OpenStreetMap o reseña fechada en 2026). verificado=true solo con web oficial u OSM.
+-- Revisión: 2026-12-10. Criterio: Directorio municipal + segunda fuente independiente (web oficial, OpenStreetMap o reseña fechada en 2026). verificado=true solo con web oficial u OSM. Teléfonos y direcciones corregidos con la web oficial cuando difieren del directorio municipal.
 -- Idempotente: no inserta slugs existentes ni duplica fuentes u horarios.
 
 -- Hostal Azul
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
-SELECT m.id, cat.id, 'Hostal Azul', 'hostal-azul', 'Hostal Azul es un hostal de El Molar, en Av. de España.', 'Av. de España, 57', '28710', '918410253',
+SELECT m.id, cat.id, 'Hostal Azul', 'hostal-azul', 'Hostal Azul es un hostal de El Molar, en Av. de España.', 'Av. de España, 57', '28710', '918410255',
     'https://www.hostalazul.es', NULL, 'Hostal', NULL, NULL, NULL,
     FALSE, TRUE, FALSE, TRUE, DATE '2026-12-10'
 FROM municipio m JOIN categoria cat ON cat.slug = 'alojamiento'
@@ -17,7 +17,7 @@ WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_i
 -- Hostal Landhaus
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
-SELECT m.id, cat.id, 'Hostal Landhaus', 'hostal-landhaus', 'Hostal Landhaus es un hostal de El Molar, en Antigua N-I.', 'Antigua N-I, km 43', '28710', '918412815',
+SELECT m.id, cat.id, 'Hostal Landhaus', 'hostal-landhaus', 'Hostal Landhaus es un hostal de El Molar, en Av. de Madrid.', 'Av. de Madrid, 68', '28710', '681313077',
     'https://www.hostallandhaus.es', NULL, 'Hostal', NULL, NULL, NULL,
     FALSE, TRUE, FALSE, TRUE, DATE '2026-12-10'
 FROM municipio m JOIN categoria cat ON cat.slug = 'alojamiento'
@@ -137,7 +137,7 @@ WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_i
 -- Pinturas Isaval
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
-SELECT m.id, cat.id, 'Pinturas Isaval', 'pinturas-isaval', 'Pinturas Isaval es una tienda de pinturas de El Molar, en C/ Fuente del Toro.', 'C/ Fuente del Toro, 21', '28710', '918411001',
+SELECT m.id, cat.id, 'Pinturas Isaval', 'pinturas-isaval', 'Pinturas Isaval es una tienda de pinturas de El Molar, en C/ Fuente del Toro.', 'C/ Fuente del Toro, 21, nave 2', '28710', '682450352',
     'https://www.isaval.es/tiendas/isaval-el-molar', NULL, 'Tienda de pinturas', NULL, NULL, NULL,
     FALSE, TRUE, FALSE, TRUE, DATE '2026-12-10'
 FROM municipio m JOIN categoria cat ON cat.slug = 'hogar-y-reparaciones'
@@ -197,13 +197,13 @@ WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_i
 -- TECVentana
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
-SELECT m.id, cat.id, 'TECVentana', 'tecventana', 'TECVentana es una empresa de ventanas y cerramientos de El Molar, en Av. de Madrid.', 'Av. de Madrid, 23', '28710', '918412610',
+SELECT m.id, cat.id, 'TECVentana', 'tecventana', 'TECVentana es una empresa de ventanas y cerramientos de El Molar, en C/ Fuente del Toro.', 'C/ Fuente del Toro, 21, nave 10', '28710', '916288407',
     'https://www.tecventana.com', NULL, 'Ventanas y cerramientos', NULL, NULL, NULL,
     FALSE, TRUE, FALSE, TRUE, DATE '2026-12-10'
 FROM municipio m JOIN categoria cat ON cat.slug = 'hogar-y-reparaciones'
 WHERE m.slug = 'el-molar' AND NOT EXISTS (SELECT 1 FROM comercio x WHERE x.municipio_id = m.id AND x.slug = 'tecventana');
 INSERT INTO fuente_comercio (comercio_id, tipo_fuente, url, fecha_consulta)
-SELECT (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'tecventana'), v.tipo, v.url, v.fecha FROM (VALUES ('AYUNTAMIENTO', 'https://elmolar.org/municipio/directorio-de-comercios/', DATE '2026-12-10'), ('WEB_OFICIAL', 'https://www.tecventana.com', DATE '2026-12-10')) AS v(tipo, url, fecha)
+SELECT (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'tecventana'), v.tipo, v.url, v.fecha FROM (VALUES ('AYUNTAMIENTO', 'https://elmolar.org/municipio/directorio-de-comercios/', DATE '2026-12-10'), ('WEB_OFICIAL', 'https://www.tecventana.com', DATE '2026-12-10'), ('WEB_OFICIAL', 'https://www.tecventana.com/contacto', DATE '2026-12-10')) AS v(tipo, url, fecha)
 WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'tecventana') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM fuente_comercio f WHERE f.comercio_id = (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'tecventana') AND f.url = v.url AND f.tipo_fuente = v.tipo);
 
 -- Atika Inversiones Inmobiliaria
@@ -293,7 +293,7 @@ INSERT INTO fuente_comercio (comercio_id, tipo_fuente, url, fecha_consulta)
 SELECT (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'estacion-de-servicio-repsol-n-i-km-40-2'), v.tipo, v.url, v.fecha FROM (VALUES ('AYUNTAMIENTO', 'https://elmolar.org/municipio/directorio-de-comercios/', DATE '2026-12-10'), ('WEB_OFICIAL', 'https://www.repsol.es/buscador-eess-y-puntos-de-recarga/madrid/molar-el/cr-n-1-402/', DATE '2026-12-10')) AS v(tipo, url, fecha)
 WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'estacion-de-servicio-repsol-n-i-km-40-2') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM fuente_comercio f WHERE f.comercio_id = (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'estacion-de-servicio-repsol-n-i-km-40-2') AND f.url = v.url AND f.tipo_fuente = v.tipo);
 INSERT INTO horario_comercio (comercio_id, dia_semana, hora_apertura, hora_cierre, cerrado)
-SELECT (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'estacion-de-servicio-repsol-n-i-km-40-2'), v.dia, v.apertura, v.cierre, v.cerrado FROM (VALUES (1, TIME '00:00', TIME '24:00', FALSE), (2, TIME '00:00', TIME '24:00', FALSE), (3, TIME '00:00', TIME '24:00', FALSE), (4, TIME '00:00', TIME '24:00', FALSE), (5, TIME '00:00', TIME '24:00', FALSE), (6, TIME '00:00', TIME '24:00', FALSE), (7, TIME '00:00', TIME '24:00', FALSE)) AS v(dia, apertura, cierre, cerrado)
+SELECT (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'estacion-de-servicio-repsol-n-i-km-40-2'), v.dia, v.apertura, v.cierre, v.cerrado FROM (VALUES (1, TIME '00:00', TIME '23:59', FALSE), (2, TIME '00:00', TIME '23:59', FALSE), (3, TIME '00:00', TIME '23:59', FALSE), (4, TIME '00:00', TIME '23:59', FALSE), (5, TIME '00:00', TIME '23:59', FALSE), (6, TIME '00:00', TIME '23:59', FALSE), (7, TIME '00:00', TIME '23:59', FALSE)) AS v(dia, apertura, cierre, cerrado)
 WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'estacion-de-servicio-repsol-n-i-km-40-2') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM horario_comercio h WHERE h.comercio_id = (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_id WHERE mu.slug = 'el-molar' AND co.slug = 'estacion-de-servicio-repsol-n-i-km-40-2'));
 
 -- Lázaro Martín Toyota
@@ -359,7 +359,7 @@ WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_i
 -- Centro Hípico La Dehesilla
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
-SELECT m.id, cat.id, 'Centro Hípico La Dehesilla', 'centro-hipico-la-dehesilla', 'Centro Hípico La Dehesilla es un centro hípico de El Molar, en Camino de San Roque.', 'Camino de San Roque, 109', '28710', '610572437',
+SELECT m.id, cat.id, 'Centro Hípico La Dehesilla', 'centro-hipico-la-dehesilla', 'Centro Hípico La Dehesilla es un centro hípico de El Molar, en Camino de San Roque.', 'Camino de San Roque, 109', '28710', '629642663',
     'https://fincaladehesillamadrid.com', NULL, 'Centro hípico', NULL, NULL, NULL,
     FALSE, TRUE, FALSE, TRUE, DATE '2026-12-10'
 FROM municipio m JOIN categoria cat ON cat.slug = 'ocio-y-actividades'
@@ -383,7 +383,7 @@ WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_i
 -- Granja Escuela Once Olivos
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
-SELECT m.id, cat.id, 'Granja Escuela Once Olivos', 'granja-escuela-once-olivos', 'Granja Escuela Once Olivos es una granja escuela de El Molar, en C/ Canal-Arrevueltas.', 'C/ Canal-Arrevueltas, 11', '28710', '918441059',
+SELECT m.id, cat.id, 'Granja Escuela Once Olivos', 'granja-escuela-once-olivos', 'Granja Escuela Once Olivos es una granja escuela de El Molar, en C/ Canal-Arrevueltas.', 'C/ Canal-Arrevueltas, 11', '28710', '656448438',
     'https://www.granjaescuelaonceolivos.com', NULL, 'Granja escuela', NULL, NULL, NULL,
     FALSE, TRUE, FALSE, TRUE, DATE '2026-12-10'
 FROM municipio m JOIN categoria cat ON cat.slug = 'ocio-y-actividades'
@@ -395,7 +395,7 @@ WHERE (SELECT co.id FROM comercio co JOIN municipio mu ON mu.id = co.municipio_i
 -- Molar Gym
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
-SELECT m.id, cat.id, 'Molar Gym', 'molar-gym', 'Molar Gym es un gimnasio de El Molar, en C/ La Paloma.', 'C/ La Paloma, 6', '28710', '699072733',
+SELECT m.id, cat.id, 'Molar Gym', 'molar-gym', 'Molar Gym es un gimnasio de El Molar, en C/ La Paloma.', 'C/ La Paloma, 6', '28710', '615845172',
     'https://www.molargym.es', NULL, 'Gimnasio', NULL, NULL, NULL,
     FALSE, TRUE, FALSE, TRUE, DATE '2026-12-10'
 FROM municipio m JOIN categoria cat ON cat.slug = 'ocio-y-actividades'
