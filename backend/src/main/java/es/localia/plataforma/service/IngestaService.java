@@ -105,7 +105,21 @@ public class IngestaService {
             return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, iniciadaPor, true, conPagina), null);
         } catch (ClienteHttpSeguro.DescargaRechazada | IllegalArgumentException e) {
             return finalizar(ejecucion, fuente, new int[5], e.getMessage());
+        } catch (RuntimeException inesperado) {
+            throw cerrarConError(ejecucion, fuente, inesperado);
         }
+    }
+
+    // Un fallo inesperado no puede dejar la ejecución EN_CURSO (bloquearía la fuente 10 minutos con 409): se registra como
+    // ERROR y la excepción se relanza tal cual (la API responde con su error; nada se oculta).
+    private RuntimeException cerrarConError(EjecucionIngesta ejecucion, FuenteEvento fuente, RuntimeException e) {
+        try {
+            finalizar(ejecucion, fuente, new int[5], "Error interno: " + e.getClass().getSimpleName());
+        } catch (RuntimeException alCerrar) {
+            e.addSuppressed(alCerrar);
+        }
+        log.error("operacion=ingesta fuente_id={} resultado=error_inesperado", fuente.getId(), e);
+        return e;
     }
 
     // Lote de candidatos enviado por n8n para una fuente (p. ej. una página que n8n procesa con su propio flujo).
@@ -118,7 +132,11 @@ public class IngestaService {
                 c.fechaFin(), c.horaFin(), ExtractorEventos.limpiar(c.lugar(), 200), ExtractorEventos.limpiar(c.direccion(), 300), c.gratuito(),
                 ExtractorEventos.limpiar(c.precio(), 120), ExtractorEventos.limpiar(c.organizador(), 200), ExtractorEventos.urlSegura(c.url()),
                 "PROGRAMADO")).filter(e -> e.titulo() != null).toList();
-        return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, credencial, false, Set.of()), null);
+        try {
+            return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, credencial, false, Set.of()), null);
+        } catch (RuntimeException inesperado) {
+            throw cerrarConError(ejecucion, fuente, inesperado);
+        }
     }
 
     private FuenteEvento fuenteEjecutable(Long fuenteId) {
@@ -290,7 +308,7 @@ public class IngestaService {
         if (e.idExterno() != null) {
             Optional<CandidatoEvento> previo = candidatos.findByFuenteIdAndIdExterno(fuente.getId(), e.idExterno());
             if (previo.isPresent()) {
-                actualizarPendiente(previo.get(), original, conPagina, contexto);
+                actualizarPendiente(previo.get(), fuente, original, conPagina, contexto);
                 return Resultado.DUPLICADO;
             }
         }
@@ -361,7 +379,8 @@ public class IngestaService {
 
     // Un elemento ya importado vuelve a llegar: si sigue PENDIENTE se reprocesa con los datos nuevos (los estructurados de
     // la fuente prevalecen; la descripción más completa se conserva). Aprobados, rechazados o publicados no se tocan.
-    private void actualizarPendiente(CandidatoEvento c, EventoExtraido nuevo, boolean conPagina, ContextoClasificacion contexto) {
+    // fuente es la de la ejecución, ya cargada con su municipio: la del candidato es un proxy perezoso fuera de transacción.
+    private void actualizarPendiente(CandidatoEvento c, FuenteEvento fuente, EventoExtraido nuevo, boolean conPagina, ContextoClasificacion contexto) {
         if (!"PENDIENTE".equals(c.getEstado()) || !"INGESTA".equals(c.getOrigen())) return;
         EventoExtraido previo = originalDe(c);
         String descripcion = nuevo.descripcion() != null && (previo.descripcion() == null || nuevo.descripcion().length() > previo.descripcion().length())
@@ -374,7 +393,7 @@ public class IngestaService {
                 nuevo.gratuito() != null ? nuevo.gratuito() : previo.gratuito(), nuevo.precio() != null ? nuevo.precio() : previo.precio(),
                 nuevo.organizador() != null ? nuevo.organizador() : previo.organizador(), nuevo.url() != null ? nuevo.url() : previo.url(),
                 nuevo.estadoEvento(), nuevo.fechaPublicacion() != null ? nuevo.fechaPublicacion() : previo.fechaPublicacion());
-        reprocesar(c, unido, conPagina, contexto);
+        reprocesar(c, fuente, unido, conPagina, contexto);
         candidatos.save(c);
     }
 
@@ -391,8 +410,9 @@ public class IngestaService {
 
     // Vuelve a clasificar y completar un candidato a partir de sus datos originales. Solo cambia campos del candidato
     // (nunca eventos); el título, la huella, el estado y la fuente se conservan.
-    void reprocesar(CandidatoEvento c, EventoExtraido original, boolean conPagina, ContextoClasificacion contexto) {
-        Clasificacion r = clasificar(original, c.getFuente(), contexto);
+    // fuente: la del candidato con su municipio accesible (la de la ejecución o, en el reproceso transaccional, c.getFuente()).
+    void reprocesar(CandidatoEvento c, FuenteEvento fuente, EventoExtraido original, boolean conPagina, ContextoClasificacion contexto) {
+        Clasificacion r = clasificar(original, fuente, contexto);
         Completado k = completarDesdeTexto(original, r);
         EventoExtraido e = k.evento();
         c.setDescripcion(e.descripcion());
@@ -407,10 +427,10 @@ public class IngestaService {
         c.setOrganizador(e.organizador());
         c.setUrlOriginal(e.url());
         c.setEstadoEvento(e.estadoEvento());
-        String anterior = Objects.toString(c.getEstrategiaExtraccion(), c.getFuente() != null ? c.getFuente().getEstrategia() : "LOTE_N8N");
+        String anterior = Objects.toString(c.getEstrategiaExtraccion(), fuente != null ? fuente.getEstrategia() : "LOTE_N8N");
         String base = anterior.split("\\+")[0] + (conPagina || anterior.contains("+PAGINA") ? "+PAGINA" : "");
         c.setEstrategiaExtraccion(estrategia(base, k));
-        aplicarClasificacion(c, r, e, k, c.getFuente(), contexto);
+        aplicarClasificacion(c, r, e, k, fuente, contexto);
     }
 
     // Clasificación determinista con el municipio de la fuente y la fecha de hoy en Madrid.
@@ -460,7 +480,7 @@ public class IngestaService {
         int conFecha = 0, duplicados = 0;
         for (CandidatoEvento c : lista) {
             if (c.getEstrategiaExtraccion() == null && c.getFuente() != null) c.setEstrategiaExtraccion(c.getFuente().getEstrategia());
-            reprocesar(c, originalDe(c), false, contexto);
+            reprocesar(c, c.getFuente(), originalDe(c), false, contexto);
             Firma propia = firma(c.getId(), c);
             // Un candidato que un administrador ya revisó y dejó pendiente no se vuelve a marcar como duplicado.
             boolean revisadoPorPersona = c.getRevisadoPor() != null && !"ingesta".equals(c.getRevisadoPor());

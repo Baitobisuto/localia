@@ -366,6 +366,65 @@ class IngestaRegresionTest {
         verify(m.candidatos(), never()).save(aprobado);
     }
 
+    // Regresión de IngestaIntegrationTest:72 (./mvnw verify en el homelab): al reenviar un lote, el candidato ya importado
+    // trae su fuente como proxy perezoso (fuera de transacción); leer su municipio lanzaba LazyInitializationException.
+    @Test
+    void reenviarUnLoteNoLeeLaFuentePerezosaDelCandidato() {
+        FuenteEvento f = fuente(20L, "RSS");
+        f.setMunicipio(new Municipio("El Molar (ejemplo)", "el-molar"));
+        ReflectionTestUtils.setField(f.getMunicipio(), "id", 1L);
+        FuenteEvento perezosa = new FuenteEvento() {
+            @Override public Municipio getMunicipio() { throw new org.hibernate.LazyInitializationException("proxy sin sesión"); }
+            @Override public String getEstrategia() { throw new org.hibernate.LazyInitializationException("proxy sin sesión"); }
+        };
+        ReflectionTestUtils.setField(perezosa, "id", 20L);
+        Montaje m = montaje();
+        CandidatoEvento previo = candidato(60L, "Prueba ingesta (ejemplo)", null, perezosa, "PENDIENTE");
+        previo.setIdExterno("p-1");
+        previo.setEstrategiaExtraccion(null);
+        previo.setFechaInicio(HOY.plusDays(10));
+        when(m.candidatos().findByFuenteIdAndIdExterno(20L, "p-1")).thenReturn(Optional.of(previo));
+        EjecucionIngesta ejecucion = new EjecucionIngesta();
+        ejecucion.setIniciadaPor("credencial:ejemplo");
+        EventoExtraido mismo = new EventoExtraido("p-1", "Prueba ingesta (ejemplo)", null, HOY.plusDays(10), LocalTime.of(18, 0), null, null, "Plaza",
+                null, null, null, null, "https://example.org/p-1", "PROGRAMADO", null);
+
+        assertEquals(IngestaService.Resultado.DUPLICADO,
+                assertDoesNotThrow(() -> m.servicio().registrar(f, ejecucion, mismo, "credencial:ejemplo", false, m.servicio().contextoClasificacion(), false)));
+        assertSame(f.getMunicipio(), previo.getMunicipio(), "el municipio sale de la fuente de la ejecución");
+        assertEquals("PENDIENTE", previo.getEstado());
+    }
+
+    // Regresión de IngestaIntegrationTest:198: un fallo inesperado dejaba la ejecución EN_CURSO y la fuente respondía 409
+    // («ya hay una ejecución en curso») durante 10 minutos. Ahora la ejecución se cierra como ERROR y el error se propaga.
+    @Test
+    void unFalloInesperadoCierraLaEjecucionComoErrorYNoBloqueaLaFuente() {
+        FuenteEventoRepository fuentes = mock(FuenteEventoRepository.class);
+        EjecucionIngestaRepository ejecuciones = mock(EjecucionIngestaRepository.class);
+        CandidatoEventoRepository candidatos = mock(CandidatoEventoRepository.class);
+        MunicipioRepository municipios = mock(MunicipioRepository.class);
+        CategoriaEventoRepository categorias = mock(CategoriaEventoRepository.class);
+        FuenteEvento f = fuente(20L, "RSS");
+        f.setActiva(true);
+        f.setIngestaHabilitada(true);
+        when(fuentes.findConMunicipioById(20L)).thenReturn(Optional.of(f));
+        List<EjecucionIngesta> guardadas = new ArrayList<>();
+        when(ejecuciones.save(any())).thenAnswer(i -> { guardadas.add(i.getArgument(0)); return i.getArgument(0); });
+        when(candidatos.firmasRecientes(any(), any())).thenReturn(List.of());
+        IllegalStateException fallo = new IllegalStateException("fallo inesperado de ejemplo");
+        when(candidatos.findByFuenteIdAndIdExterno(any(), any())).thenThrow(fallo);
+        IngestaService s = new IngestaService(fuentes, ejecuciones, candidatos, mock(EventoRepository.class), municipios, categorias, null, null,
+                mock(ClienteHttpSeguro.class), Clock.fixed(HOY.atTime(9, 0).atZone(CalendarioEventos.MADRID).toInstant(), CalendarioEventos.MADRID), false);
+        var lote = new es.localia.plataforma.dto.IngestaDtos.LoteCandidatosDto(20L, List.of(new es.localia.plataforma.dto.IngestaDtos.CandidatoEntradaDto(
+                "x-1", "Concierto (ejemplo)", null, HOY.plusDays(5), null, null, null, null, null, null, null, null, "https://example.org/x-1")));
+
+        assertSame(fallo, assertThrows(IllegalStateException.class, () -> s.recibirLote(lote, "credencial:ejemplo")), "el error no se oculta");
+        EjecucionIngesta ultima = guardadas.get(guardadas.size() - 1);
+        assertEquals("ERROR", ultima.getEstado());
+        assertNotNull(ultima.getFinalizadaEn());
+        assertEquals(1, f.getErroresConsecutivos());
+    }
+
     @Test
     void unaNoticiaAntiguaSinFechasSeDescartaYUnEquivalenteNoSeDuplica() {
         FuenteEvento f = fuente(20L, "RSS");

@@ -1,5 +1,31 @@
 # PROXIMOLAR — Progreso
 
+## Corrección de los tests de integración (`PROMPT_CORRECCION_TESTS.md`, rama `correccion-ingesta`, 2026-12-11)
+
+`./mvnw verify` en el homelab: 155 tests, 2 fallos en `IngestaIntegrationTest`. Tenían **una sola causa**:
+
+- **`:72` (falta `$.duplicados`).** Al reenviar el lote, el candidato ya importado se actualiza (`actualizarPendiente` →
+  `reprocesar`). Para ello leía `c.getFuente().getMunicipio()`, pero esa fuente es un proxy perezoso cargado fuera de
+  transacción: lanzaba `LazyInitializationException` y la API respondía 500 sin el JSON del resultado.
+- **`:198` (409 en vez de 200).** Era un efecto en cascada. Ese fallo dejaba la ejecución en `EN_CURSO`, y el siguiente
+  test usaba la misma fuente menos de 10 minutos después: recibía 409, «ya hay una ejecución en curso».
+
+Corrección en `IngestaService`:
+- el reproceso usa la fuente de la ejecución, ya cargada con su municipio, y no el proxy del candidato;
+- un fallo inesperado en `ejecutar` o `recibirLote` cierra la ejecución como `ERROR` y relanza la misma excepción: no se
+  oculta nada y la fuente no queda bloqueada.
+
+El contrato JSON no cambia. No se ha tocado ningún test existente; la aprobación (bloqueo `FOR UPDATE` y 409 al segundo
+intento) sigue igual.
+
+Ejecutado aquí:
+- dos tests de regresión nuevos en `IngestaRegresionTest`, verificados en los dos sentidos: con el código anterior fallan
+  con los síntomas reales (`LazyInitializationException`, y la ejecución en `EN_CURSO` en lugar de `ERROR`) y con la
+  corrección pasan;
+- 91/91 tests unitarios del backend.
+
+**Sin ejecutar aquí** (no hay Docker): `IngestaIntegrationTest` y `./mvnw verify`. Pendiente del propietario en el host.
+
 ## Corrección de la ingesta (`PROMPT_CORRECCION_INGESTA.md`, rama `correccion-ingesta`, 2026-12-11)
 
 Detalle, causa raíz, antes/después, fuentes, evaluación de Gemini y pasos de producción: `docs/INGESTA_CALIDAD.md`.
