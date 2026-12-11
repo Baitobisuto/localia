@@ -116,20 +116,33 @@ public class ClienteHttpSeguro {
         return (b[0] & 0xE0) == 0x20;                                   // solo unicast global 2000::/3
     }
 
-    // Lee robots.txt del host: si un bloque para «*» o para nuestro agente prohíbe la ruta, no se descarga.
+    // Lee robots.txt del host (en caché 10 min; sin robots.txt o ilegible = permitido): si un bloque para «*» o para nuestro
+    // agente prohíbe la ruta, no se descarga.
     boolean permitidoPorRobots(URI url, Set<String> hostsPermitidos) {
         URI robots = url.resolve("/robots.txt");
+        String ruta = url.getRawPath() == null || url.getRawPath().isEmpty() ? "/" : url.getRawPath();
+        validarDestino(robots, hostsPermitidos);
+        String clave = robots.getScheme() + "://" + robots.getHost().toLowerCase(Locale.ROOT);
+        CacheRobots enCache = ROBOTS.get(clave);
+        if (enCache != null && enCache.caduca().isAfter(java.time.Instant.now())) return rutaPermitida(enCache.contenido(), ruta, agente);
+        String contenido;
         try {
-            validarDestino(robots, hostsPermitidos);
             HttpResponse<InputStream> r = enviar(robots);
-            if (r.statusCode() != 200) { cerrar(r); return true; }
-            return rutaPermitida(leerLimitado(r, r.headers().firstValue("Content-Type").orElse("")), url.getRawPath() == null || url.getRawPath().isEmpty() ? "/" : url.getRawPath(), agente);
+            if (r.statusCode() != 200) { cerrar(r); contenido = ""; }
+            else contenido = leerLimitado(r, r.headers().firstValue("Content-Type").orElse(""));
         } catch (DescargaRechazada e) {
             throw e;
         } catch (RuntimeException e) {
-            return true;
+            contenido = "";
         }
+        if (ROBOTS.size() > 200) ROBOTS.clear(); // acotado: solo hay hosts registrados
+        ROBOTS.put(clave, new CacheRobots(contenido, java.time.Instant.now().plus(Duration.ofMinutes(10))));
+        return rutaPermitida(contenido, ruta, agente);
     }
+
+    // robots.txt por host durante 10 minutos: la lectura de varias páginas del mismo sitio no lo descarga cada vez.
+    private record CacheRobots(String contenido, java.time.Instant caduca) {}
+    private static final java.util.concurrent.ConcurrentHashMap<String, CacheRobots> ROBOTS = new java.util.concurrent.ConcurrentHashMap<>();
 
     // Evaluación simplificada de robots.txt (prefijos Disallow/Allow; gana la regla más larga).
     static boolean rutaPermitida(String robots, String ruta, String agente) {

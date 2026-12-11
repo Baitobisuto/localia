@@ -211,6 +211,7 @@ public final class ExtractorEventos {
         return c.length() >= d.length() ? c : d;
     }
 
+    // Quita las coletillas automáticas («The post… appeared first», «[…]», «Leer más»); lo que queda corto → null.
     private static String sinColetillas(String v) {
         if (v == null) return null;
         String t = COLETILLA_WORDPRESS.matcher(v).replaceAll("").strip();
@@ -224,7 +225,7 @@ public final class ExtractorEventos {
     // Elementor theme-post-content, entry, article, main) hasta el pie o los comentarios; sin marca no se devuelve texto (evita menús y pies de página).
     public static PaginaArticulo paginaArticulo(String html) {
         if (html == null || html.isBlank()) return new PaginaArticulo(List.of(), null);
-        String min = html.toLowerCase(Locale.ROOT);
+        String min = minusculas(html);
         int inicio = -1;
         for (String marca : List.of("itemprop=\"articlebody\"", "class=\"entry-content", "class=\"post-content", "theme-post-content",
                 "class=\"item-page", "class=\"entry ", "class=\"entry\"", "<article", "<main")) {
@@ -282,7 +283,7 @@ public final class ExtractorEventos {
     // puedan disparar retroceso cuadrático con HTML hostil).
     static List<String> bloquesJsonLd(String html) {
         List<String> bloques = new ArrayList<>();
-        String minusculas = html.toLowerCase(Locale.ROOT);
+        String minusculas = minusculas(html);
         int desde = 0;
         while (bloques.size() < 50) {
             int inicio = minusculas.indexOf("<script", desde);
@@ -387,10 +388,18 @@ public final class ExtractorEventos {
         return t.isEmpty() ? null : recortar(t, maximo);
     }
 
+    // Minúsculas carácter a carácter: conserva la longitud (String.toLowerCase convierte «İ» en dos caracteres y desalinea
+    // los índices que luego se usan sobre el texto original).
+    static String minusculas(String v) {
+        char[] c = v.toCharArray();
+        for (int i = 0; i < c.length; i++) c[i] = Character.toLowerCase(c[i]);
+        return new String(c);
+    }
+
     // Quita etiquetas HTML y el contenido de <script> y <style> en una sola pasada.
     static String sinEtiquetas(String v) {
         StringBuilder sb = new StringBuilder(v.length());
-        String minusculas = v.toLowerCase(Locale.ROOT);
+        String minusculas = minusculas(v);
         int i = 0;
         while (i < v.length()) {
             char c = v.charAt(i);

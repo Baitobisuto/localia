@@ -1,5 +1,44 @@
 # PROXIMOLAR — Progreso
 
+## Corrección de la ingesta (`PROMPT_CORRECCION_INGESTA.md`, rama `correccion-ingesta`, 2026-12-11)
+
+Detalle, causa raíz, antes/después, fuentes, evaluación de Gemini y pasos de producción: `docs/INGESTA_CALIDAD.md`.
+
+- **Causa raíz.** Varias causas a la vez:
+  - el RSS solo leía `title`, `link` y una `description` recortada, y la fecha del texto nunca pasaba a `fecha_inicio`;
+  - los intervalos entre meses no se reconocían (el sorteo del 5/12 al 5/1 salía como pasado);
+  - no había filtro de noticias antiguas ni deduplicación por contenido;
+  - un NPE descartaba los JSON-LD `Event` que no traían `offers`.
+- **Cambios.**
+  - `ExtractorTexto`, determinista: fechas, intervalos, horas, lugar y recurrencia, con evidencia y sin deducir años sin base.
+  - RSS con `content:encoded`.
+  - Página original del artículo: host de la propia fuente, robots.txt, 8 páginas y 45 s como máximo.
+  - Estado «en curso».
+  - Descarte de noticias de más de 60 días sin fechas.
+  - Deduplicación por URL canónica y por equivalencia, sin fusionar ediciones distintas.
+  - Actualización de los pendientes ya importados.
+  - Reproceso idempotente desde el panel.
+  - Los datos leídos del texto se marcan `+TEXTO` / `+LUGAR` y nunca se publican solos.
+  - Sin migraciones: el esquema sigue en V18.
+- **Tests ejecutados de verdad:**
+  - backend: 89/89 unitarios, de ellos 25 nuevos en `IngestaRegresionTest`; los de integración compilan;
+  - revisión de seguridad (Application Security Engineer): 2 medios y 2 bajos, corregidos con tests;
+  - Reality Checker: «necesita trabajo» por 13 defectos (año deducido, plazos, días sueltos, falsos positivos,
+    equivalencias); 1–8 y 10–13 corregidos con tests. El 9 queda atenuado: robots.txt en caché por host y margen de 20 s,
+    con el peor caso documentado. Dos falsos positivos más detectados con los feeds reales y corregidos («mano»/«n.º»,
+    «representación»/«presentación»);
+  - frontend: `npm run lint` y `npm run typecheck`;
+  - medición con 83 elementos reales de 9 feeds y 10 artículos (11/12/2026): los candidatos con fecha pasan de 0 a 21 solo
+    con el feed, y la página original da fecha en 7 de 10 artículos.
+- **No ejecutado:**
+  - `./mvnw verify` con Docker, que incluye `IngestaIntegrationTest`;
+  - prueba contra el backend o n8n reales;
+  - `npm run build` (solo cambian textos de tres ficheros del panel; lint y typecheck en verde).
+- **Pendiente del propietario:**
+  - desplegar siguiendo `docs/INGESTA_CALIDAD.md` § «Actualizar producción»;
+  - dar de alta el feed de la agenda de Buitrago si lo aprueba;
+  - decidir sobre Gemini u OCR para los carteles en imagen (Rascafría).
+
 ## Fase final: estabilización (`PROMPT_FASE_FINAL.md`, rama `fase-4-administracion-agenda`, 2026-12-10)
 
 Punto de partida validado por el propietario en la vista previa del homelab: PostgreSQL 17 con V12–V17, arranque y validación

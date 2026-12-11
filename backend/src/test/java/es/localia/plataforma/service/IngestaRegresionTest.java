@@ -78,9 +78,9 @@ class IngestaRegresionTest {
         assertIntervalo("Fechas: sábado 19 y domingo 20 de diciembre de 2026", null, "2026-12-19", "2026-12-20");
         assertIntervalo("Mercado los días 19, 20 y 21 de diciembre", PUB_DICIEMBRE, "2026-12-19", "2026-12-21");
         assertIntervalo("Del 28 al 30 de diciembre", PUB_DICIEMBRE, "2026-12-28", "2026-12-30");
-        assertIntervalo("Inscripción del 05/12/2026 al 05/01/2027", null, "2026-12-05", "2027-01-05");
-        // Días sueltos no consecutivos: no se convierten en un intervalo.
-        assertIntervalo("Talleres los viernes 4 y 11 de diciembre de 2026", null, "2026-12-04", null);
+        assertIntervalo("Exposición del 05/12/2026 al 05/01/2027", null, "2026-12-05", "2027-01-05");
+        // Días sueltos no consecutivos: del primero al último (no caduca antes de tiempo), marcados como «días sueltos».
+        assertIntervalo("Talleres los viernes 4 y 11 de diciembre de 2026", null, "2026-12-04", "2026-12-11");
         // Publicado en diciembre, «3 de enero» es del año siguiente.
         assertIntervalo("Cabalgata del 3 de enero", PUB_DICIEMBRE, "2027-01-03", null);
         // Una fecha anterior presentada como ya celebrada se ignora.
@@ -129,6 +129,77 @@ class IngestaRegresionTest {
     void lugarConElIconoDeUbicacion() {
         assertEquals("Casa de Cultura de Ejemplo", ExtractorTexto.analizar(null, "\uD83D\uDCCD Casa de Cultura de Ejemplo\n\uD83D\uDCC5 19 de diciembre de 2026", null).lugar());
         assertEquals("Sala de Exposiciones", ExtractorTexto.analizar(null, "\uD83D\uDCCD Lugar: Sala de Exposiciones.", null).lugar());
+    }
+
+    // --- Hallazgos de la revisión independiente (Reality Checker) ---
+
+    @Test
+    void elAnioDeducidoPuedeSerAnteriorALaPublicacion() {
+        // Publicado el 3 de enero: el sorteo empezó en diciembre del año anterior (no en 2027-12).
+        assertIntervalo("Sorteo del 5 de diciembre al 5 de enero", Instant.parse("2027-01-03T10:00:00Z"), "2026-12-05", "2027-01-05");
+        // Crónica de octubre sobre agosto: agosto pasado (antes se convertía en un «próximo» de 2027).
+        assertIntervalo("Las fiestas del 12 al 16 de agosto reunieron a cientos de vecinos", Instant.parse("2026-10-01T10:00:00Z"), "2026-08-12", "2026-08-16");
+        assertIntervalo("La cabalgata del 5 de enero fue un éxito", Instant.parse("2027-02-10T10:00:00Z"), "2027-01-05", null);
+        assertEquals(ClasificadorCandidatos.EVENTO_PASADO, clasificar(rss("Fiestas patronales (ejemplo)", "Las fiestas del 12 al 16 de agosto reunieron a cientos de vecinos.",
+                Instant.parse("2026-10-01T10:00:00Z"))).codigo());
+    }
+
+    @Test
+    void soloPlazosDeTramiteNoSonLaFechaDelEvento() {
+        DatosTexto d = ExtractorTexto.analizar("San Silvestre 2026 (ejemplo)", "Abierto el plazo de inscripción hasta el 28 de diciembre.", PUB_DICIEMBRE, HOY);
+        assertNull(d.intervalo());
+        assertNotNull(d.fragmentoSinAnio(), "se conserva como evidencia");
+    }
+
+    @Test
+    void listasDeDiasSueltosNoCaducanAntesDeTiempoYRangoConYHasta() {
+        DatosTexto d = ExtractorTexto.analizar(null, "Patinaje los días 12, 13, 19 y 20 de diciembre de 2026", null, HOY);
+        assertEquals(LocalDate.of(2026, 12, 12), d.intervalo().inicio());
+        assertEquals(LocalDate.of(2026, 12, 20), d.intervalo().fin());
+        assertTrue(d.recurrencia().startsWith("días sueltos"));
+        // «representación» no es «presentación» (plazo): caso real de la agenda de Buitrago.
+        assertIntervalo("Las fechas de representación serán los días 12, 13, 19 y 20 de diciembre de 2026", null, "2026-12-12", "2026-12-20");
+        assertIntervalo("Concursos desde el 5 de diciembre y hasta el 6 de enero", PUB_DICIEMBRE, "2026-12-05", "2027-01-06");
+    }
+
+    @Test
+    void nombresYReferenciasNoSonFechas() {
+        assertNull(ExtractorTexto.analizar(null, "Concierto en la Plaza 2 de Mayo", PUB_DICIEMBRE).intervalo());
+        assertNull(ExtractorTexto.analizar(null, "Versión 1.2.27 del programa", null).intervalo());
+        assertNull(ExtractorTexto.analizar(null, "Según el Real Decreto 5/12/2026", null).intervalo());
+        assertIntervalo("Mercado el 13-12-2026", null, "2026-12-13", null);
+        // «segunda mano 12 de diciembre» no es «n.º 12» (palabra completa, caso real de El Molar).
+        assertIntervalo("MERCADILLO SEGUNDA MANO 12 DE DICIEMBRE", PUB_DICIEMBRE, "2026-12-12", null);
+        assertNull(ExtractorTexto.analizar(null, "Expediente n.º 12 de diciembre de 2026", null).intervalo());
+    }
+
+    @Test
+    void mismaUrlOSinFechaNoFusionanEdicionesNiAprobados() {
+        // Una agenda que repite la misma URL en todos sus eventos: fechas distintas → eventos distintos.
+        assertFalse(IngestaService.equivalentes(IngestaService.firma(1L, "Cine infantil", HOY, null, 3L, 1L, "https://example.org/agenda", "PENDIENTE", 0),
+                IngestaService.firma(2L, "Teatro", HOY.plusDays(7), null, 3L, 1L, "https://example.org/agenda", "PENDIENTE", 0)));
+        // Un candidato nuevo sin fecha no se descarta como duplicado de una edición ya aprobada.
+        Firma nuevo = IngestaService.firma(null, "Taller infantil", null, null, 3L, 1L, "https://example.org/t2", null, 20);
+        assertFalse(IngestaService.equivalentes(nuevo, IngestaService.firma(5L, "Taller infantil", HOY.minusDays(20), null, 3L, 1L, "https://example.org/t1", "APROBADO", 80)));
+        assertTrue(IngestaService.equivalentes(nuevo, IngestaService.firma(6L, "Taller infantil", null, null, 3L, 1L, "https://example.org/t3", "PENDIENTE", 15)));
+    }
+
+    @Test
+    void elLugarSeCortaEnConjuncionesYNoSeAlarga() {
+        assertEquals("parque", ExtractorTexto.lugar("Bailamos en el parque mientras el concierto sonaba"));
+        assertEquals("Salón de Plenos del Ayuntamiento", ExtractorTexto.lugar("Será en el Salón de Plenos del Ayuntamiento Anuncio de Pleno ordinario"));
+    }
+
+    @Test
+    void elReprocesoNoVuelveAMarcarLoQueUnAdministradorDejoPendiente() {
+        FuenteEvento f = fuente(20L, "RSS");
+        CandidatoEvento a = candidato(50L, "La Pastolera de Braojos", null, f, "PENDIENTE");
+        CandidatoEvento b = candidato(51L, "La Pastolera de Braojos", null, f, "PENDIENTE");
+        b.setRevisadoPor("admin-ejemplo");
+        Montaje m = montaje();
+        when(m.candidatos().pendientesDeIngesta(any())).thenReturn(List.of(a, b));
+        assertEquals(0, m.servicio().reclasificarPendientes(500).duplicados());
+        assertEquals("PENDIENTE", b.getEstado());
     }
 
     // --- Defecto 4: los datos ausentes no se inventan ---
@@ -337,6 +408,39 @@ class IngestaRegresionTest {
         assertEquals(LocalDate.of(2027, 1, 5), unido.fechaFin());
         assertEquals("Comercios adheridos", unido.lugar());
         assertEquals(PUB_DICIEMBRE, unido.fechaPublicacion());
+    }
+
+    @Test
+    void paginaConCaracteresQueCambianDeLongitudNoRompeLaExtraccion() {
+        // Revisión de seguridad: «İ».toLowerCase() ocupa dos caracteres y desalineaba los índices (StringIndexOutOfBounds).
+        String html = "<p>" + "İ".repeat(500) + "</p><main><p>Concierto el 19 de diciembre de 2026 en la Plaza Mayor.</p></main>"
+                + "<script type=\"application/ld+json\">{\"@type\":\"Event\",\"name\":\"X\",\"startDate\":\"2026-12-19\"}</script>";
+        var p = assertDoesNotThrow(() -> ExtractorEventos.paginaArticulo(html));
+        assertTrue(p.texto().startsWith("Concierto el 19 de diciembre"));
+        assertEquals(1, p.eventos().size());
+    }
+
+    @Test
+    void lasMarcasDeEvidenciaNoSeRecortanYLaPaginaNoSePublicaSola() {
+        assertEquals("API_WORDPRESS_EVEN+TEXTO+LUGAR",
+                IngestaService.estrategia("API_WORDPRESS_EVENTOS+PAGINA", new IngestaService.Completado(null, true, true)));
+        CandidatoEvento c = new CandidatoEvento();
+        c.setEstrategiaExtraccion("RSS+PAGINA");
+        c.setClasificacion(ClasificadorCandidatos.PROXIMO_EVENTO);
+        c.setMunicipio(new Municipio("Pueblo de ejemplo", "pueblo"));
+        c.setFechaInicio(HOY.plusDays(3));
+        c.setLugar("Plaza");
+        c.setUrlOriginal("https://example.org/x");
+        c.setEstadoEvento("PROGRAMADO");
+        c.setCalidad(100);
+        FuenteEvento f = fuente(20L, "RSS");
+        f.setPublicacionAutomatica(true);
+        f.setVerificada(true);
+        f.setConfianza("ALTA");
+        IngestaService activada = new IngestaService(null, null, null, null, null, null, null, null, null, Clock.systemUTC(), true);
+        assertFalse(activada.puedePublicarseSolo(f, c), "el JSON-LD de la página podría ser de otro evento");
+        c.setEstrategiaExtraccion("RSS");
+        assertTrue(activada.puedePublicarseSolo(f, c), "control: con datos del propio feed sí cumpliría la política");
     }
 
     @Test

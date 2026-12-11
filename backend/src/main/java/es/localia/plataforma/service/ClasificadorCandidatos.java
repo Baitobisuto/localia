@@ -173,7 +173,7 @@ public final class ClasificadorCandidatos {
                     : "En curso hasta el " + iv.ultimoDia() + " (fechas escritas en el texto de la fuente)";
             return new Clasificacion(PROXIMO_EVENTO, motivo, sugerido, false, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
         }
-        if (dt.fragmentoSinAnio() != null) avisos.add("Menciona «" + dt.fragmentoSinAnio() + "» sin año ni fecha de publicación");
+        if (dt.fragmentoSinAnio() != null) avisos.add("Menciona «" + dt.fragmentoSinAnio() + "», pero no se toma como fecha del evento (sin año ni fecha de publicación, o es un plazo)");
         if (e.fechaPublicacion() != null) {
             LocalDate publicado = LocalDate.ofInstant(e.fechaPublicacion(), CalendarioEventos.MADRID);
             if (publicado.isBefore(hoy.minusDays(DIAS_NOTICIA_ANTIGUA))) {

@@ -197,14 +197,15 @@ public class IngestaService {
         int usadas = 0;
         List<EventoExtraido> resultado = new ArrayList<>(extraidos.size());
         for (EventoExtraido e : extraidos) {
-            if (usadas >= maximoPaginas || Instant.now().isAfter(limite) || !necesitaPagina(fuente, e, hostsFuente, hoy)) { resultado.add(e); continue; }
+            // No se empieza una página si quedan menos de 20 s del presupuesto (una descarga puede tardar más que eso).
+            if (usadas >= maximoPaginas || Instant.now().plusSeconds(20).isAfter(limite) || !necesitaPagina(fuente, e, hostsFuente, hoy)) { resultado.add(e); continue; }
             usadas++;
             try {
                 var pagina = ExtractorEventos.paginaArticulo(http.descargar(URI.create(e.url()), hostsFuente).cuerpo());
                 EventoExtraido completado = conPagina(e, pagina);
                 resultado.add(completado);
                 conPagina.add(completado);
-            } catch (ClienteHttpSeguro.DescargaRechazada | IllegalArgumentException fallo) {
+            } catch (RuntimeException fallo) { // una página hostil o mal formada se omite: nunca tumba la ejecución
                 log.info("operacion=leer_pagina_original fuente_id={} resultado=omitida motivo={}", fuente.getId(), fallo.getMessage());
                 resultado.add(e);
             }
@@ -341,9 +342,9 @@ public class IngestaService {
 
     // Estrategia registrada como evidencia: la de la fuente (o LOTE_N8N), +PAGINA si se leyó el artículo, +TEXTO si las
     // fechas salen del texto y +LUGAR si el lugar sale del texto.
-    private static String estrategia(String base, Completado k) {
-        String v = base + (k.fechasDelTexto() ? "+TEXTO" : "") + (k.lugarDelTexto() ? "+LUGAR" : "");
-        return v.length() > 30 ? v.substring(0, 30) : v;
+    static String estrategia(String base, Completado k) {
+        String marcas = (k.fechasDelTexto() ? "+TEXTO" : "") + (k.lugarDelTexto() ? "+LUGAR" : "");
+        return base.substring(0, Math.min(base.length(), 30 - marcas.length())) + marcas; // se recorta la base, nunca las marcas
     }
 
     // Un equivalente pendiente y menos completo queda como DUPLICADO del nuevo (no se borra: conserva su trazabilidad).
@@ -461,10 +462,13 @@ public class IngestaService {
             if (c.getEstrategiaExtraccion() == null && c.getFuente() != null) c.setEstrategiaExtraccion(c.getFuente().getEstrategia());
             reprocesar(c, originalDe(c), false, contexto);
             Firma propia = firma(c.getId(), c);
-            Firma eq = equivalente(propia, vistas);
+            // Un candidato que un administrador ya revisó y dejó pendiente no se vuelve a marcar como duplicado.
+            boolean revisadoPorPersona = c.getRevisadoPor() != null && !"ingesta".equals(c.getRevisadoPor());
+            Firma eq = revisadoPorPersona ? null : equivalente(propia, vistas);
             if (eq == null) { vistas.add(propia); porId.put(c.getId(), c); continue; }
             CandidatoEvento otro = porId.get(eq.candidatoId());
-            if (otro != null && c.getCalidad() > otro.getCalidad()) {
+            boolean otroRevisado = otro != null && otro.getRevisadoPor() != null && !"ingesta".equals(otro.getRevisadoPor());
+            if (otro != null && !otroRevisado && c.getCalidad() > otro.getCalidad()) {
                 marcarDuplicado(otro, c.getId());
                 vistas.remove(eq);
                 vistas.add(propia);
@@ -478,6 +482,7 @@ public class IngestaService {
         return new Reproceso(lista.size(), conFecha, duplicados);
     }
 
+    // Marca un pendiente como DUPLICADO de otro (no lo borra; queda trazable con su motivo).
     private void marcarDuplicado(CandidatoEvento c, Long principal) {
         c.setEstado("DUPLICADO");
         c.setMotivoRevision("Equivalente al candidato #" + principal + " (reproceso)");
@@ -495,6 +500,7 @@ public class IngestaService {
             "un", "una", "unos", "unas", "su", "sus", "lo", "que", "se", "o", "u", "ya", "esta", "este", "nuestro", "nuestra", "llega", "vuelve");
     private static final java.util.regex.Pattern ROMANO = java.util.regex.Pattern.compile("c{0,3}(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"); // ordinal romano válido (no «civil»)
 
+    // Firma a partir de los datos sueltos: palabras significativas (sin vacías) y distintivos (números y ordinales romanos).
     static Firma firma(Long id, String titulo, LocalDate inicio, LocalDate fin, Long municipioId, Long fuenteId, String url, String estado, int calidad) {
         Set<String> palabras = new LinkedHashSet<>(), distintivos = new TreeSet<>();
         for (String p : ClasificadorCandidatos.normalizar(titulo).split(" ")) {
@@ -514,18 +520,22 @@ public class IngestaService {
         return null;
     }
 
-    // Dos candidatos son el mismo evento si comparten URL canónica, o si son del mismo municipio (o de la misma fuente),
-    // tienen los mismos números y ordinales en el título (ediciones distintas NO se fusionan), sus palabras significativas
-    // coinciden casi por completo y sus fechas son compatibles (se solapan, o alguno aún no tiene fecha).
+    // Dos candidatos son el mismo evento si tienen los mismos números y ordinales en el título (ediciones distintas NO se
+    // fusionan), fechas compatibles (se solapan, o a alguno le falta la fecha) y, además, la misma URL canónica o el mismo
+    // municipio (o fuente) con las palabras significativas del título casi idénticas. Sin fecha en uno de los dos, nunca se
+    // fusiona con un candidato ya APROBADO salvo por la misma URL (sería otra edición del mismo título).
     static boolean equivalentes(Firma a, Firma b) {
-        if (a.url() != null && a.url().equals(b.url())) return true;
-        boolean mismoAmbito = (a.municipioId() != null && a.municipioId().equals(b.municipioId()))
-                || (a.fuenteId() != null && a.fuenteId().equals(b.fuenteId()));
-        if (!mismoAmbito || !a.distintivos().equals(b.distintivos())) return false;
+        if (!a.distintivos().equals(b.distintivos())) return false;
         if (a.inicio() != null && b.inicio() != null) {
             LocalDate finA = a.fin() != null ? a.fin() : a.inicio(), finB = b.fin() != null ? b.fin() : b.inicio();
             if (a.inicio().isAfter(finB) || b.inicio().isAfter(finA)) return false;
         }
+        boolean mismaUrl = a.url() != null && a.url().equals(b.url());
+        if (mismaUrl) return true;
+        if ((a.inicio() == null || b.inicio() == null) && ("APROBADO".equals(a.estado()) || "APROBADO".equals(b.estado()))) return false;
+        boolean mismoAmbito = (a.municipioId() != null && a.municipioId().equals(b.municipioId()))
+                || (a.fuenteId() != null && a.fuenteId().equals(b.fuenteId()));
+        if (!mismoAmbito) return false;
         Set<String> comunes = new HashSet<>(a.palabras());
         comunes.retainAll(b.palabras());
         int menor = Math.min(a.palabras().size(), b.palabras().size());
@@ -556,7 +566,8 @@ public class IngestaService {
         return v == null || v.length() <= maximo ? v : v.substring(0, maximo - 1) + "…";
     }
 
-    // Política de publicación automática: todo debe cumplirse (fechas y lugar estructurados, nunca deducidos del texto); por defecto la global está desactivada. Además, el
+    // Política de publicación automática: todo debe cumplirse (fechas y lugar del propio feed o API, nunca deducidos del texto ni
+    // tomados de la página del artículo, cuyo JSON-LD podría ser de otro evento); por defecto la global está desactivada. Además, el
     // clasificador debe considerarlo un próximo evento (sin incoherencias geográficas ni dudas de fecha) y la fuente no puede
     // tener un riesgo de seguridad anotado (spam o posible compromiso: hallazgo I4), aunque conserve confianza ALTA.
     boolean puedePublicarseSolo(FuenteEvento f, CandidatoEvento c) {
@@ -565,7 +576,7 @@ public class IngestaService {
                 && ClasificadorCandidatos.PROXIMO_EVENTO.equals(c.getClasificacion())
                 && c.getMunicipio() != null && c.getFechaInicio() != null && c.getLugar() != null && c.getUrlOriginal() != null
                 && "PROGRAMADO".equals(c.getEstadoEvento()) && c.getCalidad() >= CALIDAD_MINIMA_PUBLICACION
-                && !Objects.toString(c.getEstrategiaExtraccion(), "").matches(".*\\+(TEXTO|LUGAR).*"); // lo leído en texto libre siempre se revisa
+                && !Objects.toString(c.getEstrategiaExtraccion(), "").matches(".*\\+(TEXTO|LUGAR|PAGINA).*"); // texto libre o página del artículo: siempre se revisa
     }
 
     private CandidatoEvento nuevoCandidato(String origen, String huella, EventoExtraido e, Municipio municipio) {

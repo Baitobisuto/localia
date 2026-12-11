@@ -29,6 +29,7 @@ Evidencia: una lectura puntual de los 9 feeds recomendados y de 10 artículos (1
 2. **Página original.** Se lee cuando el artículo RSS llega sin fecha, sin lugar o con poco texto. Condiciones:
    - solo hosts de la propia fuente, robots.txt respetado y el cliente anti-SSRF de siempre;
    - como máximo 8 páginas y 45 s por ejecución;
+   - una página hostil o mal formada se omite sin detener la ejecución;
    - nunca para publicaciones de más de 60 días ni para candidatos ya revisados o ya fechados.
 
    Si la página tiene un único JSON-LD `Event`, sus datos estructurados completan los que falten. Si no, el cuerpo del
@@ -46,12 +47,18 @@ Evidencia: una lectura puntual de los 9 feeds recomendados y de 10 artículos (1
    - el año se toma del texto o, si falta, de la fecha de publicación (el siguiente si el día cae más de 30 días antes de
      publicarse); sin ninguna de las dos, la fecha queda null;
    - se ignoran las fechas «ya celebradas» («el pasado 3 de…») y, si hay otra, las de trámites (plazos, inscripciones);
+   - si solo hay fechas de trámites, ninguna se toma como fecha del evento (queda como evidencia);
    - si hay varias fechas, se prefiere la primera que aún no ha terminado;
-   - días sueltos no consecutivos no forman un intervalo.
+   - sin año escrito, se elige el año que deja la fecha más cerca de la publicación, hacia delante o hacia atrás (una crónica
+     de octubre sobre agosto habla del agosto pasado);
+   - no son fechas los números de nombres y referencias («Plaza 2 de Mayo», «Real Decreto 5/12/2026», «1.2.27»);
+   - días sueltos («12, 13, 19 y 20 de diciembre») van del primero al último, con el aviso «días sueltos», para no caducar
+     antes de tiempo.
 4. **Copia al candidato.** Si no hay fecha estructurada, lo leído del texto se copia a `fecha_inicio`, `fecha_fin`,
    `hora_inicio`, `hora_fin` y `lugar`, con dos garantías:
    - se marca en `estrategia_extraccion` (`+TEXTO`, `+LUGAR`), con el fragmento como evidencia y los avisos «compruébalo»;
-   - la publicación automática **nunca** se aplica a estos datos.
+   - la publicación automática **nunca** se aplica a estos datos ni a los leídos de la página (`+PAGINA`), cuyo JSON-LD podría
+     ser de otro evento.
 
    Así, los candidatos con fecha pueden aprobarse en bloque a **borrador**, como antes.
 5. **Clasificación.**
@@ -67,7 +74,11 @@ Evidencia: una lectura puntual de los 9 feeds recomendados y de 10 artículos (1
      solapan o ausentes, y **mismos números y ordinales**. «VIII» frente a «IX» o 2026 frente a 2027 son ediciones distintas
      y no se fusionan.
 
-   Se conserva el candidato más completo. El otro queda `DUPLICADO` con su motivo y nunca se borra.
+   Con la misma URL también se exigen los mismos números y fechas compatibles (una agenda puede repetir la URL en todos sus
+   eventos). Un candidato sin fecha nunca se fusiona con uno ya aprobado salvo por la URL.
+
+   Se conserva el candidato más completo. El otro queda `DUPLICADO` con su motivo y nunca se borra. Un candidato que un
+   administrador ya revisó y dejó pendiente no se vuelve a marcar.
 7. **Reproceso** (`POST /api/admin/candidatos/reclasificar`, botón «Reprocesar pendientes»). Aplica las reglas 3 a 6 a los
    pendientes ya importados, sin descargar nada. Es idempotente y no toca candidatos revisados ni eventos.
 
@@ -75,12 +86,12 @@ Evidencia: una lectura puntual de los 9 feeds recomendados y de 10 artículos (1
 
 | Feed | Elementos | Con fecha antes | Con fecha ahora | Con lugar ahora | Descartables (pasados o antiguos) |
 |---|---|---|---|---|---|
-| El Molar | 10 | 0 | 6 | 2 | 6 |
+| El Molar | 10 | 0 | 4 | 2 | 6 |
 | San Agustín | 10 | 0 | 2 | 1 | 4 |
-| Venturada | 10 | 0 | 7 | 0 | 0 |
+| Venturada | 10 | 0 | 6 | 1 | 0 |
 | La Cabrera | 10 | 0 | 0 (feed sin texto) | 0 | 1 |
 | Bustarviejo (RSS) | 10 | 0 | 5 | 2 | 6 |
-| Lozoyuela | 5 | 0 | 3 | 1 | 0 |
+| Lozoyuela | 5 | 0 | 3 | 2 | 0 |
 | Buitrago (actualidad) | 10 | 0 | 0 (feed sin texto) | 0 | 2 |
 | Rascafría | 10 | 0 | 0 (carteles en imagen) | 0 | 0 |
 | Buitrago (agenda, feed) | 8 | 0 | 1 | 1 | 0 |
@@ -131,7 +142,10 @@ Diseño, si el propietario lo autoriza:
 2. Copia de seguridad (`pg_dump`). No hay migración nueva: el esquema sigue en V18.
 3. Desplegar el backend y después el frontend (el panel tolera la respuesta antigua del reproceso).
 4. Opcional: `INGESTA_PAGINAS_ORIGINALES` (por defecto `true`) e `INGESTA_MAXIMO_PAGINAS` (por defecto 8). Los flujos de
-   n8n no cambian. Su límite de 120 s por fuente cubre los 45 s de páginas más la descarga.
+   n8n no cambian. Con hosts normales, la ejecución cabe en el límite de 120 s por fuente de n8n. Con un host muy lento, una
+   sola descarga puede tardar hasta unos 135 s, porque los timeouts del cliente HTTP son de 15 s para robots.txt y para cada
+   redirección y de 30 s de lectura. No se empieza una página si quedan menos de 20 s del presupuesto de 45 s. Si n8n corta
+   la petición, la siguiente recibe «ejecución en curso» y no se pierde nada.
 5. Panel → Ingesta → «Reprocesar pendientes». Revisar el resultado: con fecha y duplicados.
 6. Ejecutar a mano una fuente (p. ej. San Agustín) y comprobar que el sorteo aparece como «Próximo o en curso».
 

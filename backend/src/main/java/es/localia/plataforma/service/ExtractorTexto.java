@@ -15,11 +15,13 @@ import java.util.regex.Pattern;
 // El año solo se completa con la fecha de publicación del artículo; sin ella y sin año escrito, la fecha queda null.
 public final class ExtractorTexto {
     // Intervalo detectado. fin es null si el texto da un único día. anioDeducido: el año sale de la fecha de publicación.
-    public record Intervalo(LocalDate inicio, LocalDate fin, String fragmento, boolean anioDeducido) {
+    // diasSueltos: días no consecutivos («5, 12 y 19 de diciembre»): del primero al último, pero no todos los días.
+    public record Intervalo(LocalDate inicio, LocalDate fin, String fragmento, boolean anioDeducido, boolean diasSueltos) {
         public LocalDate ultimoDia() { return fin != null ? fin : inicio; }
     }
 
-    // Todo lo detectado en un texto. Cualquier campo puede ser null.
+    // Todo lo detectado en un texto. Cualquier campo puede ser null. fragmentoSinAnio: fecha mencionada que no se puede usar
+    // como fecha del evento (sin año ni fecha de publicación, o solo plazos de un trámite).
     public record DatosTexto(Intervalo intervalo, String fragmentoSinAnio, LocalTime horaInicio, LocalTime horaFin, String lugar,
                              String recurrencia) {}
 
@@ -33,17 +35,21 @@ public final class ExtractorTexto {
 
     // «del 5 de diciembre al 5 de enero», «desde el 28 de noviembre de 2026 hasta el 6 de enero de 2027», «del 2 al 7 de enero».
     private static final Pattern RANGO = Pattern.compile("\\b(?:del?|desde el|desde)\\s+" + SEMANA + DIA + "(?:\\s+de\\s+" + MES + ANIO + ")?"
-            + "\\s+(?:al|a|hasta el|hasta)\\s+" + SEMANA + DIA + "\\s+de\\s+" + MES + ANIO);
+            + "\\s+(?:y\\s+)?(?:al|a|hasta el|hasta)\\s+" + SEMANA + DIA + "\\s+de\\s+" + MES + ANIO);
     // «19, 20 y 21 de diciembre», «5 y 6 de diciembre de 2026».
     // También con día de la semana: «sábado 19 y domingo 20 de diciembre de 2026».
     private static final Pattern LISTA = Pattern.compile("\\b((?:\\d{1,2},\\s*" + SEMANA + ")*\\d{1,2})\\s+(?:y|e)\\s+" + SEMANA + "(\\d{1,2})\\s+de\\s+" + MES + ANIO);
     // «sábado 13 de diciembre», «13 de diciembre de 2026».
     private static final Pattern UNICA = Pattern.compile("\\b" + SEMANA + DIA + "\\s+de\\s+" + MES + ANIO);
-    // «del 05/12/2026 al 05/01/2027», «13/12/2026», «13-12-26».
-    private static final Pattern NUMERICA = Pattern.compile("\\b(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4}|\\d{2})\\b"
-            + "(?:\\s+(?:al|a|hasta el)\\s+(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4}|\\d{2})\\b)?");
+    // «del 05/12/2026 al 05/01/2027», «13/12/2026», «13/12/26», «13-12-2026». Con punto o guion se exige el año de 4 cifras
+    // («1.2.27» puede ser cualquier cosa) y el mismo separador en toda la fecha.
+    private static final Pattern NUMERICA = Pattern.compile("\\b(\\d{1,2})([/.-])(\\d{1,2})\\2(\\d{4}|\\d{2})\\b"
+            + "(?:\\s+(?:al|a|hasta el)\\s+(\\d{1,2})([/.-])(\\d{1,2})\\6(\\d{4}|\\d{2})\\b)?");
+    // Números que parecen fechas pero forman parte de un nombre o una referencia («Plaza 2 de Mayo», «Real Decreto 5/12/2026»).
+    private static final Pattern NO_ES_FECHA = Pattern.compile("(?:\\b(?:calle|plaza|pza\\.?|avenida|avda\\.?|paseo|colegio|ceip|instituto|ies|barrio"
+            + "|decreto|ley|orden|resolucion|boe|bocm|expediente|numero|num\\.?)|\\bc/|\\bn\\.?\\s?º)\\s*(?:del?\\s+)?$");
     // Fechas de trámites (plazos, solicitudes, inscripciones, venta de entradas): no son la fecha del evento si hay otra.
-    private static final Pattern TRAMITE = Pattern.compile("(?:plazo|solicitud|solicitudes|inscripcion|inscripciones|presentacion|venta de entradas|matricula|reserva)\\b[^.]{0,60}$");
+    private static final Pattern TRAMITE = Pattern.compile("\\b(?:plazo|solicitud|solicitudes|inscripcion|inscripciones|presentacion|venta de entradas|matricula|reserva)\\b[^.]{0,60}$");
     // Fechas que el texto presenta como ya celebradas («el pasado 3 de diciembre», «se celebró el…»).
     private static final Pattern PASADO = Pattern.compile("(?:pasado|pasada|celebrad[oa]s?|celebro|tuvo lugar|fue)\\s+(?:el\\s+|dia\\s+|los\\s+dias\\s+)?$");
 
@@ -60,7 +66,8 @@ public final class ExtractorTexto {
             + "|[Bb]iblioteca|[Ii]glesia|[Ee]rmita|[Ss]al[oó]n de (?:[Aa]ctos|[Pp]lenos)|[Cc]asa de (?:la )?[Jj]uventud|[Cc]entro de [Ll]ectura|[Cc]oworking|[Cc]arpa|[Ss]ala [A-ZÁÉÍÓÚ]|[Cc]olegio|CEIP|IES|[Ee]scuela de|[Cc]ampo de [Ff][uú]tbol"
             + "|[Ff]ront[oó]n|[Rr]ecinto [Ff]erial|[Ee]xplanada|[Mm]useo|[Cc]ine)\\b[^\\n.,;:()!?¡¿]{0,80})");
     private static final Pattern LUGAR_CORTE = Pattern.compile("(?iu)\\s+(?:a las|a partir de|desde las|el (?:pr[oó]ximo|d[ií]a|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)"
-            + "|los d[ií]as|del? \\d|y (?:en|el|la)\\b|donde|que|con|para|organizad|durante|hasta)\\b.*$");
+            + "|los d[ií]as|del? \\d|y|e|donde|que|con|para|organizad|durante|hasta|mientras|anuncio|tras|cuando|se)\\b.*$");
+    private static final int MAXIMO_PALABRAS_LUGAR = 8;
 
     // «todos los sábados», «cada domingo», «los martes y jueves».
     private static final Pattern RECURRENCIA = Pattern.compile("\\b(?:todos los|todas las|cada)\\s+(lunes|martes|miercoles|jueves|viernes|sabados?|domingos?|fines de semana|dias|semanas|meses)\\b"
@@ -88,6 +95,7 @@ public final class ExtractorTexto {
         if (lugar == null) lugar = lugar(texto);
         Matcher r = RECURRENCIA.matcher(t + " . " + d);
         String recurrencia = r.find() ? r.group() : null;
+        if (recurrencia == null && det != null && det.intervalo() != null && det.intervalo().diasSueltos()) recurrencia = "días sueltos: " + det.fragmento();
         return new DatosTexto(det == null ? null : det.intervalo(), det == null || det.intervalo() != null ? null : det.fragmento(),
                 horas[0], horas[1], lugar, recurrencia);
     }
@@ -95,8 +103,8 @@ public final class ExtractorTexto {
     // Detección con fragmento: intervalo null si falta el año y no hay fecha de publicación (no se inventa).
     private record Detectada(Intervalo intervalo, String fragmento, int posicion, int longitud) {}
 
-    // Fecha preferida: la primera que no es de un trámite y no ha terminado; si no hay, la primera que no es de un trámite;
-    // si no, la primera. Sin hoy, la primera.
+    // Fecha preferida: la primera que no es de un trámite y no ha terminado; si no hay, la primera que no es de un trámite.
+    // Si solo hay fechas de trámites, ninguna es la del evento: se devuelve solo el fragmento (intervalo null).
     private static Detectada mejorFecha(String s, LocalDate pub, LocalDate hoy) {
         List<Detectada> todas = fechas(s, pub);
         if (todas.isEmpty()) return null;
@@ -104,7 +112,8 @@ public final class ExtractorTexto {
         if (hoy != null) {
             for (Detectada x : evento) if (x.intervalo() != null && !x.intervalo().ultimoDia().isBefore(hoy)) return x;
         }
-        return evento.isEmpty() ? todas.get(0) : evento.get(0);
+        if (evento.isEmpty()) return new Detectada(null, todas.get(0).fragmento(), todas.get(0).posicion(), todas.get(0).longitud());
+        return evento.get(0);
     }
 
     // Fechas del texto en orden, sin las presentadas como ya celebradas ni las contenidas en un rango ya detectado (a igual
@@ -126,7 +135,8 @@ public final class ExtractorTexto {
         for (Detectada x : todas) {
             if (x.posicion() < cubiertoHasta) continue; // fecha dentro de un rango ya considerado (p. ej. «5 de enero» de «del 5 de diciembre al 5 de enero»)
             cubiertoHasta = x.posicion() + x.longitud();
-            if (PASADO.matcher(s.substring(Math.max(0, x.posicion() - 25), x.posicion())).find()) continue;
+            String antes = s.substring(Math.max(0, x.posicion() - 25), x.posicion());
+            if (PASADO.matcher(antes).find() || NO_ES_FECHA.matcher(antes).find()) continue;
             validas.add(x);
         }
         return validas;
@@ -141,23 +151,26 @@ public final class ExtractorTexto {
 
     private static final Object SIN_ANIO = new Object();
 
+    // Rango «del D [de MES [AAAA]] al D de MES [AAAA]». Sin año, se deduce del día FINAL (el más cercano a la publicación)
+    // y el inicio cae en el mismo año o en el anterior si su mes es posterior (diciembre → enero).
     private static Object rango(Matcher m, LocalDate pub) {
         int d1 = entero(m.group(1)), d2 = entero(m.group(4));
         int mes2 = MESES.get(m.group(5));
         int mes1 = m.group(2) != null ? MESES.get(m.group(2)) : mes2;
         Integer a1 = m.group(3) != null ? entero(m.group(3)) : null, a2 = m.group(6) != null ? entero(m.group(6)) : null;
         boolean deducido = false;
-        if (a1 == null && a2 != null) a1 = mes1 > mes2 ? a2 - 1 : a2;
-        if (a1 == null) {
+        if (a1 == null && a2 == null) {
             if (pub == null) return SIN_ANIO;
-            a1 = anioDesdePublicacion(mes1, d1, pub);
-            if (a1 == null) return null;
+            a2 = anioCercano(mes2, d2, pub);
+            if (a2 == null) return null;
             deducido = true;
         }
+        if (a1 == null) a1 = mes1 > mes2 ? a2 - 1 : a2;
         if (a2 == null) a2 = mes2 < mes1 ? a1 + 1 : a1;
         return intervalo(a1, mes1, d1, a2, mes2, d2, m.group(), deducido);
     }
 
+    // Lista «D, D y D de MES [AAAA]»: del primer día al último; si no son consecutivos se marca como días sueltos.
     private static Object lista(Matcher m, LocalDate pub) {
         String[] dias = m.group(1).replaceAll("[^0-9,]", "").split(",");
         int primero = entero(dias[0].strip()), ultimo = entero(m.group(2));
@@ -166,15 +179,18 @@ public final class ExtractorTexto {
         boolean deducido = false;
         if (anio == null) {
             if (pub == null) return SIN_ANIO;
-            anio = anioDesdePublicacion(mes, primero, pub);
+            anio = anioCercano(mes, primero, pub);
             if (anio == null) return null;
             deducido = true;
         }
-        // Días no consecutivos («5 y 12 de diciembre») no forman un intervalo: se toma el primero.
+        // Días no consecutivos («12, 13, 19 y 20 de diciembre»): el intervalo llega al último día para no caducar antes de
+        // tiempo, y se marca como días sueltos (aviso para el revisor).
         boolean consecutivos = ultimo - primero == dias.length;
-        return intervalo(anio, mes, primero, anio, mes, consecutivos ? ultimo : primero, m.group(), deducido);
+        Intervalo i = intervalo(anio, mes, primero, anio, mes, ultimo, m.group(), deducido);
+        return i == null || consecutivos ? i : new Intervalo(i.inicio(), i.fin(), i.fragmento(), i.anioDeducido(), true);
     }
 
+    // Fecha única «[día de la semana] D de MES [AAAA]».
     private static Object unica(Matcher m, LocalDate pub) {
         int dia = entero(m.group(1));
         int mes = MESES.get(m.group(2));
@@ -182,17 +198,20 @@ public final class ExtractorTexto {
         boolean deducido = false;
         if (anio == null) {
             if (pub == null) return SIN_ANIO;
-            anio = anioDesdePublicacion(mes, dia, pub);
+            anio = anioCercano(mes, dia, pub);
             if (anio == null) return null;
             deducido = true;
         }
         return intervalo(anio, mes, dia, anio, mes, dia, m.group(), deducido);
     }
 
+    // Fecha numérica día/mes/año (o un rango de dos). Con punto o guion y año de dos cifras no se acepta.
     private static Object numerica(Matcher m) {
-        int a1 = anioCompleto(m.group(3));
-        if (m.group(4) == null) return intervalo(a1, entero(m.group(2)), entero(m.group(1)), a1, entero(m.group(2)), entero(m.group(1)), m.group(), false);
-        return intervalo(a1, entero(m.group(2)), entero(m.group(1)), anioCompleto(m.group(6)), entero(m.group(5)), entero(m.group(4)), m.group(), false);
+        if (!m.group(2).equals("/") && m.group(4).length() == 2) return null;
+        int a1 = anioCompleto(m.group(4));
+        boolean conFin = m.group(5) != null && (m.group(6).equals("/") || m.group(8).length() == 4);
+        if (!conFin) return intervalo(a1, entero(m.group(3)), entero(m.group(1)), a1, entero(m.group(3)), entero(m.group(1)), m.group(), false);
+        return intervalo(a1, entero(m.group(3)), entero(m.group(1)), anioCompleto(m.group(8)), entero(m.group(7)), entero(m.group(5)), m.group(), false);
     }
 
     // Intervalo validado: fechas reales, fin no anterior al inicio y como máximo un año de duración. Si el fin no es
@@ -205,18 +224,22 @@ public final class ExtractorTexto {
             LocalDate f = LocalDate.of(a2, m2, d2);
             if (f.isAfter(inicio) && ChronoUnit.DAYS.between(inicio, f) <= 366) fin = f;
         } catch (DateTimeException imposible) { /* fin imposible: solo el inicio */ }
-        return new Intervalo(inicio, fin, recortar(fragmento.strip(), 120), deducido);
+        return new Intervalo(inicio, fin, recortar(fragmento.strip(), 120), deducido, false);
     }
 
-    // Año de una fecha sin año: el de la publicación, o el siguiente si el día queda más de 30 días antes de publicarse
-    // (un artículo de diciembre que anuncia «3 de enero»). Fecha imposible → null.
-    private static Integer anioDesdePublicacion(int mes, int dia, LocalDate pub) {
-        try {
-            LocalDate f = LocalDate.of(pub.getYear(), mes, dia);
-            return f.isBefore(pub.minusDays(30)) ? pub.getYear() + 1 : pub.getYear();
-        } catch (DateTimeException imposible) {
-            return null;
+    // Año de una fecha sin año: el que deja la fecha más cerca de la publicación, hacia delante o hacia atrás (un artículo
+    // de diciembre que anuncia «3 de enero» → enero siguiente; una crónica de octubre sobre «12 de agosto» → agosto pasado).
+    // Fecha imposible (p. ej. 29 de febrero en ningún año cercano) → null.
+    private static Integer anioCercano(int mes, int dia, LocalDate pub) {
+        Integer mejor = null;
+        long distancia = Long.MAX_VALUE;
+        for (int anio = pub.getYear() - 1; anio <= pub.getYear() + 1; anio++) {
+            try {
+                long d = Math.abs(ChronoUnit.DAYS.between(pub, LocalDate.of(anio, mes, dia)));
+                if (d < distancia) { distancia = d; mejor = anio; }
+            } catch (DateTimeException imposible) { /* ese año no tiene ese día */ }
         }
+        return mejor;
     }
 
     // Hora de inicio y, si el texto da un intervalo, de fin. Horas imposibles se ignoran.
@@ -236,12 +259,14 @@ public final class ExtractorTexto {
         return new LocalTime[]{null, null};
     }
 
+    // Hora válida (0–23, 0–59) o null.
     private static LocalTime hora(String h, String min) {
         int hh = entero(h), mm = min == null ? 0 : entero(min);
         return hh <= 23 && mm <= 59 ? LocalTime.of(hh, mm) : null;
     }
 
-    // Lugar escrito en el texto original (conserva mayúsculas y tildes). Se corta antes de horas, fechas o subordinadas.
+    // Lugar escrito en el texto original (conserva mayúsculas y tildes). Se corta antes de horas, fechas, conjunciones o
+    // subordinadas y como máximo a 8 palabras.
     static String lugar(String texto) {
         if (texto == null || texto.isBlank()) return null;
         String s = texto.length() > 6000 ? texto.substring(0, 6000) : texto;
@@ -253,6 +278,8 @@ public final class ExtractorTexto {
         }
         if (bruto == null) return null;
         String l = LUGAR_CORTE.matcher(bruto.strip().replaceFirst("(?iu)^(?:lugar|ubicaci[oó]n|d[oó]nde)\\s*:\\s*", "")).replaceAll("").replaceAll("\\s+", " ").strip();
+        String[] palabras = l.split(" ");
+        if (palabras.length > MAXIMO_PALABRAS_LUGAR) l = String.join(" ", Arrays.copyOf(palabras, MAXIMO_PALABRAS_LUGAR));
         l = l.replaceAll("(?iu)\\s+(?:de|del|la|el|en|y|a)$", "").strip();
         return l.length() < 4 ? null : recortar(l, 120);
     }

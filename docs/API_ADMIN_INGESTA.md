@@ -303,7 +303,7 @@ Respuesta (ejemplo):
 
 ### `POST /candidatos/reclasificar`
 
-**Reprocesa** los candidatos de ingesta `PENDIENTE` (hasta 500), del más antiguo al más reciente. No descarga nada:
+**Reprocesa** los 500 candidatos de ingesta `PENDIENTE` más recientes, en orden de antigüedad (del más antiguo al más reciente). No descarga nada:
 
 - vuelve a leer en el texto guardado las fechas, horas y lugar (ver `docs/INGESTA_CALIDAD.md`) y, si no hay fecha
   estructurada, los copia al candidato con la marca `+TEXTO` / `+LUGAR` en `evidencia.estrategia`;
