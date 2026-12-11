@@ -207,3 +207,60 @@ small.admin-recorte { display: block; color: var(--muted); font-size: 12.5px; }
   .informe .admin-tabla-envoltorio { overflow: visible !important; }
   .informe a { color: inherit; text-decoration: none; }
 }
+
+
+/* Acciones de mantenimiento de comercios */
+.admin-otras-acciones {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.admin-otras-acciones form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 16px 0;
+    margin: 0;
+}
+
+.admin-otras-acciones form + form {
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
+.admin-otras-acciones .admin-campo {
+    width: 100%;
+    min-width: 0;
+    max-width: 420px;
+}
+
+.admin-otras-acciones input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.admin-otras-acciones small {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.admin-otras-acciones button {
+    max-width: 100%;
+    white-space: normal;
+    margin: 0;
+}
+
+@media (max-width: 600px) {
+    .admin-otras-acciones button {
+        width: 100%;
+    }
+}

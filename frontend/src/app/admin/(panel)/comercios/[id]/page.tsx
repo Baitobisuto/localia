@@ -133,7 +133,7 @@ export default async function EditarComercio({ params, searchParams }: { params:
     {c.redirecciones.length > 0 && <section aria-labelledby="t-redirecciones"><h2 id="t-redirecciones">URLs antiguas que redirigen aquí</h2>
       <ul>{c.redirecciones.map(r => <li key={`${r.municipioSlug}/${r.slugAntiguo}`}>/{r.municipioSlug}/comercios/{r.slugAntiguo} ({r.motivo === "FUSION" ? "fusión" : "cambio de slug"})</li>)}</ul></section>}
 
-    <section aria-labelledby="t-acciones"><h2 id="t-acciones">Otras acciones</h2>
+    <section className="admin-otras-acciones" aria-labelledby="t-acciones"><h2 id="t-acciones">Otras acciones</h2>
       <FormularioAdmin accion={accionComercio.bind(null, id, "duplicar")} boton="Duplicar como borrador" className="admin-acciones"/>
       <FormularioAdmin accion={accionComercio.bind(null, id, "fusionar")} boton="Fusionar en otro negocio" peligro
         confirmar="Este negocio se moverá a la papelera y su URL redirigirá al de destino. ¿Continuar?">
