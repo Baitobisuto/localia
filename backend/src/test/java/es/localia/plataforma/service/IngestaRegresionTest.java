@@ -167,6 +167,8 @@ class IngestaRegresionTest {
         assertNull(ExtractorTexto.analizar(null, "Concierto en la Plaza 2 de Mayo", PUB_DICIEMBRE).intervalo());
         assertNull(ExtractorTexto.analizar(null, "Versión 1.2.27 del programa", null).intervalo());
         assertNull(ExtractorTexto.analizar(null, "Según el Real Decreto 5/12/2026", null).intervalo());
+        // La fecha del artículo en el cuerpo de la página no es la del evento.
+        assertNull(ExtractorTexto.analizar(null, "Publicado el 11 de diciembre de 2026 por Redacción. Nuevo horario de la biblioteca.", null).intervalo());
         assertIntervalo("Mercado el 13-12-2026", null, "2026-12-13", null);
         // «segunda mano 12 de diciembre» no es «n.º 12» (palabra completa, caso real de El Molar).
         assertIntervalo("MERCADILLO SEGUNDA MANO 12 DE DICIEMBRE", PUB_DICIEMBRE, "2026-12-12", null);

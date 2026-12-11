@@ -27,6 +27,9 @@ Detalle, causa raíz, antes/después, fuentes, evaluación de Gemini y pasos de 
     equivalencias); 1–8 y 10–13 corregidos con tests. El 9 queda atenuado: robots.txt en caché por host y margen de 20 s,
     con el peor caso documentado. Dos falsos positivos más detectados con los feeds reales y corregidos («mano»/«n.º»,
     «representación»/«presentación»);
+  - segunda verificación del Reality Checker: los 13 hallazgos corregidos y ningún defecto grave nuevo. Su veredicto para
+    producción sigue siendo «necesita trabajo» hasta que pase `./mvnw verify` con Docker. La fecha «Publicado el…» del
+    cuerpo de la página también se ignora;
   - frontend: `npm run lint` y `npm run typecheck`;
   - medición con 83 elementos reales de 9 feeds y 10 artículos (11/12/2026): los candidatos con fecha pasan de 0 a 21 solo
     con el feed, y la página original da fecha en 7 de 10 artículos.

@@ -50,8 +50,9 @@ public final class ExtractorTexto {
             + "|decreto|ley|orden|resolucion|boe|bocm|expediente|numero|num\\.?)|\\bc/|\\bn\\.?\\s?º)\\s*(?:del?\\s+)?$");
     // Fechas de trámites (plazos, solicitudes, inscripciones, venta de entradas): no son la fecha del evento si hay otra.
     private static final Pattern TRAMITE = Pattern.compile("\\b(?:plazo|solicitud|solicitudes|inscripcion|inscripciones|presentacion|venta de entradas|matricula|reserva)\\b[^.]{0,60}$");
-    // Fechas que el texto presenta como ya celebradas («el pasado 3 de diciembre», «se celebró el…»).
-    private static final Pattern PASADO = Pattern.compile("(?:pasado|pasada|celebrad[oa]s?|celebro|tuvo lugar|fue)\\s+(?:el\\s+|dia\\s+|los\\s+dias\\s+)?$");
+    // Fechas que el texto presenta como ya celebradas («el pasado 3 de diciembre», «se celebró el…») o que son la fecha del
+    // propio artículo en el cuerpo de la página («Publicado el 11 de diciembre de 2026»).
+    private static final Pattern PASADO = Pattern.compile("(?:pasado|pasada|celebrad[oa]s?|celebro|tuvo lugar|fue|publicad[oa]|actualizad[oa])\\s+(?:el\\s+|dia\\s+|los\\s+dias\\s+)?$");
 
     // «a las 18:00», «18.30 h», «a las 19 horas», «de 10:00 a 14:00 h».
     private static final Pattern HORA_RANGO = Pattern.compile("\\b(?:de|desde las|entre las)\\s+(?:las\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?\\s*(?:h\\.?|horas|hrs\\.?)?\\s+"

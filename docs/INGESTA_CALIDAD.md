@@ -136,6 +136,19 @@ Diseño, si el propietario lo autoriza:
 - marca `+IA`, que nunca se publica sola;
 - una cuenta y una clave distintas de IAZUM.
 
+## Riesgos residuales (revisión final del Reality Checker, baja severidad)
+
+Todos afectan a datos marcados `+TEXTO` / `+LUGAR`, que llevan el aviso «compruébalo» y nunca se publican solos.
+
+1. **Lugar genérico.** El lugar toma la primera mención de un tipo de recinto aunque sea de otra frase («jugaron en el
+   parque mientras…» → «parque»).
+2. **Misma URL de agenda.** Dos elementos con la misma URL de agenda, sin números en el título y uno sin fecha, se
+   consideran el mismo. Es un caso límite y el otro queda `DUPLICADO` con su motivo.
+3. **Fecha del primer plazo.** El «Mercadillo Navidad 2026» de Bustarviejo toma el primer plazo citado (19/11), porque el
+   feed no da la fecha del mercadillo. Es una publicación antigua: solo aparece al reprocesar, como pasado.
+4. **Integración sin probar.** `IngestaIntegrationTest` y el reproceso contra PostgreSQL no se han ejecutado aquí (no hay
+   Docker).
+
 ## Actualizar producción (lo hace el propietario; aquí no se ha desplegado nada)
 
 1. En el host, con Docker: `cd backend && ./mvnw verify`. Comprueba sobre todo `IngestaIntegrationTest`.
