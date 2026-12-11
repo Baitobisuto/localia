@@ -58,7 +58,8 @@ class ClasificacionCandidatosTest {
         Clasificacion conFecha = ClasificadorCandidatos.clasificar(evento("Mercadillo navideño el 19 de diciembre (ejemplo)", null, null, pub),
                 EL_MOLAR, AMBITO, HOY);
         assertEquals(LocalDate.of(2026, 12, 19), conFecha.fechaDetectada());
-        assertEquals(ClasificadorCandidatos.REVISION_MANUAL, conFecha.codigo());
+        // Desde la corrección de la ingesta: una fecha escrita en el texto (con su evidencia) basta para «próximo o en curso».
+        assertEquals(ClasificadorCandidatos.PROXIMO_EVENTO, conFecha.codigo());
         assertEquals("mercados-y-ferias", conFecha.categoriaSugerida());
 
         // «3 de enero» publicado en diciembre → enero del año siguiente.

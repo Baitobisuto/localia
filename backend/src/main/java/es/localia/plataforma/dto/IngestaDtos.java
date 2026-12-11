@@ -103,7 +103,8 @@ public final class IngestaDtos {
     public record AprobacionMasivaDto(@NotNull @Size(min = 1, max = 25) List<@NotNull Long> ids, @NotNull @AssertTrue Boolean confirmacion,
                                       Long categoriaId) {}
 
-    public record ReclasificacionDto(int reclasificados) {}
+    // reclasificados: reprocesados; conFecha: quedan con fecha de evento; duplicados: marcados como equivalentes de otro.
+    public record ReclasificacionDto(int reclasificados, int conFecha, int duplicados) {}
 
     public record FuenteEntradaDto(Long municipioId, @NotBlank @Size(max = 200) @TextoSolicitud String nombre,
                                    @NotBlank @Pattern(regexp = "[A-Z_]{2,40}") String tipo, @NotBlank @Pattern(regexp = "EVENTOS|DEPORTES") String grupo,

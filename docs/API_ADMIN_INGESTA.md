@@ -303,14 +303,19 @@ Respuesta (ejemplo):
 
 ### `POST /candidatos/reclasificar`
 
-Vuelve a clasificar los candidatos de ingesta `PENDIENTE`, hasta 500, los más recientes primero:
+**Reprocesa** los candidatos de ingesta `PENDIENTE` (hasta 500), del más antiguo al más reciente. No descarga nada:
 
-- **cambia** las sugerencias, los avisos y la calidad;
-- **retira el municipio** si detecta una incoherencia geográfica;
-- **no cambia** el estado ni los datos extraídos.
+- vuelve a leer en el texto guardado las fechas, horas y lugar (ver `docs/INGESTA_CALIDAD.md`) y, si no hay fecha
+  estructurada, los copia al candidato con la marca `+TEXTO` / `+LUGAR` en `evidencia.estrategia`;
+- recalcula la clasificación, las sugerencias, los avisos y la calidad, y **retira el municipio** si detecta una
+  incoherencia geográfica;
+- marca como `DUPLICADO` los **equivalentes** (motivo «Equivalente al candidato #N (reproceso)»); se conserva el más
+  completo y, a igualdad, el más antiguo. No borra nada;
+- es idempotente: lo leído del texto se recalcula desde los datos originales en cada reproceso;
+- **no toca** candidatos aprobados, rechazados ni eventos.
 
-Sirve para los candidatos recibidos antes de V18. Queda auditado (`RECLASIFICAR_CANDIDATOS`). Respuesta:
-`{"reclasificados": 84}` (número de ejemplo).
+Queda auditado (`RECLASIFICAR_CANDIDATOS`). Respuesta (números de ejemplo):
+`{"reclasificados": 84, "conFecha": 20, "duplicados": 3}`. El campo `reclasificados` se mantiene por compatibilidad.
 
 ## Rendimiento (homelab de 4 CPU y 7 GiB)
 

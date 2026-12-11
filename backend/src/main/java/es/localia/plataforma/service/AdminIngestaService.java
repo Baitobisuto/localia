@@ -346,12 +346,13 @@ public class AdminIngestaService {
         return evento;
     }
 
-    // Reclasifica los candidatos de ingesta pendientes (con límite) y lo audita.
+    // Reprocesa los candidatos de ingesta pendientes (con límite: extracción del texto, clasificación y duplicados) y lo audita.
     @Transactional
     public ReclasificacionDto reclasificar(AdministradorAutenticado admin) {
-        int n = ingesta.reclasificarPendientes(MAXIMO_RECLASIFICACION);
-        auditoria.registrar(admin, "RECLASIFICAR_CANDIDATOS", "CANDIDATO_EVENTO", null, n + " candidatos pendientes reclasificados");
-        return new ReclasificacionDto(n);
+        var r = ingesta.reclasificarPendientes(MAXIMO_RECLASIFICACION);
+        auditoria.registrar(admin, "RECLASIFICAR_CANDIDATOS", "CANDIDATO_EVENTO", null, r.reprocesados() + " candidatos pendientes reprocesados, "
+                + r.conFecha() + " con fecha, " + r.duplicados() + " marcados como duplicados");
+        return new ReclasificacionDto(r.reprocesados(), r.conFecha(), r.duplicados());
     }
 
     // Carga el candidato bloqueado hasta el final de la transacción (revisar y aprobar no deben solaparse sobre el mismo).

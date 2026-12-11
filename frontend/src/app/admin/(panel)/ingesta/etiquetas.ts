@@ -5,7 +5,7 @@ export const ESTRATEGIAS = [["ICAL", "Calendario iCal"], ["API_WORDPRESS_EVENTOS
 export const FRECUENCIAS = [["DIARIA", "Diaria"], ["SEMANAL", "Semanal"], ["MENSUAL", "Mensual"], ["IRREGULAR", "Irregular"]] as const;
 export const CONFIANZAS = [["ALTA", "Alta"], ["MEDIA", "Media"], ["BAJA", "Baja"]] as const;
 export const RESULTADOS = [["OK", "Aportó candidatos nuevos"], ["SIN_CANDIDATOS", "Sin candidatos nuevos"], ["ERROR", "Con error"], ["NUNCA", "Nunca ejecutada"]] as const;
-export const CLASIFICACIONES = [["PROXIMO_EVENTO", "Próximo evento"], ["EVENTO_PASADO", "Evento pasado"], ["AVISO_ADMINISTRATIVO", "Aviso administrativo"],
+export const CLASIFICACIONES = [["PROXIMO_EVENTO", "Próximo o en curso"], ["EVENTO_PASADO", "Evento pasado"], ["AVISO_ADMINISTRATIVO", "Aviso administrativo"],
   ["NOTICIA_GENERAL", "Noticia general"], ["FUERA_DE_AREA", "Fuera del área geográfica"], ["REVISION_MANUAL", "Revisión manual"], ["SIN_CLASIFICAR", "Sin clasificar"]] as const;
 export const FALTAN: Record<string, string> = { FECHA: "Sin fecha", HORA: "Sin hora", LUGAR: "Sin lugar", MUNICIPIO: "Sin municipio" };
 export const RESULTADO_EJECUCION: Record<string, [string, string]> = {

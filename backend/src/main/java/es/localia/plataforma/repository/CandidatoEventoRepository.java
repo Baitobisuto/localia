@@ -16,6 +16,17 @@ public interface CandidatoEventoRepository extends JpaRepository<CandidatoEvento
 
     boolean existsByFuenteIdAndIdExterno(Long fuenteId, String idExterno);
 
+    java.util.Optional<CandidatoEvento> findByFuenteIdAndIdExterno(Long fuenteId, String idExterno);
+
+    // Datos mínimos de los candidatos de ingesta recientes (pendientes o aprobados) para detectar equivalentes: id, título,
+    // fechas, municipio, fuente, URL, estado y calidad. LEFT JOIN explícitos: los candidatos sin municipio también cuentan.
+    @Query("""
+            select c.id, c.titulo, c.fechaInicio, c.fechaFin, m.id, f.id, c.urlOriginal, c.estado, c.calidad
+            from CandidatoEvento c left join c.municipio m left join c.fuente f
+            where c.origen = 'INGESTA' and c.estado in ('PENDIENTE', 'APROBADO') and c.recibidoEn > :desde
+            order by c.id asc""")
+    java.util.List<Object[]> firmasRecientes(@Param("desde") Instant desde, Pageable pageable);
+
     // Bandeja de revisión: por estado y origen ("" = todos), los más próximos primero.
     @EntityGraph(attributePaths = {"fuente", "municipio"})
     @Query("""

@@ -95,7 +95,7 @@ function Candidato({ c, o }: { c: CandidatoAdmin; o: Opciones }) {
                 {o.categorias.map(k => <option key={k.id} value={k.id}>{k.nombre}</option>)}</select></div>
             <div className="admin-campo"><label htmlFor={`f${c.id}`}>Fecha de inicio</label>
               <input id={`f${c.id}`} name="fechaInicio" type="date" defaultValue={c.fechaInicio ?? ""} required={!c.fechaInicio} aria-describedby={`fa${c.id}`}/>
-              <small id={`fa${c.id}`}>{c.fechaInicio ? "Extraída de la fuente." : `Sin fecha estructurada: compruébala en el original${s?.fechaDetectada ? ` (el texto menciona ${fechaLegible(s.fechaDetectada)})` : ""}.`}</small></div>
+              <small id={`fa${c.id}`}>{c.fechaInicio ? (c.evidencia?.estrategia?.includes("+TEXTO") ? "Leída del texto de la fuente: compruébala." : "Extraída de la fuente.") : `Sin fecha estructurada: compruébala en el original${s?.fechaDetectada ? ` (el texto menciona ${fechaLegible(s.fechaDetectada)})` : ""}.`}</small></div>
           </FormularioAdmin>
           <FormularioAdmin accion={revisarCandidato.bind(null, c.id)} boton="Guardar revisión" botonClase="button-pequeno">
             <p className="admin-revision-titulo">Descartar</p>
@@ -175,11 +175,11 @@ export default async function Candidatos({ searchParams }: { searchParams: Promi
     </>}
     <Paginacion pagina={datos.pagina} totalPaginas={datos.totalPaginas} ruta="/admin/ingesta" parametros={filtros}/>
 
-    <details className="admin-bloque admin-herramientas"><summary>Reclasificar los pendientes</summary>
-      <p className="admin-nota">Vuelve a calcular las sugerencias, avisos y calidad de hasta 500 candidatos de ingesta pendientes (útil para los recibidos antes de la clasificación).
-        No cambia su estado ni los datos extraídos; si detecta una incoherencia geográfica, retira el municipio asignado.</p>
-      <FormularioAdmin className="admin-acciones" accion={reclasificarCandidatos} boton="Reclasificar pendientes"
-        confirmar="Se recalcularán las sugerencias de los candidatos pendientes (no cambia su estado). ¿Continuar?"/>
+    <details className="admin-bloque admin-herramientas"><summary>Reprocesar los pendientes</summary>
+      <p className="admin-nota">Vuelve a leer las fechas, horas y lugar escritos en el texto de hasta 500 candidatos de ingesta pendientes, los reclasifica y marca como
+        duplicados los equivalentes (se conserva el más completo). No descarga nada ni toca candidatos revisados o eventos; si detecta una incoherencia geográfica, retira el municipio asignado.</p>
+      <FormularioAdmin className="admin-acciones" accion={reclasificarCandidatos} boton="Reprocesar pendientes"
+        confirmar="Se reprocesarán los candidatos pendientes y los equivalentes quedarán como duplicados. ¿Continuar?"/>
     </details>
   </>;
 }

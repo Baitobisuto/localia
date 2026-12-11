@@ -2,15 +2,12 @@ package es.localia.plataforma.service;
 
 import es.localia.plataforma.service.ExtractorEventos.EventoExtraido;
 import java.text.Normalizer;
-import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-// Clasificación determinista y explicable de los candidatos de la ingesta (sin servicios externos ni IA): próximo evento,
-// evento pasado, aviso administrativo, noticia general, fuera del área o revisión manual. Todo lo que produce es una
+// Clasificación determinista y explicable de los candidatos de la ingesta (sin servicios externos ni IA): próximo o en
+// curso, evento pasado, aviso administrativo, noticia general, fuera del área o revisión manual. Todo lo que produce es una
 // SUGERENCIA para el revisor: no inventa fechas ni municipios y nunca sustituye a los datos extraídos de la fuente.
 public final class ClasificadorCandidatos {
     public static final String PROXIMO_EVENTO = "PROXIMO_EVENTO";
@@ -20,7 +17,7 @@ public final class ClasificadorCandidatos {
     public static final String FUERA_DE_AREA = "FUERA_DE_AREA";
     public static final String REVISION_MANUAL = "REVISION_MANUAL";
     public static final Map<String, String> ETIQUETAS = Map.of(
-            PROXIMO_EVENTO, "Próximo evento",
+            PROXIMO_EVENTO, "Próximo o en curso",
             EVENTO_PASADO, "Evento pasado",
             AVISO_ADMINISTRATIVO, "Aviso administrativo municipal",
             NOTICIA_GENERAL, "Noticia general",
@@ -31,9 +28,13 @@ public final class ClasificadorCandidatos {
     public record MunicipioConocido(Long id, String nombre, String slug) {}
 
     // Resultado: clasificación, motivo legible, sugerencias y avisos. municipioIncoherente indica que el municipio de la
-    // fuente no debe asignarse al candidato sin revisión.
+    // fuente no debe asignarse al candidato sin revisión. texto: fechas, horas y lugar escritos en el texto (o null).
     public record Clasificacion(String codigo, String motivo, Long municipioSugeridoId, boolean municipioIncoherente,
-                                String categoriaSugerida, LocalDate fechaDetectada, String fragmento, List<String> avisos) {}
+                                String categoriaSugerida, LocalDate fechaDetectada, String fragmento, List<String> avisos,
+                                ExtractorTexto.DatosTexto texto) {}
+
+    // Días de antigüedad de la publicación a partir de los cuales una noticia sin fechas futuras deja de ser actual.
+    public static final int DIAS_NOTICIA_ANTIGUA = 60;
 
     // Municipios conocidos fuera del ámbito que aparecen en publicaciones de la zona (lista corta y revisable; «Madrid» se
     // excluye porque casi todos los textos citan la «Comunidad de Madrid»).
@@ -65,7 +66,8 @@ public final class ClasificadorCandidatos {
             "cabalgata", "belen", "teatro", "cine", "proyeccion", "exposicion", "muestra", "taller", "talleres", "cuentacuentos", "ruta",
             "senderista", "senderismo", "senda", "excursion", "carrera", "cross", "trail", "san silvestre", "torneo", "campeonato", "actuacion",
             "espectaculo", "baile", "verbena", "coro", "recital", "charla", "conferencia", "jornada", "jornadas", "visita guiada", "programacion",
-            "pista de hielo", "campamento", "concurso", "zambomba", "musical", "danza", "romeria", "procesion");
+            "pista de hielo", "campamento", "concurso", "zambomba", "musical", "danza", "romeria", "procesion", "sorteo", "yincana", "gymkana",
+            "pasacalles", "titeres", "magia", "certamen", "encendido", "carnaval", "halloween", "gala", "exhibicion", "belen viviente");
 
     // Categoría sugerida (slug de categoria_evento) por palabras del titular. Solo se sugiere si coincide una única categoría.
     private static final Map<String, List<String>> CATEGORIAS = Map.ofEntries(
@@ -87,13 +89,6 @@ public final class ClasificadorCandidatos {
             Map.entry("tradiciones", List.of("belen", "cabalgata", "reyes magos", "romeria", "procesion")),
             Map.entry("fiestas", List.of("fiestas patronales", "verbena", "fiesta")));
 
-    private static final Map<String, Integer> MESES = Map.ofEntries(Map.entry("enero", 1), Map.entry("febrero", 2), Map.entry("marzo", 3),
-            Map.entry("abril", 4), Map.entry("mayo", 5), Map.entry("junio", 6), Map.entry("julio", 7), Map.entry("agosto", 8),
-            Map.entry("septiembre", 9), Map.entry("setiembre", 9), Map.entry("octubre", 10), Map.entry("noviembre", 11), Map.entry("diciembre", 12));
-    // «12 de diciembre», «19 y 20 de diciembre de 2026», «del 2 al 7 de enero 2027». Se toma el primer día mencionado.
-    private static final Pattern FECHA_TEXTO = Pattern.compile(
-            "\\b(\\d{1,2})(?: (?:y|al|a) \\d{1,2})? de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?: (?:de |del )?(\\d{4}))?\\b");
-
     private ClasificadorCandidatos() {}
 
     // Clasifica un candidato. municipioFuente es el de la fuente (null si es comarcal o regional) y hoy, la fecha de Madrid.
@@ -102,13 +97,14 @@ public final class ClasificadorCandidatos {
         String texto = titulo + " " + normalizar(e.descripcion()) + " " + normalizar(e.lugar()) + " " + normalizar(e.direccion());
         List<String> avisos = new ArrayList<>();
         String categoria = categoriaSugerida(titulo);
+        ExtractorTexto.DatosTexto dt = ExtractorTexto.analizar(e.titulo(), e.descripcion(), e.fechaPublicacion(), hoy);
 
         // 1. Avisos administrativos: palabra de trámite en el titular y ninguna de evento.
         String palabraAdministrativa = primera(titulo, ADMINISTRATIVO);
         boolean pareceEvento = primera(titulo, EVENTO) != null;
         if (palabraAdministrativa != null && !pareceEvento) {
             return new Clasificacion(AVISO_ADMINISTRATIVO, "El titular contiene «" + palabraAdministrativa + "», propio de un trámite o aviso municipal",
-                    null, false, null, null, null, avisos);
+                    null, false, null, null, null, avisos, dt);
         }
 
         // 2. Geografía: municipios del ámbito mencionados y municipios conocidos fuera de él.
@@ -128,7 +124,7 @@ public final class ClasificadorCandidatos {
         if (fuera != null) {
             avisos.add("Menciona " + fuera + " (fuera del ámbito): comprueba dónde se celebra antes de asignar municipio");
             return new Clasificacion(FUERA_DE_AREA, "El texto menciona " + fuera + ", municipio fuera del ámbito de la agenda",
-                    null, true, categoria, null, fuera, avisos);
+                    null, true, categoria, null, fuera, avisos, dt);
         }
         Long sugerido = null;
         boolean incoherente = false;
@@ -150,50 +146,55 @@ public final class ClasificadorCandidatos {
             avisos.add(mencionados.isEmpty() ? "Fuente comarcal: no se identifica el municipio en el texto" : "Fuente comarcal: menciona varios municipios");
         }
 
-        // 3. Fechas: la estructurada de la fuente es fiable; la detectada en el texto es solo una sugerencia.
-        FechaDetectada detectada = e.fechaInicio() == null ? fechaEnTexto(titulo + " . " + normalizar(e.descripcion()), e.fechaPublicacion()) : null;
+        // 3. Fechas: la estructurada de la fuente es la referencia; si no hay, la escrita en el texto (con su fragmento como
+        // evidencia). Un evento que ya empezó pero no ha terminado está EN CURSO: nunca es pasado.
+        if (dt.recurrencia() != null) avisos.add("Actividad recurrente («" + dt.recurrencia() + "»): revisa las fechas de cada sesión");
         if (e.fechaInicio() != null) {
             LocalDate ultimo = e.fechaFin() != null ? e.fechaFin() : e.fechaInicio();
-            if (ultimo.isBefore(hoy)) return new Clasificacion(EVENTO_PASADO, "La fecha del evento en la fuente ya pasó", sugerido, incoherente, categoria, null, null, avisos);
-            if (incoherente) return new Clasificacion(REVISION_MANUAL, "Fecha fiable, pero el municipio no coincide con el de la fuente", sugerido, true, categoria, null, null, avisos);
-            return new Clasificacion(PROXIMO_EVENTO, "Fecha de evento estructurada en la fuente", sugerido, false, categoria, null, null, avisos);
+            if (ultimo.isBefore(hoy)) return new Clasificacion(EVENTO_PASADO, "La fecha del evento en la fuente ya pasó", sugerido, incoherente, categoria, null, null, avisos, dt);
+            if (incoherente) return new Clasificacion(REVISION_MANUAL, "Fecha fiable, pero el municipio no coincide con el de la fuente", sugerido, true, categoria, null, null, avisos, dt);
+            String motivo = e.fechaInicio().isAfter(hoy) ? "Fecha de evento estructurada en la fuente" : "En curso hasta el " + ultimo + " (fecha estructurada en la fuente)";
+            return new Clasificacion(PROXIMO_EVENTO, motivo, sugerido, false, categoria, null, null, avisos, dt);
         }
-        avisos.add("Sin fecha de evento fiable" + (e.fechaPublicacion() != null ? " (la fecha de publicación del artículo no es la del evento)" : ""));
-        if (detectada != null && detectada.fecha() != null) {
-            avisos.add("Fecha mencionada en el texto: «" + detectada.fragmento() + "»" + (detectada.anioDeducido() ? " (año deducido de la fecha de publicación)" : "") + ": compruébala");
-            if (detectada.fecha().isBefore(hoy)) {
-                return new Clasificacion(EVENTO_PASADO, "La fecha mencionada en el texto ya pasó", sugerido, incoherente, categoria, detectada.fecha(), detectada.fragmento(), avisos);
+        avisos.add("Sin fecha estructurada" + (e.fechaPublicacion() != null ? " (la fecha de publicación del artículo no es la del evento)" : ""));
+        ExtractorTexto.Intervalo iv = dt.intervalo();
+        if (iv != null) {
+            avisos.add("Fechas tomadas del texto: «" + iv.fragmento() + "»" + (iv.anioDeducido() ? " (año deducido de la fecha de publicación)" : "") + ": compruébalas");
+            if (iv.ultimoDia().isBefore(hoy)) {
+                return new Clasificacion(EVENTO_PASADO, "Las fechas escritas en el texto ya pasaron", sugerido, incoherente, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
             }
-            return new Clasificacion(REVISION_MANUAL, "Fecha detectada en el texto, no estructurada: requiere comprobación", sugerido, incoherente, categoria,
-                    detectada.fecha(), detectada.fragmento(), avisos);
+            if (incoherente) {
+                return new Clasificacion(REVISION_MANUAL, "Fecha en el texto, pero el municipio no coincide con el de la fuente", sugerido, true, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
+            }
+            if (!pareceEvento) {
+                return new Clasificacion(REVISION_MANUAL, "Fecha en el texto, pero el titular no parece una actividad", sugerido, false, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
+            }
+            String motivo = iv.inicio().isAfter(hoy) ? "Fecha del evento escrita en el texto de la fuente"
+                    : "En curso hasta el " + iv.ultimoDia() + " (fechas escritas en el texto de la fuente)";
+            return new Clasificacion(PROXIMO_EVENTO, motivo, sugerido, false, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
         }
-        if (detectada != null) avisos.add("Menciona «" + detectada.fragmento() + "» sin año ni fecha de publicación");
+        if (dt.fragmentoSinAnio() != null) avisos.add("Menciona «" + dt.fragmentoSinAnio() + "» sin año ni fecha de publicación");
+        if (e.fechaPublicacion() != null) {
+            LocalDate publicado = LocalDate.ofInstant(e.fechaPublicacion(), CalendarioEventos.MADRID);
+            if (publicado.isBefore(hoy.minusDays(DIAS_NOTICIA_ANTIGUA))) {
+                String motivo = "Publicado el " + publicado + " (hace más de " + DIAS_NOTICIA_ANTIGUA + " días) y sin fechas futuras en el texto";
+                return new Clasificacion(pareceEvento ? EVENTO_PASADO : NOTICIA_GENERAL, motivo, sugerido, incoherente, pareceEvento ? categoria : null, null, null, avisos, dt);
+            }
+        }
         if (pareceEvento) {
             return new Clasificacion(REVISION_MANUAL, "Parece una actividad, pero no tiene fecha de evento fiable", sugerido, incoherente, categoria, null,
-                    detectada == null ? null : detectada.fragmento(), avisos);
+                    dt.fragmentoSinAnio(), avisos, dt);
         }
-        return new Clasificacion(NOTICIA_GENERAL, "Sin fecha de evento ni palabras propias de una actividad", sugerido, incoherente, null, null, null, avisos);
+        return new Clasificacion(NOTICIA_GENERAL, "Sin fecha de evento ni palabras propias de una actividad", sugerido, incoherente, null, null, null, avisos, dt);
     }
 
     record FechaDetectada(LocalDate fecha, String fragmento, boolean anioDeducido) {}
 
-    // Primera fecha «d de mes [de aaaa]» del texto normalizado. Sin año explícito se deduce de la fecha de publicación (el
-    // año de publicación, o el siguiente si el día queda más de 30 días antes); sin ninguna de las dos, la fecha queda null.
-    static FechaDetectada fechaEnTexto(String textoNormalizado, Instant publicacion) {
-        Matcher m = FECHA_TEXTO.matcher(textoNormalizado);
-        if (!m.find()) return null;
-        int dia = Integer.parseInt(m.group(1));
-        int mes = MESES.get(m.group(2));
-        try {
-            if (m.group(3) != null) return new FechaDetectada(LocalDate.of(Integer.parseInt(m.group(3)), mes, dia), m.group(), false);
-            if (publicacion == null) return new FechaDetectada(null, m.group(), false);
-            LocalDate pub = LocalDate.ofInstant(publicacion, CalendarioEventos.MADRID);
-            LocalDate fecha = LocalDate.of(pub.getYear(), mes, dia);
-            if (fecha.isBefore(pub.minusDays(30))) fecha = fecha.plusYears(1);
-            return new FechaDetectada(fecha, m.group(), true);
-        } catch (DateTimeException | NumberFormatException imposible) {
-            return null; // «31 de febrero» u otra fecha imposible: no se sugiere nada
-        }
+    // Primera fecha (o intervalo) escrita en el texto normalizado, con el año completado como en ExtractorTexto.
+    static FechaDetectada fechaEnTexto(String texto, Instant publicacion) {
+        ExtractorTexto.DatosTexto d = ExtractorTexto.analizar(null, texto, publicacion);
+        if (d.intervalo() != null) return new FechaDetectada(d.intervalo().inicio(), d.intervalo().fragmento(), d.intervalo().anioDeducido());
+        return d.fragmentoSinAnio() == null ? null : new FechaDetectada(null, d.fragmentoSinAnio(), false);
     }
 
     // Slug de la categoría sugerida si el titular coincide con una sola categoría; si no, null.

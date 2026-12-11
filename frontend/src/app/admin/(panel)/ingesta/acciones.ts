@@ -58,13 +58,14 @@ export async function operarCandidatos(_p: EstadoFormulario, f: FormData): Promi
   return estadoMasivo(r, "Candidato", accion === "RECHAZAR" ? "candidatos rechazados" : "candidatos convertidos en borrador (revísalos y publícalos desde Agenda)");
 }
 
-// Vuelve a clasificar los candidatos de ingesta pendientes (sugerencias, avisos y calidad); no cambia su estado ni sus datos.
+// Reprocesa los candidatos de ingesta pendientes: fechas, horas y lugar del texto, clasificación y equivalentes (que
+// quedan como duplicados). No toca candidatos revisados ni eventos.
 export async function reclasificarCandidatos(): Promise<EstadoFormulario> {
-  let r: { reclasificados: number };
-  try { r = await peticionAdmin<{ reclasificados: number }>("POST", "/candidatos/reclasificar"); }
+  let r: { reclasificados: number; conFecha?: number; duplicados?: number };
+  try { r = await peticionAdmin<{ reclasificados: number; conFecha?: number; duplicados?: number }>("POST", "/candidatos/reclasificar"); }
   catch (error) { return { error: mensajeError(error) }; }
   revalidatePath("/admin/ingesta");
-  return { ok: `${r.reclasificados} candidatos pendientes reclasificados.` };
+  return { ok: `${r.reclasificados} candidatos pendientes reprocesados: ${r.conFecha ?? 0} con fecha y ${r.duplicados ?? 0} marcados como duplicados.` };
 }
 
 // Datos editables de una fuente; habilitar ingesta o publicación automática se audita en el backend.

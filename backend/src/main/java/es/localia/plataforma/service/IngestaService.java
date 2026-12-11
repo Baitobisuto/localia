@@ -31,8 +31,27 @@ public class IngestaService {
 
     enum Resultado { NUEVO, DUPLICADO, DESCARTADO, PUBLICADO }
 
-    // Datos de referencia del clasificador, cargados una vez por ejecución (municipios del ámbito y categorías por slug).
-    record ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias) {}
+    // Datos de referencia del clasificador, cargados una vez por ejecución: municipios del ámbito, categorías por slug y
+    // firmas de los candidatos recientes (se amplía con los nuevos de la misma ejecución) para detectar equivalentes.
+    record ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias, List<Firma> firmas) {
+        ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias) { this(ambito, categorias, new ArrayList<>()); }
+    }
+
+    // Rasgos comparables de un candidato o evento: palabras significativas del título, números y ordinales romanos
+    // (distinguen ediciones: «VIII» frente a «IX», 2026 frente a 2027), fechas, ámbito y URL canónica.
+    record Firma(Long candidatoId, Set<String> palabras, Set<String> distintivos, LocalDate inicio, LocalDate fin, Long municipioId,
+                 Long fuenteId, String url, String estado, int calidad) {}
+
+    // Resultado de completar un evento con lo escrito en su texto: qué se tomó del texto (para la evidencia y el reproceso).
+    record Completado(EventoExtraido evento, boolean fechasDelTexto, boolean lugarDelTexto) {}
+
+    // Lectura de la página original de los artículos RSS (solo del host de la propia fuente, respetando robots.txt).
+    @Value("${localia.ingesta.paginas-originales:true}")
+    boolean paginasOriginales = true;
+    @Value("${localia.ingesta.maximo-paginas:8}")
+    int maximoPaginas = 8;
+    private static final Duration TIEMPO_MAXIMO_PAGINAS = Duration.ofSeconds(45);
+    private static final int DIAS_DEDUPLICACION = 180;
 
     private final FuenteEventoRepository fuentes;
     private final EjecucionIngestaRepository ejecuciones;
@@ -81,7 +100,9 @@ public class IngestaService {
             URI url = URI.create(fuente.getUrlFeed() != null ? fuente.getUrlFeed() : fuente.getUrl());
             var respuesta = http.descargar(url, hostsRegistrados());
             List<EventoExtraido> extraidos = ExtractorEventos.extraer(fuente.getEstrategia(), respuesta.cuerpo());
-            return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, iniciadaPor, true), null);
+            Set<EventoExtraido> conPagina = Collections.newSetFromMap(new IdentityHashMap<>());
+            extraidos = completarConPaginas(fuente, extraidos, conPagina);
+            return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, iniciadaPor, true, conPagina), null);
         } catch (ClienteHttpSeguro.DescargaRechazada | IllegalArgumentException e) {
             return finalizar(ejecucion, fuente, new int[5], e.getMessage());
         }
@@ -97,7 +118,7 @@ public class IngestaService {
                 c.fechaFin(), c.horaFin(), ExtractorEventos.limpiar(c.lugar(), 200), ExtractorEventos.limpiar(c.direccion(), 300), c.gratuito(),
                 ExtractorEventos.limpiar(c.precio(), 120), ExtractorEventos.limpiar(c.organizador(), 200), ExtractorEventos.urlSegura(c.url()),
                 "PROGRAMADO")).filter(e -> e.titulo() != null).toList();
-        return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, credencial, false), null);
+        return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, credencial, false, Set.of()), null);
     }
 
     private FuenteEvento fuenteEjecutable(Long fuenteId) {
@@ -119,12 +140,13 @@ public class IngestaService {
     }
 
     // Registra los candidatos y devuelve [recibidos, nuevos, duplicados, descartados, publicados].
-    private int[] procesar(FuenteEvento fuente, EjecucionIngesta ejecucion, List<EventoExtraido> extraidos, String iniciadaPor, boolean permitirPublicacion) {
+    private int[] procesar(FuenteEvento fuente, EjecucionIngesta ejecucion, List<EventoExtraido> extraidos, String iniciadaPor, boolean permitirPublicacion,
+                           Set<EventoExtraido> conPagina) {
         int[] c = new int[5];
         c[0] = extraidos.size();
         ContextoClasificacion contexto = contextoClasificacion();
         for (EventoExtraido e : extraidos.subList(0, Math.min(extraidos.size(), ExtractorEventos.MAXIMO_EVENTOS))) {
-            switch (registrar(fuente, ejecucion, e, iniciadaPor, permitirPublicacion, contexto)) {
+            switch (registrar(fuente, ejecucion, e, iniciadaPor, permitirPublicacion, contexto, conPagina.contains(e))) {
                 case NUEVO -> c[1]++;
                 case DUPLICADO -> c[2]++;
                 case DESCARTADO -> c[3]++;
@@ -149,34 +171,142 @@ public class IngestaService {
         return new ResultadoEjecucionDto(e.getId(), fuente.getId(), e.getEstado(), c[0], c[1], c[2], c[3], c[4], e.getError());
     }
 
-    // Municipios del ámbito (tabla municipio) y categorías de evento, para clasificar sin consultas por candidato.
+    // Municipios del ámbito (tabla municipio), categorías de evento y firmas de los candidatos de los últimos 180 días,
+    // para clasificar y deduplicar sin consultas por candidato.
     ContextoClasificacion contextoClasificacion() {
         List<MunicipioConocido> ambito = municipios.findAll().stream().map(m -> new MunicipioConocido(m.getId(), m.getNombre(), m.getSlug())).toList();
         Map<String, Long> cats = new HashMap<>();
         categorias.findAll().forEach(c -> cats.put(c.getSlug(), c.getId()));
-        return new ContextoClasificacion(ambito, cats);
+        List<Firma> firmas = new ArrayList<>();
+        for (Object[] f : candidatos.firmasRecientes(reloj.instant().minus(Duration.ofDays(DIAS_DEDUPLICACION)),
+                org.springframework.data.domain.PageRequest.of(0, 5000))) {
+            firmas.add(firma((Long) f[0], (String) f[1], (LocalDate) f[2], (LocalDate) f[3], (Long) f[4], (Long) f[5], (String) f[6], (String) f[7],
+                    f[8] == null ? 0 : ((Number) f[8]).intValue()));
+        }
+        return new ContextoClasificacion(ambito, cats, firmas);
     }
 
-    // Registra un evento extraído: descarta los pasados con fecha estructurada, deduplica por id externo, huella y eventos
-    // ya existentes, lo clasifica (sugerencias, sin alterar lo extraído), puntúa su calidad y, solo si la política lo
-    // permite (y el origen es una descarga directa), lo publica.
-    Resultado registrar(FuenteEvento fuente, EjecucionIngesta ejecucion, EventoExtraido e, String iniciadaPor, boolean permitirPublicacion,
-                        ContextoClasificacion contexto) {
+    // Lee la página original de los artículos RSS que llegan sin fecha o sin lugar, para completar el texto (y usar su
+    // JSON-LD Event si lo tiene). Solo hosts de la propia fuente, robots.txt respetado (lo comprueba el cliente HTTP),
+    // como máximo maximoPaginas páginas y 45 s por ejecución, y nunca para publicaciones antiguas o ya completas.
+    List<EventoExtraido> completarConPaginas(FuenteEvento fuente, List<EventoExtraido> extraidos, Set<EventoExtraido> conPagina) {
+        if (!paginasOriginales || maximoPaginas <= 0 || !"RSS".equals(fuente.getEstrategia())) return extraidos;
+        Set<String> hostsFuente = hostsDe(fuente);
         LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
-        if (e.titulo() == null) return Resultado.DESCARTADO;
+        Instant limite = Instant.now().plus(TIEMPO_MAXIMO_PAGINAS); // tiempo real, no el reloj de negocio
+        int usadas = 0;
+        List<EventoExtraido> resultado = new ArrayList<>(extraidos.size());
+        for (EventoExtraido e : extraidos) {
+            if (usadas >= maximoPaginas || Instant.now().isAfter(limite) || !necesitaPagina(fuente, e, hostsFuente, hoy)) { resultado.add(e); continue; }
+            usadas++;
+            try {
+                var pagina = ExtractorEventos.paginaArticulo(http.descargar(URI.create(e.url()), hostsFuente).cuerpo());
+                EventoExtraido completado = conPagina(e, pagina);
+                resultado.add(completado);
+                conPagina.add(completado);
+            } catch (ClienteHttpSeguro.DescargaRechazada | IllegalArgumentException fallo) {
+                log.info("operacion=leer_pagina_original fuente_id={} resultado=omitida motivo={}", fuente.getId(), fallo.getMessage());
+                resultado.add(e);
+            }
+        }
+        if (usadas > 0) log.info("operacion=leer_paginas_originales fuente_id={} paginas={}", fuente.getId(), usadas);
+        return resultado;
+    }
+
+    // Una página merece leerse si es del host de la fuente, no es una publicación antigua, el feed no trae ya fecha, lugar y
+    // texto suficiente, y no corresponde a un candidato ya revisado o ya fechado.
+    private boolean necesitaPagina(FuenteEvento fuente, EventoExtraido e, Set<String> hostsFuente, LocalDate hoy) {
+        if (e.url() == null || e.titulo() == null) return false;
+        String host;
+        try { host = URI.create(e.url()).getHost(); } catch (IllegalArgumentException mal) { return false; }
+        if (host == null || !hostsFuente.contains(host.toLowerCase(Locale.ROOT))) return false;
+        if (e.fechaPublicacion() != null && LocalDate.ofInstant(e.fechaPublicacion(), CalendarioEventos.MADRID)
+                .isBefore(hoy.minusDays(ClasificadorCandidatos.DIAS_NOTICIA_ANTIGUA))) return false;
+        var texto = ExtractorTexto.analizar(e.titulo(), e.descripcion(), e.fechaPublicacion(), hoy);
+        if (texto.intervalo() != null && texto.lugar() != null && e.descripcion() != null && e.descripcion().length() >= 200) return false;
+        if (e.idExterno() != null) {
+            var previo = candidatos.findByFuenteIdAndIdExterno(fuente.getId(), e.idExterno());
+            if (previo.isPresent() && (!"PENDIENTE".equals(previo.get().getEstado()) || previo.get().getFechaInicio() != null)) return false;
+        }
+        return true;
+    }
+
+    // Une el elemento del feed con su página: el JSON-LD Event (si hay uno) aporta los datos estructurados que falten y el
+    // cuerpo del artículo sustituye a la descripción si es más completo. Título, enlace, id y publicación son los del feed.
+    static EventoExtraido conPagina(EventoExtraido e, ExtractorEventos.PaginaArticulo p) {
+        EventoExtraido ev = p.eventos().size() == 1 ? p.eventos().get(0) : null;
+        String descripcion = e.descripcion();
+        for (String alternativa : new String[]{p.texto(), ev == null ? null : ev.descripcion()}) {
+            if (alternativa != null && (descripcion == null || alternativa.length() > descripcion.length())) descripcion = alternativa;
+        }
+        if (ev == null) {
+            return new EventoExtraido(e.idExterno(), e.titulo(), descripcion, e.fechaInicio(), e.horaInicio(), e.fechaFin(), e.horaFin(), e.lugar(),
+                    e.direccion(), e.gratuito(), e.precio(), e.organizador(), e.url(), e.estadoEvento(), e.fechaPublicacion());
+        }
+        boolean fechasDelEvento = e.fechaInicio() == null && ev.fechaInicio() != null;
+        return new EventoExtraido(e.idExterno(), e.titulo(), descripcion,
+                fechasDelEvento ? ev.fechaInicio() : e.fechaInicio(), fechasDelEvento ? ev.horaInicio() : e.horaInicio(),
+                fechasDelEvento ? ev.fechaFin() : e.fechaFin(), fechasDelEvento ? ev.horaFin() : e.horaFin(),
+                e.lugar() != null ? e.lugar() : ev.lugar(), e.direccion() != null ? e.direccion() : ev.direccion(),
+                e.gratuito() != null ? e.gratuito() : ev.gratuito(), e.precio() != null ? e.precio() : ev.precio(),
+                e.organizador() != null ? e.organizador() : ev.organizador(), e.url(),
+                "PROGRAMADO".equals(e.estadoEvento()) ? ev.estadoEvento() : e.estadoEvento(), e.fechaPublicacion());
+    }
+
+    // Completa un evento sin fecha estructurada con las fechas y horas escritas en su texto, y el lugar si falta. No
+    // completa nada de un aviso administrativo ni deduce lo que el texto no dice (ExtractorTexto devuelve null).
+    static Completado completarDesdeTexto(EventoExtraido e, Clasificacion r) {
+        var t = r.texto();
+        if (t == null || ClasificadorCandidatos.AVISO_ADMINISTRATIVO.equals(r.codigo())) return new Completado(e, false, false);
+        boolean fechas = e.fechaInicio() == null && t.intervalo() != null;
+        boolean lugar = e.lugar() == null && t.lugar() != null;
+        if (!fechas && !lugar) return new Completado(e, false, false);
+        return new Completado(new EventoExtraido(e.idExterno(), e.titulo(), e.descripcion(),
+                fechas ? t.intervalo().inicio() : e.fechaInicio(), fechas ? t.horaInicio() : e.horaInicio(),
+                fechas ? t.intervalo().fin() : e.fechaFin(), fechas && t.horaInicio() != null ? t.horaFin() : fechas ? null : e.horaFin(),
+                lugar ? t.lugar() : e.lugar(), e.direccion(), e.gratuito(), e.precio(), e.organizador(), e.url(), e.estadoEvento(),
+                e.fechaPublicacion()), fechas, lugar);
+    }
+
+    // Registra un evento extraído: lo clasifica y lo completa con lo escrito en su texto, descarta los pasados y las
+    // noticias antiguas sin fechas, actualiza el candidato pendiente si ya se importó (mismo id externo), evita
+    // equivalentes (mismo título significativo, ámbito y fechas compatibles; conserva el más completo) y eventos ya
+    // existentes, y solo si la política lo permite (y el origen es una descarga directa con fechas estructuradas) publica.
+    Resultado registrar(FuenteEvento fuente, EjecucionIngesta ejecucion, EventoExtraido original, String iniciadaPor, boolean permitirPublicacion,
+                        ContextoClasificacion contexto, boolean conPagina) {
+        LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
+        if (original.titulo() == null) return Resultado.DESCARTADO;
+        Clasificacion r = clasificar(original, fuente, contexto);
+        Completado k = completarDesdeTexto(original, r);
+        EventoExtraido e = k.evento();
         LocalDate ultimoDia = e.fechaFin() != null ? e.fechaFin() : e.fechaInicio();
         if (ultimoDia != null && ultimoDia.isBefore(hoy)) return Resultado.DESCARTADO;
         if (e.fechaInicio() != null && e.fechaInicio().isAfter(hoy.plusYears(2))) return Resultado.DESCARTADO;
-        if (e.idExterno() != null && candidatos.existsByFuenteIdAndIdExterno(fuente.getId(), e.idExterno())) return Resultado.DUPLICADO;
+        if (e.fechaInicio() == null && publicacionAntigua(e, hoy)) return Resultado.DESCARTADO;
+        String base = ejecucion.getIniciadaPor() != null && ejecucion.getIniciadaPor().startsWith("credencial:") && !permitirPublicacion
+                ? "LOTE_N8N" : fuente.getEstrategia();
+        if (conPagina) base += "+PAGINA";
+        if (e.idExterno() != null) {
+            Optional<CandidatoEvento> previo = candidatos.findByFuenteIdAndIdExterno(fuente.getId(), e.idExterno());
+            if (previo.isPresent()) {
+                actualizarPendiente(previo.get(), original, conPagina, contexto);
+                return Resultado.DUPLICADO;
+            }
+        }
         Municipio municipio = fuente.getMunicipio();
-        String huella = huella(e.titulo(), e.fechaInicio(), municipio == null ? null : municipio.getId(), fuente.getId(), e.idExterno() != null ? e.idExterno() : e.url());
+        String huella = huella(e.titulo(), e.fechaInicio(), municipio == null ? null : municipio.getId(), fuente.getId(),
+                e.idExterno() != null ? e.idExterno() : urlCanonica(e.url()));
         if (candidatos.existsByHuella(huella)) return Resultado.DUPLICADO;
         CandidatoEvento c = nuevoCandidato("INGESTA", huella, e, municipio);
         c.setFuente(fuente);
         c.setEjecucion(ejecucion);
-        c.setEstrategiaExtraccion(ejecucion.getIniciadaPor() != null && ejecucion.getIniciadaPor().startsWith("credencial:") && !permitirPublicacion
-                ? "LOTE_N8N" : fuente.getEstrategia());
-        aplicarClasificacion(c, e, fuente, contexto);
+        c.setEstrategiaExtraccion(estrategia(base, k));
+        aplicarClasificacion(c, r, e, k, fuente, contexto);
+        Firma nueva = firma(null, c);
+        Firma equivalente = equivalente(nueva, contexto.firmas());
+        if (equivalente != null && !("PENDIENTE".equals(equivalente.estado()) && c.getCalidad() > equivalente.calidad())) {
+            return Resultado.DUPLICADO; // ya hay uno equivalente igual o más completo (o ya revisado): no se repite
+        }
         Long existente = eventoExistente(municipio, e);
         if (existente != null) {
             c.setEstado("DUPLICADO");
@@ -189,6 +319,8 @@ public class IngestaService {
             return Resultado.DUPLICADO;
         }
         if (existente != null) return Resultado.DUPLICADO;
+        contexto.firmas().add(firma(c.getId(), c));
+        if (equivalente != null) sustituir(equivalente, c, contexto);
         if (permitirPublicacion && puedePublicarseSolo(fuente, c)) {
             Long id = adminEventos.crearPublicadoDesdeIngesta(entradaEvento(c, categoriaPorDefecto(), fuente), iniciadaPor);
             c.setEstado("APROBADO");
@@ -201,13 +333,97 @@ public class IngestaService {
         return Resultado.NUEVO;
     }
 
-    // Aplica la clasificación determinista al candidato: guarda las sugerencias y la evidencia por separado de los datos
-    // extraídos y, si el texto no encaja con el municipio de la fuente, deja el municipio sin asignar (nunca en silencio).
-    void aplicarClasificacion(CandidatoEvento c, EventoExtraido e, FuenteEvento fuente, ContextoClasificacion contexto) {
+    // Publicación sin fecha de evento y con más de 60 días: noticia antigua que no aporta nada a la agenda.
+    private static boolean publicacionAntigua(EventoExtraido e, LocalDate hoy) {
+        return e.fechaPublicacion() != null && LocalDate.ofInstant(e.fechaPublicacion(), CalendarioEventos.MADRID)
+                .isBefore(hoy.minusDays(ClasificadorCandidatos.DIAS_NOTICIA_ANTIGUA));
+    }
+
+    // Estrategia registrada como evidencia: la de la fuente (o LOTE_N8N), +PAGINA si se leyó el artículo, +TEXTO si las
+    // fechas salen del texto y +LUGAR si el lugar sale del texto.
+    private static String estrategia(String base, Completado k) {
+        String v = base + (k.fechasDelTexto() ? "+TEXTO" : "") + (k.lugarDelTexto() ? "+LUGAR" : "");
+        return v.length() > 30 ? v.substring(0, 30) : v;
+    }
+
+    // Un equivalente pendiente y menos completo queda como DUPLICADO del nuevo (no se borra: conserva su trazabilidad).
+    private void sustituir(Firma anterior, CandidatoEvento nuevo, ContextoClasificacion contexto) {
+        candidatos.findById(anterior.candidatoId()).filter(a -> "PENDIENTE".equals(a.getEstado())).ifPresent(a -> {
+            a.setEstado("DUPLICADO");
+            a.setMotivoRevision("Equivalente al candidato #" + nuevo.getId() + ", más completo");
+            a.setRevisadoEn(reloj.instant());
+            a.setRevisadoPor("ingesta");
+            candidatos.save(a);
+            contexto.firmas().remove(anterior);
+        });
+    }
+
+    // Un elemento ya importado vuelve a llegar: si sigue PENDIENTE se reprocesa con los datos nuevos (los estructurados de
+    // la fuente prevalecen; la descripción más completa se conserva). Aprobados, rechazados o publicados no se tocan.
+    private void actualizarPendiente(CandidatoEvento c, EventoExtraido nuevo, boolean conPagina, ContextoClasificacion contexto) {
+        if (!"PENDIENTE".equals(c.getEstado()) || !"INGESTA".equals(c.getOrigen())) return;
+        EventoExtraido previo = originalDe(c);
+        String descripcion = nuevo.descripcion() != null && (previo.descripcion() == null || nuevo.descripcion().length() > previo.descripcion().length())
+                ? nuevo.descripcion() : previo.descripcion();
+        boolean fechasNuevas = nuevo.fechaInicio() != null;
+        EventoExtraido unido = new EventoExtraido(c.getIdExterno(), nuevo.titulo(), descripcion,
+                fechasNuevas ? nuevo.fechaInicio() : previo.fechaInicio(), fechasNuevas ? nuevo.horaInicio() : previo.horaInicio(),
+                fechasNuevas ? nuevo.fechaFin() : previo.fechaFin(), fechasNuevas ? nuevo.horaFin() : previo.horaFin(),
+                nuevo.lugar() != null ? nuevo.lugar() : previo.lugar(), nuevo.direccion() != null ? nuevo.direccion() : previo.direccion(),
+                nuevo.gratuito() != null ? nuevo.gratuito() : previo.gratuito(), nuevo.precio() != null ? nuevo.precio() : previo.precio(),
+                nuevo.organizador() != null ? nuevo.organizador() : previo.organizador(), nuevo.url() != null ? nuevo.url() : previo.url(),
+                nuevo.estadoEvento(), nuevo.fechaPublicacion() != null ? nuevo.fechaPublicacion() : previo.fechaPublicacion());
+        reprocesar(c, unido, conPagina, contexto);
+        candidatos.save(c);
+    }
+
+    // Datos ORIGINALES de un candidato: sin lo que se completó a partir del texto (marcas +TEXTO / +LUGAR), para que un
+    // reproceso con reglas mejores no arrastre interpretaciones anteriores.
+    static EventoExtraido originalDe(CandidatoEvento c) {
+        String est = Objects.toString(c.getEstrategiaExtraccion(), "");
+        boolean fechasTexto = est.contains("+TEXTO"), lugarTexto = est.contains("+LUGAR");
+        return new EventoExtraido(c.getIdExterno(), c.getTitulo(), c.getDescripcion(), fechasTexto ? null : c.getFechaInicio(),
+                fechasTexto ? null : c.getHoraInicio(), fechasTexto ? null : c.getFechaFin(), fechasTexto ? null : c.getHoraFin(),
+                lugarTexto ? null : c.getLugar(), c.getDireccion(), c.getGratuito(), c.getPrecio(), c.getOrganizador(), c.getUrlOriginal(),
+                c.getEstadoEvento(), c.getFechaPublicacionOrigen());
+    }
+
+    // Vuelve a clasificar y completar un candidato a partir de sus datos originales. Solo cambia campos del candidato
+    // (nunca eventos); el título, la huella, el estado y la fuente se conservan.
+    void reprocesar(CandidatoEvento c, EventoExtraido original, boolean conPagina, ContextoClasificacion contexto) {
+        Clasificacion r = clasificar(original, c.getFuente(), contexto);
+        Completado k = completarDesdeTexto(original, r);
+        EventoExtraido e = k.evento();
+        c.setDescripcion(e.descripcion());
+        c.setFechaInicio(e.fechaInicio());
+        c.setHoraInicio(e.horaInicio());
+        c.setFechaFin(e.fechaFin());
+        c.setHoraFin(e.horaInicio() == null ? null : e.horaFin());
+        c.setLugar(e.lugar());
+        c.setDireccion(e.direccion());
+        c.setGratuito(e.gratuito());
+        c.setPrecio(e.precio());
+        c.setOrganizador(e.organizador());
+        c.setUrlOriginal(e.url());
+        c.setEstadoEvento(e.estadoEvento());
+        String anterior = Objects.toString(c.getEstrategiaExtraccion(), c.getFuente() != null ? c.getFuente().getEstrategia() : "LOTE_N8N");
+        String base = anterior.split("\\+")[0] + (conPagina || anterior.contains("+PAGINA") ? "+PAGINA" : "");
+        c.setEstrategiaExtraccion(estrategia(base, k));
+        aplicarClasificacion(c, r, e, k, c.getFuente(), contexto);
+    }
+
+    // Clasificación determinista con el municipio de la fuente y la fecha de hoy en Madrid.
+    Clasificacion clasificar(EventoExtraido e, FuenteEvento fuente, ContextoClasificacion contexto) {
         Municipio mf = fuente == null ? null : fuente.getMunicipio();
-        LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
-        Clasificacion r = ClasificadorCandidatos.clasificar(e, mf == null ? null : new MunicipioConocido(mf.getId(), mf.getNombre(), mf.getSlug()),
-                contexto.ambito(), hoy);
+        return ClasificadorCandidatos.clasificar(e, mf == null ? null : new MunicipioConocido(mf.getId(), mf.getNombre(), mf.getSlug()),
+                contexto.ambito(), LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)));
+    }
+
+    // Guarda en el candidato la clasificación (sugerencias y evidencia, separadas de los datos extraídos) y, si el texto no
+    // encaja con el municipio de la fuente, deja el municipio sin asignar (nunca en silencio). Los datos completados a
+    // partir del texto se señalan en los avisos con su fragmento.
+    void aplicarClasificacion(CandidatoEvento c, Clasificacion r, EventoExtraido e, Completado k, FuenteEvento fuente, ContextoClasificacion contexto) {
+        Municipio mf = fuente == null ? null : fuente.getMunicipio();
         c.setClasificacion(r.codigo());
         c.setMotivoClasificacion(recortar(r.motivo(), 500));
         c.setMunicipioSugeridoId(r.municipioSugeridoId());
@@ -217,32 +433,130 @@ public class IngestaService {
         c.setFragmentoEvidencia(recortar(r.fragmento(), 300));
         c.setMunicipio(r.municipioIncoherente() ? null : mf);
         List<String> avisos = new ArrayList<>();
+        if (k.lugarDelTexto()) avisos.add("Lugar tomado del texto: compruébalo");
+        if (k.fechasDelTexto() && e.horaInicio() != null) avisos.add("Hora tomada del texto: compruébala");
         c.setCalidad(calidad(e, c.getMunicipio() != null, avisos));
         avisos.addAll(r.avisos());
         c.setAvisos(avisos.isEmpty() ? null : recortar(String.join(" · ", new LinkedHashSet<>(avisos)), 1000));
     }
 
-    // Vuelve a clasificar candidatos de ingesta PENDIENTES (p. ej. los recibidos antes de V18). No cambia su estado ni
-    // los datos extraídos; solo sugerencias, avisos, calidad y, si hay incoherencia geográfica, retira el municipio.
+    // Resultado del reproceso: candidatos reprocesados, cuántos quedan con fecha y cuántos se marcaron como duplicados.
+    public record Reproceso(int reprocesados, int conFecha, int duplicados) {}
+
+    // Reprocesa candidatos de ingesta PENDIENTES ya importados (p. ej. antes de esta versión): vuelve a extraer fechas,
+    // horas y lugar del texto guardado, los reclasifica y marca como DUPLICADO los equivalentes (conserva el más completo
+    // y, a igualdad, el más antiguo). No descarga nada, no borra nada y no toca eventos ni candidatos ya revisados.
     @Transactional
-    public int reclasificarPendientes(int maximo) {
+    public Reproceso reclasificarPendientes(int maximo) {
         ContextoClasificacion contexto = contextoClasificacion();
-        List<CandidatoEvento> lista = candidatos.pendientesDeIngesta(org.springframework.data.domain.PageRequest.of(0, maximo));
+        List<CandidatoEvento> lista = new ArrayList<>(candidatos.pendientesDeIngesta(org.springframework.data.domain.PageRequest.of(0, maximo)));
+        lista.sort(Comparator.comparing(CandidatoEvento::getId));
+        Set<Long> enLote = new HashSet<>();
+        lista.forEach(c -> enLote.add(c.getId()));
+        // Referencias: lo ya revisado (aprobado) y los pendientes que no entran en este lote.
+        List<Firma> vistas = new ArrayList<>(contexto.firmas().stream().filter(f -> !enLote.contains(f.candidatoId())).toList());
+        Map<Long, CandidatoEvento> porId = new HashMap<>();
+        int conFecha = 0, duplicados = 0;
         for (CandidatoEvento c : lista) {
-            EventoExtraido e = new EventoExtraido(c.getIdExterno(), c.getTitulo(), c.getDescripcion(), c.getFechaInicio(), c.getHoraInicio(),
-                    c.getFechaFin(), c.getHoraFin(), c.getLugar(), c.getDireccion(), c.getGratuito(), c.getPrecio(), c.getOrganizador(),
-                    c.getUrlOriginal(), c.getEstadoEvento(), c.getFechaPublicacionOrigen());
             if (c.getEstrategiaExtraccion() == null && c.getFuente() != null) c.setEstrategiaExtraccion(c.getFuente().getEstrategia());
-            aplicarClasificacion(c, e, c.getFuente(), contexto);
+            reprocesar(c, originalDe(c), false, contexto);
+            Firma propia = firma(c.getId(), c);
+            Firma eq = equivalente(propia, vistas);
+            if (eq == null) { vistas.add(propia); porId.put(c.getId(), c); continue; }
+            CandidatoEvento otro = porId.get(eq.candidatoId());
+            if (otro != null && c.getCalidad() > otro.getCalidad()) {
+                marcarDuplicado(otro, c.getId());
+                vistas.remove(eq);
+                vistas.add(propia);
+                porId.put(c.getId(), c);
+            } else {
+                marcarDuplicado(c, eq.candidatoId());
+            }
+            duplicados++;
         }
-        return lista.size();
+        for (CandidatoEvento c : porId.values()) if (c.getFechaInicio() != null) conFecha++;
+        return new Reproceso(lista.size(), conFecha, duplicados);
+    }
+
+    private void marcarDuplicado(CandidatoEvento c, Long principal) {
+        c.setEstado("DUPLICADO");
+        c.setMotivoRevision("Equivalente al candidato #" + principal + " (reproceso)");
+        c.setRevisadoEn(reloj.instant());
+        c.setRevisadoPor("ingesta");
+    }
+
+    // Firma de un candidato (id null si aún no está guardado).
+    static Firma firma(Long id, CandidatoEvento c) {
+        return firma(id, c.getTitulo(), c.getFechaInicio(), c.getFechaFin(), c.getMunicipio() == null ? null : c.getMunicipio().getId(),
+                c.getFuente() == null ? null : c.getFuente().getId(), c.getUrlOriginal(), c.getEstado(), c.getCalidad());
+    }
+
+    private static final Set<String> VACIAS = Set.of("de", "del", "la", "las", "el", "los", "y", "e", "en", "a", "al", "para", "con", "por",
+            "un", "una", "unos", "unas", "su", "sus", "lo", "que", "se", "o", "u", "ya", "esta", "este", "nuestro", "nuestra", "llega", "vuelve");
+    private static final java.util.regex.Pattern ROMANO = java.util.regex.Pattern.compile("c{0,3}(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})"); // ordinal romano válido (no «civil»)
+
+    static Firma firma(Long id, String titulo, LocalDate inicio, LocalDate fin, Long municipioId, Long fuenteId, String url, String estado, int calidad) {
+        Set<String> palabras = new LinkedHashSet<>(), distintivos = new TreeSet<>();
+        for (String p : ClasificadorCandidatos.normalizar(titulo).split(" ")) {
+            if (p.isEmpty() || VACIAS.contains(p)) continue;
+            if (p.chars().allMatch(Character::isDigit) || (ROMANO.matcher(p).matches() && p.length() >= 2)) distintivos.add(p);
+            else palabras.add(p);
+        }
+        return new Firma(id, palabras, distintivos, inicio, fin, municipioId, fuenteId, urlCanonica(url), estado, calidad);
+    }
+
+    // Primer candidato equivalente de la lista (o null).
+    static Firma equivalente(Firma f, List<Firma> otras) {
+        for (Firma o : otras) {
+            if (f.candidatoId() != null && f.candidatoId().equals(o.candidatoId())) continue;
+            if (equivalentes(f, o)) return o;
+        }
+        return null;
+    }
+
+    // Dos candidatos son el mismo evento si comparten URL canónica, o si son del mismo municipio (o de la misma fuente),
+    // tienen los mismos números y ordinales en el título (ediciones distintas NO se fusionan), sus palabras significativas
+    // coinciden casi por completo y sus fechas son compatibles (se solapan, o alguno aún no tiene fecha).
+    static boolean equivalentes(Firma a, Firma b) {
+        if (a.url() != null && a.url().equals(b.url())) return true;
+        boolean mismoAmbito = (a.municipioId() != null && a.municipioId().equals(b.municipioId()))
+                || (a.fuenteId() != null && a.fuenteId().equals(b.fuenteId()));
+        if (!mismoAmbito || !a.distintivos().equals(b.distintivos())) return false;
+        if (a.inicio() != null && b.inicio() != null) {
+            LocalDate finA = a.fin() != null ? a.fin() : a.inicio(), finB = b.fin() != null ? b.fin() : b.inicio();
+            if (a.inicio().isAfter(finB) || b.inicio().isAfter(finA)) return false;
+        }
+        Set<String> comunes = new HashSet<>(a.palabras());
+        comunes.retainAll(b.palabras());
+        int menor = Math.min(a.palabras().size(), b.palabras().size());
+        int union = a.palabras().size() + b.palabras().size() - comunes.size();
+        if (menor == 0) return false;
+        boolean contenido = comunes.size() >= Math.max(1, Math.ceil(menor * 0.8));
+        return contenido && (comunes.size() >= 2 || menor == 1 && union == 1) && comunes.size() * 2 >= union;
+    }
+
+    // URL canónica para comparar: sin fragmento, sin parámetros de campaña (utm_*, fbclid, gclid), host en minúsculas sin
+    // «www.» y sin barra final. Malformada o null → null.
+    static String urlCanonica(String url) {
+        if (url == null || url.isBlank()) return null;
+        try {
+            URI u = URI.create(url.strip());
+            if (u.getHost() == null) return null;
+            String host = u.getHost().toLowerCase(Locale.ROOT).replaceFirst("^www\\.", "");
+            String ruta = u.getRawPath() == null ? "" : u.getRawPath().replaceAll("/+$", "");
+            String consulta = u.getRawQuery() == null ? null : Arrays.stream(u.getRawQuery().split("&"))
+                    .filter(p -> !p.matches("(?i)(utm_[a-z]+|fbclid|gclid|mc_[a-z]+)(=.*)?")).sorted().reduce((x, y) -> x + "&" + y).orElse(null);
+            return host + ruta + (consulta == null ? "" : "?" + consulta);
+        } catch (IllegalArgumentException mal) {
+            return null;
+        }
     }
 
     private static String recortar(String v, int maximo) {
         return v == null || v.length() <= maximo ? v : v.substring(0, maximo - 1) + "…";
     }
 
-    // Política de publicación automática: todo debe cumplirse; por defecto la global está desactivada. Además, el
+    // Política de publicación automática: todo debe cumplirse (fechas y lugar estructurados, nunca deducidos del texto); por defecto la global está desactivada. Además, el
     // clasificador debe considerarlo un próximo evento (sin incoherencias geográficas ni dudas de fecha) y la fuente no puede
     // tener un riesgo de seguridad anotado (spam o posible compromiso: hallazgo I4), aunque conserve confianza ALTA.
     boolean puedePublicarseSolo(FuenteEvento f, CandidatoEvento c) {
@@ -250,7 +564,8 @@ public class IngestaService {
                 && !AdminIngestaService.riesgoSeguridad(f)
                 && ClasificadorCandidatos.PROXIMO_EVENTO.equals(c.getClasificacion())
                 && c.getMunicipio() != null && c.getFechaInicio() != null && c.getLugar() != null && c.getUrlOriginal() != null
-                && "PROGRAMADO".equals(c.getEstadoEvento()) && c.getCalidad() >= CALIDAD_MINIMA_PUBLICACION;
+                && "PROGRAMADO".equals(c.getEstadoEvento()) && c.getCalidad() >= CALIDAD_MINIMA_PUBLICACION
+                && !Objects.toString(c.getEstrategiaExtraccion(), "").matches(".*\\+(TEXTO|LUGAR).*"); // lo leído en texto libre siempre se revisa
     }
 
     private CandidatoEvento nuevoCandidato(String origen, String huella, EventoExtraido e, Municipio municipio) {
@@ -301,12 +616,16 @@ public class IngestaService {
         return TokenSeguro.huella(base);
     }
 
-    // Busca un evento del mismo municipio y fecha con el mismo título normalizado.
+    // Busca un evento del mismo municipio y fecha con el mismo título normalizado o equivalente (mismas palabras
+    // significativas y mismos números de edición).
     private Long eventoExistente(Municipio municipio, EventoExtraido e) {
         if (municipio == null || e.fechaInicio() == null) return null;
         String titulo = AdminComercioService.normalizarNombre(e.titulo());
+        Firma propia = firma(null, e.titulo(), e.fechaInicio(), null, municipio.getId(), null, null, null, 0);
         return eventos.findByMunicipioIdAndFechaInicio(municipio.getId(), e.fechaInicio()).stream()
-                .filter(ev -> AdminComercioService.normalizarNombre(ev.getTitulo()).equals(titulo)).map(Evento::getId).findFirst().orElse(null);
+                .filter(ev -> AdminComercioService.normalizarNombre(ev.getTitulo()).equals(titulo)
+                        || equivalentes(propia, firma(null, ev.getTitulo(), e.fechaInicio(), null, municipio.getId(), null, null, null, 0)))
+                .map(Evento::getId).findFirst().orElse(null);
     }
 
     private Long categoriaPorDefecto() {
@@ -405,6 +724,17 @@ public class IngestaService {
     public void anonimizarContactos() {
         int n = candidatos.anonimizarContactos(reloj.instant().minus(Duration.ofDays(365)));
         if (n > 0) log.info("operacion=anonimizar_contactos_eventos total={}", n);
+    }
+
+    // Hosts de una fuente (web y feed): los únicos desde los que se leen páginas originales de sus artículos.
+    private static Set<String> hostsDe(FuenteEvento f) {
+        Set<String> hosts = new HashSet<>();
+        for (String u : new String[]{f.getUrl(), f.getUrlFeed()}) {
+            if (u == null) continue;
+            try { String h = URI.create(u).getHost(); if (h != null) hosts.add(h.toLowerCase(Locale.ROOT)); }
+            catch (IllegalArgumentException ignorado) { /* URL mal formada: no amplía la lista */ }
+        }
+        return hosts;
     }
 
     // Hosts de todas las fuentes registradas: la única lista a la que el cliente HTTP puede conectarse.

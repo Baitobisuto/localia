@@ -170,8 +170,9 @@ public final class ExtractorEventos {
         catch (DateTimeException e) { return null; }
     }
 
-    // RSS 2.0: titular y enlace de cada noticia. Sin fecha de evento: la de publicación (pubDate) se guarda solo como
-    // evidencia del artículo y nunca se usa como fecha del evento.
+    // RSS 2.0: titular, enlace y texto de cada noticia (el más completo entre description y content:encoded, sin las
+    // coletillas automáticas de WordPress). Sin fecha de evento: la de publicación (pubDate) se guarda solo como evidencia
+    // del artículo y nunca se usa como fecha del evento; las fechas escritas en el texto las detecta ExtractorTexto.
     static List<EventoExtraido> rss(String texto) {
         List<EventoExtraido> eventos = new ArrayList<>();
         try {
@@ -190,13 +191,56 @@ public final class ExtractorEventos {
                 String enlace = urlSegura(hijo(item, "link"));
                 if (titulo == null || enlace == null) continue;
                 String guid = hijo(item, "guid");
-                eventos.add(new EventoExtraido(limpiar(guid != null ? guid : enlace, 300), titulo, limpiar(hijo(item, "description"), 1000),
+                eventos.add(new EventoExtraido(limpiar(guid != null ? guid : enlace, 300), titulo, textoRss(hijo(item, "description"), hijo(item, "content:encoded")),
                         null, null, null, null, null, null, null, null, null, enlace, "PROGRAMADO", fechaRss(hijo(item, "pubDate"))));
             }
         } catch (Exception e) {
             throw new IllegalArgumentException("Feed RSS no válido");
         }
         return eventos;
+    }
+
+    private static final Pattern COLETILLA_WORDPRESS = Pattern.compile("(?is)(?:the post\\s.{0,400}?\\sappeared first on\\s.{0,200}$"
+            + "|la entrada\\s.{0,400}?\\sse public[oó] primero en\\s.{0,200}$|\\[(?:…|\\.\\.\\.|&#8230;|&hellip;)\\]|leer m[aá]s\\s*$)");
+
+    // Texto de un item RSS: el más largo entre description y content:encoded, limpio y sin coletillas ni «[…]».
+    static String textoRss(String descripcion, String contenido) {
+        String d = sinColetillas(limpiar(descripcion, 5000)), c = sinColetillas(limpiar(contenido, 5000));
+        if (d == null) return c;
+        if (c == null) return d;
+        return c.length() >= d.length() ? c : d;
+    }
+
+    private static String sinColetillas(String v) {
+        if (v == null) return null;
+        String t = COLETILLA_WORDPRESS.matcher(v).replaceAll("").strip();
+        return t.length() < 3 ? null : t;
+    }
+
+    // Lo útil de la página original de una noticia: eventos schema.org (JSON-LD) y el texto del cuerpo del artículo.
+    public record PaginaArticulo(List<EventoExtraido> eventos, String texto) {}
+
+    // Lee la página original de un artículo. El cuerpo se busca por marcas habituales (articleBody, entry-content,
+    // Elementor theme-post-content, entry, article, main) hasta el pie o los comentarios; sin marca no se devuelve texto (evita menús y pies de página).
+    public static PaginaArticulo paginaArticulo(String html) {
+        if (html == null || html.isBlank()) return new PaginaArticulo(List.of(), null);
+        String min = html.toLowerCase(Locale.ROOT);
+        int inicio = -1;
+        for (String marca : List.of("itemprop=\"articlebody\"", "class=\"entry-content", "class=\"post-content", "theme-post-content",
+                "class=\"item-page", "class=\"entry ", "class=\"entry\"", "<article", "<main")) {
+            inicio = min.indexOf(marca);
+            if (inicio >= 0) break;
+        }
+        String texto = null;
+        if (inicio >= 0) {
+            int fin = Math.min(html.length(), inicio + 40_000);
+            for (String corte : List.of("<footer", "id=\"comments\"", "class=\"sharedaddy", "class=\"related", "</article", "</main")) {
+                int i = min.indexOf(corte, inicio + 20);
+                if (i > 0 && i < fin) fin = i;
+            }
+            texto = sinColetillas(limpiar(html.substring(min.indexOf('>', inicio) + 1 > 0 ? Math.min(min.indexOf('>', inicio) + 1, fin) : inicio, fin), 5000));
+        }
+        return new PaginaArticulo(jsonLd(html), texto);
     }
 
     // pubDate de RSS (RFC 1123). Vacía o mal formada → null.
@@ -271,7 +315,8 @@ public final class ExtractorEventos {
         String direccion = dir.isTextual() ? limpiar(dir.asText(), 300)
                 : limpiar(String.join(", ", textos(dir.path("streetAddress").asText(null), dir.path("addressLocality").asText(null))), 300);
         JsonNode oferta = n.path("offers").isArray() ? n.path("offers").path(0) : n.path("offers");
-        Boolean gratis = n.path("isAccessibleForFree").isBoolean() ? n.path("isAccessibleForFree").asBoolean()
+        // Boolean.valueOf: con un boolean primitivo el ternario desempaquetaba el null y la excepción descartaba el evento.
+        Boolean gratis = n.path("isAccessibleForFree").isBoolean() ? Boolean.valueOf(n.path("isAccessibleForFree").asBoolean())
                 : oferta.has("price") && oferta.path("price").asText("").matches("0+([.,]0+)?") ? Boolean.TRUE : null;
         String precio = !Boolean.TRUE.equals(gratis) && oferta.has("price") ? limpiar(oferta.path("price").asText() + " " + oferta.path("priceCurrency").asText(""), 120) : null;
         String estado = n.path("eventStatus").asText("");

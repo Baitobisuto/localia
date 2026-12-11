@@ -53,6 +53,10 @@ localia:
   ingesta:
     publicacion-automatica: ${INGESTA_PUBLICACION_AUTOMATICA:false}
     maximo-bytes: ${INGESTA_MAXIMO_BYTES:2097152}
+    # Lectura de la página original de los artículos RSS sin fecha o sin lugar: solo del host de la propia fuente,
+    # respetando robots.txt, con un máximo de páginas y 45 s por ejecución. false la desactiva.
+    paginas-originales: ${INGESTA_PAGINAS_ORIGINALES:true}
+    maximo-paginas: ${INGESTA_MAXIMO_PAGINAS:8}
 
   # Analítica agregada: fuera de producción todo se marca como tráfico de prueba y no cuenta en informes ni rankings.
   analitica:
