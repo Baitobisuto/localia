@@ -623,7 +623,6 @@ table.tabla-cookies { border-collapse: collapse; width: 100%; font-size: 14px; }
 .fe-media .te-fecha strong { font-size: 34px; }
 .fe-media .te-fecha small { font-size: 12px; }
 .fe-media .te-gratis { right: 18px; top: 18px; padding: 7px 14px; font-size: 14px; }
-.fe-ilustracion { position: absolute; right: 14px; bottom: 12px; z-index: 1; padding: 3px 9px; border-radius: 999px; background: #0000008c; color: #fff; font-size: 11.5px; font-weight: 600; letter-spacing: .3px; }
 .fe-intro { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .fe-categoria { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid var(--line);
   font-size: 13px; font-weight: 700; color: var(--green); }
@@ -670,3 +669,19 @@ table.tabla-cookies { border-collapse: collapse; width: 100%; font-size: 14px; }
 @media (max-width: 760px) { .seccion { padding-block: 28px; } }
 .horario-no-disponible { font-size: 14px; color: #5b5f55; }
 .escena { object-fit: cover; display: block; }
+
+/* Fotos temáticas: siempre marcadas como ilustrativas (no son del evento). */
+.te-ilustrativa { position: absolute; right: 12px; top: 12px; z-index: 1; padding: 2px 8px; border-radius: 999px; background: #000000a6; color: #fff;
+  font-size: 11px; font-weight: 600; letter-spacing: .2px; pointer-events: none; }
+.fe-media .te-ilustrativa { top: auto; right: 14px; bottom: 12px; font-size: 12px; padding: 3px 10px; }
+.te-media:has(.te-ilustrativa) .te-gratis { top: 40px; }
+.tarjeta-evento-destacada .te-categoria { max-width: calc(100% - 210px); }
+.credito-foto { margin-top: 10px; }
+@media (max-width: 560px) {
+  .agenda-lista > .tarjeta-evento:not(.tarjeta-evento-destacada) .te-ilustrativa { top: auto; right: auto; left: 8px; bottom: 8px; font-size: 9.5px; padding: 1px 6px; }
+  .agenda-lista > .tarjeta-evento:not(.tarjeta-evento-destacada) .te-gratis { bottom: auto; top: 8px; right: 6px; }
+}
+.creditos-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; list-style: none; margin: 0; padding: 0; }
+.creditos-lista img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; display: block; }
+.creditos-lista p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.creditos-lista a { text-decoration: underline; text-underline-offset: 2px; }

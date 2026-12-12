@@ -27,7 +27,7 @@ const nextConfig: NextConfig = {
   // Las fotos del panel llegan a la acción de servidor antes de reducirse (máx. 15 MB más los datos del formulario).
   // Solo la instancia con el panel lo necesita; la web pública conserva el límite por defecto de 1 MB.
   experimental: { serverActions: { bodySizeLimit: process.env.ADMIN_HABILITADO === "true" ? "16mb" : "1mb" } },
-  // Centraliza las defensas HTTP (HSTS no cubre subdominios hasta resolver su TLS) y la caché de las escenas.
+  // Centraliza las defensas HTTP (HSTS no cubre subdominios hasta resolver su TLS) y la caché de escenas y fotos locales.
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },
@@ -41,7 +41,8 @@ const nextConfig: NextConfig = {
       ] : []),
     ] },
     // Escenas ilustradas estáticas (nombre sin huella): un día en caché y revalidación en segundo plano.
-    { source: "/escenas/:fichero*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }];
+    { source: "/escenas/:fichero*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { source: "/fotos/:ruta*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] }];
   },
   // Solo actúa cuando DNS y TLS de www ya entregan la petición a este servicio.
   async redirects() {

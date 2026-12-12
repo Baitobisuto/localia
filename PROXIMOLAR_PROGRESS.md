@@ -1,5 +1,33 @@
 # PROXIMOLAR — Progreso
 
+## Biblioteca local de fotografías reales (2026-12-12)
+
+Las fotos reales sustituyen a las ilustraciones como recurso visual principal, sin rediseñar lo anterior. Detalle, créditos y foto por plan en `docs/FOTOS_TEMATICAS.md`.
+
+- **Biblioteca.**
+  - 45 fotos temáticas en 16 subtipos: carreras populares, conciertos, villancicos, belenes vivientes, mercadillos, mercadillos navideños, teatro, cine, senderismo, fiestas, cabalgata, gastronomía, actividades infantiles, exposiciones, lectura y gimnasia.
+  - 12 fotos de pueblos.
+  - Todas son de Wikimedia Commons con licencia CC0, dominio público, CC BY o CC BY-SA, y se documentan con autor, licencia, URL de licencia, página de origen y fecha de consulta.
+  - Formato WebP de 1280 y 640 px, sin metadatos, servido desde `frontend/public/fotos/` (11 MB en total). Sin hotlinks ni servicios de pago.
+  - Se descartaron 2 fotos marcadas con *personality rights*.
+- **Jerarquía de imagen.**
+  1. Imagen propia o cartel oficial con reutilización autorizada, subido al panel. Hoy ningún plan lo tiene.
+  2. Foto temática con la etiqueta «Foto ilustrativa». En la ficha se aclara que no corresponde al plan y se da el crédito completo.
+  3. Ilustración propia como último recurso. Hoy solo la usa «Electronic Play Ground», que no tiene descripción.
+- **Dónde se ven las fotos.**
+  - Tarjetas y fichas de planes.
+  - Cabeceras de la agenda (general: La Pedriza; municipal: foto del pueblo; por categoría).
+  - Miniaturas «Planes por tipo».
+  - Portada.
+  - Tarjetas de `/pueblos`.
+- **Sin cambios.** JSON-LD (sin imagen ilustrativa) y `og:image` (tarjeta generada).
+- **Créditos.** Nueva página `/creditos-fotos`, enlazada en el pie.
+- **Validación.**
+  - `npm run lint`, `npm run typecheck` y `npm test` (16 pruebas, 4 nuevas en `tests/fotos.test.mjs`) pasan, y `npm run build` termina sin errores.
+  - Servidor local contra la API pública: `/`, `/agenda`, `/pueblos`, `/el-molar/agenda`, `/agenda/categoria/musica`, `/creditos-fotos` y la ficha del Belén devuelven 200.
+  - Ninguna URL de wikimedia.org aparece como `src`.
+- **Despliegue (incluye también el rediseño 1cd7235):** `cd /srv/proyectos/proximolar && git push origin HEAD:main`.
+
 ## Rediseño visual de planes y eventos (`PROMPT_REDISENO_VISUAL_EVENTOS.md`, 2026-12-12)
 
 **Alcance: solo el frontend.** Sin cambios en backend, base de datos, n8n, credenciales ni infraestructura, y sin

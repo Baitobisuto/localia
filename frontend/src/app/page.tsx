@@ -11,6 +11,8 @@ import { Promociones } from "@/components/Promociones";
 import { TarjetaEvento } from "@/components/TarjetaEvento";
 import { TarjetaPueblo } from "@/components/TarjetaPueblo";
 import { EscenaEvento, escenaCategoria, semillaTexto } from "@/components/EscenaEvento";
+import { FotoLocal } from "@/components/FotoLocal";
+import { FOTOS, fotoCategoria } from "@/lib/fotos";
 
 export const dynamic = "force-dynamic";
 const TITULO = "ProxiMolar · Planes, eventos y comercios del norte de Madrid";
@@ -41,6 +43,7 @@ export default async function Inicio() {
     obtenerResumenAgenda().catch(() => []), obtenerMunicipios().catch(() => []), obtenerCategoriasEvento().catch(() => []),
     obtenerDescubrir().catch(() => null),
   ]);
+  const fotoPortada = FOTOS.find(f => f.id === "fiestas-3");
   const enFinDeSemana = new Set(finDeSemana.elementos.map(e => e.id));
   // Plan de portada: el destacado por la redacción o, si no hay, el primero del fin de semana o el más próximo.
   const portada = proximos.elementos.find(e => e.destacado) ?? finDeSemana.elementos[0] ?? proximos.elementos[0];
@@ -58,7 +61,7 @@ export default async function Inicio() {
   return <div className="inicio">
     <JsonLd datos={crearSchemaSitio()}/>
     <section className="portada-hero" aria-labelledby="portada-titulo">
-      <EscenaEvento className="portada-hero-fondo" tipo="pueblo" variante={0} semilla={11} prioridad/>
+      {fotoPortada ? <FotoLocal className="portada-hero-fondo" foto={fotoPortada} prioridad/> : <EscenaEvento className="portada-hero-fondo" tipo="pueblo" variante={0} semilla={11} prioridad/>}
       <div className="container portada-hero-grid">
         <div className="portada-hero-texto">
           <span className="eyebrow">Norte de Madrid · Sierra Norte</span>
@@ -87,8 +90,9 @@ export default async function Inicio() {
     {categorias.length > 0 && <section className="container seccion" aria-labelledby="tipos-titulo">
       <div className="seccion-cabecera"><div><span className="eyebrow">Explora</span><h2 id="tipos-titulo">¿Qué te apetece?</h2></div>
         <Link className="text-link" href="/agenda">Todos los planes <Icono nombre="arrow" size={18}/></Link></div>
-      <ul className="tipos-portada">{categorias.map(([slug, texto]) => { const e = escenaCategoria(slug);
-        return <li key={slug}><Link href={`/agenda/categoria/${slug}`}><EscenaEvento tipo={e.tipo} variante={e.variante} semilla={semillaTexto(slug)}/><span>{texto}</span></Link></li>; })}</ul>
+      <ul className="tipos-portada">{categorias.map(([slug, texto]) => { const e = escenaCategoria(slug); const foto = fotoCategoria(slug);
+        return <li key={slug}><Link href={`/agenda/categoria/${slug}`}>{foto ? <FotoLocal foto={foto} tamanos="(max-width: 700px) 50vw, 300px"/>
+          : <EscenaEvento tipo={e.tipo} variante={e.variante} semilla={semillaTexto(slug)}/>}<span>{texto}</span></Link></li>; })}</ul>
     </section>}
 
     {siguientes.length > 0 ? <section className="container seccion" aria-labelledby="proximos-titulo">

@@ -2,20 +2,30 @@ import Image from "next/image";
 import Link from "next/link";
 import type { EventoResumen } from "@/lib/types";
 import { avisoEstado, diaYMes, imagenEvento, rutaEvento, textoFechaEvento, textoPrecio, visualCategoria } from "@/lib/agenda";
+import { fotoTematicaEvento, srcSetFoto } from "@/lib/fotos";
 import { EscenaEvento, escenaCategoria } from "./EscenaEvento";
 import { Icono } from "./Icono";
 
-type MediaProps = { evento: Pick<EventoResumen, "id" | "imagenUrl" | "categoria" | "titulo">; grande?: boolean; prioridad?: boolean; ancha?: boolean };
+type MediaProps = { evento: Pick<EventoResumen, "id" | "slug" | "imagenUrl" | "categoria" | "titulo" | "resumen">; grande?: boolean; prioridad?: boolean; ancha?: boolean };
 
-// Imagen del plan: la propia si está alojada en ProxiMolar (subida con derechos de uso) o, si no, una escena ilustrada
-// original de su categoría con variación propia del plan. La ilustración es decorativa y nunca se presenta como foto.
-// En la ficha (grande) la imagen propia lleva texto alternativo: puede ser un cartel con información.
+// Imagen del plan, por este orden: 1) la propia alojada en ProxiMolar con derechos de uso (cartel oficial autorizado o
+// foto del organizador); 2) una fotografía temática real de su subtipo, marcada como «Foto ilustrativa» porque no es del
+// evento; 3) como último recurso, la escena ilustrada de su categoría. En la ficha (grande) la imagen lleva texto
+// alternativo; en las tarjetas es decorativa porque el título va al lado.
 export function MediaEvento({ evento, grande = false, prioridad = false, ancha = false }: MediaProps) {
   const imagen = imagenEvento(evento.imagenUrl);
+  const tamanos = grande ? "(max-width: 900px) 100vw, 640px" : ancha ? "(max-width: 640px) 100vw, 800px" : "(max-width: 700px) 85vw, 380px";
   if (imagen) return <Image className="evento-media-foto" src={imagen} alt={grande ? `Imagen de «${evento.titulo}»` : ""} width={grande ? 1200 : 640}
-    height={grande ? 900 : 480} loading={grande || prioridad ? "eager" : "lazy"} sizes={grande ? "(max-width: 900px) 100vw, 640px" : ancha ? "(max-width: 640px) 100vw, 800px" : "(max-width: 700px) 85vw, 380px"}/>;
+    height={grande ? 900 : 480} loading={grande || prioridad ? "eager" : "lazy"} sizes={tamanos}/>;
+  const foto = fotoTematicaEvento(evento);
+  if (foto) return <>
+    {/* eslint-disable-next-line @next/next/no-img-element -- WebP local ya optimizado en 640 y 1280 px. */}
+    <img className="evento-media-foto" src={foto.archivo} srcSet={srcSetFoto(foto)} sizes={tamanos} alt={grande ? `Foto ilustrativa: ${foto.alt}` : ""}
+      width={1280} height={853} loading={grande || prioridad ? "eager" : "lazy"} decoding="async" fetchPriority={grande ? "high" : undefined}/>
+    <span className="te-ilustrativa">Foto ilustrativa</span></>;
   const { tipo, variante } = escenaCategoria(evento.categoria.slug);
-  return <EscenaEvento className="evento-escena" tipo={tipo} variante={variante} semilla={evento.id * 2654435761} prioridad={grande || prioridad}/>;
+  return <><EscenaEvento className="evento-escena" tipo={tipo} variante={variante} semilla={evento.id * 2654435761} prioridad={grande || prioridad}/>
+    {grande && <span className="te-ilustrativa">Ilustración</span>}</>;
 }
 
 // Etiqueta de fecha sobre la imagen: día de la semana, día y mes (y el último día si dura varios).

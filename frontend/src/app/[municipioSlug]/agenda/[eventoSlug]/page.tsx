@@ -5,6 +5,7 @@ import { ErrorApi, obtenerEvento, obtenerEventos } from "@/lib/api";
 import { avisoEstado, crearSchemaEvento, enlaceGoogleCalendar, enlaceWhatsApp, imagenEvento, rutaEvento, textoCompartir, textoFechaEvento, textoPrecio, visualCategoria } from "@/lib/agenda";
 import type { EventoDetalle, EventoResumen } from "@/lib/types";
 import { CompartirEvento } from "@/components/CompartirEvento";
+import { fotoTematicaEvento } from "@/lib/fotos";
 import { EtiquetaFecha, MediaEvento, TarjetaEvento } from "@/components/TarjetaEvento";
 import { formatearFecha, urlPublica } from "@/lib/enlaces";
 import { crearMetadata, sitio } from "@/lib/seo";
@@ -60,6 +61,7 @@ export default async function FichaEvento({ params }: Props) {
   const informacion = urlPublica(e.urlInformacion), entradas = urlPublica(e.urlEntradas), fuente = urlPublica(e.fuenteUrl);
   const ruta = rutaEvento(e);
   const imagen = imagenEvento(e.imagenUrl);
+  const foto = imagen ? undefined : fotoTematicaEvento(e);
   const visual = visualCategoria(e.categoria.slug);
   const vigente = !e.terminado && e.estadoEvento !== "CANCELADO";
   const mapa = e.lugar ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.lugar, e.direccion, e.municipio.nombre, "Madrid"].filter(Boolean).join(", "))}` : undefined;
@@ -71,7 +73,6 @@ export default async function FichaEvento({ params }: Props) {
         { nombre: conGuia ? "Planes y eventos" : `Planes en ${e.municipio.nombre}`, ruta: `/${e.municipio.slug}/agenda` }, { nombre: e.titulo, ruta }]}/>
       <div className="fe-hero-grid">
         <div className="fe-media"><MediaEvento evento={e} grande/><EtiquetaFecha evento={e}/>
-          {!imagen && <span className="fe-ilustracion">Ilustración</span>}
           {e.gratuito === true && <span className="te-gratis">Gratis</span>}</div>
         <div className="fe-intro">
           <Link className="fe-categoria" href={`/agenda/categoria/${e.categoria.slug}`}><Icono nombre={visual.icono} size={15}/>{e.categoria.nombre}</Link>
@@ -104,6 +105,10 @@ export default async function FichaEvento({ params }: Props) {
         <p className="fuente-evento"><Icono nombre="info" size={16}/><span>Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer">{e.fuenteNombre ?? new URL(fuente).hostname}</a> : e.fuenteNombre ?? "no indicada"}
           {e.fechaConsulta && `, consultada el ${formatearFecha(e.fechaConsulta)}`}. Confirma la información con la organización.
           {imagen && e.imagenCredito && ` Imagen: ${e.imagenCredito}.`}</span></p>
+        {!imagen && foto && <p className="fuente-evento credito-foto"><Icono nombre="camera" size={16}/><span>Foto ilustrativa, no corresponde a este plan:{" "}
+          <a href={foto.fuente} target="_blank" rel="noopener noreferrer">{foto.tituloOriginal}</a>, de {foto.autor ?? "autor desconocido"}
+          {foto.licenciaUrl ? <>, <a href={foto.licenciaUrl} target="_blank" rel="noopener noreferrer license">{foto.licencia}</a></> : `, ${foto.licencia}`}, vía Wikimedia Commons.
+          {" "}<Link href="/creditos-fotos">Créditos de las fotos</Link></span></p>}
       </div>
       <aside className="fe-lateral" aria-label="Guardar y llegar">
         {vigente && <div className="fe-panel"><h2>Guárdalo</h2>

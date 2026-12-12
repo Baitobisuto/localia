@@ -5,6 +5,9 @@ import { agruparPlanes } from "@/lib/agenda";
 import { tieneGuiaMunicipal } from "@/lib/seo-local";
 import type { PeriodoAgenda } from "@/lib/types";
 import { EscenaEvento, escenaCategoria, semillaTexto } from "./EscenaEvento";
+import { FotoLocal } from "./FotoLocal";
+import { FOTOS, fotoCategoria } from "@/lib/fotos";
+import { fotoPueblo } from "@/lib/fotos-pueblos";
 import { MigasPan } from "./MigasPan";
 import { TarjetaEvento } from "./TarjetaEvento";
 
@@ -26,10 +29,13 @@ export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos",
     { ruta: "/agenda/categoria/infantil", titulo: "Con niños" }];
   const escena = municipio ? { tipo: "pueblo" as const, variante: 0, semilla: semillaTexto(municipio.slug) }
     : categoria ? { ...escenaCategoria(categoria), semilla: semillaTexto(categoria) } : { tipo: "sierra" as const, variante: 2, semilla: 7 };
+  // Cabecera: foto real del pueblo o de la categoría (o de la sierra en la agenda general); la escena, solo si no hay foto.
+  const fotoCabecera = municipio ? fotoPueblo(municipio.slug) : categoria ? fotoCategoria(categoria) : FOTOS.find(f => f.id === "senderismo-3");
   const grupos = agruparPlanes(datos.elementos, periodo);
   return <>
     <header className="agenda-hero">
-      <EscenaEvento className="agenda-hero-fondo" tipo={escena.tipo} variante={escena.variante} semilla={escena.semilla} prioridad/>
+      {fotoCabecera ? <FotoLocal className="agenda-hero-fondo" foto={fotoCabecera} prioridad/>
+        : <EscenaEvento className="agenda-hero-fondo" tipo={escena.tipo} variante={escena.variante} semilla={escena.semilla} prioridad/>}
       <div className="container agenda-hero-contenido">
         <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(municipio && conGuia ? [{ nombre: municipio.nombre, ruta: `/${municipio.slug}` }] : []),
           { nombre: "Planes y eventos", ruta: base }, ...(ruta !== base ? [{ nombre: titulo, ruta }] : [])]}/>
@@ -44,9 +50,9 @@ export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos",
     </header>
     <div className="container agenda">
       {!municipio && categorias.length > 0 && <nav className="tipos-plan" aria-label="Planes por tipo">
-        <ul>{categorias.map(c => { const e = escenaCategoria(c.slug); const ruta = `/agenda/categoria/${c.slug}`;
+        <ul>{categorias.map(c => { const e = escenaCategoria(c.slug); const ruta = `/agenda/categoria/${c.slug}`; const foto = fotoCategoria(c.slug);
           return <li key={c.slug}><Link href={ruta} aria-current={activa === ruta ? "page" : undefined}>
-            <EscenaEvento tipo={e.tipo} variante={e.variante} semilla={semillaTexto(c.slug)}/><span>{c.nombre}</span></Link></li>; })}</ul>
+            {foto ? <FotoLocal foto={foto} tamanos="150px"/> : <EscenaEvento tipo={e.tipo} variante={e.variante} semilla={semillaTexto(c.slug)}/>}<span>{c.nombre}</span></Link></li>; })}</ul>
       </nav>}
       {activa === "/agenda" && <Promociones ubicacion="AGENDA" contenedor={false}/>}
       {datos.elementos.length ? grupos.map((g, i) => <section key={g.titulo ?? i} className="agenda-grupo" aria-labelledby={g.titulo ? `grupo-${i}` : undefined}>
