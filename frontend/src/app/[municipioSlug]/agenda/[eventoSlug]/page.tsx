@@ -2,10 +2,10 @@ import Link from "next/link";
 import { MedirVista } from "@/components/Medicion";
 import { notFound } from "next/navigation";
 import { ErrorApi, obtenerEvento, obtenerEventos } from "@/lib/api";
-import { avisoEstado, crearSchemaEvento, enlaceGoogleCalendar, enlaceWhatsApp, imagenEvento, rutaEvento, textoCompartir, textoFechaEvento, textoPrecio } from "@/lib/agenda";
+import { avisoEstado, crearSchemaEvento, enlaceGoogleCalendar, enlaceWhatsApp, imagenEvento, rutaEvento, textoCompartir, textoFechaEvento, textoPrecio, visualCategoria } from "@/lib/agenda";
 import type { EventoDetalle, EventoResumen } from "@/lib/types";
 import { CompartirEvento } from "@/components/CompartirEvento";
-import { MediaEvento, TarjetaEvento } from "@/components/TarjetaEvento";
+import { EtiquetaFecha, MediaEvento, TarjetaEvento } from "@/components/TarjetaEvento";
 import { formatearFecha, urlPublica } from "@/lib/enlaces";
 import { crearMetadata, sitio } from "@/lib/seo";
 import { tieneGuiaMunicipal } from "@/lib/seo-local";
@@ -47,8 +47,9 @@ async function relacionados(e: EventoDetalle): Promise<EventoResumen[]> {
   return [...(mismoPueblo?.elementos ?? []), ...(mismaCategoria?.elementos ?? [])].filter(o => !vistos.has(o.id) && vistos.add(o.id)).slice(0, 3);
 }
 
-// Ficha de evento: imagen o ilustración, fecha, lugar, precio, estado, fuente, acciones para guardar o compartir, planes
-// relacionados y enlaces a su pueblo. La imagen solo se muestra si está alojada en ProxiMolar (con derechos de uso).
+// Ficha de evento con estructura editorial: cabecera con imagen o escena ilustrada, fecha, título y datos clave; acciones
+// (información, compartir, guardar) a la vista; después la descripción, la fuente y planes relacionados. La imagen solo
+// se muestra si está alojada en ProxiMolar (con derechos de uso).
 export default async function FichaEvento({ params }: Props) {
   const { municipioSlug, eventoSlug } = await params;
   const e = await cargarEvento(municipioSlug, eventoSlug);
@@ -59,42 +60,66 @@ export default async function FichaEvento({ params }: Props) {
   const informacion = urlPublica(e.urlInformacion), entradas = urlPublica(e.urlEntradas), fuente = urlPublica(e.fuenteUrl);
   const ruta = rutaEvento(e);
   const imagen = imagenEvento(e.imagenUrl);
-  return <div className="container section detalle-evento" data-medir-evento={e.id}>
+  const visual = visualCategoria(e.categoria.slug);
+  const vigente = !e.terminado && e.estadoEvento !== "CANCELADO";
+  const mapa = e.lugar ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.lugar, e.direccion, e.municipio.nombre, "Madrid"].filter(Boolean).join(", "))}` : undefined;
+  return <article className="ficha-evento" data-medir-evento={e.id}>
     <MedirVista tipo="VISTA_EVENTO" eventoId={e.id}/>
     {schema && <JsonLd datos={schema}/>}
-    <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(conGuia ? [{ nombre: e.municipio.nombre, ruta: `/${e.municipio.slug}` }] : []),
-      { nombre: conGuia ? "Planes y eventos" : `Planes en ${e.municipio.nombre}`, ruta: `/${e.municipio.slug}/agenda` }, { nombre: e.titulo, ruta }]}/>
-    <span className="eyebrow">{e.categoria.nombre}</span>
-    <h1>{e.titulo}</h1>
-    <div className="evento-portada"><MediaEvento evento={e} grande/></div>
-    {e.terminado && <p className="aviso-evento" role="note">Este plan ya se celebró. <Link href={`/${e.municipio.slug}/agenda`}>Ver próximos planes en {e.municipio.nombre}</Link></p>}
-    {aviso && !e.terminado && <p className={`aviso-evento${e.estadoEvento === "CANCELADO" ? " aviso-evento-cancelado" : ""}`} role="note">
-      <strong>{aviso}.</strong>{e.notaEstado && ` ${e.notaEstado}`}</p>}
-    {e.resumen && <p className="lead">{e.resumen}</p>}
-    <dl className="evento-datos">
-      <div><dt><Icono nombre="calendar" size={18}/>Cuándo</dt><dd>{textoFechaEvento(e)}</dd></div>
-      <div><dt><Icono nombre="pin" size={18}/>Dónde</dt><dd>{[e.lugar, e.direccion, e.municipio.nombre].filter(Boolean).join(", ")}</dd></div>
-      <div><dt><Icono nombre="key" size={18}/>Precio</dt><dd>{textoPrecio(e)}</dd></div>
-      {e.organizador && <div><dt><Icono nombre="briefcase" size={18}/>Organiza</dt><dd>{e.organizador}</dd></div>}
-      {e.accesibilidad && <div><dt><Icono nombre="check" size={18}/>Accesibilidad</dt><dd>{e.accesibilidad}</dd></div>}
-    </dl>
-    {!e.terminado && e.estadoEvento !== "CANCELADO" && <div className="evento-acciones">
-      {entradas && <a className="button" data-medir="CLIC_INSCRIPCION" href={entradas} target="_blank" rel="noopener noreferrer">Entradas e inscripción</a>}
-      {informacion && <a className="button button-outline" data-medir="CLIC_INSCRIPCION" href={informacion} target="_blank" rel="noopener noreferrer">Más información</a>}
-      <a className="button button-outline" href={`${ruta}/calendario.ics`} download>Añadir al calendario (.ics)</a>
-      <a className="button button-outline" href={enlaceGoogleCalendar(e)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
-    </div>}
-    {!e.terminado && <CompartirEvento url={new URL(ruta, sitio).href} titulo={e.titulo} texto={textoCompartir(e)} whatsapp={enlaceWhatsApp(e)} eventoId={e.id}/>}
-    {e.descripcion && <section aria-labelledby="t-descripcion"><h2 id="t-descripcion">Descripción</h2><p className="evento-descripcion">{e.descripcion}</p></section>}
-    {imagen && e.imagenCredito && <p className="fuente-evento">Imagen: {e.imagenCredito}</p>}
-    <p className="fuente-evento">Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer">{e.fuenteNombre ?? new URL(fuente).hostname}</a> : e.fuenteNombre ?? "no indicada"}
-      {e.fechaConsulta && `, consultada el ${formatearFecha(e.fechaConsulta)}`}. Confirma la información con la organización.</p>
-    {otros.length > 0 && <section className="seccion" aria-labelledby="t-relacionados"><h2 id="t-relacionados">Más planes</h2>
-      <div className="agenda-lista">{otros.map(o => <TarjetaEvento key={o.id} evento={o}/>)}</div></section>}
-    <nav aria-label={`Más sobre ${e.municipio.nombre}`}>
-      <p><Link className="text-link" href={`/${e.municipio.slug}/agenda`}>Qué hacer en {e.municipio.nombre}</Link></p>
-      {conGuia && <p><Link className="text-link" href={`/${e.municipio.slug}`}>Comercios y servicios en {e.municipio.nombre}</Link></p>}
-      <p><Link className="text-link" href="/agenda">Planes y eventos en el norte de Madrid</Link></p>
-    </nav>
-  </div>;
+    <header className="fe-hero"><div className="container">
+      <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(conGuia ? [{ nombre: e.municipio.nombre, ruta: `/${e.municipio.slug}` }] : []),
+        { nombre: conGuia ? "Planes y eventos" : `Planes en ${e.municipio.nombre}`, ruta: `/${e.municipio.slug}/agenda` }, { nombre: e.titulo, ruta }]}/>
+      <div className="fe-hero-grid">
+        <div className="fe-media"><MediaEvento evento={e} grande/><EtiquetaFecha evento={e}/>
+          {!imagen && <span className="fe-ilustracion">Ilustración</span>}
+          {e.gratuito === true && <span className="te-gratis">Gratis</span>}</div>
+        <div className="fe-intro">
+          <Link className="fe-categoria" href={`/agenda/categoria/${e.categoria.slug}`}><Icono nombre={visual.icono} size={15}/>{e.categoria.nombre}</Link>
+          <h1>{e.titulo}</h1>
+          {e.terminado && <p className="aviso-evento" role="note">Este plan ya se celebró. <Link href={`/${e.municipio.slug}/agenda`}>Ver próximos planes en {e.municipio.nombre}</Link></p>}
+          {aviso && !e.terminado && <p className={`aviso-evento${e.estadoEvento === "CANCELADO" ? " aviso-evento-cancelado" : ""}`} role="note">
+            <strong>{aviso}.</strong>{e.notaEstado && ` ${e.notaEstado}`}</p>}
+          {e.resumen && <p className="fe-resumen">{e.resumen}</p>}
+          <dl className="fe-claves">
+            <div><dt><Icono nombre="calendar" size={20}/><span className="sr-only">Cuándo</span></dt><dd>{textoFechaEvento(e)}</dd></div>
+            <div><dt><Icono nombre="pin" size={20}/><span className="sr-only">Dónde</span></dt><dd>{e.lugar ?? e.municipio.nombre}
+              {(e.direccion || e.lugar) && <span>{[e.direccion, e.municipio.nombre].filter(Boolean).join(", ")}</span>}</dd></div>
+            <div><dt><Icono nombre="ticket" size={20}/><span className="sr-only">Precio</span></dt><dd>{textoPrecio(e)}</dd></div>
+          </dl>
+          {vigente && (entradas || informacion) && <div className="fe-acciones">
+            {entradas && <a className="button" data-medir="CLIC_INSCRIPCION" href={entradas} target="_blank" rel="noopener noreferrer">Entradas e inscripción<Icono nombre="external" size={16}/></a>}
+            {informacion && <a className={entradas ? "button button-outline" : "button"} data-medir="CLIC_INSCRIPCION" href={informacion} target="_blank" rel="noopener noreferrer">Más información<Icono nombre="external" size={16}/></a>}
+          </div>}
+          {!e.terminado && <CompartirEvento url={new URL(ruta, sitio).href} titulo={e.titulo} texto={textoCompartir(e)} whatsapp={enlaceWhatsApp(e)} eventoId={e.id}/>}
+        </div>
+      </div>
+    </div></header>
+    <div className="container fe-cuerpo">
+      <div className="fe-principal">
+        {e.descripcion && <section aria-labelledby="t-descripcion"><h2 id="t-descripcion">Sobre este plan</h2><p className="evento-descripcion">{e.descripcion}</p></section>}
+        {(e.organizador || e.accesibilidad) && <dl className="fe-mas-datos">
+          {e.organizador && <div><dt>Organiza</dt><dd>{e.organizador}</dd></div>}
+          {e.accesibilidad && <div><dt>Accesibilidad</dt><dd>{e.accesibilidad}</dd></div>}
+        </dl>}
+        <p className="fuente-evento"><Icono nombre="info" size={16}/><span>Fuente: {fuente ? <a href={fuente} target="_blank" rel="noopener noreferrer">{e.fuenteNombre ?? new URL(fuente).hostname}</a> : e.fuenteNombre ?? "no indicada"}
+          {e.fechaConsulta && `, consultada el ${formatearFecha(e.fechaConsulta)}`}. Confirma la información con la organización.
+          {imagen && e.imagenCredito && ` Imagen: ${e.imagenCredito}.`}</span></p>
+      </div>
+      <aside className="fe-lateral" aria-label="Guardar y llegar">
+        {vigente && <div className="fe-panel"><h2>Guárdalo</h2>
+          <a className="fe-enlace" href={`${ruta}/calendario.ics`} download><Icono nombre="download" size={18}/>Añadir al calendario (.ics)</a>
+          <a className="fe-enlace" href={enlaceGoogleCalendar(e)} target="_blank" rel="noopener noreferrer"><Icono nombre="calendar" size={18}/>Google Calendar</a></div>}
+        {mapa && <div className="fe-panel"><h2>Cómo llegar</h2><p>{[e.lugar, e.direccion, e.municipio.nombre].filter(Boolean).join(", ")}</p>
+          <a className="fe-enlace" href={mapa} target="_blank" rel="noopener noreferrer"><Icono nombre="compass" size={18}/>Ver en el mapa</a></div>}
+        <nav className="fe-panel" aria-label={`Más sobre ${e.municipio.nombre}`}><h2>{e.municipio.nombre}</h2>
+          <Link className="fe-enlace" href={`/${e.municipio.slug}/agenda`}><Icono nombre="calendar" size={18}/>Qué hacer en {e.municipio.nombre}</Link>
+          {conGuia && <Link className="fe-enlace" href={`/${e.municipio.slug}`}><Icono nombre="store" size={18}/>Comercios y servicios</Link>}
+          <Link className="fe-enlace" href="/agenda"><Icono nombre="compass" size={18}/>Planes en todo el norte de Madrid</Link></nav>
+      </aside>
+    </div>
+    {otros.length > 0 && <section className="container seccion" aria-labelledby="t-relacionados">
+      <div className="seccion-cabecera"><div><span className="eyebrow">Sigue descubriendo</span><h2 id="t-relacionados">Más planes</h2></div>
+        <Link className="text-link" href="/agenda">Toda la agenda <Icono nombre="arrow" size={18}/></Link></div>
+      <div className="carrusel-movil">{otros.map(o => <TarjetaEvento key={o.id} evento={o}/>)}</div></section>}
+  </article>;
 }

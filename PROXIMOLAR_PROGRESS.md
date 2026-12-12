@@ -1,5 +1,93 @@
 # PROXIMOLAR — Progreso
 
+## Rediseño visual de planes y eventos (`PROMPT_REDISENO_VISUAL_EVENTOS.md`, 2026-12-12)
+
+**Alcance: solo el frontend.** Sin cambios en backend, base de datos, n8n, credenciales ni infraestructura, y sin
+dependencias nuevas.
+
+**Estrategia de imágenes:**
+1. Imagen real del plan (cartel o foto) solo si está alojada en ProxiMolar con derechos de uso: `MEDIA_URL_PUBLICA` o
+   `/images/`. La validación es la existente, `imagenEvento`. No se enlazan carteles de webs ajenas.
+2. Si no hay imagen real, una **escena ilustrada propia de la categoría**:
+   - 12 escenas originales en SVG: sierra, fiesta (banderines), música (escenario y luces), teatro (telón), cine,
+     mercado (puestos con toldos), gastronomía (mesa), galería, infantil (globos), deporte (pista), pueblo (silueta
+     con campanario; de noche con estrella para Tradiciones) y letras (libros y lámpara);
+   - 3 paletas y 4 variaciones por escena, elegidas de forma estable por el id del plan, para que una rejilla no
+     repita la misma imagen.
+   - Son ilustraciones, no fotos: `alt=""` y nada indica que sean el evento.
+3. Las escenas son ficheros estáticos versionados (`public/escenas/*.svg`, 144 ficheros, de 2 a 8 KB):
+   - se generan desde `components/EscenaEvento.tsx` con `npm run escenas`;
+   - se cargan con `loading="lazy"` y un día de caché;
+   - un test comprueba que existen todas y que no contienen scripts, enlaces ni recursos externos.
+   - Inline, el HTML de `/agenda` subía a 467 KB; como ficheros queda en 110 KB (14 KB con gzip).
+4. **Siguiente fase para imágenes reales:** subir el cartel desde el panel al almacén de medios (como las fotos de
+   comercios) y guardar su URL en `imagenUrl` con `imagenCredito`. Las tarjetas y la ficha ya lo muestran sin más
+   cambios. Requiere backend (endpoint de subida para eventos), fuera de esta entrega.
+
+**Tarjetas de plan:**
+- Imagen dominante 4:3 con etiqueta de fecha (día de la semana, día, mes y «al N» si dura varios días), la categoría
+  con icono y «Gratis» en amarillo.
+- Debajo: cuándo, título en serif con un máximo de 3 líneas, lugar · pueblo y precio solo si se conoce.
+- En escritorio, al pasar el ratón la tarjeta se eleva y la imagen se amplía (respeta `prefers-reduced-motion`).
+- Variante **destacada**, con el texto sobre la imagen, para la portada y el primer plan de `/agenda`.
+- En el móvil (≤560 px) la tarjeta pasa a ser compacta y horizontal: más planes por pantalla. Los carruseles se
+  deslizan de borde a borde.
+
+**Agenda:**
+- Cabecera ilustrada a todo el ancho:
+  - escena de la categoría, del pueblo o de la sierra;
+  - migas, título, número real de planes y filtros (Próximos, Hoy, Este fin de semana, Gratis, Con niños).
+- Tira «Planes por tipo» con miniaturas ilustradas.
+- Resultados agrupados por mes (por día en el fin de semana).
+- Estado vacío ilustrado con salidas útiles y bloque «¿Organizas algo en tu pueblo?».
+
+**Ficha de plan:**
+- Cabecera en dos columnas: imagen o escena grande con fecha y «Gratis»; al lado, la categoría (enlazada), el título,
+  el resumen y los datos clave (cuándo, dónde, precio).
+- Botones a la vista: «Entradas» o «Más información», WhatsApp destacado, «Copiar enlace» y el menú nativo.
+- Debajo: «Sobre este plan», organizador y accesibilidad, y la fuente.
+- Panel lateral con «Guárdalo» (.ics y Google Calendar), «Cómo llegar» (búsqueda en el mapa con el lugar publicado)
+  y enlaces del pueblo.
+- Al final, carrusel «Más planes».
+- El JSON-LD Event, las migas, el canonical y la tarjeta social no cambian.
+
+**Portada:**
+- Cabecera ilustrada (pueblo al atardecer) con el titular «Qué hacer en los pueblos del norte de Madrid».
+- Accesos Hoy / Este finde / Gratis / Con niños, el dato real de planes y pueblos, y el plan destacado.
+- Después:
+  1. carrusel del finde;
+  2. «¿Qué te apetece?», una rejilla de tipos ilustrada;
+  3. próximos planes;
+  4. «Planes pueblo a pueblo», con tarjetas de pueblo ilustradas;
+  5. comercios y servicios, sin cambios.
+- `/pueblos` usa las mismas tarjetas de pueblo.
+
+**Revisión consolidada (Reality Checker: UI, UX, accesibilidad, SEO y seguridad):** veredicto inicial «necesita
+trabajo». Corregido todo:
+- **Bloqueante:** la agrupación por mes hacía un grupo por plan porque comparaba el título ya con mayúscula. Ahora
+  `agruparPlanes` está en `lib/agenda.ts`, con test.
+- Contraste de la tarjeta destacada: degradado oscuro desde arriba y sombra de texto.
+- Foco visible dentro de las tiras con scroll: contorno interior.
+- `sizes` adecuado para la foto real en la tarjeta destacada.
+- Marca «Ilustración» sobre la escena en la ficha.
+- Encabezados sin saltos: la etiqueta de la destacada es `h2` y las listas sin agrupar llevan `h2` oculto.
+- En la tarjeta compacta del móvil la categoría aparece junto a la fecha.
+- «Destacado» como etiqueta cuando la redacción lo marca.
+- Fuera el bloque de acciones vacío y el `role="status"` estático.
+- `aria-label` en «Comercios y servicios» de cada pueblo.
+- Escenas mejoradas: público en el concierto (Música), camino entre colinas (Deporte), cubiertos reconocibles
+  (Gastronomía) y luna al atardecer (la estrella queda para Tradiciones).
+
+**Pruebas:**
+- `npm run lint`, `npm run typecheck`, `npm test` (12 tests) y `npm run build`: correctos.
+- Contra la API pública: 200 en portada, agenda, hoy, pueblos, agenda municipal, ficha, comercios y El Molar.
+- Un único h1, canonical y JSON-LD Event y BreadcrumbList sin cambios.
+- No se pudieron hacer capturas en navegador: el entorno bloqueó el arranque de Chromium. La revisión visual se hizo
+  sobre el CSS, el HTML y hojas de contacto de las escenas.
+
+**Despliegue:** solo frontend. `cd /srv/proyectos/proximolar && git push origin HEAD:main` (Vercel construye
+`main`).
+
 ## UX, SEO y presentación pública (`PROMPT_UX_SEO_PROXIMOLAR.md`, 2026-12-12)
 
 **Alcance: solo el frontend** (Vercel). Sin cambios en backend, base de datos, n8n, credenciales, Caddy ni IAZUM.

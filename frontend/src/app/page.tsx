@@ -9,6 +9,8 @@ import type { ComercioResumen, EventoResumen } from "@/lib/types";
 import { obtenerCategoriasEvento, obtenerDescubrir, obtenerEventos, obtenerMunicipios, obtenerResumenAgenda } from "@/lib/api";
 import { Promociones } from "@/components/Promociones";
 import { TarjetaEvento } from "@/components/TarjetaEvento";
+import { TarjetaPueblo } from "@/components/TarjetaPueblo";
+import { EscenaEvento, escenaCategoria, semillaTexto } from "@/components/EscenaEvento";
 
 export const dynamic = "force-dynamic";
 const TITULO = "ProxiMolar · Planes, eventos y comercios del norte de Madrid";
@@ -27,8 +29,9 @@ function recientesVariados(comercios: ComercioResumen[], cantidad: number): Come
   return elegidos;
 }
 
-// Portada: primero los planes (fin de semana, próximos, accesos por día, categoría y pueblo) y después los comercios y
-// servicios. Cada bloque es opcional: si la agenda o el directorio fallan, la portada se muestra con lo que haya.
+// Portada: cabecera ilustrada con el plan destacado y accesos rápidos; después fin de semana, tipos de plan, próximos
+// planes y pueblos; al final, los comercios y servicios. Cada bloque es opcional: si la agenda o el directorio fallan,
+// la portada se muestra con lo que haya.
 export default async function Inicio() {
   const vacio = { elementos: [] as EventoResumen[], total: 0 };
   const [{ landings, comercios }, finDeSemana, proximos, resumen, municipios, categoriasEvento, descubrir] = await Promise.all([
@@ -39,7 +42,10 @@ export default async function Inicio() {
     obtenerDescubrir().catch(() => null),
   ]);
   const enFinDeSemana = new Set(finDeSemana.elementos.map(e => e.id));
-  const siguientes = proximos.elementos.filter(e => !enFinDeSemana.has(e.id)).slice(0, 6);
+  // Plan de portada: el destacado por la redacción o, si no hay, el primero del fin de semana o el más próximo.
+  const portada = proximos.elementos.find(e => e.destacado) ?? finDeSemana.elementos[0] ?? proximos.elementos[0];
+  const finde = finDeSemana.elementos.filter(e => e.id !== portada?.id);
+  const siguientes = proximos.elementos.filter(e => !enFinDeSemana.has(e.id) && e.id !== portada?.id).slice(0, 6);
   const pueblos = resumen.filter(r => r.proximos > 0).map(r => ({ ...r, nombre: municipios.find(m => m.slug === r.municipio)?.nombre }))
     .filter((r): r is typeof r & { nombre: string } => Boolean(r.nombre)).sort((a, b) => b.proximos - a.proximos || a.nombre.localeCompare(b.nombre, "es"));
   const categorias = CATEGORIAS_PORTADA.filter(([slug]) => categoriasEvento.some(c => c.slug === slug));
@@ -51,26 +57,38 @@ export default async function Inicio() {
   const destacados = comercios.filter(c => c.destacado);
   return <div className="inicio">
     <JsonLd datos={crearSchemaSitio()}/>
-    <section className="portada-planes" aria-labelledby="portada-titulo"><div className="container">
-      <span className="eyebrow">Norte de Madrid · Sierra Norte</span>
-      <h1 id="portada-titulo">Planes y eventos en los pueblos del norte de Madrid</h1>
-      <p className="lead">Qué hacer hoy, este fin de semana y los próximos días: fiestas, mercados, conciertos y actividades para todas las edades.</p>
-      <nav aria-label="Buscar planes"><ul className="chips-planes chips-planes-principal" aria-label="Por fecha">
-        <li><Link href="/agenda/hoy">Hoy</Link></li><li><Link href="/agenda/fin-de-semana">Este fin de semana</Link></li>
-        <li><Link href="/agenda/gratis">Gratis</Link></li><li><Link href="/agenda">Todos los planes</Link></li>
-      </ul>
-      {categorias.length > 0 && <div className="pueblos-chips"><ul className="chips-planes" aria-label="Por tipo">
-        {categorias.map(([slug, texto]) => <li key={slug}><Link href={`/agenda/categoria/${slug}`}>{texto}</Link></li>)}</ul></div>}
-      {pueblos.length > 0 && <div className="pueblos-chips"><ul className="chips-planes" aria-label="Por pueblo">
-        {pueblos.map(p => <li key={p.municipio}><Link href={`/${p.municipio}/agenda`}><Icono nombre="pin" size={14}/>{p.nombre}</Link></li>)}
-        <li><Link href="/pueblos">Todos los pueblos</Link></li></ul></div>}
-      </nav>
-    </div></section>
+    <section className="portada-hero" aria-labelledby="portada-titulo">
+      <EscenaEvento className="portada-hero-fondo" tipo="pueblo" variante={0} semilla={11} prioridad/>
+      <div className="container portada-hero-grid">
+        <div className="portada-hero-texto">
+          <span className="eyebrow">Norte de Madrid · Sierra Norte</span>
+          <h1 id="portada-titulo">Qué hacer en los pueblos del norte de Madrid</h1>
+          <p className="lead">Fiestas, mercados, conciertos y planes para todas las edades, cerca de casa.</p>
+          <nav aria-label="Buscar planes"><ul className="chips-portada">
+            <li><Link href="/agenda/hoy"><Icono nombre="sun" size={16}/>Hoy</Link></li>
+            <li><Link href="/agenda/fin-de-semana"><Icono nombre="calendar" size={16}/>Este finde</Link></li>
+            <li><Link href="/agenda/gratis"><Icono nombre="ticket" size={16}/>Gratis</Link></li>
+            {categorias.some(([slug]) => slug === "infantil") && <li><Link href="/agenda/categoria/infantil"><Icono nombre="child" size={16}/>Con niños</Link></li>}
+          </ul></nav>
+          {proximos.total > 0 && <p className="portada-hero-dato"><strong>{proximos.total}</strong> {proximos.total === 1 ? "plan próximo" : "planes próximos"}
+            {pueblos.length > 1 && <> en <strong>{pueblos.length}</strong> pueblos</>} · <Link href="/agenda">Ver la agenda</Link></p>}
+        </div>
+        {portada && <div className="portada-hero-destacado"><h2 className="portada-hero-etiqueta">{portada.destacado ? "Destacado" : enFinDeSemana.has(portada.id) ? "Este fin de semana" : "Próximo plan"}</h2>
+          <TarjetaEvento evento={portada} destacada prioridad/></div>}
+      </div>
+    </section>
 
-    {finDeSemana.elementos.length > 0 && <section className="container seccion" aria-labelledby="finde-titulo">
-      <div className="seccion-cabecera"><div><span className="eyebrow">Este fin de semana</span><h2 id="finde-titulo">Planes para el fin de semana</h2></div>
+    {finde.length > 0 && <section className="container seccion" aria-labelledby="finde-titulo">
+      <div className="seccion-cabecera"><div><span className="eyebrow">Este fin de semana</span><h2 id="finde-titulo">Planes para el finde</h2></div>
         <Link className="text-link" href="/agenda/fin-de-semana">Ver todos <Icono nombre="arrow" size={18}/></Link></div>
-      <div className="carrusel-movil">{finDeSemana.elementos.map(e => <TarjetaEvento key={e.id} evento={e}/>)}</div>
+      <div className="carrusel-movil">{finde.map(e => <TarjetaEvento key={e.id} evento={e}/>)}</div>
+    </section>}
+
+    {categorias.length > 0 && <section className="container seccion" aria-labelledby="tipos-titulo">
+      <div className="seccion-cabecera"><div><span className="eyebrow">Explora</span><h2 id="tipos-titulo">¿Qué te apetece?</h2></div>
+        <Link className="text-link" href="/agenda">Todos los planes <Icono nombre="arrow" size={18}/></Link></div>
+      <ul className="tipos-portada">{categorias.map(([slug, texto]) => { const e = escenaCategoria(slug);
+        return <li key={slug}><Link href={`/agenda/categoria/${slug}`}><EscenaEvento tipo={e.tipo} variante={e.variante} semilla={semillaTexto(slug)}/><span>{texto}</span></Link></li>; })}</ul>
     </section>}
 
     {siguientes.length > 0 ? <section className="container seccion" aria-labelledby="proximos-titulo">
@@ -78,8 +96,17 @@ export default async function Inicio() {
         <Link className="text-link" href="/agenda">Toda la agenda <Icono nombre="arrow" size={18}/></Link></div>
       <div className="agenda-lista">{siguientes.map(e => <TarjetaEvento key={e.id} evento={e}/>)}</div>
       <p className="boton-agenda"><Link className="button" href="/agenda"><Icono nombre="calendar" size={18}/>Ver todos los planes{proximos.total > 0 && ` (${proximos.total})`}</Link></p>
-    </section> : finDeSemana.elementos.length === 0 && <section className="container seccion"><div className="empty-state"><h2>No hay planes para estas fechas</h2>
-      <p>Vuelve pronto: la agenda se actualiza cada día.</p><Link className="button" href="/agenda/enviar">Propón un plan</Link></div></section>}
+    </section> : !portada && <section className="container seccion"><div className="vacio-planes">
+      <EscenaEvento className="vacio-planes-escena" tipo="sierra" variante={1} semilla={3}/>
+      <div><h2>No hay planes para estas fechas</h2><p>Vuelve pronto: la agenda se actualiza cada día.</p>
+        <p className="vacio-planes-acciones"><Link className="button" href="/agenda/enviar">Propón un plan</Link></p></div></div></section>}
+
+    {pueblos.length > 0 && <section className="seccion seccion-pueblos" aria-labelledby="pueblos-titulo"><div className="container">
+      <div className="seccion-cabecera"><div><span className="eyebrow">Pueblos</span><h2 id="pueblos-titulo">Planes pueblo a pueblo</h2>
+        <p>Elige tu pueblo o el de al lado.</p></div>
+        <Link className="text-link" href="/pueblos">Todos los pueblos <Icono nombre="arrow" size={18}/></Link></div>
+      <div className="pueblos-carrusel">{pueblos.map(p => <TarjetaPueblo key={p.municipio} slug={p.municipio} nombre={p.nombre} proximos={p.proximos}/>)}</div>
+    </div></section>}
 
     <Promociones ubicacion="INICIO"/>
 

@@ -33,10 +33,29 @@ export function textoFechaEvento(e: Pick<EventoResumen, "fechaInicio" | "horaIni
   return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}${horas}`;
 }
 
-// Día del mes y mes abreviado para la etiqueta de fecha de las tarjetas («19», «dic»).
-export function diaYMes(fechaIso: string): { dia: string; mes: string } {
+// Día de la semana, día del mes y mes abreviados para la etiqueta de fecha de las tarjetas («sáb», «19», «dic»).
+export function diaYMes(fechaIso: string): { semana: string; dia: string; mes: string } {
   const d = fecha(fechaIso);
-  return { dia: String(d.getUTCDate()), mes: new Intl.DateTimeFormat("es-ES", { month: "short", timeZone: "UTC" }).format(d).replace(".", "") };
+  const corto = (opciones: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("es-ES", { ...opciones, timeZone: "UTC" }).format(d).replace(".", "");
+  return { semana: corto({ weekday: "short" }), dia: String(d.getUTCDate()), mes: corto({ month: "short" }) };
+}
+
+// Agrupa planes (ya ordenados por fecha) por día en el fin de semana y por mes en el resto; «hoy» y las listas cortas
+// (menos de 4) no se agrupan. Compara por la clave sin formato y pone la mayúscula solo en el título.
+export function agruparPlanes<T extends Pick<EventoResumen, "fechaInicio">>(eventos: T[], periodo: string): { titulo?: string; eventos: T[] }[] {
+  if (periodo === "hoy" || eventos.length < 4) return [{ eventos }];
+  const grupos: { clave: string; titulo: string; eventos: T[] }[] = [];
+  for (const e of eventos) {
+    const clave = periodo === "fin-de-semana" ? diaLargo.format(fecha(e.fechaInicio)) : mesDeFecha(e.fechaInicio);
+    const grupo = grupos.find(g => g.clave === clave);
+    if (grupo) grupo.eventos.push(e); else grupos.push({ clave, titulo: clave.charAt(0).toUpperCase() + clave.slice(1), eventos: [e] });
+  }
+  return grupos.map(({ titulo, eventos }) => ({ titulo, eventos }));
+}
+
+// Nombre del mes con año («diciembre de 2026») para agrupar la agenda por meses.
+export function mesDeFecha(fechaIso: string): string {
+  return new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" }).format(fecha(fechaIso));
 }
 
 // Icono y tono de la ilustración propia de cada categoría de la agenda (sin fotografías ni recursos externos).

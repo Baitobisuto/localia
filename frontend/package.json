@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "escenas": "node scripts/generar-escenas.mjs"
   },
   "dependencies": {
     "next": "16.3.4",

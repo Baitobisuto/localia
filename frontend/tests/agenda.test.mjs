@@ -73,5 +73,28 @@ test("solo se muestran imágenes de evento alojadas en ProxiMolar, nunca enlaces
 test("cada categoría tiene ilustración propia y las desconocidas usan la genérica", () => {
   assert.equal(agenda.visualCategoria("musica").icono, "music");
   assert.equal(agenda.visualCategoria("inexistente").icono, "calendar");
-  assert.deepEqual(agenda.diaYMes("2027-01-05"), { dia: "5", mes: "ene" });
+  assert.deepEqual(agenda.diaYMes("2027-01-05"), { semana: "mar", dia: "5", mes: "ene" });
+  assert.equal(agenda.mesDeFecha("2026-12-19"), "diciembre de 2026");
+});
+
+test("todas las escenas ilustradas a las que pueden apuntar las tarjetas existen como fichero estático", async () => {
+  const { readdirSync } = await import("node:fs");
+  const ficheros = new Set(readdirSync(new URL("../public/escenas/", import.meta.url)));
+  const tipos = ["sierra", "fiesta", "musica", "escenario", "cine", "mercado", "mesa", "galeria", "infantil", "deporte", "pueblo", "letras"];
+  for (const t of tipos) for (let p = 0; p < 3; p++) for (let v = 0; v < 4; v++) assert.ok(ficheros.has(`${t}-${p}-${v}.svg`), `${t}-${p}-${v}.svg`);
+  for (const f of ficheros) {
+    const svg = readFileSync(new URL(`../public/escenas/${f}`, import.meta.url), "utf8");
+    assert.doesNotMatch(svg, /<script|href=|xlink|<image|<foreignObject|url\((?!#)/i, f);
+    assert.equal(svg.match(/https?:\/\/[^"]+/g).join(), "http://www.w3.org/2000/svg", f);
+  }
+});
+
+test("la agenda agrupa por mes (un grupo por mes, no uno por plan) y por día en el fin de semana", () => {
+  const p = f => ({ fechaInicio: f });
+  const grupos = agenda.agruparPlanes([p("2026-12-13"), p("2026-12-19"), p("2026-12-20"), p("2027-01-05")], "proximos");
+  assert.deepEqual(grupos.map(g => [g.titulo, g.eventos.length]), [["Diciembre de 2026", 3], ["Enero de 2027", 1]]);
+  const finde = agenda.agruparPlanes([p("2026-12-19"), p("2026-12-19"), p("2026-12-20"), p("2026-12-20")], "fin-de-semana");
+  assert.deepEqual(finde.map(g => [g.titulo, g.eventos.length]), [["Sábado, 19 de diciembre", 2], ["Domingo, 20 de diciembre", 2]]);
+  assert.equal(agenda.agruparPlanes([p("2026-12-13"), p("2027-01-05")], "proximos").length, 1);
+  assert.equal(agenda.agruparPlanes([p("2026-12-13"), p("2026-12-13"), p("2026-12-13"), p("2027-01-05")], "hoy")[0].titulo, undefined);
 });
