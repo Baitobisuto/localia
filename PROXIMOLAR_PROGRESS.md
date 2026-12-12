@@ -52,6 +52,21 @@
   - La Cabrera, Actualidad de Buitrago y Rascafría.
 - **Sin cambios:** Miraflores, Torrelaguna, Sierra Norte, las fuentes HTML y las manuales.
 
+**Script revisado a petición del propietario:**
+- **Validación previa, sin cambiar nada:** toma el Compose **real** de las etiquetas del contenedor en marcha y comprueba
+  que es válido y que no faltan variables. Comprueba también que el backend recreado recibirá las mismas variables que el
+  actual (compara nombres y huellas, sin imprimir valores) y que el contexto de build tiene el código nuevo.
+- **Rollback a la imagen exacta anterior:** se guarda por su ID `sha256` y se comprueba después de restaurarla.
+- **n8n:** comprueba `PROXIMOLAR_API_URL`, `N8N_BLOCK_ENV_ACCESS_IN_NODE`, la red, el flujo de ingesta y la credencial de
+  ingesta del backend. Activa solo ese flujo por la API de n8n (con `N8N_API_KEY`), sin reiniciar n8n ni tocar IAZUM.
+- **Solo declara ÉXITO, y solo entonces hace `git push`, si:**
+  - ninguna ingesta falla;
+  - hay al menos un evento publicado en los próximos 30 días;
+  - no hay duplicados;
+  - la API y la web responden 200;
+  - n8n queda listo.
+- **Se puede repetir:** en una segunda ejecución reutiliza su propio override.
+
 **Pendiente:** que el propietario ejecute el script en el host. «Noticias en Explorar»: «Explorar» es el directorio de
 negocios y el código no tiene sección de noticias; no se ha añadido ninguna función nueva.
 
