@@ -1,5 +1,60 @@
 # PROXIMOLAR — Progreso
 
+## Publicación en producción (`PROMPT_PUBLICACION_PRODUCCION.md`, 2026-12-12)
+
+**Estado de producción comprobado desde la red interna `proximolar_proximolar`, solo lectura:**
+- `https://proximolar.es` (Vercel) y `https://api.proximolar.es` responden con HTTPS.
+- `/api/eventos` devuelve **0 eventos publicados**.
+- El backend, PostgreSQL, Caddy, n8n y el panel están en marcha.
+- Las escrituras (panel, credencial de ingesta, n8n y PostgreSQL) necesitan credenciales que este agente no tiene, y no
+  las ha intentado adivinar. Lo que requiere Docker en el host va en un único script revisable:
+  `scripts/desplegar-produccion.sh`.
+
+**Cambios (commits `7a0fb20` y siguiente):**
+- **Publicación automática ampliada a lo leído del texto de la propia fuente,** con estas condiciones:
+  - la política base: global activada, fuente verificada con confianza ALTA y publicación automática, sin riesgo de
+    seguridad, próximo, con municipio, fecha, lugar y enlace, programado y calidad de al menos 80;
+  - el evento empieza en los próximos 30 días;
+  - las fechas leídas son un día o un intervalo continuo (nunca días sueltos ni recurrencias);
+  - el lugar leído tiene nombre propio.
+
+  El JSON-LD de la página sigue sin publicarse solo.
+- **Un pendiente de ejecuciones anteriores que vuelve a llegar y ya cumple la política se publica una sola vez,** si no
+  hay ya un evento equivalente en la agenda.
+- **Revisión del Reality Checker:** su veredicto fue «necesita trabajo», con 9 defectos. Corregidos los 7 primeros:
+  - las fechas del JSON-LD con el lugar leído del texto no se publican solas;
+  - un pendiente equivalente a otro ya aprobado tampoco;
+  - los textos con varias fechas de actividades distintas (programas) tampoco: se añade el campo `variasFechas`;
+  - en el script: reversión si falla el build o el arranque, nombre de imagen fijo con `compose config --images`,
+    `umask 077` y `git push` sin pedir contraseña.
+
+  El 8 (token visible en `ps` mientras dura la llamada) queda mitigado porque la credencial se revoca al terminar, también
+  si el script falla. El 9 (rollback de fuentes cambiadas a mano) está documentado en el propio rollback.
+- **Tests:** 5 nuevos y 96/96 unitarios. Las dos protecciones nuevas contra la publicación indebida se han comprobado en
+  los dos sentidos: el test falla sin cada una y pasa con ella. Los tests de integración compilan, pero aquí no se
+  ejecutan (no hay Docker).
+- **El script `scripts/desplegar-produccion.sh`, en este orden:**
+  1. copia `pg_dump`, CSV de las fuentes, imagen anterior del backend etiquetada y flujos de n8n exportados;
+  2. genera `backups/<fecha>/rollback.sh`;
+  3. añade `compose.override.yml` con `INGESTA_PUBLICACION_AUTOMATICA=true` y reconstruye **solo** `proximolar-backend`,
+     volviendo solo a la imagen anterior si no arranca;
+  4. habilita las fuentes fiables;
+  5. hace una primera ingesta con una credencial temporal que revoca al terminar;
+  6. valida eventos de los próximos 30 días, caducados, duplicados, candidatos, HTTPS y n8n;
+  7. hace `git push`.
+
+**Fuentes:**
+- **Con publicación automática:** RSS de San Agustín, Venturada, Lozoyuela y Bustarviejo, la API de Bustarviejo y el RSS
+  de la agenda de Buitrago (pasa de HTML a su feed oficial).
+- **Solo ingesta, con revisión:**
+  - El Molar (RSS y API): su fuente lleva anotado un RIESGO por spam inyectado en la portada y el backend la excluye de la
+    publicación automática por seguridad;
+  - La Cabrera, Actualidad de Buitrago y Rascafría.
+- **Sin cambios:** Miraflores, Torrelaguna, Sierra Norte, las fuentes HTML y las manuales.
+
+**Pendiente:** que el propietario ejecute el script en el host. «Noticias en Explorar»: «Explorar» es el directorio de
+negocios y el código no tiene sección de noticias; no se ha añadido ninguna función nueva.
+
 ## Corrección de los tests de integración (`PROMPT_CORRECCION_TESTS.md`, rama `correccion-ingesta`, 2026-12-11)
 
 `./mvnw verify` en el homelab: 155 tests, 2 fallos en `IngestaIntegrationTest`. Tenían **una sola causa**:

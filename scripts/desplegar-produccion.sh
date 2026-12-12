@@ -8,6 +8,7 @@
 # PostgreSQL (solo lo consulta y escribe datos), n8n, IAZUM ni otros servicios. No borra datos ni volúmenes. Genera
 # backups/<fecha>/rollback.sh para deshacerlo. No imprime secretos.
 set -euo pipefail
+umask 077 # la copia contiene datos personales (envíos públicos) y hashes de administradores
 
 cd "$(dirname "$0")/.."
 TS=$(date +%Y%m%d-%H%M%S)
@@ -38,7 +39,9 @@ docker exec proximolar-postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POST
 docker exec -i proximolar-postgres pg_restore -l < "$DIR/proximolar.dump" > /dev/null || falla "la copia no es válida"
 echo "base de datos: $DIR/proximolar.dump ($(du -h "$DIR/proximolar.dump" | cut -f1))"
 "${PG[@]}" -c "\copy (SELECT id, activa, ingesta_habilitada, publicacion_automatica, estrategia, url_feed, frecuencia FROM fuente_evento) TO STDOUT WITH CSV" > "$DIR/fuentes-antes.csv"
-IMAGEN=$(docker inspect -f '{{.Config.Image}}' proximolar-backend)
+IMAGEN=$(docker compose -f compose.yml config --images backend | head -1)
+IMAGEN=${IMAGEN%%:*}
+[ -n "$IMAGEN" ] || falla "no se pudo saber el nombre de la imagen del backend"
 docker tag "$(docker inspect -f '{{.Image}}' proximolar-backend)" "$IMAGEN:rollback-$TS"
 echo "imagen anterior del backend: $IMAGEN:rollback-$TS"
 if docker inspect n8n > /dev/null 2>&1; then
@@ -52,9 +55,11 @@ cat > "$DIR/rollback.sh" <<ROLLBACK
 #!/usr/bin/env bash
 # Deshace el despliegue $TS: backend anterior sin publicación automática, fuentes como estaban y eventos publicados
 # solos desde entonces archivados (no se borran). Para volver a la base de datos completa: pg_restore de proximolar.dump.
+# Si entretanto se cambió a mano la verificación o la confianza de una fuente, la restauración de fuentes puede fallar
+# (restricción ck_fuente_evento_publicacion) y no aplicar nada de SQL: en ese caso, ajusta esas fuentes en el panel.
 set -euo pipefail
 cd "\$(dirname "\$0")/../.."
-docker tag "$IMAGEN:rollback-$TS" "$IMAGEN"
+docker tag "$IMAGEN:rollback-$TS" "$IMAGEN:latest"
 rm -f compose.override.yml
 docker compose -f compose.yml up -d --no-deps --no-build backend
 docker exec -i proximolar-postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "\$POSTGRES_USER" -d "\$POSTGRES_DB"' <<'SQL'
@@ -85,17 +90,20 @@ services:
       INGESTA_PAGINAS_ORIGINALES: "true"
       INGESTA_MAXIMO_PAGINAS: "8"
 YAML
-"${COMPOSE[@]}" build backend
-"${COMPOSE[@]}" up -d --no-deps backend
-for i in $(seq 1 60); do interno "$API_INTERNA/eventos?tamano=1" > /dev/null && break; sleep 3; done
-if ! interno "$API_INTERNA/eventos?tamano=1" > /dev/null; then
-  docker logs --tail 60 proximolar-backend || true
-  echo "El backend nuevo no responde: se vuelve a la imagen anterior."
-  docker tag "$IMAGEN:rollback-$TS" "$IMAGEN"; rm -f compose.override.yml
-  docker compose -f compose.yml up -d --no-deps --no-build backend
+# Vuelve a la imagen anterior sin publicación automática si el backend nuevo no se construye, no arranca o no responde.
+revertir_backend() {
+  docker logs --tail 60 proximolar-backend 2>/dev/null || true
+  echo "El backend nuevo no está operativo: se vuelve a la imagen anterior."
+  rm -f compose.override.yml
+  docker tag "$IMAGEN:rollback-$TS" "$IMAGEN:latest"
+  docker compose -f compose.yml up -d --no-deps --no-build backend || true
   falla "despliegue revertido; revisa el log de arriba"
-fi
-docker exec proximolar-backend printenv INGESTA_PUBLICACION_AUTOMATICA | grep -qx true || falla "la variable de publicación automática no ha llegado al contenedor"
+}
+"${COMPOSE[@]}" build backend || revertir_backend
+"${COMPOSE[@]}" up -d --no-deps backend || revertir_backend
+for i in $(seq 1 60); do interno "$API_INTERNA/eventos?tamano=1" > /dev/null && break; sleep 3; done
+interno "$API_INTERNA/eventos?tamano=1" > /dev/null || revertir_backend
+docker exec proximolar-backend printenv INGESTA_PUBLICACION_AUTOMATICA | grep -qx true || revertir_backend
 echo "backend en marcha con publicación automática"
 
 paso "4. Fuentes fiables"
@@ -158,7 +166,7 @@ fi
 "${PG[@]}" -c "SELECT iniciada_por, max(iniciada_en) AS ultima FROM ejecucion_ingesta GROUP BY 1 ORDER BY 2 DESC LIMIT 5"
 
 paso "7. Subir el código verificado a GitHub"
-git push origin HEAD:main || echo "aviso: no se pudo hacer push (el despliegue sigue siendo válido); repítelo con: git push origin HEAD:main"
+GIT_TERMINAL_PROMPT=0 git push origin HEAD:main || echo "aviso: no se pudo hacer push (el despliegue sigue siendo válido); repítelo con: git push origin HEAD:main"
 
 paso "Fin"
 echo "Log completo: $DIR/despliegue.log · rollback: bash $DIR/rollback.sh"

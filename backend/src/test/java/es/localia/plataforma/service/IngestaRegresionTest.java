@@ -445,6 +445,37 @@ class IngestaRegresionTest {
         verify(p.adminEventos(), times(1)).crearPublicadoDesdeIngesta(any(), any());
     }
 
+    // Revisión del Reality Checker (2026-12-12): un programa con varias actividades, las fechas del JSON-LD de la página con
+    // el lugar leído del texto y un pendiente equivalente a otro ya aprobado no se publican solos.
+    @Test
+    void programasJsonLdYEquivalentesAprobadosNoSePublicanSolos() {
+        Publicacion p = montajePublicacion();
+        assertEquals(IngestaService.Resultado.NUEVO, registrarConPublicacion(p, noticia("v-1", "Programación de Navidad (ejemplo)",
+                "Belén el 19 de diciembre a las 18:00 en la Plaza Mayor. La cabalgata será el 5 de enero.")), "programa con varias fechas");
+
+        CandidatoEvento c = new CandidatoEvento();
+        c.setEstrategiaExtraccion("RSS+PAGINA+LUGAR");
+        c.setClasificacion(ClasificadorCandidatos.PROXIMO_EVENTO);
+        c.setMunicipio(p.fuente().getMunicipio());
+        c.setFechaInicio(HOY.plusDays(3));
+        c.setLugar("Casa de la Cultura");
+        c.setUrlOriginal("https://example.org/x");
+        c.setEstadoEvento("PROGRAMADO");
+        c.setCalidad(100);
+        assertFalse(p.servicio().puedePublicarseSolo(p.fuente(), c, null), "fechas del JSON-LD aunque el lugar salga del texto");
+
+        Publicacion q = montajePublicacion();
+        CandidatoEvento previo = candidato(71L, "Pista de hielo (ejemplo)", null, q.fuente(), "PENDIENTE");
+        previo.setIdExterno("h-1");
+        previo.setEstrategiaExtraccion("RSS");
+        when(q.candidatos().findByFuenteIdAndIdExterno(20L, "h-1")).thenReturn(Optional.of(previo));
+        when(q.candidatos().firmasRecientes(any(), any())).thenReturn(List.<Object[]>of(new Object[]{72L, "Pista de hielo (ejemplo)",
+                HOY.plusDays(8), HOY.plusDays(25), 1L, 21L, "https://example.org/otra", "APROBADO", 100}));
+        assertEquals(IngestaService.Resultado.DUPLICADO, registrarConPublicacion(q, noticia("h-1", "Pista de hielo (ejemplo)",
+                "La pista de hielo abrirá el 19 de diciembre a las 11:00 en la Plaza de la Constitución.")), "ya aprobado desde otra fuente");
+        verify(q.adminEventos(), never()).crearPublicadoDesdeIngesta(any(), any());
+    }
+
     @Test
     void lugarConNombrePropio() {
         assertTrue(IngestaService.lugarConNombrePropio("bodegas de El Charcón"));

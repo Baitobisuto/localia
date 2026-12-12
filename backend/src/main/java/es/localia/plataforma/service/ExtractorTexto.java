@@ -22,8 +22,10 @@ public final class ExtractorTexto {
 
     // Todo lo detectado en un texto. Cualquier campo puede ser null. fragmentoSinAnio: fecha mencionada que no se puede usar
     // como fecha del evento (sin año ni fecha de publicación, o solo plazos de un trámite).
+    // variasFechas: el texto del que sale la fecha cita además otras fechas de actividades distintas aún por llegar (p. ej. un
+    // programa de Navidad): la elegida puede no ser la del evento y no se publica sin revisión.
     public record DatosTexto(Intervalo intervalo, String fragmentoSinAnio, LocalTime horaInicio, LocalTime horaFin, String lugar,
-                             String recurrencia) {}
+                             String recurrencia, boolean variasFechas) {}
 
     private static final String MES = "(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)";
     private static final String SEMANA = "(?:(?:lunes|martes|miercoles|jueves|viernes|sabado|domingo),?\\s+(?:dia\\s+)?)?";
@@ -90,7 +92,12 @@ public final class ExtractorTexto {
         String t = suave(titulo);
         String d = suave(texto);
         Detectada det = mejorFecha(t, pub, hoy);
-        if (det == null) det = mejorFecha(d, pub, hoy);
+        String origen = t;
+        if (det == null) {
+            det = mejorFecha(d, pub, hoy);
+            origen = d;
+        }
+        boolean varias = det != null && det.intervalo() != null && otrasFechas(origen, pub, hoy, det.intervalo());
         LocalTime[] horas = horas(t + " . " + d);
         String lugar = lugar(titulo);
         if (lugar == null) lugar = lugar(texto);
@@ -98,7 +105,17 @@ public final class ExtractorTexto {
         String recurrencia = r.find() ? r.group() : null;
         if (recurrencia == null && det != null && det.intervalo() != null && det.intervalo().diasSueltos()) recurrencia = "días sueltos: " + det.fragmento();
         return new DatosTexto(det == null ? null : det.intervalo(), det == null || det.intervalo() != null ? null : det.fragmento(),
-                horas[0], horas[1], lugar, recurrencia);
+                horas[0], horas[1], lugar, recurrencia, varias);
+    }
+
+    // ¿Hay en el texto otra fecha de actividad (no de trámite, no terminada) distinta de la elegida?
+    private static boolean otrasFechas(String s, LocalDate pub, LocalDate hoy, Intervalo elegida) {
+        for (Detectada x : fechas(s, pub)) {
+            if (x.intervalo() == null || TRAMITE.matcher(s.substring(Math.max(0, x.posicion() - 70), x.posicion())).find()) continue;
+            if (hoy != null && x.intervalo().ultimoDia().isBefore(hoy)) continue;
+            if (!x.intervalo().inicio().equals(elegida.inicio()) || !Objects.equals(x.intervalo().fin(), elegida.fin())) return true;
+        }
+        return false;
     }
 
     // Detección con fragmento: intervalo null si falta el año y no hay fecha de publicación (no se inventa).

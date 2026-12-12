@@ -406,6 +406,9 @@ public class IngestaService {
         candidatos.save(c);
         if (!permitirPublicacion || !puedePublicarseSolo(fuente, c, r.texto())) return false;
         if (eventoExistente(fuente.getMunicipio(), unidoConFechas(c, unido)) != null) return false; // ya está en la agenda
+        Firma propia = firma(c.getId(), c);
+        if (contexto.firmas().stream().anyMatch(o -> !Objects.equals(o.candidatoId(), c.getId()) && "APROBADO".equals(o.estado()) && equivalentes(propia, o)))
+            return false; // otro candidato equivalente ya se aprobó (p. ej. desde otra fuente)
         publicar(c, fuente, iniciadaPor);
         return true;
     }
@@ -623,16 +626,17 @@ public class IngestaService {
     // (+TEXTO, +LUGAR y +PAGINA con texto): todas las condiciones de la política base y, además, que el evento empiece en los
     // próximos 30 días. Las fechas leídas tienen que ser un día o un intervalo continuo (nunca días sueltos ni recurrencias)
     // y el lugar leído tiene que tener nombre propio («Bodegas de El Charcón», no «parque»). Los datos que solo vienen del
-    // JSON-LD de la página (+PAGINA sin +TEXTO) siguen sin publicarse solos.
+    // JSON-LD de la página (+PAGINA sin +TEXTO, aunque el lugar salga del texto) siguen sin publicarse solos, ni un texto que
+    // cita otras fechas de actividades distintas (un programa).
     boolean puedePublicarseSolo(FuenteEvento f, CandidatoEvento c, ExtractorTexto.DatosTexto texto) {
         LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
         if (c.getFechaInicio() == null || c.getFechaInicio().isAfter(hoy.plusDays(DIAS_PUBLICACION_AUTOMATICA))) return false;
         String marcas = Objects.toString(c.getEstrategiaExtraccion(), "");
         if (!marcas.matches(".*\\+(TEXTO|LUGAR|PAGINA).*")) return puedePublicarseSolo(f, c);
         boolean fechasDelTexto = marcas.contains("+TEXTO"), lugarDelTexto = marcas.contains("+LUGAR");
-        if (marcas.contains("+PAGINA") && !fechasDelTexto && !lugarDelTexto) return false;
+        if (marcas.contains("+PAGINA") && !fechasDelTexto) return false; // las fechas vendrían del JSON-LD de la página
         if (fechasDelTexto && (texto == null || texto.intervalo() == null || texto.intervalo().diasSueltos() || texto.recurrencia() != null
-                || !texto.intervalo().inicio().equals(c.getFechaInicio()))) return false;
+                || texto.variasFechas() || !texto.intervalo().inicio().equals(c.getFechaInicio()))) return false;
         if (lugarDelTexto && !lugarConNombrePropio(c.getLugar())) return false;
         String base = marcas.replaceAll("\\+(TEXTO|LUGAR|PAGINA)", "");
         CandidatoEvento comoBase = new CandidatoEvento();
