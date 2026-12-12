@@ -61,13 +61,21 @@ public final class ExtractorTexto {
             + "(?:a|hasta|y)\\s+(?:las\\s+)?(\\d{1,2})(?:[:.](\\d{2}))?\\s*(?:h\\b|horas|hrs)");
     private static final Pattern HORA_CONTEXTO = Pattern.compile("\\b(?:a las|a partir de las|desde las|hora:|horario:|hora de inicio:)\\s*(\\d{1,2})(?:[:.](\\d{2}))?(?!\\d)");
     private static final Pattern HORA_SUFIJO = Pattern.compile("\\b(\\d{1,2})[:.](\\d{2})\\s*(?:h\\b|horas|hrs)");
+    // Hora pegada a una fecha completa, como en las fichas de agenda: «miércoles, 16 de diciembre de 2026 17:00».
+    private static final Pattern FECHA_DE_PUBLICACION = Pattern.compile("publicad|actualizad|modificad|creado|escrito");
+    private static final Pattern HORA_TRAS_FECHA = Pattern.compile("\\bde (?:19|20)\\d{2},?\\s+(\\d{1,2}):(\\d{2})(?!\\d)");
 
     // «Lugar: Casa de la Cultura», «📍 Casa de Cultura», «en la Plaza de la Constitución», «en el Centro Cultural Pablo Neruda».
     private static final Pattern LUGAR_ETIQUETA = Pattern.compile("(?iu)(?:\\b(?:lugar|ubicaci[oó]n|d[oó]nde)\\s*:|\\x{1F4CD})\\s*([^\\n.;|\\x{1F300}-\\x{1FAFF}\\x{2600}-\\x{27BF}]{3,120})");
-    private static final Pattern LUGAR_TIPO = Pattern.compile("(?u)\\b(?:[Ee]n|[Dd]esde)\\s+(?:el\\s+|la\\s+|los\\s+|las\\s+)?((?:[Pp]laza|[Pp]arque|[Cc]asa de (?:la )?[Cc]ultura"
+    private static final String TIPOS_LUGAR = "(?:[Pp]laza|[Pp]arque|[Cc]asa de (?:la )?[Cc]ultura"
             + "|[Cc]entro (?:[Cc]ultural|[Cc]ívico|[Cc]ivico|de [Mm]ayores|[Jj]uvenil|[Pp]olivalente|[Ss]ocial)|[Aa]uditorio|[Tt]eatro|[Pp]olideportivo|[Pp]abell[oó]n"
             + "|[Bb]iblioteca|[Ii]glesia|[Ee]rmita|[Ss]al[oó]n de (?:[Aa]ctos|[Pp]lenos)|[Cc]asa de (?:la )?[Jj]uventud|[Cc]entro de [Ll]ectura|[Cc]oworking|[Cc]arpa|[Ss]ala [A-ZÁÉÍÓÚ]|[Cc]olegio|CEIP|IES|[Ee]scuela de|[Cc]ampo de [Ff][uú]tbol"
-            + "|[Ff]ront[oó]n|[Rr]ecinto [Ff]erial|[Ee]xplanada|[Mm]useo|[Cc]ine)\\b[^\\n.,;:()!?¡¿]{0,80})");
+            + "|[Ff]ront[oó]n|[Rr]ecinto [Ff]erial|[Ee]xplanada|[Mm]useo|[Cc]ine)";
+    private static final Pattern LUGAR_TIPO = Pattern.compile("(?u)\\b(?:[Ee]n|[Dd]esde)\\s+(?:el\\s+|la\\s+|los\\s+|las\\s+)?(" + TIPOS_LUGAR
+            + "\\b[^\\n.,;:()!?¡¿]{0,80})");
+    // El lugar como sujeto: «la Plaza de Cotos de Monterrey se llenará de…», «el Polideportivo Municipal acogerá…».
+    private static final Pattern LUGAR_SUJETO = Pattern.compile("(?u)\\b(?:[Ee]l|[Ll]a)\\s+(" + TIPOS_LUGAR + "\\b[^\\n.,;:()!?¡¿]{0,80}?)\\s+"
+            + "(?:se (?:llenar[aá]|convertir[aá]|transformar[aá]|vestir[aá])|acoger[aá]|ser[aá] (?:el )?escenario)(?!\\p{L})");
     private static final Pattern LUGAR_CORTE = Pattern.compile("(?iu)\\s+(?:a las|a partir de|desde las|el (?:pr[oó]ximo|d[ií]a|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)"
             + "|los d[ií]as|del? \\d|y|e|donde|que|con|para|organizad|durante|hasta|mientras|anuncio|tras|cuando|se)\\b.*$");
     private static final int MAXIMO_PALABRAS_LUGAR = 8;
@@ -260,8 +268,16 @@ public final class ExtractorTexto {
         return mejor;
     }
 
-    // Hora de inicio y, si el texto da un intervalo, de fin. Horas imposibles se ignoran.
+    // Hora de inicio (primero la pegada a una fecha completa, como en las fichas de agenda, salvo la de publicación o
+    // actualización de la página) y, si el texto da un intervalo, de fin. Horas imposibles se ignoran.
     static LocalTime[] horas(String s) {
+        Matcher f = HORA_TRAS_FECHA.matcher(s);
+        while (f.find()) {
+            String antes = s.substring(Math.max(0, f.start() - 60), f.start()).toLowerCase(Locale.ROOT);
+            if (FECHA_DE_PUBLICACION.matcher(antes).find()) continue;
+            LocalTime h = hora(f.group(1), f.group(2));
+            if (h != null) return new LocalTime[]{h, null};
+        }
         Matcher r = HORA_RANGO.matcher(s);
         if (r.find()) {
             LocalTime a = hora(r.group(1), r.group(2)), b = hora(r.group(3), r.group(4));
@@ -283,7 +299,8 @@ public final class ExtractorTexto {
         return hh <= 23 && mm <= 59 ? LocalTime.of(hh, mm) : null;
     }
 
-    // Lugar escrito en el texto original (conserva mayúsculas y tildes). Se corta antes de horas, fechas, conjunciones o
+    // Lugar escrito en el texto original (conserva mayúsculas y tildes): etiquetado («Lugar:», 📍), introducido por «en»
+    // o «desde», o como sujeto de la frase («la Plaza Mayor se llenará…»). Se corta antes de horas, fechas, conjunciones o
     // subordinadas y como máximo a 8 palabras.
     static String lugar(String texto) {
         if (texto == null || texto.isBlank()) return null;
@@ -294,11 +311,15 @@ public final class ExtractorTexto {
             m = LUGAR_TIPO.matcher(s);
             bruto = m.find() ? m.group(1) : null;
         }
+        if (bruto == null) {
+            m = LUGAR_SUJETO.matcher(s);
+            bruto = m.find() ? m.group(1) : null;
+        }
         if (bruto == null) return null;
         String l = LUGAR_CORTE.matcher(bruto.strip().replaceFirst("(?iu)^(?:lugar|ubicaci[oó]n|d[oó]nde)\\s*:\\s*", "")).replaceAll("").replaceAll("\\s+", " ").strip();
         String[] palabras = l.split(" ");
         if (palabras.length > MAXIMO_PALABRAS_LUGAR) l = String.join(" ", Arrays.copyOf(palabras, MAXIMO_PALABRAS_LUGAR));
-        l = l.replaceAll("(?iu)\\s+(?:de|del|la|el|en|y|a)$", "").strip();
+        l = l.replaceAll("(?iu)\\s+(?:de|del|la|el|en|y|a)$", "").replaceAll("[\\s,;:·–-]+$", "").strip();
         return l.length() < 4 ? null : recortar(l, 120);
     }
 

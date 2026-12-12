@@ -103,8 +103,8 @@ class MigracionActualizacionIntegrationTest {
             // V15: taxonomía de la agenda sin ningún evento sembrado.
             assertThat(jdbc.queryForObject("SELECT count(*) FROM categoria_evento", Integer.class), is(17));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM evento", Integer.class), is(0));
-            // V16: 35 fuentes investigadas, ninguna con ingesta ni publicación automática habilitadas.
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(35));
+            // V16: 35 fuentes investigadas y V19: el RSS de actividades de La Cabrera; ninguna con ingesta ni publicación automática.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(36));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento WHERE ingesta_habilitada OR publicacion_automatica", Integer.class), is(0));
             // V17: analítica y campañas nacen vacías (no se generan visitas ni promociones).
             assertThat(jdbc.queryForObject("SELECT count(*) FROM metrica_diaria", Integer.class), is(0));

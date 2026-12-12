@@ -342,16 +342,18 @@ public class IngestaService {
         if (existente != null) return Resultado.DUPLICADO;
         contexto.firmas().add(firma(c.getId(), c));
         if (equivalente != null) sustituir(equivalente, c, contexto);
-        if (permitirPublicacion && puedePublicarseSolo(fuente, c, r.texto())) {
+        if (permitirPublicacion && puedePublicarseSolo(fuente, c, r.texto()) && !anuncioConOtroEseDia(c, contexto)) {
             publicar(c, fuente, iniciadaPor);
             return Resultado.PUBLICADO;
         }
         return Resultado.NUEVO;
     }
 
-    // Publica un candidato que cumple la política automática: crea el evento y deja el candidato APROBADO y enlazado.
+    // Publica un candidato que cumple la política automática: crea el evento con la categoría sugerida por el clasificador
+    // («Otros» si no hay) y deja el candidato APROBADO y enlazado.
     private void publicar(CandidatoEvento c, FuenteEvento fuente, String iniciadaPor) {
-        Long id = adminEventos.crearPublicadoDesdeIngesta(entradaEvento(c, categoriaPorDefecto(), fuente), iniciadaPor);
+        Long categoria = c.getCategoriaSugeridaId() != null ? c.getCategoriaSugeridaId() : categoriaPorDefecto();
+        Long id = adminEventos.crearPublicadoDesdeIngesta(entradaEvento(c, categoria, fuente), iniciadaPor);
         c.setEstado("APROBADO");
         c.setEventoId(id);
         c.setRevisadoEn(reloj.instant());
@@ -404,7 +406,7 @@ public class IngestaService {
                 nuevo.estadoEvento(), nuevo.fechaPublicacion() != null ? nuevo.fechaPublicacion() : previo.fechaPublicacion());
         Clasificacion r = reprocesar(c, fuente, unido, conPagina, contexto);
         candidatos.save(c);
-        if (!permitirPublicacion || !puedePublicarseSolo(fuente, c, r.texto())) return false;
+        if (!permitirPublicacion || !puedePublicarseSolo(fuente, c, r.texto()) || anuncioConOtroEseDia(c, contexto)) return false;
         if (eventoExistente(fuente.getMunicipio(), unidoConFechas(c, unido)) != null) return false; // ya está en la agenda
         Firma propia = firma(c.getId(), c);
         if (contexto.firmas().stream().anyMatch(o -> !Objects.equals(o.candidatoId(), c.getId()) && "APROBADO".equals(o.estado()) && equivalentes(propia, o)))
@@ -485,7 +487,7 @@ public class IngestaService {
     }
 
     // Resultado del reproceso: candidatos reprocesados, cuántos quedan con fecha y cuántos se marcaron como duplicados.
-    public record Reproceso(int reprocesados, int conFecha, int duplicados) {}
+    public record Reproceso(int reprocesados, int conFecha, int duplicados, int recategorizados) {}
 
     // Reprocesa candidatos de ingesta PENDIENTES ya importados (p. ej. antes de esta versión): vuelve a extraer fechas,
     // horas y lugar del texto guardado, los reclasifica y marca como DUPLICADO los equivalentes (conserva el más completo
@@ -522,7 +524,20 @@ public class IngestaService {
             duplicados++;
         }
         for (CandidatoEvento c : porId.values()) if (c.getFechaInicio() != null) conFecha++;
-        return new Reproceso(lista.size(), conFecha, duplicados);
+        return new Reproceso(lista.size(), conFecha, duplicados, recategorizarAutomaticos(contexto));
+    }
+
+    // Los eventos publicados por la ingesta automática que quedaron en «Otros» reciben la categoría que ahora sugiere el
+    // clasificador por su titular y texto. Los creados o editados por un administrador no se tocan.
+    private int recategorizarAutomaticos(ContextoClasificacion contexto) {
+        int n = 0;
+        for (Evento e : eventos.automaticosEnOtros()) {
+            String slug = ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar(e.getTitulo()), ClasificadorCandidatos.normalizar(e.getDescripcion()));
+            if (slug == null || !contexto.categorias().containsKey(slug)) continue;
+            categorias.findBySlug(slug).ifPresent(e::setCategoria);
+            n++;
+        }
+        return n;
     }
 
     // Marca un pendiente como DUPLICADO de otro (no lo borra; queda trazable con su motivo).
@@ -637,7 +652,7 @@ public class IngestaService {
         if (marcas.contains("+PAGINA") && !fechasDelTexto) return false; // las fechas vendrían del JSON-LD de la página
         if (fechasDelTexto && (texto == null || texto.intervalo() == null || texto.intervalo().diasSueltos() || texto.recurrencia() != null
                 || texto.variasFechas() || !texto.intervalo().inicio().equals(c.getFechaInicio()))) return false;
-        if (lugarDelTexto && !lugarConNombrePropio(c.getLugar())) return false;
+        if (lugarDelTexto && (!lugarConNombrePropio(c.getLugar()) || soloMunicipio(c.getLugar(), c.getMunicipio()))) return false;
         String base = marcas.replaceAll("\\+(TEXTO|LUGAR|PAGINA)", "");
         CandidatoEvento comoBase = new CandidatoEvento();
         comoBase.setMunicipio(c.getMunicipio());
@@ -649,6 +664,26 @@ public class IngestaService {
         comoBase.setClasificacion(c.getClasificacion());
         comoBase.setEstrategiaExtraccion(base);
         return puedePublicarseSolo(f, comoBase);
+    }
+
+    // Un evento reconocido solo por su texto (el titular no nombra la actividad, p. ej. «Pueblos con Vida en Navidad») que
+    // coincide en municipio y día con otro candidato vigente puede ser un anuncio conjunto de actividades ya recogidas: se
+    // deja para revisión en vez de arriesgar un duplicado con otro título.
+    static boolean anuncioConOtroEseDia(CandidatoEvento c, ContextoClasificacion contexto) {
+        if (c.getFechaInicio() == null || c.getMunicipio() == null || ClasificadorCandidatos.tituloNombraActividad(c.getTitulo())) return false;
+        LocalDate fin = c.getFechaFin() != null ? c.getFechaFin() : c.getFechaInicio();
+        return contexto.firmas().stream().anyMatch(o -> !Objects.equals(o.candidatoId(), c.getId()) && o.inicio() != null
+                && Objects.equals(o.municipioId(), c.getMunicipio().getId()) && ("APROBADO".equals(o.estado()) || "PENDIENTE".equals(o.estado()))
+                && !o.inicio().isAfter(fin) && !(o.fin() != null ? o.fin() : o.inicio()).isBefore(c.getFechaInicio()));
+    }
+
+    // Un lugar que solo nombra el municipio («Miraflores de la Sierra (Madrid)») no es un lugar concreto del evento.
+    static boolean soloMunicipio(String lugar, Municipio municipio) {
+        if (lugar == null || municipio == null) return false;
+        String l = ClasificadorCandidatos.normalizar(lugar.replaceAll("\\([^)]*\\)", " ")).replaceAll("\\b(?:madrid|comunidad de madrid|espana)\\b", " ")
+                .replaceAll("\\s+", " ").strip();
+        String nombre = ClasificadorCandidatos.normalizar(municipio.getNombre());
+        return l.isEmpty() || l.equals(nombre) || l.equals(ClasificadorCandidatos.normalizar(municipio.getSlug())) || nombre.startsWith(l + " ");
     }
 
     // Un lugar leído del texto es concreto si, tras la primera palabra, lleva otra con mayúscula inicial (nombre propio).

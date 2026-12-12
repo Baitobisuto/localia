@@ -56,7 +56,7 @@ De las 35 fuentes registradas, 17 tienen la ingesta activada y 6 la publicación
 | 21 dic, 17:00 | Lozoyuela | Exhibición de Navidad de gimnasia rítmica | Polideportivo de Lozoyuela | lozoyuela.com | Revisión (titular) |
 | 26 y 27 dic, 11:00 | La Cabrera | Exposición «Arte que nace del Color» | Salón de Actos del Ayuntamiento | lacabrera.es (feed nuevo) | Se publica solo |
 | 2 ene, 19:00 | La Cabrera | Proyección de «La Peluquería no se cierra» | Salón de Actos del Ayuntamiento | lacabrera.es (feed nuevo) | Se publica solo |
-| 5 ene, 15:00 | La Cabrera | Cabalgata de Reyes | Recorrido C/ Justicia → C/ de la Iglesia | lacabrera.es (feed nuevo) | Revisión |
+| 5 ene, 18:00 | La Cabrera | Cabalgata de Reyes | Salida desde la plaza del Ayuntamiento (a las 15:00, visita a las residencias) | lacabrera.es (feed nuevo) | Revisión |
 | 19 dic, 20 dic, 26 dic, 3 ene | Bustarviejo | Baile de Navidad, cuentacuentos, Electronic Play Ground, Coro de Navidad | | Agenda oficial | Ya publicados |
 
 En Buitrago hay además un Belén Viviente los días 12, 13, 19 y 20 de diciembre, con las entradas agotadas, cine infantil y la San Silvestre.

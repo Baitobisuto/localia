@@ -222,13 +222,13 @@ public final class ExtractorEventos {
     public record PaginaArticulo(List<EventoExtraido> eventos, String texto) {}
 
     // Lee la página original de un artículo. El cuerpo se busca por marcas habituales (articleBody, entry-content,
-    // Elementor theme-post-content, entry, article, main) hasta el pie o los comentarios; sin marca no se devuelve texto (evita menús y pies de página).
+    // Elementor theme-post-content, entry, ficha de iCagenda, article, main) hasta el pie o los comentarios; sin marca no se devuelve texto (evita menús y pies de página).
     public static PaginaArticulo paginaArticulo(String html) {
         if (html == null || html.isBlank()) return new PaginaArticulo(List.of(), null);
         String min = minusculas(html);
         int inicio = -1;
         for (String marca : List.of("itemprop=\"articlebody\"", "class=\"entry-content", "class=\"post-content", "theme-post-content",
-                "class=\"item-page", "class=\"entry ", "class=\"entry\"", "<article", "<main")) {
+                "class=\"item-page", "class=\"entry ", "class=\"entry\"", "id=\"icagenda\"", "<article", "<main")) {
             inicio = min.indexOf(marca);
             if (inicio >= 0) break;
         }

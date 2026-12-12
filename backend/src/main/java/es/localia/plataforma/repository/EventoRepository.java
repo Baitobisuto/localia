@@ -64,4 +64,10 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
             where e.estadoPublicacion = 'PUBLICADO' and e.municipio.activo = true and e.finEfectivo >= :ahora
             group by e.municipio.slug""")
     List<Object[]> contarProximosPorMunicipio(@Param("ahora") Instant ahora);
+
+    // Eventos publicados por la ingesta automática que siguen en «Otros» y que ningún administrador ha editado.
+    @Query("""
+            select e from Evento e where e.categoria.slug = 'otros' and e.eliminadoEn is null and e.creadoPor like 'credencial:%'
+              and (e.actualizadoPor is null or e.actualizadoPor like 'credencial:%')""")
+    List<Evento> automaticosEnOtros();
 }

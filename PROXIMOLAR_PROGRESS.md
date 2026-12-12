@@ -426,3 +426,47 @@ Resumen de causas:
 - dominios con spam (El Molar, Miraflores) que siguen sin publicación automática.
 
 Fuente nueva encontrada: el RSS «Actividades y Eventos» de La Cabrera.
+
+### Ampliación de la agenda (2026-12-12): cambios 2 a 5, La Cabrera y 15 eventos verificados
+
+Autorizado por el propietario. Detalle de las causas en `docs/COBERTURA_AGENDA_2026-12.md`.
+
+- **Clasificación y extracción (backend):**
+  - un lugar que solo nombra el municipio («Miraflores de la Sierra (Madrid)») no cuenta como lugar concreto;
+  - fichas de agenda iCagenda (Buitrago): fecha y hora del evento, no el horario de atención;
+  - se reconoce la actividad descrita en el cuerpo del texto cuando el titular no la nombra: hace falta una sola fecha
+    continua, hora, lugar con nombre propio y una palabra de actividad. La publicación automática conserva todas sus
+    condiciones;
+  - un anuncio sin actividad en el titular que coincide en municipio y día con otro candidato vigente queda en revisión,
+    para evitar duplicados («Pueblos con Vida en Navidad» frente a MerCabrera);
+  - lugar como sujeto de la frase («la Plaza de Cotos de Monterrey se llenará…»).
+- **Categorías:** prioridad explícita (cine, exposiciones, patrimonio, música… y «fiestas» al final), vocabulario
+  ampliado y, si el titular no decide, la primera categoría que aparece en el texto. La publicación automática usa la
+  categoría sugerida. La reclasificación del panel recategoriza también los eventos automáticos que quedaron en «Otros»
+  y no editó nadie.
+- **Fuentes:**
+  - V19 registra el RSS «Actividades y Eventos» de La Cabrera, verificado y con confianza ALTA, deshabilitado por defecto;
+  - el despliegue le habilita la ingesta y la publicación automática;
+  - El Molar y Miraflores (dominios con spam) siguen con revisión manual;
+  - no se desactiva ninguna fuente por estar vacía.
+- **Eventos verificados:**
+  - `datos/eventos-verificados-2026-12.json` recoge 15 eventos de Rascafría, Miraflores, Buitrago, Lozoyuela, Venturada,
+    La Cabrera y El Molar, comprobados uno a uno en su fuente oficial (página o cartel oficial);
+  - sin hora de fin cuando no consta;
+  - la cabalgata de La Cabrera sale a las 18:00 desde la plaza del Ayuntamiento (a las 15:00 es la visita a las
+    residencias).
+- **Despliegue:** `bash scripts/desplegar-produccion.sh --actualizar` reutiliza el procedimiento que ya funcionó:
+  - validación, copia (`pg_dump`), rollback y una imagen nueva del backend;
+  - Flyway aplica V19;
+  - fuentes e ingesta con credencial temporal;
+  - nuevo paso 5b de revisión editorial con un administrador temporal sin contraseña y una sesión de 30 minutos
+    (revocada y desactivado al terminar). Reclasifica y, para cada evento verificado, completa el ya publicado por la
+    ingesta, aprueba el candidato pendiente del mismo enlace o crea el borrador, y lo publica. Omite los editados por
+    personas y no duplica: compara el mismo municipio, fechas solapadas y el mismo enlace o un título equivalente;
+  - activa los municipios con eventos vigentes;
+  - valida la agenda pública real: enlaces en `/agenda`, categorías distintas de «Otros» y ningún municipio oculto;
+  - en este modo n8n no se toca: no pide clave, no cambia flujos y no cambia credenciales. El rollback restaura el
+    override anterior del Compose y archiva lo publicado por la revisión editorial.
+- **Pruebas:** tests unitarios de clasificación, ingesta y extracción en verde. Las de integración necesitan Docker y
+  se ajustó la de migraciones a 36 fuentes. El script editorial se probó contra una API simulada en todos sus casos
+  (crear, aprobar, completar, omitir y aprobación fallida).

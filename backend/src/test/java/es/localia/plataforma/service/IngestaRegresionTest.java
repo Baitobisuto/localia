@@ -324,7 +324,8 @@ class IngestaRegresionTest {
         assertTrue(p1.getMotivoRevision().contains("#12"));
         verify(m.candidatos(), never()).delete(any());
         verify(m.candidatos(), never()).deleteById(any());
-        verifyNoInteractions(m.eventos());
+        verify(m.eventos()).automaticosEnOtros(); // solo busca eventos automáticos sin categoría; no hay ninguno
+        verifyNoMoreInteractions(m.eventos());
         // Reprocesar otra vez no cambia nada (idempotente) ni acumula interpretaciones anteriores.
         when(m.candidatos().pendientesDeIngesta(any())).thenReturn(List.of(p2, sorteo));
         m.servicio().reclasificarPendientes(500);
@@ -375,10 +376,21 @@ class IngestaRegresionTest {
         CategoriaEventoRepository categorias = mock(CategoriaEventoRepository.class);
         AdminEventoService adminEventos = mock(AdminEventoService.class);
         when(candidatos.firmasRecientes(any(), any())).thenReturn(List.of());
-        when(candidatos.save(any())).thenAnswer(i -> i.getArgument(0));
+        java.util.concurrent.atomic.AtomicLong secuencia = new java.util.concurrent.atomic.AtomicLong(1000);
+        when(candidatos.save(any())).thenAnswer(i -> { // como la base de datos: cada candidato nuevo recibe su id
+            CandidatoEvento c = i.getArgument(0);
+            if (c.getId() == null) ReflectionTestUtils.setField(c, "id", secuencia.incrementAndGet());
+            return c;
+        });
         CategoriaEvento otros = mock(CategoriaEvento.class);
         when(otros.getId()).thenReturn(9L);
         when(categorias.findBySlug("otros")).thenReturn(Optional.of(otros));
+        CategoriaEvento musica = mock(CategoriaEvento.class), mercados = mock(CategoriaEvento.class);
+        when(musica.getId()).thenReturn(2L);
+        when(musica.getSlug()).thenReturn("musica");
+        when(mercados.getId()).thenReturn(10L);
+        when(mercados.getSlug()).thenReturn("mercados-y-ferias");
+        when(categorias.findAll()).thenReturn(List.of(otros, musica, mercados));
         when(adminEventos.crearPublicadoDesdeIngesta(any(), any())).thenReturn(500L);
         Clock reloj = Clock.fixed(HOY.atTime(9, 0).atZone(CalendarioEventos.MADRID).toInstant(), CalendarioEventos.MADRID);
         IngestaService s = new IngestaService(mock(FuenteEventoRepository.class), mock(EjecucionIngestaRepository.class), candidatos,
@@ -643,5 +655,82 @@ class IngestaRegresionTest {
         assertTrue(k.lugarDelTexto());
         assertEquals("Iglesia de la Purísima Concepción", k.evento().lugar());
         assertEquals(LocalTime.of(19, 0), k.evento().horaInicio());
+    }
+
+    // Cobertura de la agenda (autorizada por el propietario el 2026-12-12): un texto completo cuyo titular no nombra la
+    // actividad se publica solo y con su categoría; un lugar que solo nombra el municipio sigue esperando revisión.
+    @Test
+    void laActividadDescritaEnElTextoSePublicaConSuCategoria() {
+        Publicacion p = montajePublicacion();
+        assertEquals(IngestaService.Resultado.PUBLICADO, registrarConPublicacion(p, noticia("n-1", "¡La Navidad llega al pueblo! (ejemplo)",
+                "El próximo 19 de diciembre te esperamos en el Mercado Navideño de Artesanía en la Casa de Cultura Miguel Hernández. 12:00 h: inauguración.")));
+        verify(p.adminEventos()).crearPublicadoDesdeIngesta(argThat(d -> d.categoriaId() == 10L && "Casa de Cultura Miguel Hernández".equals(d.lugar())),
+                eq("credencial:ejemplo"));
+
+        Publicacion q = montajePublicacion();
+        assertEquals(IngestaService.Resultado.PUBLICADO, registrarConPublicacion(q, noticia("n-2", "Concierto de Navidad (ejemplo)",
+                "Concierto el 19 de diciembre a las 20:00 en la Iglesia de San Andrés.")));
+        verify(q.adminEventos()).crearPublicadoDesdeIngesta(argThat(d -> d.categoriaId() == 2L), any());
+
+        // Un anuncio sin actividad en el titular que coincide en día y municipio con otro candidato espera revisión.
+        Publicacion r = montajePublicacion();
+        var mismaEjecucion = r.servicio().contextoClasificacion();
+        EjecucionIngesta ejecucion = new EjecucionIngesta();
+        assertEquals(IngestaService.Resultado.PUBLICADO, r.servicio().registrar(r.fuente(), ejecucion, noticia("c-1", "Mercado de Navidad (ejemplo)",
+                "El domingo 20 de diciembre, de 10:00 a 18:00 h, mercado de artesanía en la Plaza Mayor de Ejemplo."), "credencial:ejemplo", true, mismaEjecucion, false));
+        assertEquals(IngestaService.Resultado.NUEVO, r.servicio().registrar(r.fuente(), ejecucion, noticia("c-2", "Planes con vida en Navidad (ejemplo)",
+                "Dos planes para el 20 de diciembre: carrera y mercado. 📅 20 de diciembre 🕙 Desde las 10:00 h 📍 Parking de Fonsana, Ejemplo"),
+                "credencial:ejemplo", true, mismaEjecucion, false));
+        verify(r.adminEventos(), times(1)).crearPublicadoDesdeIngesta(any(), any());
+        assertEquals("Parking de Fonsana", ExtractorTexto.lugar("📍 Parking de Fonsana, "), "sin puntuación final");
+    }
+
+    @Test
+    void unLugarQueSoloNombraElMunicipioNoSePublicaSolo() {
+        Publicacion p = montajePublicacion();
+        assertEquals(IngestaService.Resultado.NUEVO, registrarConPublicacion(p, noticia("m-1", "Carrera solidaria (ejemplo)",
+                "📅 Domingo, 20 de diciembre. 🕛 Hora: 12:00 h. 📍 Lugar: El Molar (Madrid). Salida desde la plaza.")));
+        verify(p.adminEventos(), never()).crearPublicadoDesdeIngesta(any(), any());
+        Municipio m = new Municipio("Miraflores de la Sierra", "miraflores-de-la-sierra");
+        assertTrue(IngestaService.soloMunicipio("Miraflores de la Sierra (Madrid)", m));
+        assertTrue(IngestaService.soloMunicipio("Miraflores", m));
+        assertFalse(IngestaService.soloMunicipio("Plaza de España de Miraflores", m));
+    }
+
+    // Recategoriza los eventos automáticos que quedaron en «Otros»; los editados por un administrador no se consultan.
+    @Test
+    void elReprocesoRecategorizaLosEventosAutomaticosEnOtros() {
+        Montaje m = montaje();
+        CategoriaEvento musica = mock(CategoriaEvento.class);
+        when(musica.getId()).thenReturn(2L);
+        when(musica.getSlug()).thenReturn("musica");
+        CategoriaEventoRepository categorias = (CategoriaEventoRepository) ReflectionTestUtils.getField(m.servicio(), "categorias");
+        when(categorias.findAll()).thenReturn(List.of(musica));
+        when(categorias.findBySlug("musica")).thenReturn(Optional.of(musica));
+        es.localia.plataforma.entity.Evento coro = mock(es.localia.plataforma.entity.Evento.class), otro = mock(es.localia.plataforma.entity.Evento.class);
+        when(coro.getTitulo()).thenReturn("Coro de Navidad: voces de la sierra (ejemplo)");
+        when(otro.getTitulo()).thenReturn("Electronic Play Ground (ejemplo)");
+        when(m.eventos().automaticosEnOtros()).thenReturn(List.of(coro, otro));
+        when(m.candidatos().pendientesDeIngesta(any())).thenReturn(List.of());
+
+        assertEquals(1, m.servicio().reclasificarPendientes(500).recategorizados());
+        verify(coro).setCategoria(musica);
+        verify(otro, never()).setCategoria(any());
+    }
+
+    // Extracción: el lugar como sujeto de la frase y la ficha de una agenda iCagenda (fecha, hora pegada y lugar).
+    @Test
+    void lugarComoSujetoYFichaDeAgendaICagenda() {
+        assertEquals("Plaza de Cotos de Monterrey", ExtractorTexto.lugar("El próximo 19 de diciembre, la Plaza de Cotos de Monterrey se llenará de tradiciones."));
+        String html = "<header>91 000 00 00 Presencial de 10:00 a 13:00</header><main><div id=\"icagenda\" class=\"ic-event-view\">"
+                + "<h2>Taller de Navidad (ejemplo)</h2><div>Cultura</div><div>miércoles, 16 de diciembre de 2026 17:00</div><div>Biblioteca</div>"
+                + "<p>Inscripción presencial de 10:00 a 14:00 h.</p></div></main><footer>pie</footer>";
+        var p = ExtractorEventos.paginaArticulo(html);
+        assertTrue(p.texto().startsWith("Taller de Navidad"), p.texto());
+        var d = ExtractorTexto.analizar("Taller de Navidad (ejemplo)", p.texto(), null, LocalDate.of(2026, 12, 11));
+        assertEquals(LocalDate.of(2026, 12, 16), d.intervalo().inicio());
+        assertEquals(LocalTime.of(17, 0), d.horaInicio());
+        // La hora de publicación de la página no es la del evento.
+        assertEquals(LocalTime.of(18, 0), ExtractorTexto.horas("Publicado: miércoles, 10 de diciembre de 2026 09:30. Concierto a las 18:00 en la Plaza Mayor.")[0]);
     }
 }

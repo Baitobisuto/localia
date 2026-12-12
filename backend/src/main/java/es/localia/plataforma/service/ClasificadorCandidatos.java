@@ -69,25 +69,32 @@ public final class ClasificadorCandidatos {
             "pista de hielo", "campamento", "concurso", "zambomba", "musical", "danza", "romeria", "procesion", "sorteo", "yincana", "gymkana",
             "pasacalles", "titeres", "magia", "certamen", "encendido", "carnaval", "halloween", "gala", "exhibicion", "belen viviente");
 
-    // Categoría sugerida (slug de categoria_evento) por palabras del titular. Solo se sugiere si coincide una única categoría.
-    private static final Map<String, List<String>> CATEGORIAS = Map.ofEntries(
-            Map.entry("musica", List.of("concierto", "coro", "recital", "orquesta", "banda de musica", "zambomba")),
-            Map.entry("teatro-y-danza", List.of("teatro", "danza", "ballet", "musical")),
-            Map.entry("cine", List.of("cine", "proyeccion", "pelicula", "cortometraje")),
+    // Categoría sugerida (slug de categoria_evento) por palabras, en orden de prioridad: si coinciden varias, gana la más
+    // específica (una «visita teatralizada» es patrimonio; un «concierto infantil», música).
+    private static final List<Map.Entry<String, List<String>>> CATEGORIAS = List.of(
+            Map.entry("cine", List.of("cine", "proyeccion", "pelicula", "cortometraje", "documental")),
             Map.entry("exposiciones", List.of("exposicion", "muestra de pintura", "muestra de fotografia")),
-            Map.entry("infantil", List.of("cuentacuentos", "infantil", "ninos", "ninas", "familiar")),
-            Map.entry("deporte", List.of("carrera", "cross", "trail", "san silvestre", "torneo", "campeonato", "gimnasia", "padel", "futbol",
-                    "baloncesto", "balonmano", "duatlon", "triatlon", "pista de hielo")),
-            Map.entry("naturaleza", List.of("ruta senderista", "senderismo", "senda", "marcha", "micologica", "micologicas")),
-            Map.entry("gastronomia", List.of("gastronomica", "gastronomicas", "degustacion", "cata")),
-            Map.entry("mercados-y-ferias", List.of("mercadillo", "mercado", "feria", "mercabrera")),
+            Map.entry("patrimonio", List.of("visita guiada", "visitas guiadas", "visita teatralizada", "visitas teatralizadas")),
+            Map.entry("musica", List.of("concierto", "conciertos", "coro", "coral", "recital", "orquesta", "banda de musica", "big band", "zambomba",
+                    "villancicos", "gramola", "dj", "musica en directo")),
+            Map.entry("teatro-y-danza", List.of("teatro", "danza", "ballet", "musical", "titeres", "marionetas")),
+            Map.entry("literatura-y-charlas", List.of("charla", "conferencia", "club de lectura", "presentacion del libro", "presentacion de libro")),
             Map.entry("talleres", List.of("taller", "talleres", "curso")),
-            Map.entry("patrimonio", List.of("visita guiada", "visitas guiadas")),
-            Map.entry("literatura-y-charlas", List.of("charla", "conferencia", "club de lectura", "presentacion del libro")),
+            Map.entry("deporte", List.of("carrera", "cross", "trail", "san silvestre", "torneo", "campeonato", "gimnasia", "padel", "futbol",
+                    "baloncesto", "balonmano", "duatlon", "triatlon", "pista de hielo", "petanca", "rally")),
+            Map.entry("naturaleza", List.of("ruta senderista", "senderismo", "senda", "marcha", "micologica", "micologicas")),
+            Map.entry("mercados-y-ferias", List.of("mercadillo", "mercado", "mercados", "feria", "mercabrera")),
+            Map.entry("gastronomia", List.of("gastronomica", "gastronomicas", "degustacion", "cata", "chocolatada", "caldo")),
+            Map.entry("tradiciones", List.of("belen", "cabalgata", "reyes magos", "romeria", "procesion", "pastorela", "pastolera")),
+            Map.entry("infantil", List.of("cuentacuentos", "infantil", "infantiles", "ninos", "ninas", "familiar", "familias", "papa noel")),
             Map.entry("mayores", List.of("mayores")),
-            Map.entry("juventud", List.of("juventud", "jovenes")),
-            Map.entry("tradiciones", List.of("belen", "cabalgata", "reyes magos", "romeria", "procesion")),
-            Map.entry("fiestas", List.of("fiestas patronales", "verbena", "fiesta")));
+            Map.entry("juventud", List.of("juventud", "jovenes", "juvenil")),
+            Map.entry("fiestas", List.of("fiestas patronales", "verbena", "fiesta", "baile", "nochevieja", "campanadas")));
+
+    // Palabras del texto que describen una actividad aunque el titular no lo diga («¡La Navidad llega a Lozoyuela!»).
+    private static final List<String> ACTIVIDAD_EN_TEXTO = List.of("concierto", "mercado", "mercadillo", "exhibicion", "espectaculo", "taller",
+            "cuentacuentos", "proyeccion", "exposicion", "representacion", "actuacion", "chocolatada", "certamen", "carrera", "torneo",
+            "senda", "teatro", "titeres", "pasacalles", "cabalgata", "belen"); // sin «visita» ni «ruta»: también son servicios (autobús, oficina móvil)
 
     private ClasificadorCandidatos() {}
 
@@ -96,7 +103,7 @@ public final class ClasificadorCandidatos {
         String titulo = normalizar(e.titulo());
         String texto = titulo + " " + normalizar(e.descripcion()) + " " + normalizar(e.lugar()) + " " + normalizar(e.direccion());
         List<String> avisos = new ArrayList<>();
-        String categoria = categoriaSugerida(titulo);
+        String categoria = categoriaSugerida(titulo, normalizar(e.descripcion()));
         ExtractorTexto.DatosTexto dt = ExtractorTexto.analizar(e.titulo(), e.descripcion(), e.fechaPublicacion(), hoy);
 
         // 1. Avisos administrativos: palabra de trámite en el titular y ninguna de evento.
@@ -166,9 +173,11 @@ public final class ClasificadorCandidatos {
             if (incoherente) {
                 return new Clasificacion(REVISION_MANUAL, "Fecha en el texto, pero el municipio no coincide con el de la fuente", sugerido, true, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
             }
-            if (!pareceEvento) {
+            boolean actividadEnTexto = !pareceEvento && actividadDescritaEnTexto(normalizar(e.descripcion()), dt);
+            if (!pareceEvento && !actividadEnTexto) {
                 return new Clasificacion(REVISION_MANUAL, "Fecha en el texto, pero el titular no parece una actividad", sugerido, false, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
             }
+            if (actividadEnTexto) avisos.add("El titular no nombra la actividad: se reconoce por el texto (una fecha, hora y lugar concreto)");
             String motivo = iv.inicio().isAfter(hoy) ? "Fecha del evento escrita en el texto de la fuente"
                     : "En curso hasta el " + iv.ultimoDia() + " (fechas escritas en el texto de la fuente)";
             return new Clasificacion(PROXIMO_EVENTO, motivo, sugerido, false, categoria, iv.inicio(), iv.fragmento(), avisos, dt);
@@ -197,11 +206,39 @@ public final class ClasificadorCandidatos {
         return d.fragmentoSinAnio() == null ? null : new FechaDetectada(null, d.fragmentoSinAnio(), false);
     }
 
-    // Slug de la categoría sugerida si el titular coincide con una sola categoría; si no, null.
-    static String categoriaSugerida(String tituloNormalizado) {
-        List<String> coinciden = new ArrayList<>();
-        for (var c : CATEGORIAS.entrySet()) if (primera(tituloNormalizado, c.getValue()) != null) coinciden.add(c.getKey());
-        return coinciden.size() == 1 ? coinciden.get(0) : null;
+    // Slug de la categoría sugerida: la de mayor prioridad que aparezca en el titular y, si el titular no indica ninguna, la
+    // de la primera actividad nombrada al comienzo del texto (sus primeras 60 palabras). Textos normalizados; null si nada coincide.
+    static String categoriaSugerida(String tituloNormalizado, String textoNormalizado) {
+        String porTitulo = primeraCategoria(tituloNormalizado);
+        if (porTitulo != null || textoNormalizado == null || textoNormalizado.isBlank()) return porTitulo;
+        String[] palabras = textoNormalizado.split(" ");
+        String inicio = " " + String.join(" ", Arrays.copyOf(palabras, Math.min(palabras.length, 60))) + " ";
+        String mejor = null;
+        int posicion = Integer.MAX_VALUE;
+        for (var c : CATEGORIAS) {
+            for (String p : c.getValue()) {
+                int i = inicio.indexOf(" " + p + " ");
+                if (i >= 0 && i < posicion) { posicion = i; mejor = c.getKey(); }
+            }
+        }
+        return mejor;
+    }
+
+    private static String primeraCategoria(String texto) {
+        for (var c : CATEGORIAS) if (primera(texto, c.getValue()) != null) return c.getKey();
+        return null;
+    }
+
+    // El titular nombra una actividad (concierto, mercado, taller…).
+    static boolean tituloNombraActividad(String titulo) {
+        return primera(normalizar(titulo), EVENTO) != null;
+    }
+
+    // Un texto describe una sola actividad concreta si da un día o un intervalo continuo (sin días sueltos, recurrencias ni
+    // otras fechas), una hora, un lugar con nombre propio y alguna palabra de actividad.
+    static boolean actividadDescritaEnTexto(String textoNormalizado, ExtractorTexto.DatosTexto dt) {
+        return dt.intervalo() != null && !dt.intervalo().diasSueltos() && dt.recurrencia() == null && !dt.variasFechas()
+                && dt.horaInicio() != null && IngestaService.lugarConNombrePropio(dt.lugar()) && primera(textoNormalizado, ACTIVIDAD_EN_TEXTO) != null;
     }
 
     private static List<String> nombres(MunicipioConocido m) {

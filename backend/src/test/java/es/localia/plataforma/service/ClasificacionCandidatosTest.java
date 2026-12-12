@@ -117,9 +117,13 @@ class ClasificacionCandidatosTest {
     }
 
     @Test
-    void categoriaSoloSiEsInequivoca() {
-        assertNull(ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar("Concierto y taller de ejemplo")));
-        assertEquals("deporte", ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar("San Silvestre de ejemplo")));
+    void categoriaPorPrioridadYPorElTexto() {
+        assertEquals("musica", ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar("Concierto y taller de ejemplo"), ""), "prioridad");
+        assertEquals("deporte", ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar("San Silvestre de ejemplo"), ""));
+        assertEquals("patrimonio", ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar("Visita teatralizada (ejemplo)"), ""));
+        assertEquals("mercados-y-ferias", ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar("¡La Navidad llega al pueblo!"),
+                ClasificadorCandidatos.normalizar("El 19 de diciembre te esperamos en el Mercado Navideño de Artesanía.")), "por el texto");
+        assertNull(ClasificadorCandidatos.categoriaSugerida(ClasificadorCandidatos.normalizar("Aviso de ejemplo"), ""));
     }
 
     @Test
