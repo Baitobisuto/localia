@@ -414,3 +414,15 @@ Fases anteriores:
   - Verifica la API interna y la pública.
   - Comprueba que `/agenda` enlaza cada evento.
   - Lo que publique n8n después aparece solo, sin reconstruir el frontend.
+
+### Cobertura de fuentes (2026-12-12, sin cambios en producción)
+
+Diagnóstico completo, eventos reales de los próximos 30 días y propuestas en `docs/COBERTURA_AGENDA_2026-12.md`.
+Resumen de causas:
+- agendas oficiales vacías o abandonadas;
+- titulares que «no parecen actividad» aunque el texto esté completo;
+- la agenda iCagenda de Buitrago no se lee;
+- carteles sin texto;
+- dominios con spam (El Molar, Miraflores) que siguen sin publicación automática.
+
+Fuente nueva encontrada: el RSS «Actividades y Eventos» de La Cabrera.
