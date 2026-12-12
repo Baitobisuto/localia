@@ -6,8 +6,10 @@
 # Se puede repetir tras un FALLO (p. ej. con N8N_API_KEY): reutiliza su propio compose.override.yml. El rollback que
 # devuelve la imagen original es el de la PRIMERA ejecución (backups/<fecha más antigua>/rollback.sh).
 #
-# Pasos: 0) valida el Compose real del backend en marcha, sus variables, el código y n8n SIN modificar nada; 1) copia de
-# seguridad e imagen exacta anterior; 2) rollback.sh; 3) backend nuevo con publicación automática (solo ese contenedor;
+# Pasos: 0) valida el Compose real del backend en marcha (con build o solo con image), sus variables, el código y n8n SIN
+# modificar nada; 1) copia de seguridad e imagen exacta anterior; 2) rollback.sh; 3) construye una imagen versionada desde
+# este workspace (docker build de backend/) y la despliega con un override del Compose real que solo cambia image y añade
+# la publicación automática: variables, redes y volúmenes del Compose real se conservan (solo ese contenedor;
 # vuelve a la imagen anterior si falla); 4) fuentes fiables; 5) primera ingesta; 6) n8n: activa solo el flujo de ingesta
 # de ProxiMolar por su API, sin reiniciar n8n (IAZUM no se toca); 7) validación. Solo declara ÉXITO (y solo entonces hace
 # git push) si la ingesta no falla, hay eventos publicados en los próximos 30 días y n8n queda listo. No borra datos ni
@@ -72,14 +74,17 @@ for nombre, lista in (("faltan en el Compose", faltan), ("con otro valor en el C
 if faltan or distintas or vacias: sys.exit(1)
 print("variables del backend: %d coinciden con el contenedor en marcha" % len(propias))
 PY
-CONTEXTO=$("${BASE[@]}" config --format json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["backend"]["build"]["context"])') \
-  || falla "el servicio backend no tiene build en el Compose real"
-grep -q "DIAS_PUBLICACION_AUTOMATICA" "$CONTEXTO/src/main/java/es/localia/plataforma/service/IngestaService.java" 2>/dev/null \
-  || falla "el código de $CONTEXTO no incluye la publicación automática nueva (git pull en $(dirname "$CONTEXTO"))"
+# La imagen nueva se construye desde ESTE workspace, sea cual sea el Compose real (image o build).
+[ -f "$REPO/backend/Dockerfile" ] || falla "no existe $REPO/backend/Dockerfile"
+grep -q "DIAS_PUBLICACION_AUTOMATICA" "$REPO/backend/src/main/java/es/localia/plataforma/service/IngestaService.java" \
+  || falla "el código de $REPO no incluye la publicación automática nueva"
 IMAGEN_REF=$("${BASE[@]}" config --images backend 2>/dev/null | head -1)
 [ -n "$IMAGEN_REF" ] || falla "no se pudo saber la imagen del servicio backend"
 [[ "${IMAGEN_REF##*/}" == *:* ]] || IMAGEN_REF="$IMAGEN_REF:latest"
-echo "código: $(git -C "$CONTEXTO" rev-parse --short HEAD) · imagen: $IMAGEN_REF · imagen en marcha: $IMAGEN_ID"
+REPOSITORIO=${IMAGEN_REF%:*}
+VERSION="$(git -C "$REPO" rev-parse --short HEAD)-$TS"
+NUEVA="$REPOSITORIO:$VERSION"
+echo "código: $(git -C "$REPO" rev-parse --short HEAD) · imagen del Compose: $IMAGEN_REF · en marcha: $IMAGEN_ID · nueva: $NUEVA"
 # n8n: solo lectura aquí. Se comprueba la instancia, sus variables, el flujo y la credencial de ingesta del backend.
 N8N_LISTO=1; FLUJO_ID=""
 if docker inspect n8n > /dev/null 2>&1; then
@@ -102,8 +107,8 @@ docker exec proximolar-postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POST
 docker exec -i proximolar-postgres pg_restore -l < "$DIR/proximolar.dump" > /dev/null || falla "la copia no es válida"
 echo "base de datos: $DIR/proximolar.dump ($(du -h "$DIR/proximolar.dump" | cut -f1))"
 "${PG[@]}" -c "\copy (SELECT id, activa, ingesta_habilitada, publicacion_automatica, estrategia, url_feed, frecuencia FROM fuente_evento) TO STDOUT WITH CSV" > "$DIR/fuentes-antes.csv"
-docker tag "$IMAGEN_ID" "${IMAGEN_REF%:*}:rollback-$TS" # la etiqueta impide que la imagen anterior se pierda con un prune
-echo "imagen anterior: $IMAGEN_ID (etiquetada ${IMAGEN_REF%:*}:rollback-$TS)"
+docker tag "$IMAGEN_ID" "$REPOSITORIO:rollback-$TS" # la etiqueta impide que la imagen anterior se pierda con un prune
+echo "imagen anterior: $IMAGEN_ID (etiquetada $REPOSITORIO:rollback-$TS)"
 if [ -n "$FLUJO_ID" ]; then
   docker exec n8n n8n export:workflow --id="$FLUJO_ID" --output=/tmp/proximolar-flujo-$TS.json > /dev/null 2>&1 \
     && docker cp "n8n:/tmp/proximolar-flujo-$TS.json" "$DIR/n8n-flujo.json" > /dev/null && echo "flujo de n8n: $DIR/n8n-flujo.json" || echo "aviso: no se pudo exportar el flujo de n8n"
@@ -121,7 +126,7 @@ paso "2. Script de rollback"
   printf 'BASE=(%s)\n' "$(printf '%q ' "${BASE[@]}")"
   printf 'rm -f %q\n' "$OVERRIDE"
   printf 'docker tag %q %q\n' "$IMAGEN_ID" "$IMAGEN_REF"
-  echo '"${BASE[@]}" up -d --no-deps --no-build --force-recreate backend'
+  echo '"${BASE[@]}" up -d --pull never --no-deps --no-build --force-recreate backend'
   printf '[ "$(docker inspect -f "{{.Image}}" %s)" = %q ] || { echo "ERROR: el backend no corre la imagen anterior"; exit 1; }\n' "$BACKEND" "$IMAGEN_ID"
   echo "docker exec -i proximolar-postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"' <<'SQL'"
   echo 'BEGIN;'
@@ -143,33 +148,54 @@ echo "rollback: bash $DIR/rollback.sh"
 
 paso "3. Backend nuevo con publicación automática (solo $BACKEND)"
 [ -e "$OVERRIDE" ] && echo "repetición: se reutiliza el override de una ejecución anterior; el rollback de esa ejecución vuelve a la imagen original"
-cat > "$OVERRIDE" <<'YAML'
-# Añadido por scripts/desplegar-produccion.sh: activa la política global de publicación automática del backend.
+docker build -t "$NUEVA" --label "es.proximolar.commit=$(git -C "$REPO" rev-parse HEAD)" "$REPO/backend" \
+  || falla "no se ha podido construir la imagen $NUEVA (producción sin cambios)"
+NUEVA_ID=$(docker image inspect -f '{{.Id}}' "$NUEVA")
+echo "imagen nueva: $NUEVA ($NUEVA_ID)"
+cat > "$OVERRIDE" <<YAML
+# Añadido por scripts/desplegar-produccion.sh: imagen versionada construida desde $REPO y política global de publicación
+# automática. Solo cambia image y añade estas variables: el resto (variables, redes, volúmenes) viene del Compose real.
 # Cada fuente necesita además estar verificada, con confianza ALTA y con publicación automática (ver docs/INGESTA_CALIDAD.md).
 services:
   backend:
+    image: $NUEVA
     environment:
       INGESTA_PUBLICACION_AUTOMATICA: "true"
       INGESTA_PAGINAS_ORIGINALES: "true"
       INGESTA_MAXIMO_PAGINAS: "8"
 YAML
 COMPOSE=("${BASE[@]}" -f "$OVERRIDE")
+# El override no puede alterar nada más del servicio: se comparan las configuraciones resueltas con y sin él.
+if ! python3 - <("${BASE[@]}" config --format json 2>/dev/null) <("${COMPOSE[@]}" config --format json 2>/dev/null) "$NUEVA" <<'PY'
+import json, sys
+a = json.load(open(sys.argv[1]))["services"]["backend"]; b = json.load(open(sys.argv[2]))["services"]["backend"]
+nuevas = {"INGESTA_PUBLICACION_AUTOMATICA", "INGESTA_PAGINAS_ORIGINALES", "INGESTA_MAXIMO_PAGINAS"}
+ea = {k: v for k, v in (a.get("environment") or {}).items() if k not in nuevas}
+eb = {k: v for k, v in (b.get("environment") or {}).items() if k not in nuevas}
+otras = sorted(k for k in set(a) | set(b) if k not in ("image", "environment", "build") and a.get(k) != b.get(k))
+if b.get("image") != sys.argv[3] or ea != eb or otras:
+    print("diferencias: " + ", ".join(otras + (["environment"] if ea != eb else []) + ([] if b.get("image") == sys.argv[3] else ["image"]))); sys.exit(1)
+print("override verificado: mismas variables, redes, volúmenes y puertos; solo cambia la imagen")
+PY
+then
+  rm -f "$OVERRIDE"
+  falla "el override cambiaría algo más que la imagen y la publicación automática (producción sin cambios)"
+fi
 # Vuelve a la imagen EXACTA anterior, sin publicación automática, si el backend nuevo no se construye, no arranca o no responde.
 revertir_backend() {
   docker logs --tail 60 "$BACKEND" 2>/dev/null || true
   echo "El backend nuevo no está operativo: se vuelve a la imagen anterior."
   rm -f "$OVERRIDE"
   docker tag "$IMAGEN_ID" "$IMAGEN_REF"
-  "${BASE[@]}" up -d --no-deps --no-build --force-recreate backend || true
+  "${BASE[@]}" up -d --pull never --no-deps --no-build --force-recreate backend || true
   [ "$(docker inspect -f '{{.Image}}' "$BACKEND" 2>/dev/null)" = "$IMAGEN_ID" ] && echo "backend restaurado con $IMAGEN_ID" || echo "ATENCIÓN: ejecuta bash $DIR/rollback.sh"
   falla "despliegue revertido; revisa el log de arriba"
 }
-"${COMPOSE[@]}" build backend || revertir_backend
-"${COMPOSE[@]}" up -d --no-deps backend || revertir_backend
+"${COMPOSE[@]}" up -d --pull never --no-deps --no-build backend || revertir_backend
 for i in $(seq 1 60); do interno "$API_INTERNA/eventos?tamano=1" > /dev/null && break; sleep 3; done
 interno "$API_INTERNA/eventos?tamano=1" > /dev/null || revertir_backend
 docker exec "$BACKEND" printenv INGESTA_PUBLICACION_AUTOMATICA | grep -qx true || revertir_backend
-[ "$(docker inspect -f '{{.Image}}' "$BACKEND")" = "$(docker image inspect -f '{{.Id}}' "$IMAGEN_REF")" ] || revertir_backend # corre lo recién construido
+[ "$(docker inspect -f '{{.Image}}' "$BACKEND")" = "$NUEVA_ID" ] || revertir_backend # corre la imagen versionada recién construida
 echo "backend en marcha con la imagen nueva $(docker inspect -f '{{.Image}}' "$BACKEND") y publicación automática"
 
 paso "4. Fuentes fiables"

@@ -66,6 +66,12 @@
   - la API y la web responden 200;
   - n8n queda listo.
 - **Se puede repetir:** en una segunda ejecución reutiliza su propio override.
+- **Compose real con `image` y sin `build`** (`/srv/docker/proximolar/compose.yml`): el primer intento falló en el paso 0
+  con `KeyError: build`. Ahora el script construye `<repositorio>:<commit>-<fecha>` desde `backend/` del workspace con
+  `docker build`. La despliega con un override del Compose real que solo cambia `image` y añade las tres variables de la
+  publicación. Antes de desplegar comprueba que el override deja intactos el resto de variables, las redes, los volúmenes
+  y los puertos. Después hace `up --no-build --pull never` y verifica que el contenedor corre el ID de la imagen nueva.
+  El rollback restaura el ID exacto de la imagen anterior.
 
 **Pendiente:** que el propietario ejecute el script en el host. «Noticias en Explorar»: «Explorar» es el directorio de
 negocios y el código no tiene sección de noticias; no se ha añadido ninguna función nueva.
