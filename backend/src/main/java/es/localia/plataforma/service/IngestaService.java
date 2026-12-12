@@ -27,6 +27,8 @@ import java.util.*;
 public class IngestaService {
     private static final Logger log = LoggerFactory.getLogger(IngestaService.class);
     static final int CALIDAD_MINIMA_PUBLICACION = 80;
+    // Solo se publica sin revisión lo que empieza en los próximos 30 días: lo posterior espera en la bandeja.
+    static final int DIAS_PUBLICACION_AUTOMATICA = 30;
     private static final String VERSION_PRIVACIDAD = "2026-12-10";
 
     enum Resultado { NUEVO, DUPLICADO, DESCARTADO, PUBLICADO }
@@ -308,8 +310,8 @@ public class IngestaService {
         if (e.idExterno() != null) {
             Optional<CandidatoEvento> previo = candidatos.findByFuenteIdAndIdExterno(fuente.getId(), e.idExterno());
             if (previo.isPresent()) {
-                actualizarPendiente(previo.get(), fuente, original, conPagina, contexto);
-                return Resultado.DUPLICADO;
+                boolean publicado = actualizarPendiente(previo.get(), fuente, original, conPagina, contexto, permitirPublicacion, iniciadaPor);
+                return publicado ? Resultado.PUBLICADO : Resultado.DUPLICADO;
             }
         }
         Municipio municipio = fuente.getMunicipio();
@@ -340,16 +342,21 @@ public class IngestaService {
         if (existente != null) return Resultado.DUPLICADO;
         contexto.firmas().add(firma(c.getId(), c));
         if (equivalente != null) sustituir(equivalente, c, contexto);
-        if (permitirPublicacion && puedePublicarseSolo(fuente, c)) {
-            Long id = adminEventos.crearPublicadoDesdeIngesta(entradaEvento(c, categoriaPorDefecto(), fuente), iniciadaPor);
-            c.setEstado("APROBADO");
-            c.setEventoId(id);
-            c.setRevisadoEn(reloj.instant());
-            c.setRevisadoPor(iniciadaPor);
-            candidatos.save(c);
+        if (permitirPublicacion && puedePublicarseSolo(fuente, c, r.texto())) {
+            publicar(c, fuente, iniciadaPor);
             return Resultado.PUBLICADO;
         }
         return Resultado.NUEVO;
+    }
+
+    // Publica un candidato que cumple la política automática: crea el evento y deja el candidato APROBADO y enlazado.
+    private void publicar(CandidatoEvento c, FuenteEvento fuente, String iniciadaPor) {
+        Long id = adminEventos.crearPublicadoDesdeIngesta(entradaEvento(c, categoriaPorDefecto(), fuente), iniciadaPor);
+        c.setEstado("APROBADO");
+        c.setEventoId(id);
+        c.setRevisadoEn(reloj.instant());
+        c.setRevisadoPor(iniciadaPor);
+        candidatos.save(c);
     }
 
     // Publicación sin fecha de evento y con más de 60 días: noticia antigua que no aporta nada a la agenda.
@@ -379,9 +386,11 @@ public class IngestaService {
 
     // Un elemento ya importado vuelve a llegar: si sigue PENDIENTE se reprocesa con los datos nuevos (los estructurados de
     // la fuente prevalecen; la descripción más completa se conserva). Aprobados, rechazados o publicados no se tocan.
+    // Si ahora cumple la política automática y no existe ya un evento equivalente, se publica (devuelve true).
     // fuente es la de la ejecución, ya cargada con su municipio: la del candidato es un proxy perezoso fuera de transacción.
-    private void actualizarPendiente(CandidatoEvento c, FuenteEvento fuente, EventoExtraido nuevo, boolean conPagina, ContextoClasificacion contexto) {
-        if (!"PENDIENTE".equals(c.getEstado()) || !"INGESTA".equals(c.getOrigen())) return;
+    private boolean actualizarPendiente(CandidatoEvento c, FuenteEvento fuente, EventoExtraido nuevo, boolean conPagina, ContextoClasificacion contexto,
+                                        boolean permitirPublicacion, String iniciadaPor) {
+        if (!"PENDIENTE".equals(c.getEstado()) || !"INGESTA".equals(c.getOrigen())) return false;
         EventoExtraido previo = originalDe(c);
         String descripcion = nuevo.descripcion() != null && (previo.descripcion() == null || nuevo.descripcion().length() > previo.descripcion().length())
                 ? nuevo.descripcion() : previo.descripcion();
@@ -393,8 +402,18 @@ public class IngestaService {
                 nuevo.gratuito() != null ? nuevo.gratuito() : previo.gratuito(), nuevo.precio() != null ? nuevo.precio() : previo.precio(),
                 nuevo.organizador() != null ? nuevo.organizador() : previo.organizador(), nuevo.url() != null ? nuevo.url() : previo.url(),
                 nuevo.estadoEvento(), nuevo.fechaPublicacion() != null ? nuevo.fechaPublicacion() : previo.fechaPublicacion());
-        reprocesar(c, fuente, unido, conPagina, contexto);
+        Clasificacion r = reprocesar(c, fuente, unido, conPagina, contexto);
         candidatos.save(c);
+        if (!permitirPublicacion || !puedePublicarseSolo(fuente, c, r.texto())) return false;
+        if (eventoExistente(fuente.getMunicipio(), unidoConFechas(c, unido)) != null) return false; // ya está en la agenda
+        publicar(c, fuente, iniciadaPor);
+        return true;
+    }
+
+    // Evento con las fechas y el lugar ya completados del candidato, para buscar equivalentes en la agenda.
+    private static EventoExtraido unidoConFechas(CandidatoEvento c, EventoExtraido e) {
+        return new EventoExtraido(e.idExterno(), c.getTitulo(), e.descripcion(), c.getFechaInicio(), c.getHoraInicio(), c.getFechaFin(), c.getHoraFin(),
+                c.getLugar(), e.direccion(), e.gratuito(), e.precio(), e.organizador(), e.url(), e.estadoEvento(), e.fechaPublicacion());
     }
 
     // Datos ORIGINALES de un candidato: sin lo que se completó a partir del texto (marcas +TEXTO / +LUGAR), para que un
@@ -411,7 +430,7 @@ public class IngestaService {
     // Vuelve a clasificar y completar un candidato a partir de sus datos originales. Solo cambia campos del candidato
     // (nunca eventos); el título, la huella, el estado y la fuente se conservan.
     // fuente: la del candidato con su municipio accesible (la de la ejecución o, en el reproceso transaccional, c.getFuente()).
-    void reprocesar(CandidatoEvento c, FuenteEvento fuente, EventoExtraido original, boolean conPagina, ContextoClasificacion contexto) {
+    Clasificacion reprocesar(CandidatoEvento c, FuenteEvento fuente, EventoExtraido original, boolean conPagina, ContextoClasificacion contexto) {
         Clasificacion r = clasificar(original, fuente, contexto);
         Completado k = completarDesdeTexto(original, r);
         EventoExtraido e = k.evento();
@@ -431,6 +450,7 @@ public class IngestaService {
         String base = anterior.split("\\+")[0] + (conPagina || anterior.contains("+PAGINA") ? "+PAGINA" : "");
         c.setEstrategiaExtraccion(estrategia(base, k));
         aplicarClasificacion(c, r, e, k, fuente, contexto);
+        return r;
     }
 
     // Clasificación determinista con el municipio de la fuente y la fecha de hoy en Madrid.
@@ -597,6 +617,42 @@ public class IngestaService {
                 && c.getMunicipio() != null && c.getFechaInicio() != null && c.getLugar() != null && c.getUrlOriginal() != null
                 && "PROGRAMADO".equals(c.getEstadoEvento()) && c.getCalidad() >= CALIDAD_MINIMA_PUBLICACION
                 && !Objects.toString(c.getEstrategiaExtraccion(), "").matches(".*\\+(TEXTO|LUGAR|PAGINA).*"); // texto libre o página del artículo: siempre se revisa
+    }
+
+    // Política automática ampliada (autorizada por el propietario el 2026-12-12) para lo leído del texto de la propia fuente
+    // (+TEXTO, +LUGAR y +PAGINA con texto): todas las condiciones de la política base y, además, que el evento empiece en los
+    // próximos 30 días. Las fechas leídas tienen que ser un día o un intervalo continuo (nunca días sueltos ni recurrencias)
+    // y el lugar leído tiene que tener nombre propio («Bodegas de El Charcón», no «parque»). Los datos que solo vienen del
+    // JSON-LD de la página (+PAGINA sin +TEXTO) siguen sin publicarse solos.
+    boolean puedePublicarseSolo(FuenteEvento f, CandidatoEvento c, ExtractorTexto.DatosTexto texto) {
+        LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
+        if (c.getFechaInicio() == null || c.getFechaInicio().isAfter(hoy.plusDays(DIAS_PUBLICACION_AUTOMATICA))) return false;
+        String marcas = Objects.toString(c.getEstrategiaExtraccion(), "");
+        if (!marcas.matches(".*\\+(TEXTO|LUGAR|PAGINA).*")) return puedePublicarseSolo(f, c);
+        boolean fechasDelTexto = marcas.contains("+TEXTO"), lugarDelTexto = marcas.contains("+LUGAR");
+        if (marcas.contains("+PAGINA") && !fechasDelTexto && !lugarDelTexto) return false;
+        if (fechasDelTexto && (texto == null || texto.intervalo() == null || texto.intervalo().diasSueltos() || texto.recurrencia() != null
+                || !texto.intervalo().inicio().equals(c.getFechaInicio()))) return false;
+        if (lugarDelTexto && !lugarConNombrePropio(c.getLugar())) return false;
+        String base = marcas.replaceAll("\\+(TEXTO|LUGAR|PAGINA)", "");
+        CandidatoEvento comoBase = new CandidatoEvento();
+        comoBase.setMunicipio(c.getMunicipio());
+        comoBase.setFechaInicio(c.getFechaInicio());
+        comoBase.setLugar(c.getLugar());
+        comoBase.setUrlOriginal(c.getUrlOriginal());
+        comoBase.setEstadoEvento(c.getEstadoEvento());
+        comoBase.setCalidad(c.getCalidad());
+        comoBase.setClasificacion(c.getClasificacion());
+        comoBase.setEstrategiaExtraccion(base);
+        return puedePublicarseSolo(f, comoBase);
+    }
+
+    // Un lugar leído del texto es concreto si, tras la primera palabra, lleva otra con mayúscula inicial (nombre propio).
+    static boolean lugarConNombrePropio(String lugar) {
+        if (lugar == null) return false;
+        String[] palabras = lugar.trim().split("\\s+");
+        for (int i = 1; i < palabras.length; i++) if (!palabras[i].isEmpty() && Character.isUpperCase(palabras[i].codePointAt(0))) return true;
+        return false;
     }
 
     private CandidatoEvento nuevoCandidato(String origen, String huella, EventoExtraido e, Municipio municipio) {

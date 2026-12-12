@@ -1,6 +1,7 @@
 package es.localia.plataforma.service;
 
 import es.localia.plataforma.entity.CandidatoEvento;
+import es.localia.plataforma.entity.CategoriaEvento;
 import es.localia.plataforma.entity.EjecucionIngesta;
 import es.localia.plataforma.entity.FuenteEvento;
 import es.localia.plataforma.entity.Municipio;
@@ -364,6 +365,93 @@ class IngestaRegresionTest {
                 null, null, null, null, null, "https://example.org/n/31", "PROGRAMADO", PUB_DICIEMBRE), "n8n", true, ctx, false);
         assertNull(aprobado.getFechaInicio());
         verify(m.candidatos(), never()).save(aprobado);
+    }
+
+    private record Publicacion(IngestaService servicio, CandidatoEventoRepository candidatos, AdminEventoService adminEventos, FuenteEvento fuente) {}
+
+    // Servicio con la política global activada y una fuente verificada, de confianza ALTA y con publicación automática.
+    private static Publicacion montajePublicacion() {
+        CandidatoEventoRepository candidatos = mock(CandidatoEventoRepository.class);
+        CategoriaEventoRepository categorias = mock(CategoriaEventoRepository.class);
+        AdminEventoService adminEventos = mock(AdminEventoService.class);
+        when(candidatos.firmasRecientes(any(), any())).thenReturn(List.of());
+        when(candidatos.save(any())).thenAnswer(i -> i.getArgument(0));
+        CategoriaEvento otros = mock(CategoriaEvento.class);
+        when(otros.getId()).thenReturn(9L);
+        when(categorias.findBySlug("otros")).thenReturn(Optional.of(otros));
+        when(adminEventos.crearPublicadoDesdeIngesta(any(), any())).thenReturn(500L);
+        Clock reloj = Clock.fixed(HOY.atTime(9, 0).atZone(CalendarioEventos.MADRID).toInstant(), CalendarioEventos.MADRID);
+        IngestaService s = new IngestaService(mock(FuenteEventoRepository.class), mock(EjecucionIngestaRepository.class), candidatos,
+                mock(EventoRepository.class), mock(MunicipioRepository.class), categorias, adminEventos, null, mock(ClienteHttpSeguro.class), reloj, true);
+        FuenteEvento f = fuente(20L, "RSS");
+        f.setMunicipio(new Municipio("El Molar (ejemplo)", "el-molar"));
+        ReflectionTestUtils.setField(f.getMunicipio(), "id", 1L);
+        f.setActiva(true);
+        f.setIngestaHabilitada(true);
+        f.setVerificada(true);
+        f.setConfianza("ALTA");
+        f.setPublicacionAutomatica(true);
+        return new Publicacion(s, candidatos, adminEventos, f);
+    }
+
+    private static EventoExtraido noticia(String id, String titulo, String texto) {
+        return new EventoExtraido(id, titulo, texto, null, null, null, null, null, null, null, null, null, "https://example.org/" + id, "PROGRAMADO",
+                HOY.minusDays(2).atStartOfDay(CalendarioEventos.MADRID).toInstant());
+    }
+
+    private static IngestaService.Resultado registrarConPublicacion(Publicacion p, EventoExtraido e) {
+        EjecucionIngesta ejecucion = new EjecucionIngesta();
+        ejecucion.setIniciadaPor("credencial:ejemplo");
+        return p.servicio().registrar(p.fuente(), ejecucion, e, "credencial:ejemplo", true, p.servicio().contextoClasificacion(), false);
+    }
+
+    // Publicación automática de lo leído del texto (autorizada por el propietario el 2026-12-12): un evento con fechas
+    // continuas, lugar con nombre propio y que empieza en los próximos 30 días se publica; el resto espera revisión.
+    @Test
+    void elTextoFiableDeUnaFuenteVerificadaSePublicaSolo() {
+        Publicacion p = montajePublicacion();
+        assertEquals(IngestaService.Resultado.PUBLICADO, registrarConPublicacion(p, noticia("b-1", "Belén Viviente (ejemplo)",
+                "El pueblo celebrará los días 19 y 20 de diciembre su XVIII Belén Viviente en la Plaza de la Constitución, a las 18:00 horas.")));
+        verify(p.adminEventos()).crearPublicadoDesdeIngesta(argThat(d -> HOY.withDayOfMonth(19).equals(d.fechaInicio())), eq("credencial:ejemplo"));
+    }
+
+    @Test
+    void elTextoDudosoODeMasDe30DiasNoSePublicaSolo() {
+        Publicacion p = montajePublicacion();
+        assertEquals(IngestaService.Resultado.NUEVO, registrarConPublicacion(p, noticia("g-1", "Concierto de Navidad (ejemplo)",
+                "Concierto el 19 de diciembre a las 18:00 en el parque.")), "lugar genérico");
+        assertEquals(IngestaService.Resultado.NUEVO, registrarConPublicacion(p, noticia("g-2", "Carnaval (ejemplo)",
+                "El carnaval será el 20 de febrero a las 18:00 en la Plaza Mayor.")), "a más de 30 días");
+        assertEquals(IngestaService.Resultado.NUEVO, registrarConPublicacion(p, noticia("g-3", "Taller de cerámica (ejemplo)",
+                "Taller los días 14, 21 y 28 de diciembre a las 18:00 en la Casa de la Cultura.")), "días sueltos");
+        verify(p.adminEventos(), never()).crearPublicadoDesdeIngesta(any(), any());
+    }
+
+    // Un pendiente de ejecuciones anteriores que ahora llega con fecha y lugar fiables se publica una sola vez.
+    @Test
+    void unPendienteQueVuelveConDatosFiablesSePublicaUnaVez() {
+        Publicacion p = montajePublicacion();
+        CandidatoEvento previo = candidato(70L, "Belén Viviente (ejemplo)", null, p.fuente(), "PENDIENTE");
+        previo.setIdExterno("b-2");
+        previo.setEstrategiaExtraccion("RSS");
+        when(p.candidatos().findByFuenteIdAndIdExterno(20L, "b-2")).thenReturn(Optional.of(previo));
+        EventoExtraido e = noticia("b-2", "Belén Viviente (ejemplo)",
+                "El pueblo celebrará los días 19 y 20 de diciembre su XVIII Belén Viviente en la Plaza de la Constitución, a las 18:00 horas.");
+
+        assertEquals(IngestaService.Resultado.PUBLICADO, registrarConPublicacion(p, e));
+        assertEquals("APROBADO", previo.getEstado());
+        assertEquals(500L, previo.getEventoId());
+        assertEquals(IngestaService.Resultado.DUPLICADO, registrarConPublicacion(p, e), "ya aprobado: no se publica otra vez");
+        verify(p.adminEventos(), times(1)).crearPublicadoDesdeIngesta(any(), any());
+    }
+
+    @Test
+    void lugarConNombrePropio() {
+        assertTrue(IngestaService.lugarConNombrePropio("bodegas de El Charcón"));
+        assertTrue(IngestaService.lugarConNombrePropio("Salón de Plenos del Ayuntamiento"));
+        assertFalse(IngestaService.lugarConNombrePropio("parque"));
+        assertFalse(IngestaService.lugarConNombrePropio("la plaza del pueblo"));
+        assertFalse(IngestaService.lugarConNombrePropio(null));
     }
 
     // Regresión de IngestaIntegrationTest:72 (./mvnw verify en el homelab): al reenviar un lote, el candidato ya importado

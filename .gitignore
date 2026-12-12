@@ -89,3 +89,6 @@ Thumbs.db
 
 # Fotos subidas en desarrollo local (en producción: volumen MEDIA_DIR fuera del repositorio)
 media-local/
+
+# Copias y logs de scripts/desplegar-produccion.sh (contienen datos de producción)
+backups/
