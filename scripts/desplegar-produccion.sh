@@ -392,7 +392,8 @@ if ! python3 -c 'import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d.get
     "$DIR/n8n-flujos-antes.json" | n8n_api) || true
   echo "n8n restaurado: $RESTAURADO"
   "${PG[@]}" -c "UPDATE credencial_ingesta SET activa = FALSE, revocada_en = now() WHERE activa AND nombre IN ('n8n-ejecutar-$TS', 'n8n-informes-$TS')" > /dev/null || true
-  anotar "n8n no ha quedado configurado con la ingesta activa (flujos restaurados y credenciales nuevas revocadas; rollback del resto: bash $DIR/rollback.sh)"
+  if python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") else 1)' "$RESTAURADO" 2>/dev/null; then ESTADO_N8N="flujos restaurados"; else ESTADO_N8N="LA RESTAURACIÓN DE LOS FLUJOS TAMBIÉN HA FALLADO: revísalos en n8n"; fi
+  anotar "n8n no ha quedado configurado con la ingesta activa ($ESTADO_N8N; credenciales nuevas revocadas; rollback del resto: bash $DIR/rollback.sh)"
 fi
 
 paso "7. Validación"
