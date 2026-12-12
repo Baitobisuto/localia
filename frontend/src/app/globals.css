@@ -275,7 +275,6 @@ p { color: var(--muted); }
 .tarjeta-cuerpo > p { font-size: 14px; line-height: 1.55; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tarjeta-pie { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .tarjeta-lugar { display: flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.revisado { display: inline-flex; align-items: center; gap: 4px; color: #3c6242; font-weight: 600; flex-shrink: 0; }
 .tarjeta-llamar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 18px 16px; min-height: 42px; border-radius: 12px; border: 1px solid #cbd5c2; color: var(--green); font-weight: 650; font-size: 14px; }
 .tarjeta-llamar:hover { background: #eef3e6; }
 .estado { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-weight: 650; font-size: 13px; }
@@ -393,16 +392,40 @@ p { color: var(--muted); }
 .agenda-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
 .agenda-total, .agenda-nota { font-size: 14px; color: #5b5f55; }
 .agenda-nota { margin-top: 28px; }
-.tarjeta-evento { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 8px; align-content: start; }
-.tarjeta-evento h3 { margin: 0; font-size: 18px; }
+.tarjeta-evento { position: relative; background: var(--card, #fff); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; box-shadow: var(--sombra); }
+.tarjeta-evento-media { position: relative; aspect-ratio: 16 / 9; background: var(--soft); }
+.tarjeta-evento-media > img, .tarjeta-evento-media > .evento-ilustracion { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tarjeta-evento-dia { position: absolute; left: 12px; top: 12px; display: grid; justify-items: center; min-width: 50px; padding: 6px 8px 5px; border-radius: 12px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; text-transform: uppercase; line-height: 1.1; box-shadow: 0 2px 8px #1f332926; }
+.tarjeta-evento-dia strong { font-size: 22px; line-height: 1; }
+.tarjeta-evento-gratis { position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: #2f6a24; color: #fff; font-size: 12px; font-weight: 700; }
+.tarjeta-evento-cuerpo { padding: 14px 16px 16px; display: grid; gap: 6px; align-content: start; }
+.tarjeta-evento h3 { margin: 0; font-size: 18px; line-height: 1.25; }
 .tarjeta-evento h3 a { color: inherit; text-decoration: none; }
-.tarjeta-evento h3 a:hover, .tarjeta-evento h3 a:focus-visible { text-decoration: underline; }
-.tarjeta-evento-fecha { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 700; color: #5a7146; font-size: 14px; }
+.tarjeta-evento h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.tarjeta-evento h3 a:focus-visible { outline: none; }
+.tarjeta-evento h3 a:focus-visible::after { outline: 3px solid #2f5d4a; outline-offset: -3px; }
+.tarjeta-evento:hover h3 a { text-decoration: underline; }
+.tarjeta-evento-fecha { margin: 0; font-weight: 700; color: #4c6b3a; font-size: 13px; }
 .tarjeta-evento-aviso { margin: 0; font-weight: 700; color: #8a2d12; font-size: 14px; }
 .tarjeta-evento-cancelada h3 { text-decoration: line-through; }
-.tarjeta-evento-resumen { margin: 0; font-size: 14px; }
-.tarjeta-evento-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: #5b5f55; }
-.tarjeta-evento-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.tarjeta-evento-lugar { margin: 0; display: flex; align-items: flex-start; gap: 5px; font-size: 14px; color: #4d544a; }
+.tarjeta-evento-lugar svg { flex: none; margin-top: 3px; }
+.tarjeta-evento-meta { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; color: #4d544a; }
+.chip-categoria { display: inline-block; padding: 3px 9px; border-radius: 999px; background: var(--soft); color: #37533f; font-weight: 600; }
+/* Ilustraciones de categoría: icono sobre color, sin fotografías. */
+.evento-ilustracion { display: grid; place-items: center; color: #ffffffe6; }
+.evento-ilustracion svg { stroke-width: 1.3; }
+.tono-evento-verde { background: linear-gradient(135deg, #2f5d4a, #6f9a62); }
+.tono-evento-terra { background: linear-gradient(135deg, #a4532f, #e0a165); }
+.tono-evento-azul { background: linear-gradient(135deg, #24496b, #5f8fb5); }
+.tono-evento-malva { background: linear-gradient(135deg, #5b3f6e, #a57fb3); }
+.tono-evento-noche { background: linear-gradient(135deg, #1f2733, #4a5566); }
+.tono-evento-sol { background: linear-gradient(135deg, #b07a16, #e7c360); }
+.tono-evento-piedra { background: linear-gradient(135deg, #6b5d4b, #b3a184); }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .tarjeta-evento { transition: transform .18s ease, box-shadow .15s; }
+  .tarjeta-evento:hover { transform: translateY(-2px); box-shadow: 0 2px 4px #1f332914, 0 14px 30px #1f332917; }
+}
 .etiqueta-gratis { color: #2f6a24; font-weight: 700; }
 .aviso-evento { background: #fff4e5; border-left: 4px solid #c46a1a; border-radius: 8px; padding: 12px 14px; }
 .aviso-evento-cancelado { background: #fdecea; border-left-color: #b3261e; }
@@ -419,10 +442,55 @@ p { color: var(--muted); }
 .promocion { display: flex; flex-direction: column; gap: 8px; }
 .promocion-etiqueta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-/* Aviso de cookies de estadística (solo si Google Analytics está configurado). Aceptar y rechazar con el mismo peso. */
-.aviso-cookies { position: fixed; inset: auto 16px 16px 16px; z-index: 60; max-width: 560px; margin-inline: auto; padding: 16px; background: var(--card, #fff);
-  color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius, 16px); box-shadow: var(--sombra); }
-.aviso-cookies p { margin: 0 0 12px; font-size: 15px; }
-.aviso-cookies-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Aviso de cookies de estadística (solo si Google Analytics está configurado): una línea discreta, aceptar y rechazar con
+   el mismo peso. En el móvil queda por encima de la barra de navegación inferior. */
+.aviso-cookies { position: fixed; inset: auto 12px 12px 12px; z-index: 60; max-width: 620px; margin-inline: auto; padding: 10px 12px; background: var(--card, #fff);
+  color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--sombra); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.aviso-cookies p { margin: 0; font-size: 13px; flex: 1 1 260px; }
+.aviso-cookies-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.aviso-cookies .button { min-height: 40px; padding: 8px 14px; font-size: 13px; }
 @media print { .aviso-cookies { display: none; } }
 table.tabla-cookies { border-collapse: collapse; width: 100%; font-size: 14px; } .tabla-cookies th, .tabla-cookies td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+
+/* Navegación inferior en el móvil: Inicio, Planes, Explorar y Pueblos. */
+.nav-inferior { display: none; }
+@media (max-width: 900px) {
+  .nav-inferior { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fbfaf6f7; backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .nav-inferior a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; border-radius: 12px; font-size: 12px; font-weight: 600; color: #4d544a; text-decoration: none; }
+  .nav-inferior a[aria-current="page"] { color: var(--green); background: var(--soft); }
+  body:has(.nav-inferior) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .aviso-cookies { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .acciones-fijas { bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+}
+@media print { .nav-inferior { display: none; } }
+
+/* Portada de planes. */
+.portada-planes { padding-block: 44px 28px; background: linear-gradient(180deg, #eef2e4, var(--paper)); }
+.portada-planes h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; margin: 6px 0 12px; max-width: 16em; }
+.portada-planes .lead { margin-bottom: 18px; }
+.chips-planes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips-planes a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 8px 14px; border-radius: 999px; border: 1px solid #cdd6c3; background: #fff; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; }
+.chips-planes a:hover, .chips-planes a:focus-visible { border-color: var(--green); }
+.chips-planes-principal a { background: var(--green); border-color: var(--green); color: #fff; }
+.pueblos-chips { margin-top: 14px; }
+.boton-agenda { margin-top: 22px; }
+.carrusel-movil { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+@media (max-width: 700px) {
+  .carrusel-movil { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .carrusel-movil > * { scroll-snap-align: start; }
+}
+
+/* Pueblos. */
+.pueblos-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; list-style: none; padding: 0; }
+.pueblo { background: var(--card, #fff); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 6px; }
+.pueblo h3 { margin: 0; font-size: 19px; }
+.pueblo p { margin: 0; font-size: 14px; }
+.pueblo-enlaces { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+/* Compartir y eventos relacionados en la ficha del evento. */
+.evento-portada { position: relative; aspect-ratio: 1200 / 630; max-height: 360px; width: 100%; border-radius: 16px; overflow: hidden; margin: 8px 0 18px; background: var(--soft); }
+.evento-portada > img, .evento-portada > .evento-ilustracion { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.compartir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 24px; }
+.compartir-estado { font-size: 13px; color: #2f6a24; }
+.horario-no-disponible { font-size: 14px; color: #5b5f55; }

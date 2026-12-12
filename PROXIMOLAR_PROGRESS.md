@@ -1,5 +1,141 @@
 # PROXIMOLAR — Progreso
 
+## UX, SEO y presentación pública (`PROMPT_UX_SEO_PROXIMOLAR.md`, 2026-12-12)
+
+**Alcance: solo el frontend** (Vercel). Sin cambios en backend, base de datos, n8n, credenciales, Caddy ni IAZUM.
+
+**Posicionamiento y navegación:**
+- Marca: «Planes, eventos y comercios del norte de Madrid». Se conservan las URL (`/agenda`, fichas, landings).
+- Menú: Planes y eventos · Comercios y servicios · Abierto ahora · Pueblos.
+- En móvil, barra inferior fija: Inicio · Planes · Explorar · Pueblos (`NavegacionInferior.tsx`, oculta en `/admin`).
+- Portada nueva, primero los planes:
+  - accesos Hoy / Fin de semana / Gratis / Todos;
+  - categorías: Con niños, Mercados, Música, Fiestas…, solo si existen;
+  - pueblos con planes próximos;
+  - carrusel del fin de semana y próximos planes con botón «Ver todos los planes»;
+  - después, comercios y servicios: buscador, categorías y Abierto ahora.
+- Fuera de la portada: las cifras internas y la frase de cobertura de horarios.
+- Nueva página `/pueblos`: los pueblos visibles con su número real de planes próximos, el enlace a su agenda y a su
+  guía (si existe). Se indexa y entra en el sitemap solo si al menos 3 pueblos tienen planes.
+
+**Mensajes públicos retirados o simplificados:**
+- Fuera las insignias «Revisado» y «Datos revisados» (tarjeta, ficha y filtro de `/comercios`). El campo `verificado`
+  sigue en datos y panel.
+- Fuera de la ficha la frase de verificación; se mantiene la lista de fuentes.
+- Horario desconocido: «Horario no disponible» / «No disponible», nunca «cerrado».
+- En Abierto ahora, el banner «X de Y tienen horario verificado» pasa a una nota breve: «que uno no salga no significa
+  que esté cerrado».
+- Agenda vacía: «No hay planes para estas fechas».
+- Aviso de cookies compacto, con Aceptar y Rechazar del mismo peso. GA4 sigue sin cargarse hasta aceptar.
+- Se mantienen la fuente de cada evento, la privacidad y los avisos legales.
+
+**Tarjetas e imágenes de evento:**
+- La tarjeta lleva imagen o ilustración, día/mes, fecha corta, título (toda la tarjeta es enlace), lugar · pueblo,
+  categoría, la marca «Gratis» y el precio solo si se conoce.
+- Jerarquía de imagen:
+  1. una imagen con derechos alojada en ProxiMolar (`/images/…` o `MEDIA_URL_PUBLICA`);
+  2. si no, una **ilustración original por categoría** (icono sobre degradado, `aria-hidden`, nunca presentada como
+     foto).
+- Las URL externas de `imagenUrl` ya **no se muestran** (antes la ficha hacía hotlink) ni van al JSON-LD.
+- No se extraen carteles automáticamente:
+  - los derechos de reutilización de cada ayuntamiento no están establecidos;
+  - la descarga desde n8n exigiría endurecer SSRF, tamaño y tipo en el backend.
+  - Queda como bloqueo; la opción segura futura es subir la imagen desde el panel, como ya se hace con las fotos de
+    comercios.
+
+**SEO local:**
+- Auditoría de producción (solo lectura):
+  - robots y sitemap correctos;
+  - canonical en todas las páginas;
+  - 404 reales;
+  - SSR (`force-dynamic`): los eventos nuevos entran en el sitemap y en los listados sin reconstruir;
+  - los terminados salen de los próximos y su ficha pasa a `noindex` (política existente).
+- **Corregido el horario del Belén Viviente:** «sábado y domingo · 18:00–21:00» confundía, porque el sábado cierra a
+  las 22:00.
+  - Ahora los eventos de varios días se muestran «Del sábado, 19 de diciembre (18:00) al domingo, 20 de diciembre»: la
+    hora de inicio va ligada al primer día y el horario de cada día queda en la descripción.
+  - El JSON-LD (inicio del primer día y fin del último) ya era correcto; lo cubre un test.
+- Títulos por intención de búsqueda, sin páginas puerta:
+  - «Qué hacer en {pueblo}: planes y eventos»;
+  - «Planes y eventos en la Sierra Norte y el norte de Madrid»;
+  - «Qué hacer hoy…»;
+  - «{Categoría}: planes en el norte de Madrid».
+  - Portada: «ProxiMolar · Planes, eventos y comercios del norte de Madrid».
+- Tarjeta social propia por evento (`/{pueblo}/agenda/{evento}/tarjeta.png`, generada con `next/og` y los datos
+  publicados) y genérica en `/tarjeta.png`. Sustituyen a `opengraph-image`, que se imponía sobre la del evento.
+- Ficha de evento: compartir nativo (si el navegador lo ofrece), WhatsApp, copiar enlace y hasta 3 planes relacionados
+  (mismo pueblo y después misma categoría). Se mantienen el JSON-LD Event y el BreadcrumbList; no hay valoraciones.
+- Se mantienen los slugs largos de eventos ya publicados: cambiarlos rompería URL y no hay sistema de redirecciones.
+
+**Google Search Console:**
+- En producción **no hay meta `google-site-verification`**: la variable `GOOGLE_SITE_VERIFICATION` no está definida en
+  Vercel.
+- No hay evidencia de si la propiedad está verificada por DNS, ni de qué páginas están indexadas.
+- Pasos del propietario:
+  1. En Search Console, añadir la propiedad de dominio `proximolar.es` (registro TXT en DNS) o la de prefijo de URL con
+     etiqueta HTML.
+  2. Con la etiqueta HTML: copiar solo el valor `content` en la variable `GOOGLE_SITE_VERIFICATION` de Vercel
+     (Production) y volver a desplegar.
+  3. Enviar `https://proximolar.es/sitemap.xml` en Sitemaps.
+  4. Inspeccionar la portada y una ficha de evento con «Inspección de URLs».
+- No se usa la Indexing API, que no admite este tipo de contenido.
+
+**Cobertura regional (auditoría, sin cambios de datos):**
+- 12 municipios registrados (V14); 9 visibles con planes: El Molar, San Agustín, Venturada, La Cabrera, Bustarviejo,
+  Miraflores, Lozoyuela, Buitrago y Rascafría.
+- Inactivos sin contenido: Pedrezuela, El Vellón y Torrelaguna.
+- Municipios de la Sierra Norte aún sin registrar, candidatos a añadir uno a uno (migración nueva con web oficial
+  comprobada y fuente fiable de eventos):
+  - Lozoya, Pinilla del Valle, Alameda del Valle, Canencia, Garganta de los Montes y Gargantilla del Lozoya;
+  - Navalafuente, Cabanillas de la Sierra, Valdemanco, Redueña, Torremocha de Jarama, Patones y El Berrueco;
+  - Montejo de la Sierra, Horcajuelo, La Hiruela, Puebla de la Sierra, Somosierra, Robregordo, Braojos, La Acebeda,
+    Piñuécar-Gandullas y Gascones.
+- No se crean páginas vacías: un municipio solo es visible con contenido real.
+
+**Métricas de éxito**, ya disponibles en la analítica agregada del panel o en Search Console; no hay valores
+iniciales inventados:
+- vistas de ficha de evento por semana;
+- clics en «Compartir» (`CLIC_COMPARTIR`);
+- clics en «Más información» y en inscripción;
+- proporción de entradas en la agenda desde la portada;
+- impresiones y clics orgánicos de «qué hacer en {pueblo}» en GSC, cuando esté verificada.
+
+**Revisión consolidada (Reality Checker: UX/accesibilidad, SEO y seguridad):** sin bloqueantes. Corregido:
+- La hora de inicio de un evento de varios días ya no parece un horario diario.
+- `imagenEvento` exige un fichero de imagen dentro de la ruta de `MEDIA_URL_PUBLICA` (no cualquier ruta del host de la
+  API), sin query, hash ni credenciales, y valida estrictamente `/images/…`.
+- Un único criterio de indexación para `/pueblos`, compartido por la página y el sitemap (`pueblosIndexable`).
+- Tarjeta social:
+  - genérica cacheable solo si el plan no existe; ante otro fallo de la API, `no-store`;
+  - se eliminan los glifos no latinos para que `next/og` no descargue nada de CDN externos.
+- `/pueblos` muestra un estado de error si la API falla.
+- La imagen propia en la ficha del evento tiene texto alternativo.
+- Portada: un único `<nav>` «Buscar planes».
+- La sección de relacionados se llama «Más planes».
+- Retirado el filtro oculto `?verificado` de `/comercios`.
+- El margen de la barra móvil solo se aplica donde está la barra.
+- Calendario (ya existía): sin hora de fin ya no se inventa una duración de 2 h.
+
+**Pruebas:**
+- `npm run lint`, `npm run typecheck`, `npm test` (10 tests; nuevo `tests/agenda.test.mjs` para fechas de varios días,
+  JSON-LD del Belén, imágenes solo propias, calendario sin duración inventada e ilustraciones) y `npm run build`:
+  correctos.
+- Servidor local contra la API pública:
+  - 200 en `/`, `/agenda`, `/agenda/hoy`, `/pueblos`, `/la-cabrera/agenda`, `/el-molar`, abierto-ahora, `/comercios` y la
+    ficha del Belén;
+  - 404 en un evento inexistente;
+  - `tarjeta.png` 200 image/png y `og:image` propia de cada evento.
+
+**Despliegue:** solo frontend. Vercel construye `main` de GitHub, así que basta con publicar el commit:
+`cd /srv/proyectos/proximolar && git pull --ff-only && git push origin HEAD:main`, o `git push origin main` desde
+el clon que tenga el commit.
+- Después, comprobar en `https://proximolar.es` la portada, `/pueblos`, la ficha del Belén y su `tarjeta.png`.
+
+**Bloqueos pendientes:**
+- Verificación de Search Console (la hace el propietario; ver arriba).
+- Imágenes reales de eventos: falta una subida desde el panel con derechos de uso.
+- Ampliar municipios de la Sierra Norte con fuentes fiables (migración nueva por municipio).
+
 ## Publicación en producción (`PROMPT_PUBLICACION_PRODUCCION.md`, 2026-12-12)
 
 **Estado de producción comprobado desde la red interna `proximolar_proximolar`, solo lectura:**

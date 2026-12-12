@@ -78,8 +78,7 @@ export function GoogleAnalytics({ id, dominio }: { id: string; dominio: string }
 
   if (!activo || estado !== "pendiente") return null;
   return <section className="aviso-cookies" role="region" aria-label="Cookies de estadística">
-    <p>¿Nos permites usar cookies de <strong>Google Analytics</strong> para saber, de forma estadística, cómo se usa la web? Son opcionales y
-      no se activan si no aceptas. <Link href="/privacidad#cookies" className="text-link">Más información</Link>.</p>
+    <p>Cookies de estadística (Google Analytics), solo si aceptas. <Link href="/privacidad#cookies" className="text-link">Más información</Link></p>
     <div className="aviso-cookies-botones">
       <button type="button" className="button button-outline" onClick={() => guardarConsentimiento(false)}>Rechazar</button>
       <button type="button" className="button button-outline" onClick={() => guardarConsentimiento(true)}>Aceptar</button>

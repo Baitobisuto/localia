@@ -1,18 +1,20 @@
 import type { MetadataRoute } from "next";
-import { abiertoAhoraIndexable, obtenerCatalogoLocal, obtenerGuiasPublicadas } from "@/lib/seo-local";
+import { abiertoAhoraIndexable, obtenerCatalogoLocal, obtenerGuiasPublicadas, obtenerPueblos, pueblosIndexable } from "@/lib/seo-local";
 import { rutaComercio } from "@/lib/enlaces";
 import { indexable, sitio } from "@/lib/seo";
 import { obtenerCategoriasEvento, obtenerEventos, obtenerResumenAgenda } from "@/lib/api";
 import { UMBRAL_INDEXACION_AGENDA, rutaEvento } from "@/lib/agenda";
 export const dynamic = "force-dynamic";
 
-// Comparte los criterios de publicación con las landings y fichas, sin inventar fechas de actualización.
+// Comparte los criterios de publicación con las landings y fichas (también el de /pueblos), sin inventar fechas de
+// actualización. Se genera en cada petición: los eventos que publique n8n entran sin reconstruir el frontend.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!indexable) return [];
   const [{ reales }, guias] = await Promise.all([obtenerCatalogoLocal(), obtenerGuiasPublicadas()]);
   const rutasLocales = guias.flatMap(({ municipio, comercios, landings }) => municipio ? [`/${municipio.slug}`, `/${municipio.slug}/comercios`,
     ...(abiertoAhoraIndexable(comercios) ? [`/${municipio.slug}/abierto-ahora`] : []), ...landings.map(l => l.ruta)] : []);
   const rutas = ["/", ...rutasLocales, ...reales.map(rutaComercio), ...await rutasAgenda()];
+  if (pueblosIndexable(await obtenerPueblos().catch(() => []))) rutas.push("/pueblos");
   return [...new Set(rutas)].map(ruta => ({ url: new URL(ruta, sitio).href }));
 }
 

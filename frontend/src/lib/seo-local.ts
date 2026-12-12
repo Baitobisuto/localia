@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { buscarComercios, obtenerCategorias, obtenerMunicipios } from "./api";
+import { buscarComercios, obtenerCategorias, obtenerMunicipios, obtenerResumenAgenda } from "./api";
 import { esComercioIndexable } from "./seo";
 import type { ComercioResumen } from "./types";
 
@@ -86,4 +86,21 @@ export async function tieneGuiaMunicipal(slug: string): Promise<boolean> {
   if (!esGuiaEditorial(slug)) return false;
   const catalogo = await obtenerCatalogoLocal(slug);
   return Boolean(catalogo.municipio && catalogo.comercios.length);
+}
+
+const UMBRAL_PUEBLOS = 3;
+
+// Pueblos visibles con su número de planes próximos y si tienen guía, primero los que tienen planes. Lo usan la página
+// /pueblos y el sitemap para aplicar un único criterio de indexación.
+export const obtenerPueblos = cache(async () => {
+  const [municipios, resumen, guias] = await Promise.all([obtenerMunicipios(), obtenerResumenAgenda().catch(() => []),
+    obtenerGuiasPublicadas().catch(() => [])]);
+  const conGuia = new Set(guias.map(g => g.municipio?.slug));
+  return municipios.map(m => ({ ...m, proximos: resumen.find(r => r.municipio === m.slug)?.proximos ?? 0, guia: conGuia.has(m.slug) }))
+    .sort((a, b) => b.proximos - a.proximos || a.nombre.localeCompare(b.nombre, "es"));
+});
+
+// /pueblos solo se indexa como índice útil: al menos tres pueblos visibles con planes próximos.
+export function pueblosIndexable(pueblos: { proximos: number }[]): boolean {
+  return pueblos.filter(p => p.proximos > 0).length >= UMBRAL_PUEBLOS;
 }

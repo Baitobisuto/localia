@@ -23,11 +23,13 @@ export function esComercioIndexable(c: Pick<ComercioResumen, "demo" | "nombre" |
     && (c.direccion?.trim() || numeroContacto(c.telefono) || numeroContacto(c.whatsapp)));
 }
 
-// Unifica canonical y tarjetas sociales de cada página pública. La imagen propia (foto real autorizada o cartel del
-// evento) sustituye a la tarjeta genérica solo cuando se indica; nunca se usan ilustraciones como imagen del lugar.
+// Unifica canonical y tarjetas sociales de cada página pública. La imagen indicada (foto real autorizada, imagen propia
+// del evento o su tarjeta generada) sustituye a la tarjeta genérica; nunca se usan ilustraciones como imagen del lugar.
 export function crearMetadata(titulo: string, descripcion: string, ruta: string, permitirIndice = true, imagen?: string): Metadata {
   const url = new URL(ruta, sitio).href;
-  const imagenes = [imagen ?? "/opengraph-image"];
+  const imagenSocial = imagen ?? "/tarjeta.png";
+  // Las tarjetas generadas (/tarjeta.png) miden 1200×630; de una imagen propia no se presuponen dimensiones.
+  const imagenes = [imagenSocial.endsWith("/tarjeta.png") ? { url: imagenSocial, width: 1200, height: 630 } : { url: imagenSocial }];
   return {
     title: titulo, description: descripcion, alternates: { canonical: url },
     robots: { index: indexable && permitirIndice, follow: true },

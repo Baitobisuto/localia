@@ -34,17 +34,16 @@ export default async function AbiertoAhora({ params }: Props) {
   const conHorario = comercios.filter(c => c.horarios?.length);
   const abiertos = conHorario.filter(c => estadoApertura(c.horarios ?? [], ahora) === "abierto");
   const masTarde = conHorario.filter(c => estadoApertura(c.horarios ?? [], ahora) === "cerrado" && detalleApertura(c.horarios ?? [], ahora));
-  const sinHorario = comercios.length - conHorario.length;
   return <div className="container section directory">
     <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: municipio.nombre, ruta: `/${municipio.slug}` }, { nombre: "Abierto ahora", ruta: `/${municipio.slug}/abierto-ahora` }]}/>
     <span className="eyebrow">ACTUALIZADO A LAS {hora} · HORA DE MADRID</span>
     <h1>Qué está abierto ahora en {municipio.nombre}</h1>
     <p className="lead">Calculado con el horario que publica cada negocio en su web o fuente oficial. Puede variar en festivos: si vas expresamente, llama antes.</p>
-    <p className="aviso-datos"><Icono nombre="clock" size={18}/><span>{conHorario.length} de {comercios.length} negocios tienen horario verificado. Los {sinHorario} restantes no aparecen aquí porque no sabemos su horario, no porque estén cerrados.</span></p>
+    <p className="small-note">Aquí solo aparecen los negocios con horario publicado; que uno no salga no significa que esté cerrado.</p>
 
     <section className="seccion" aria-labelledby="abiertos-titulo"><h2 id="abiertos-titulo">Abiertos ahora ({abiertos.length})</h2>
       {abiertos.length ? <div className="business-grid">{abiertos.map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>
-        : <div className="empty-state"><Icono nombre="clock" size={35}/><h3>Ninguno con horario publicado está abierto ahora</h3><p>Consulta los que abren más tarde o vuelve en otro momento.</p></div>}
+        : <div className="empty-state"><Icono nombre="clock" size={35}/><h3>Ahora mismo no hay negocios abiertos con horario publicado</h3><p>Consulta los que abren más tarde o vuelve en otro momento.</p></div>}
     </section>
     {masTarde.length > 0 && <section className="seccion" aria-labelledby="tarde-titulo"><h2 id="tarde-titulo">Abren más tarde hoy ({masTarde.length})</h2>
       <div className="business-grid">{masTarde.map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div></section>}

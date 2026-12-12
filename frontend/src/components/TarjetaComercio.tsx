@@ -33,7 +33,6 @@ export function TarjetaComercio({ comercio: c, ahora, campana }: { comercio: Com
       {c.descripcion && <p>{c.descripcion}</p>}
       <div className="tarjeta-pie">
         <span className="tarjeta-lugar"><Icono nombre="pin" size={15}/>{c.direccion ?? c.municipio.nombre}</span>
-        {c.verificado && <span className="revisado" title="Datos básicos revisados; no es una certificación de calidad"><Icono nombre="check" size={14}/>Revisado</span>}
       </div>
     </div>
     {telefono && !c.demo && <a className="tarjeta-llamar" data-medir="CLIC_LLAMAR" href={`tel:${telefono}`} aria-label={`Llamar a ${c.nombre}`}><Icono nombre="phone" size={16}/>Llamar</a>}

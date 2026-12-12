@@ -19,13 +19,60 @@ export function rutaEvento(e: Pick<EventoResumen, "municipio" | "slug">): string
   return `/${e.municipio.slug}/agenda/${e.slug}`;
 }
 
-// «sábado, 16 de enero · 19:00–21:00» o «del 3 al 8 de septiembre», solo con los datos registrados.
+// «Sábado, 16 de enero · 19:00–21:00» o «Del sábado, 19 de diciembre (18:00) al domingo, 20 de diciembre», solo con
+// los datos registrados. En eventos de varios días las horas registradas son el inicio del primer día y el fin del
+// último (cada día puede tener otro horario, como detalla la descripción): la de inicio se ata al primer día y ninguna
+// se presenta como horario diario.
 export function textoFechaEvento(e: Pick<EventoResumen, "fechaInicio" | "horaInicio" | "fechaFin" | "horaFin">, corto = false): string {
   const f = corto ? diaCorto : diaLargo;
+  if (e.fechaFin && e.fechaFin !== e.fechaInicio) {
+    return `Del ${f.format(fecha(e.fechaInicio))}${e.horaInicio ? ` (${formatearHora(e.horaInicio)})` : ""} al ${f.format(fecha(e.fechaFin))}`;
+  }
   const horas = e.horaInicio ? ` · ${formatearHora(e.horaInicio)}${e.horaFin ? `–${formatearHora(e.horaFin)}` : ""}` : "";
-  if (e.fechaFin && e.fechaFin !== e.fechaInicio) return `Del ${f.format(fecha(e.fechaInicio))} al ${f.format(fecha(e.fechaFin))}${horas}`;
   const texto = f.format(fecha(e.fechaInicio));
   return `${texto.charAt(0).toUpperCase()}${texto.slice(1)}${horas}`;
+}
+
+// Día del mes y mes abreviado para la etiqueta de fecha de las tarjetas («19», «dic»).
+export function diaYMes(fechaIso: string): { dia: string; mes: string } {
+  const d = fecha(fechaIso);
+  return { dia: String(d.getUTCDate()), mes: new Intl.DateTimeFormat("es-ES", { month: "short", timeZone: "UTC" }).format(d).replace(".", "") };
+}
+
+// Icono y tono de la ilustración propia de cada categoría de la agenda (sin fotografías ni recursos externos).
+const VISUALES: Record<string, { icono: string; tono: string }> = {
+  fiestas: { icono: "sparkle", tono: "terra" }, musica: { icono: "music", tono: "azul" }, "teatro-y-danza": { icono: "mask", tono: "malva" },
+  cine: { icono: "film", tono: "noche" }, exposiciones: { icono: "palette", tono: "malva" }, infantil: { icono: "child", tono: "sol" },
+  deporte: { icono: "ball", tono: "verde" }, naturaleza: { icono: "leaf", tono: "verde" }, gastronomia: { icono: "utensils", tono: "terra" },
+  "mercados-y-ferias": { icono: "store", tono: "sol" }, talleres: { icono: "brush", tono: "sol" }, patrimonio: { icono: "columns", tono: "piedra" },
+  "literatura-y-charlas": { icono: "book", tono: "azul" }, mayores: { icono: "heart", tono: "terra" }, juventud: { icono: "star", tono: "malva" },
+  tradiciones: { icono: "sparkle", tono: "piedra" },
+};
+// Ilustración de la categoría (la genérica de calendario si la categoría no tiene una propia).
+export function visualCategoria(slug: string): { icono: string; tono: string } {
+  return VISUALES[slug] ?? { icono: "calendar", tono: "verde" };
+}
+
+const RUTA_IMAGEN_LOCAL = /^\/images\/(?:[a-z0-9][a-z0-9._-]*\/)*[a-z0-9][a-z0-9_-]*\.(?:webp|avif|jpe?g|png)$/i;
+
+// Imagen propia del evento solo si está alojada en ProxiMolar: un fichero bajo /images/ o del almacén de medios del
+// backend (subida con derechos de uso), sin parámetros ni rutas relativas. Las URL externas no se muestran: serían
+// enlaces directos a webs de terceros sin control de su contenido.
+export function imagenEvento(url: string | null): string | undefined {
+  if (!url) return undefined;
+  if (url.startsWith("/")) return RUTA_IMAGEN_LOCAL.test(url) && !url.includes("..") ? url : undefined;
+  let destino: URL, medios: URL;
+  try { destino = new URL(url); medios = new URL(process.env.MEDIA_URL_PUBLICA ?? ""); } catch { return undefined; }
+  const base = medios.pathname.endsWith("/") ? medios.pathname : `${medios.pathname}/`;
+  const fichero = destino.pathname.slice(base.length);
+  const valida = destino.protocol === "https:" && destino.origin === medios.origin && destino.pathname.startsWith(base)
+    && !destino.search && !destino.hash && !destino.username && /^[a-z0-9][a-z0-9_-]*\.(?:webp|avif|jpe?g|png)$/i.test(fichero);
+  return valida ? destino.href : undefined;
+}
+
+// Texto para compartir: título, fecha y municipio, sin adornos.
+export function textoCompartir(e: EventoResumen): string {
+  return `${e.titulo} · ${textoFechaEvento(e, true)} · ${e.municipio.nombre}`;
 }
 
 // Precio tal como consta: gratuito solo si la fuente lo dice; si no hay dato, se indica.
@@ -54,8 +101,8 @@ function diaSiguiente(fechaIso: string): string {
   return d.toISOString().slice(0, 10);
 }
 
-// Inicio y fin para calendarios. Sin hora: día completo (fin exclusivo). Con hora y sin fin conocido: dos horas,
-// sin pasar de medianoche. Hora de fin anterior a la de inicio el mismo día: termina de madrugada del día siguiente.
+// Inicio y fin para calendarios. Sin hora: día completo (fin exclusivo). Con hora y sin fin conocido: fin = inicio
+// (no se inventa duración). Hora de fin anterior a la de inicio el mismo día: termina de madrugada del día siguiente.
 function tramo(e: EventoDetalle): { inicio: string; fin: string; diaCompleto: boolean } {
   if (!e.horaInicio) return { inicio: e.fechaInicio.replaceAll("-", ""), fin: diaSiguiente(e.fechaFin ?? e.fechaInicio).replaceAll("-", ""), diaCompleto: true };
   const inicio = local(e.fechaInicio, e.horaInicio);
@@ -63,8 +110,8 @@ function tramo(e: EventoDetalle): { inicio: string; fin: string; diaCompleto: bo
     return { inicio, fin: local(fechaFinReal(e), e.horaFin), diaCompleto: false };
   }
   if (e.fechaFin) return { inicio, fin: local(e.fechaFin, "23:59"), diaCompleto: false };
-  const hora = Number(e.horaInicio.slice(0, 2)) + 2;
-  return { inicio, fin: local(e.fechaInicio, hora > 23 ? "23:59" : `${String(hora).padStart(2, "0")}:${e.horaInicio.slice(3, 5)}`), diaCompleto: false };
+  // Sin hora de fin registrada no se inventa una duración: el evento queda marcado solo a su hora de inicio.
+  return { inicio, fin: inicio, diaCompleto: false };
 }
 
 // Escapa texto según RFC 5545 y pliega líneas largas.
@@ -120,7 +167,7 @@ export function enlaceGoogleCalendar(e: EventoDetalle): string {
 export function enlaceWhatsApp(e: EventoResumen): string {
   const url = new URL(rutaEvento(e), sitio);
   url.searchParams.set("o", "whatsapp");
-  return `https://wa.me/?text=${encodeURIComponent(`${e.titulo} · ${textoFechaEvento(e, true)} · ${url.href}`)}`;
+  return `https://wa.me/?text=${encodeURIComponent(`${textoCompartir(e)} · ${url.href}`)}`;
 }
 
 // Importe único registrado («12 €», «12,50 euros»); cualquier otro texto (tramos, «desde», «consultar») no se interpreta.
@@ -131,6 +178,8 @@ function importeRegistrado(precio: string | null): number | undefined {
 
 // Event de schema.org solo con datos registrados y con fuente; exige lugar (requisito de Google) y no aplica a eventos
 // terminados hace más de 30 días. offers solo con precio conocido: gratuidad declarada por la fuente o importe único.
+// image solo con la imagen que muestra la propia ficha (alojada en ProxiMolar). En eventos de varios días endDate es el
+// final del último día; el horario de cada día figura en la descripción visible.
 export function crearSchemaEvento(e: EventoDetalle, ahora = new Date()): object | null {
   if (!e.lugar || !e.fuenteUrl) return null;
   if (e.terminado && ahora.getTime() - new Date(e.finEfectivo).getTime() > 30 * 86400000) return null;
@@ -151,7 +200,7 @@ export function crearSchemaEvento(e: EventoDetalle, ahora = new Date()): object 
     organizer: e.organizador ? { "@type": "Organization", name: e.organizador } : undefined,
     isAccessibleForFree: e.gratuito === true ? true : undefined,
     offers: precio !== undefined ? { "@type": "Offer", price: precio, priceCurrency: "EUR", url: urlPublica(e.urlEntradas) ?? urlPublica(e.urlInformacion) } : undefined,
-    image: e.imagenUrl && urlPublica(e.imagenUrl) ? [urlPublica(e.imagenUrl)] : undefined,
+    image: imagenEvento(e.imagenUrl) ? [new URL(imagenEvento(e.imagenUrl)!, sitio).href] : undefined,
   };
 }
 

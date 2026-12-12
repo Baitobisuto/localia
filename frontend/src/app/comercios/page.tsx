@@ -42,7 +42,7 @@ export default async function Comercios({ searchParams }: Props) {
   const parametros = await searchParams;
   const filtros: Filtros = {};
   let invalido = false;
-  for (const clave of ["buscar", "categoria", "municipio", "destacado", "verificado"] as const) {
+  for (const clave of ["buscar", "categoria", "municipio", "destacado"] as const) {
     const valor = parametros[clave];
     if (Array.isArray(valor)) { invalido = true; continue; }
     if (valor) filtros[clave] = valor;
@@ -51,7 +51,7 @@ export default async function Comercios({ searchParams }: Props) {
   for (const clave of ["municipio", "categoria"] as const) {
     if (filtros[clave] && (filtros[clave].length > 120 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(filtros[clave]))) invalido = true;
   }
-  for (const clave of ["destacado", "verificado"] as const) {
+  for (const clave of ["destacado"] as const) {
     if (filtros[clave] && !["true", "false"].includes(filtros[clave])) invalido = true;
   }
   if (invalido) return <div className="container section empty-state"><h1>Revisa los filtros</h1><p>La búsqueda admite hasta 120 caracteres. Selecciona las opciones del directorio.</p><Link className="button" href="/comercios">Volver al directorio</Link></div>;
@@ -69,7 +69,7 @@ export default async function Comercios({ searchParams }: Props) {
       <div><label htmlFor="categoria">Categoría</label><select id="categoria" name="categoria" defaultValue={filtros.categoria ?? ""}><option value="">Todas las categorías</option>{categorias.map(c => <option key={c.id} value={c.slug}>{c.nombre}</option>)}</select></div>
       <div><label htmlFor="municipio">Municipio</label><select id="municipio" name="municipio" defaultValue={filtros.municipio ?? ""}><option value="">Todos los municipios</option>{municipios.map(m => <option key={m.id} value={m.slug}>{m.nombre}</option>)}</select></div>
       <button className="button" type="submit">Buscar <Icono nombre="arrow" size={18} /></button>
-      <div className="extra-filters"><label><input name="destacado" type="checkbox" value="true" defaultChecked={filtros.destacado === "true"} /> Solo destacados</label><label><input name="verificado" type="checkbox" value="true" defaultChecked={filtros.verificado === "true"} /> Datos revisados</label><Link href="/comercios">Limpiar filtros</Link></div>
+      <div className="extra-filters"><label><input name="destacado" type="checkbox" value="true" defaultChecked={filtros.destacado === "true"} /> Solo destacados</label><Link href="/comercios">Limpiar filtros</Link></div>
     </form>
     <div className="results-heading"><h2>{comercios.length} {comercios.length === 1 ? "negocio encontrado" : "negocios encontrados"}</h2><span>Destacados primero</span></div>
     {comercios.some(c => c.demo) && <p className="demo-notice"><span>Demostración</span> Los ejemplos marcados como demo no representan negocios reales.</p>}

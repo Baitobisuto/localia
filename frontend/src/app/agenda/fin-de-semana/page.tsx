@@ -12,5 +12,5 @@ export async function generateMetadata() {
 
 // Eventos de viernes a domingo.
 export default function AgendaFinDeSemana() {
-  return <ListadoAgenda titulo="Este fin de semana" intro="Planes de viernes a domingo en los pueblos de la zona." ruta="/agenda/fin-de-semana" periodo="fin-de-semana" activa="/agenda/fin-de-semana"/>;
+  return <ListadoAgenda titulo="Planes para este fin de semana" intro="De viernes a domingo en los pueblos del norte de Madrid." ruta="/agenda/fin-de-semana" periodo="fin-de-semana" activa="/agenda/fin-de-semana"/>;
 }

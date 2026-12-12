@@ -1,0 +1,77 @@
+// Fechas, imagen y datos estructurados de la agenda: lo visible y el JSON-LD deben decir lo mismo y no inventar nada.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+
+const ts = createRequire(import.meta.url)("typescript");
+
+// Compila lib/agenda.ts con sus dependencias locales (enlaces y seo) a módulos ESM temporales.
+async function cargarAgenda() {
+  const dir = mkdtempSync(join(tmpdir(), "agenda-"));
+  for (const nombre of ["agenda", "enlaces", "seo"]) {
+    const fuente = readFileSync(new URL(`../src/lib/${nombre}.ts`, import.meta.url), "utf8");
+    const js = ts.transpileModule(fuente, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+    writeFileSync(join(dir, `${nombre}.mjs`), js.replace(/from "\.\/(agenda|enlaces|seo)"/g, 'from "./$1.mjs"'));
+  }
+  try { return await import(pathToFileURL(join(dir, "agenda.mjs")).href); } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+process.env.NEXT_PUBLIC_SITE_URL = "https://proximolar.es";
+process.env.MEDIA_URL_PUBLICA = "https://api.proximolar.es/media";
+const agenda = await cargarAgenda();
+
+const belen = { id: 1, titulo: "XVIII Belén Viviente", slug: "belen", resumen: "Representación en las bodegas.", descripcion: "Sábado de 18:00 a 22:00 h y domingo de 18:00 a 21:00 h.",
+  municipio: { id: 1, nombre: "El Molar", slug: "el-molar" }, categoria: { id: 1, nombre: "Tradiciones", slug: "tradiciones" },
+  fechaInicio: "2026-12-19", horaInicio: "18:00:00", fechaFin: "2026-12-20", horaFin: "21:00:00", lugar: "Bodegas de El Charcón", direccion: null,
+  gratuito: true, precio: null, estadoEvento: "PROGRAMADO", fechaInicioAnterior: null, imagenUrl: null, imagenCredito: null, destacado: false,
+  finEfectivo: "2026-12-20T20:00:00Z", terminado: false, latitud: null, longitud: null, organizador: null, urlInformacion: null, urlEntradas: null,
+  accesibilidad: null, notaEstado: null, fuenteNombre: "Ayuntamiento de El Molar", fuenteUrl: "https://elmolar.org/noticias/belen/", fechaConsulta: "2026-12-12", actualizadoEn: "2026-12-12T10:00:00Z" };
+
+test("un evento de varios días no presenta la hora de cierre del último día como horario diario", () => {
+  const texto = agenda.textoFechaEvento(belen);
+  assert.equal(texto, "Del sábado, 19 de diciembre (18:00) al domingo, 20 de diciembre");
+  assert.doesNotMatch(texto, /21:00/);
+  assert.equal(agenda.textoFechaEvento({ ...belen, fechaFin: null, horaFin: "20:00:00" }), "Sábado, 19 de diciembre · 18:00–20:00");
+});
+
+test("sin hora de fin, el calendario no inventa una duración", () => {
+  const url = new URL(agenda.enlaceGoogleCalendar({ ...belen, fechaFin: null, horaFin: null }));
+  const [inicio, fin] = url.searchParams.get("dates").split("/");
+  assert.equal(inicio, fin);
+});
+
+test("el JSON-LD del Belén usa el inicio del primer día y el cierre del último, sin organizador ni imagen inventados", () => {
+  const s = agenda.crearSchemaEvento(belen, new Date("2026-12-12T12:00:00Z"));
+  assert.equal(s.startDate, "2026-12-19T18:00:00+01:00");
+  assert.equal(s.endDate, "2026-12-20T21:00:00+01:00");
+  assert.equal(s.organizer, undefined);
+  assert.equal(s.image, undefined);
+  assert.equal(s.location.name, "Bodegas de El Charcón");
+  assert.deepEqual(s.offers && { price: s.offers.price, currency: s.offers.priceCurrency }, { price: 0, currency: "EUR" });
+  assert.equal(agenda.crearSchemaEvento({ ...belen, lugar: null }), null);
+});
+
+test("solo se muestran imágenes de evento alojadas en ProxiMolar, nunca enlaces externos", () => {
+  assert.equal(agenda.imagenEvento("https://elmolar.org/wp-content/cartel.jpg"), undefined);
+  assert.equal(agenda.imagenEvento("http://api.proximolar.es/media/abc.webp"), undefined);
+  assert.equal(agenda.imagenEvento("https://api.proximolar.es/media/0123456789abcdef0123456789abcdef-1280.webp"), "https://api.proximolar.es/media/0123456789abcdef0123456789abcdef-1280.webp");
+  assert.equal(agenda.imagenEvento("/images/el-molar/plaza-mayor-ayuntamiento-2021-1280.webp"), "/images/el-molar/plaza-mayor-ayuntamiento-2021-1280.webp");
+  assert.equal(agenda.imagenEvento("/images/../secreto"), undefined);
+  assert.equal(agenda.imagenEvento("/images/%2e%2e/x.webp"), undefined);
+  assert.equal(agenda.imagenEvento("//evil.example/x.webp"), undefined);
+  assert.equal(agenda.imagenEvento("https://api.proximolar.es/api/eventos"), undefined);
+  assert.equal(agenda.imagenEvento("https://api.proximolar.es/media/0123456789abcdef0123456789abcdef-1280.webp?x=1"), undefined);
+  assert.equal(agenda.imagenEvento("https://api.proximolar.es/mediax/0123456789abcdef0123456789abcdef-1280.webp"), undefined);
+  const conCartelExterno = agenda.crearSchemaEvento({ ...belen, imagenUrl: "https://elmolar.org/cartel.jpg" }, new Date("2026-12-12T12:00:00Z"));
+  assert.equal(conCartelExterno.image, undefined);
+});
+
+test("cada categoría tiene ilustración propia y las desconocidas usan la genérica", () => {
+  assert.equal(agenda.visualCategoria("musica").icono, "music");
+  assert.equal(agenda.visualCategoria("inexistente").icono, "calendar");
+  assert.deepEqual(agenda.diaYMes("2027-01-05"), { dia: "5", mes: "ene" });
+});

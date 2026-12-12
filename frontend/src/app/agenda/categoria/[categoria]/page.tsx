@@ -17,12 +17,12 @@ async function cargarCategoria(slug: string) {
 export async function generateMetadata({ params }: Props) {
   const categoria = await cargarCategoria((await params).categoria);
   const { total } = await obtenerEventos("proximos", "", categoria.slug);
-  return crearMetadata(`${categoria.nombre} en el norte de Madrid`, `Próximos eventos de ${categoria.nombre.toLowerCase()} en los pueblos del norte de Madrid.`, `/agenda/categoria/${categoria.slug}`, total >= UMBRAL_INDEXACION_AGENDA);
+  return crearMetadata(`${categoria.nombre}: planes en el norte de Madrid`, `Próximos planes de ${categoria.nombre.toLowerCase()} en los pueblos del norte de Madrid y la Sierra Norte, con fecha y lugar.`, `/agenda/categoria/${categoria.slug}`, total >= UMBRAL_INDEXACION_AGENDA);
 }
 
 // Próximos eventos de una categoría.
 export default async function AgendaCategoria({ params }: Props) {
   const categoria = await cargarCategoria((await params).categoria);
-  return <ListadoAgenda titulo={categoria.nombre} intro={`Próximos eventos de ${categoria.nombre.toLowerCase()} en la zona.`} ruta={`/agenda/categoria/${categoria.slug}`}
+  return <ListadoAgenda titulo={categoria.nombre} intro={`Próximos planes de ${categoria.nombre.toLowerCase()} en los pueblos de la zona.`} ruta={`/agenda/categoria/${categoria.slug}`}
     categoria={categoria.slug} activa={`/agenda/categoria/${categoria.slug}`}/>;
 }

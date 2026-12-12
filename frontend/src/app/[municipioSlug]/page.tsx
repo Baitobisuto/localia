@@ -44,9 +44,9 @@ export default async function Municipio({ params }: Props) {
     {guia.foto && <figure className="municipio-foto"><Image src={guia.foto.src} alt={guia.foto.alt} width={1280} height={722} sizes="(max-width: 900px) 100vw, 1200px" priority/>
       <figcaption>{guia.foto.pie}<a href={guia.foto.fuente} target="_blank" rel="noopener noreferrer">{guia.foto.credito}</a>, {guia.foto.licencia}.</figcaption></figure>}
     <p><Link className="text-link" href={`/${municipio.slug}/comercios`}>Ver los {comercios.length} negocios del directorio de {municipio.nombre}</Link></p>
-    <p><Link className="text-link" href={`/${municipio.slug}/agenda`}>Agenda de eventos de {municipio.nombre}</Link></p>
+    <p><Link className="text-link" href={`/${municipio.slug}/agenda`}>Qué hacer en {municipio.nombre}: planes y eventos</Link></p>
     {landings.length > 0 && <section className="section"><h2>Explorar por categoría</h2><nav className="category-grid" aria-label={`Categorías en ${municipio.nombre}`}>{landings.map(l => <Link className="category-item" key={l.ruta} href={l.ruta}>{l.titulo} en {municipio.nombre} ({l.comercios.length})</Link>)}</nav></section>}
-    {eventos.length > 0 && <section className="section" aria-labelledby="eventos-titulo"><h2 id="eventos-titulo">Próximos eventos en {municipio.nombre}</h2>
+    {eventos.length > 0 && <section className="section" aria-labelledby="eventos-titulo"><h2 id="eventos-titulo">Próximos planes en {municipio.nombre}</h2>
       <div className="agenda-lista">{eventos.map(e => <TarjetaEvento key={e.id} evento={e} mostrarMunicipio={false}/>)}</div></section>}
     <section className="section" aria-labelledby="utiles-titulo"><h2 id="utiles-titulo">Enlaces útiles</h2>
       <ul className="enlaces-utiles">
