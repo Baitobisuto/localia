@@ -23,48 +23,20 @@ Esta carpeta contiene tres flujos de n8n exportados en JSON que orquestan la API
 - No publican eventos, no aprueban candidatos ni cambian datos del catálogo.
 - No envían mensajes, emails, notificaciones ni publicaciones en redes sociales a nadie (el único envío posible es el email opcional al administrador del informe de calidad, desactivado por defecto).
 - No usan `POST /ingesta/candidatos` (ver «Extensión» más abajo).
-- No llaman a la URL pública ni a servicios externos: solo a `PROXIMOLAR_API_URL`.
+- No llaman a la URL pública ni a servicios externos: solo a la API interna `http://proximolar-backend:8080/api`.
 - No reintentan indefinidamente ni recorren bucles abiertos.
 
 ## 1. Requisitos en n8n
 
-### Variables de entorno de la instancia de n8n
+### Sin variables de entorno de n8n
 
-| Variable | Ejemplo | Uso |
-|---|---|---|
-| `PROXIMOLAR_API_URL` | `http://backend:8080/api` | Base de la API **en la red interna** del homelab, sin barra final |
-| `GENERIC_TIMEZONE` | `Europe/Madrid` | Zona horaria por defecto de n8n (los flujos también la fijan en sus ajustes) |
-| `N8N_BLOCK_ENV_ACCESS_IN_NODE` | `false` | Necesario para que las expresiones puedan leer `$env.PROXIMOLAR_API_URL`. En versiones recientes de n8n el valor por defecto es `true` |
-| `PROXIMOLAR_EMAIL_ADMIN` | *(dirección del propietario)* | Solo si se activa el email opcional del informe de calidad |
-| `PROXIMOLAR_EMAIL_REMITENTE` | *(remitente del SMTP propio)* | Solo si se activa el email opcional |
-
-**Nunca uses la URL pública** (`https://api.proximolar.es/...`): la ingesta debe ir por la red interna. Si n8n y el backend no comparten red de Docker, hay que conectarlos a la misma red; no expongas `/api/ingesta` a Internet.
-
-> **Aviso sobre Caddy.** La intención es que Caddy bloquee `/api/ingesta` en el host público, pero el `Caddyfile` del repositorio (revisado el 2026-12-10) hace `reverse_proxy backend:8080` en `api.proximolar.es` **sin ninguna regla que bloquee `/api/ingesta*`**. La API sigue exigiendo credencial Bearer, pero conviene añadir el bloqueo (p. ej. un `respond /api/ingesta* 404` antes del `reverse_proxy`) antes de crear credenciales de ingesta en producción. Este cambio no forma parte de esta entrega.
-
-### Credenciales de ingesta (en el backend)
-
-Un administrador las crea en el panel: `/admin/ingesta/credenciales`. El token solo se muestra una vez: cópialo directamente a n8n y no lo guardes en Git, en notas ni en los JSON.
-
-Recomendación: **una credencial por flujo, con solo el ámbito que necesita**.
-
-| Credencial en el backend | Ámbitos | Usada por |
-|---|---|---|
-| n8n ingesta programada | `EJECUTAR` | `ingesta-programada.json` |
-| n8n informes | `LEER_INFORMES` | `resumen-fin-de-semana.json`, `informe-calidad.json` |
-
-El ámbito `CANDIDATOS` solo hace falta si algún día se implementa la extensión de envío de lotes; no lo concedas mientras tanto.
-
-### Credenciales en n8n (tipo «Header Auth»)
-
-En n8n → *Credentials* → *Add credential* → **Header Auth**:
-
-| Nombre en n8n | Name | Value |
-|---|---|---|
-| `ProxiMolar ingesta` | `Authorization` | `Bearer ` + token con ámbito `EJECUTAR` |
-| `ProxiMolar ingesta (informes)` | `Authorization` | `Bearer ` + token con ámbito `LEER_INFORMES` |
-
-Los JSON referencian estas credenciales por nombre con un id de relleno (`REEMPLAZAR_ID_CREDENCIAL_EJECUTAR`, `REEMPLAZAR_ID_CREDENCIAL_INFORMES`, `REEMPLAZAR_ID_CREDENCIAL_SMTP`). Tras importar, abre cada nodo HTTP y selecciona la credencial correcta en el desplegable; n8n guardará el id real. Si prefieres una sola credencial, selecciona la misma en todos los nodos (menos recomendable: más privilegios de los necesarios).
+Los flujos **no usan `$env`**: la URL interna `http://proximolar-backend:8080/api` está escrita en cada nodo HTTP y la autenticación
+usa credenciales nativas de n8n (`httpHeaderAuth`, cabecera `Authorization: Bearer <token>`). No hace falta
+`PROXIMOLAR_API_URL` ni desactivar `N8N_BLOCK_ENV_ACCESS_IN_NODE`, y n8n no se reinicia. `scripts/desplegar-produccion.sh`
+crea por la API pública de n8n (`N8N_API_KEY`) dos credenciales nuevas: «ProxiMolar ingesta (producción …)», con ámbito
+`EJECUTAR`, y «ProxiMolar informes (producción …)», con `LEER_INFORMES`. Crea o actualiza por nombre solo estos tres
+flujos y activa la ingesta. El nodo de email del informe de calidad sigue desactivado: para usarlo, pon el destinatario y
+el remitente en el propio nodo y elige tu credencial SMTP.
 
 ## 2. Importar
 
@@ -152,10 +124,9 @@ Para fuentes que el backend no sabe leer, un flujo futuro de n8n podría estruct
 - **No verificados en n8n real.** Las versiones de nodo usadas son supuestos (ver abajo); n8n puede pedir actualizar algún nodo al importar.
 - **Espera entre reintentos.** Algunas versiones de n8n limitan *Wait Between Tries* a 5000 ms en la interfaz y/o en el motor; si es así, la espera efectiva será 5 s en lugar de 30 s. Compruébalo en el nodo tras importar.
 - **Reintentar un POST de ejecución.** Si la primera petición expira por tiempo pero el backend la completa, el reintento puede recibir `409` (ejecución en curso) o lanzar una segunda ejecución si la primera ya terminó. No duplica candidatos (el backend deduplica), pero puede dejar dos ejecuciones en el historial.
-- **Acceso a `$env`.** Si `N8N_BLOCK_ENV_ACCESS_IN_NODE` está a `true`, las URLs se resuelven vacías y las peticiones fallan.
 - **Datos del resumen.** El resumen incluye nombres de fuentes y mensajes de error; no contiene datos personales, pero quien tenga acceso a n8n podrá leerlos en el historial de ejecuciones.
 - **Ejecuciones solapadas.** n8n no impide que una ejecución manual («Execute workflow») coincida con la programada, ni que dos copias activas del mismo flujo se disparen a la vez. El backend lo frena por fuente (`409` si hay una ejecución `EN_CURSO` de menos de 10 minutos) y deduplica candidatos, pero el resumen mostrará esos `409` como errores. No pruebes a mano entre 06:25 y 07:30 y no tengas activas dos copias del mismo flujo.
-- **Email opcional.** Si se activa, envía el informe solo a `PROXIMOLAR_EMAIL_ADMIN` usando el SMTP del propietario (credencial SMTP `SMTP administrador ProxiMolar` en n8n). No debe apuntarse a listas ni a terceros.
+- **Email opcional.** Si se activa, envía el informe solo al destinatario escrito en el nodo usando el SMTP del propietario (credencial SMTP `SMTP administrador ProxiMolar` en n8n). No debe apuntarse a listas ni a terceros.
 
 ## Supuestos sobre versiones de nodos
 

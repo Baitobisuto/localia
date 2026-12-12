@@ -32,7 +32,7 @@
       ],
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/fuentes",
+        "url": "=http://proximolar-backend:8080/api/ingesta/fuentes",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -94,7 +94,7 @@
       ],
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/ejecuciones",
+        "url": "=http://proximolar-backend:8080/api/ingesta/ejecuciones",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {

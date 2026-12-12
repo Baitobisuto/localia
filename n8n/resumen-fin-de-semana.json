@@ -32,7 +32,7 @@
       ],
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/informes/fin-de-semana",
+        "url": "=http://proximolar-backend:8080/api/ingesta/informes/fin-de-semana",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {

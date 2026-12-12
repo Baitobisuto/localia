@@ -32,7 +32,7 @@
       ],
       "parameters": {
         "method": "GET",
-        "url": "={{ $env.PROXIMOLAR_API_URL }}/ingesta/informes/calidad",
+        "url": "=http://proximolar-backend:8080/api/ingesta/informes/calidad",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -118,8 +118,8 @@
       ],
       "disabled": true,
       "parameters": {
-        "fromEmail": "={{ $env.PROXIMOLAR_EMAIL_REMITENTE }}",
-        "toEmail": "={{ $env.PROXIMOLAR_EMAIL_ADMIN }}",
+        "fromEmail": "REEMPLAZAR_EMAIL_REMITENTE",
+        "toEmail": "REEMPLAZAR_EMAIL_ADMIN",
         "subject": "ProxiMolar · Informe semanal de calidad de la ingesta",
         "emailFormat": "text",
         "text": "={{ $json.texto }}",

@@ -73,6 +73,32 @@
   y los puertos. Después hace `up --no-build --pull never` y verifica que el contenedor corre el ID de la imagen nueva.
   El rollback restaura el ID exacto de la imagen anterior.
 
+- **Revisión integral (2026-12-12).** El script tomaba `postgres:17-alpine` como imagen del backend: ahora lee solo
+  `services.backend.image`. Además:
+  - repara las etiquetas de postgres y caddy que no apunten a la imagen que corre su contenedor, e invalida los
+    `rollback.sh` que retiquetaban otra imagen;
+  - al repetir, parte del estado del primer intento sin éxito (imagen original, fuentes, inicio y flujos de n8n), y
+    `backups/ultimo-exito` marca el último despliegue correcto;
+  - compara la configuración de arranque de la imagen nueva con la original;
+  - exige que no haya cambios sin commit;
+  - comprueba la API contra el Caddy local, con tiempo límite;
+  - cuenta como duplicados solo los eventos vigentes.
+- **n8n sin `$env`, sin reinicio y sin tocar la configuración global.** Los tres flujos usan la URL interna fija
+  `http://proximolar-backend:8080/api` (el `container_name`, único aunque n8n comparta red con IAZUM) y credenciales
+  nativas `httpHeaderAuth`. `scripts/n8n-proximolar.js` corre con el `node` del contenedor de n8n contra su API pública
+  y recibe los secretos por stdin. Solo admite flujos «ProxiMolar · …»: crea las credenciales, desactiva, actualiza y
+  reactiva los flujos, y los restaura en el rollback.
+- **Secretos:**
+  - la clave de n8n se pide sin mostrarla y no se hereda en otros procesos;
+  - la primera ingesta se hace desde n8n con el token por stdin, así que no aparece en `ps`;
+  - las credenciales nuevas se revocan si falla n8n y las de despliegues anteriores se revocan con éxito;
+  - se comprueba que la credencial temporal queda revocada.
+- **Probado aquí sin Docker:**
+  - el JS contra una API simulada de n8n, con el flujo de IAZUM intacto y los flujos ajenos rechazados;
+  - la ingesta por node contra un backend simulado (reintento tras 409 y detección de ERROR);
+  - el `rollback.sh` generado, con un CSV hostil;
+  - las validaciones en Python.
+
 **Pendiente:** que el propietario ejecute el script en el host. «Noticias en Explorar»: «Explorar» es el directorio de
 negocios y el código no tiene sección de noticias; no se ha añadido ninguna función nueva.
 
