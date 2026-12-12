@@ -99,6 +99,19 @@
   - el `rollback.sh` generado, con un CSV hostil;
   - las validaciones en Python.
 
+- **Segunda verificación de los revisores.** Seguridad: corregidos sus hallazgos 1 a 7, nada bloquea. Reality Checker:
+  corregidos los suyos 1 a 5, 7 a 9 y 11; el 10 (proyectos de equipo de n8n, función de pago) queda como riesgo.
+  Flecos corregidos después:
+  - el rollback reactiva las credenciales que revocó el ÉXITO y revoca las de todos los intentos de la serie;
+  - el JS valida los nombres antes de crear credenciales y reactiva el flujo si falla el PUT;
+  - si falla la configuración de n8n, primero se restauran los flujos y después se revocan las credenciales nuevas;
+  - la API se comprueba contra `127.0.0.1` si Caddy publica en todas las interfaces;
+  - postgres y caddy solo se retiquetan si su etiqueta apunta a una imagen de Java;
+  - también cuentan como éxito los logs con «RESULTADO: ÉXITO».
+
+  `backend/Dockerfile` sigue siendo del propietario y fuera de git: su SHA-256 queda en una etiqueta de la imagen y en el
+  log.
+
 **Pendiente:** que el propietario ejecute el script en el host. «Noticias en Explorar»: «Explorar» es el directorio de
 negocios y el código no tiene sección de noticias; no se ha añadido ninguna función nueva.
 

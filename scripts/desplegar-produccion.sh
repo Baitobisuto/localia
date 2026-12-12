@@ -118,15 +118,17 @@ print("variables del backend: %d coinciden con el contenedor en marcha" % len(pr
 PY
 then falla "el Compose real no reproduce la configuración del backend en marcha"; fi
 # Reparación de la versión anterior del script, que tomó postgres:17-alpine como imagen del backend (y su reversión pudo
-# retiquetarla con la imagen del backend): la etiqueta de cada servicio que no es el backend vuelve a apuntar a la imagen
-# que de verdad corre su contenedor. Así un «docker compose up» posterior no recrea PostgreSQL ni Caddy con otra imagen.
+# retiquetarla con la imagen del backend): si la etiqueta de un servicio que no es el backend apunta a una imagen del
+# backend, vuelve a apuntar a la que de verdad corre su contenedor. Así un «docker compose up» posterior no recrea
+# PostgreSQL ni Caddy con otra imagen.
 for svc in $(python3 -c 'import json,sys; print(" ".join(k for k in json.loads(sys.argv[1])["services"] if k != "backend"))' "$CONFIG"); do
   ref=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["services"][sys.argv[2]].get("image") or "")' "$CONFIG" "$svc")
   cont=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["services"][sys.argv[2]].get("container_name") or "")' "$CONFIG" "$svc")
   [ -n "$ref" ] && [ -n "$cont" ] || continue
   corre=$(docker inspect -f '{{.Image}}' "$cont" 2>/dev/null || true)
   [ -n "$corre" ] || continue
-  if [ "$(id_de "$ref")" != "$corre" ]; then
+  # Solo si la etiqueta apunta a una imagen de Java (la del backend): un pull legítimo de otra versión no se toca.
+  if [ "$(id_de "$ref")" != "$corre" ] && docker image inspect -f '{{json .Config.Entrypoint}}{{json .Config.Cmd}}' "$ref" 2>/dev/null | grep -qi 'java'; then
     docker tag "$corre" "$ref"
     echo "reparado: $ref vuelve a apuntar a la imagen que corre $cont ($corre)"
   fi
@@ -142,6 +144,10 @@ done
 # guarda cómo estaba producción antes de tocarla (imagen, fuentes, momento de inicio y flujos de n8n). El rollback de
 # esta ejecución vuelve a ese estado y no al que dejó un intento fallido.
 ULTIMO_EXITO=$(cat "$REPO/backups/ultimo-exito" 2>/dev/null || true)
+for d in "$REPO"/backups/*/; do # también cuentan las ejecuciones cuyo log terminó en ÉXITO
+  d=${d%/}; n=${d##*/}
+  if grep -q "RESULTADO: ÉXITO" "$d/despliegue.log" 2>/dev/null && [[ "$n" > "$ULTIMO_EXITO" ]]; then ULTIMO_EXITO=$n; fi
+done
 PARTIDA=""
 for d in "$REPO"/backups/*/; do
   d=${d%/}; n=${d##*/}
@@ -189,6 +195,7 @@ fi
 python3 -c 'import json,sys; [print("n8n:", w["name"], "->", "no existe (se creará)" if w.get("ausente") else "id %s, activo=%s" % (w["id"], w["active"])) for w in json.load(open(sys.argv[1]))["flujos"]]' "$DIR/n8n-flujos-antes.json"
 
 paso "1. Copia de seguridad"
+ARRANQUE=$(date -Iseconds) # momento en que ESTA ejecución empieza a cambiar producción
 docker exec proximolar-postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$DIR/proximolar.dump"
 docker exec -i proximolar-postgres pg_restore -l < "$DIR/proximolar.dump" > /dev/null || falla "la copia no es válida"
 echo "base de datos: $DIR/proximolar.dump ($(du -h "$DIR/proximolar.dump" | cut -f1))"
@@ -230,7 +237,12 @@ paso "2. Script de rollback"
   echo '       frecuencia = a.frecuencia, publicacion_automatica = a.publicacion_automatica FROM antes a WHERE f.id = a.id;'
   echo "UPDATE evento SET estado_publicacion = 'ARCHIVADO' WHERE id IN (SELECT evento_id FROM candidato_evento"
   echo "       WHERE evento_id IS NOT NULL AND revisado_por LIKE 'credencial:%' AND revisado_en >= TIMESTAMPTZ '$INICIO');"
-  echo "UPDATE credencial_ingesta SET activa = FALSE, revocada_en = now() WHERE activa AND nombre IN ('n8n-ejecutar-$TS', 'n8n-informes-$TS');"
+  echo "-- Credenciales de n8n creadas por los intentos de esta serie: revocadas. Las anteriores que revocó el ÉXITO de esta"
+  echo "-- ejecución vuelven a estar activas: son las que usan los flujos de n8n que se restauran a continuación."
+  echo "UPDATE credencial_ingesta SET activa = FALSE, revocada_en = now() WHERE activa AND (nombre LIKE 'n8n-ejecutar-%' OR nombre LIKE 'n8n-informes-%')"
+  echo "       AND creada_en >= TIMESTAMPTZ '$INICIO';"
+  echo "UPDATE credencial_ingesta SET activa = TRUE, revocada_en = NULL WHERE NOT activa AND (nombre LIKE 'n8n-ejecutar-%' OR nombre LIKE 'n8n-informes-%')"
+  echo "       AND creada_en < TIMESTAMPTZ '$INICIO' AND revocada_en >= TIMESTAMPTZ '$ARRANQUE';"
   echo 'COMMIT;'
   echo 'SQL'
   echo "} | docker exec -i proximolar-postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"'"
@@ -250,7 +262,9 @@ bash -n "$DIR/rollback.sh" || falla "el rollback generado no es válido"
 echo "rollback: bash $DIR/rollback.sh"
 
 paso "3. Backend nuevo (imagen versionada desde el workspace)"
-docker build -t "$NUEVA" --label "es.proximolar.commit=$(git rev-parse HEAD)" "$REPO/backend" || falla "no se ha podido construir $NUEVA (producción sin cambios)"
+DOCKERFILE_SHA=$(sha256sum "$REPO/backend/Dockerfile" | cut -d' ' -f1) # el Dockerfile es del propietario y no está en git
+echo "backend/Dockerfile sha256=$DOCKERFILE_SHA"
+docker build -t "$NUEVA" --label "es.proximolar.commit=$(git rev-parse HEAD)" --label "es.proximolar.dockerfile=$DOCKERFILE_SHA" "$REPO/backend" || falla "no se ha podido construir $NUEVA (producción sin cambios)"
 NUEVA_ID=$(id_de "$NUEVA")
 echo "imagen nueva: $NUEVA ($NUEVA_ID)"
 # La imagen nueva debe arrancar igual que la original: mismas variables propias de la imagen, Entrypoint, Cmd, usuario,
@@ -372,8 +386,13 @@ print(json.dumps({"apiKey": os.environ["N8N_API_KEY"], "modo": "configurar", "ac
 unset T_EJECUTAR T_INFORMES
 echo "n8n: $SALIDA"
 if ! python3 -c 'import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d.get("ok") and any(w["name"]==sys.argv[2] and w["active"] for w in d["flujos"]) else 1)' "$SALIDA" "$FLUJO_INGESTA" 2>/dev/null; then
+  # Primero se devuelven los flujos a su estado anterior (por si alguno llegó a guardarse con las credenciales nuevas) y
+  # después se revocan esas credenciales: ningún flujo queda activo con un token revocado.
+  RESTAURADO=$(N8N_API_KEY="$CLAVE_N8N" python3 -c 'import json,os,sys; print(json.dumps({"apiKey": os.environ["N8N_API_KEY"], "modo": "restaurar", "flujos": json.load(open(sys.argv[1]))["flujos"]}))' \
+    "$DIR/n8n-flujos-antes.json" | n8n_api) || true
+  echo "n8n restaurado: $RESTAURADO"
   "${PG[@]}" -c "UPDATE credencial_ingesta SET activa = FALSE, revocada_en = now() WHERE activa AND nombre IN ('n8n-ejecutar-$TS', 'n8n-informes-$TS')" > /dev/null || true
-  anotar "n8n no ha quedado configurado con la ingesta activa (ver la línea anterior; credenciales nuevas revocadas; rollback: bash $DIR/rollback.sh)"
+  anotar "n8n no ha quedado configurado con la ingesta activa (flujos restaurados y credenciales nuevas revocadas; rollback del resto: bash $DIR/rollback.sh)"
 fi
 
 paso "7. Validación"
@@ -394,7 +413,8 @@ AUTO=$(cuenta "SELECT count(*) FROM fuente_evento WHERE publicacion_automatica")
 ACTIVAS=$(cuenta "SELECT count(*) FROM fuente_evento WHERE ingesta_habilitada AND activa")
 # La API se comprueba contra el Caddy local (sin depender del NAT del router); la web está en Vercel.
 IP_CADDY=$(docker port proximolar-caddy 443/tcp 2>/dev/null | head -1 | sed 's/:[0-9]*$//' || true)
-RESOLVER=(); [ -n "$IP_CADDY" ] && [ "$IP_CADDY" != "0.0.0.0" ] && RESOLVER=(--resolve "api.proximolar.es:443:$IP_CADDY")
+case "$IP_CADDY" in 0.0.0.0|"[::]"|"::") IP_CADDY=127.0.0.1 ;; esac
+RESOLVER=(); [ -n "$IP_CADDY" ] && RESOLVER=(--resolve "api.proximolar.es:443:${IP_CADDY//[\[\]]/}")
 API=$(curl -s --max-time 20 "${RESOLVER[@]}" -o /dev/null -w '%{http_code}' https://api.proximolar.es/api/eventos || true)
 WEB=$(curl -s --max-time 20 -o /dev/null -w '%{http_code}' https://proximolar.es/agenda || true)
 echo "publicados próximos 30 días=$PROXIMOS · caducados publicados=$CADUCADOS · duplicados=$DUPLICADOS · ejecuciones con error=$ERRORES"

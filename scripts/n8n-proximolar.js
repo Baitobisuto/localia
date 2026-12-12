@@ -94,13 +94,13 @@ async function leerEntrada() {
   }
 
   if (d.modo !== 'configurar') throw new Error('modo desconocido');
+  for (const w of d.flujos) propio(w.name); // antes de crear nada en n8n
   const credenciales = {};
   for (const [clave, c] of Object.entries(d.credenciales)) {
     const r = await api('POST', '/credentials', { name: c.nombre, type: 'httpHeaderAuth', data: { name: 'Authorization', value: 'Bearer ' + c.token } });
     credenciales[clave] = { id: String(r.id), name: r.name };
   }
   const resultado = [];
-  for (const w of d.flujos) propio(w.name);
   for (const w of d.flujos) {
     // Credenciales nativas: INFORMES para los informes y EJECUTAR para la ingesta. Cualquier otra referencia (p. ej. el
     // SMTP de marcador del nodo de email desactivado) se quita: ni se enlazan credenciales ajenas ni inexistentes.
@@ -120,8 +120,14 @@ async function leerEntrada() {
     // nueva (con versionado, un PUT sobre un flujo activo puede seguir ejecutando la anterior).
     const activar = d.activar.includes(w.name) || (previo && previo.active);
     if (previo && previo.active) await fijarActivo(previo.id, false);
-    const guardado = previo ? await api('PUT', '/workflows/' + previo.id, cuerpo({ ...w, nodes: nodos }))
-                            : await api('POST', '/workflows', cuerpo({ ...w, nodes: nodos }));
+    let guardado;
+    try {
+      guardado = previo ? await api('PUT', '/workflows/' + previo.id, cuerpo({ ...w, nodes: nodos }))
+                        : await api('POST', '/workflows', cuerpo({ ...w, nodes: nodos }));
+    } catch (e) {
+      if (previo && previo.active) await fijarActivo(previo.id, true).catch(() => {}); // sigue como estaba
+      throw e;
+    }
     if (activar) await fijarActivo(guardado.id, true);
     const final = await api('GET', '/workflows/' + guardado.id);
     if (activar && !final.active) throw new Error(`«${w.name}» no ha quedado activo`);
