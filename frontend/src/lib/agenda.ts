@@ -235,3 +235,22 @@ function desfaseMadrid(fechaIso: string): string {
   const horas = Number(nombre.replace("GMT", "")) || 1;
   return `+${String(horas).padStart(2, "0")}:00`;
 }
+
+// Distancia aproximada en km entre dos puntos (haversine): basta para ordenar pueblos vecinos.
+function distanciaKm(a: { latitud: number; longitud: number }, b: { latitud: number; longitud: number }): number {
+  const rad = (g: number) => g * Math.PI / 180;
+  const h = Math.sin(rad(b.latitud - a.latitud) / 2) ** 2 + Math.cos(rad(a.latitud)) * Math.cos(rad(b.latitud)) * Math.sin(rad(b.longitud - a.longitud) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+
+// Pueblos más cercanos a uno dado que tienen planes próximos (por distancia real entre centros urbanos), para enlazarlos
+// desde su agenda. Sin coordenadas (API antigua) no sugiere nada: nunca inventa cercanía.
+export function pueblosCercanos<M extends { slug: string; nombre: string; latitud?: number | null; longitud?: number | null }>(
+  slug: string, municipios: M[], resumen: { municipio: string; proximos: number }[], maximo = 6): (M & { proximos: number; km: number })[] {
+  const origen = municipios.find(m => m.slug === slug);
+  if (origen?.latitud == null || origen.longitud == null) return [];
+  const conPlanes = new Map(resumen.filter(r => r.proximos > 0).map(r => [r.municipio, r.proximos]));
+  return municipios.filter(m => m.slug !== slug && conPlanes.has(m.slug) && m.latitud != null && m.longitud != null)
+    .map(m => ({ ...m, proximos: conPlanes.get(m.slug)!, km: distanciaKm(origen as { latitud: number; longitud: number }, m as { latitud: number; longitud: number }) }))
+    .sort((a, b) => a.km - b.km).slice(0, maximo);
+}

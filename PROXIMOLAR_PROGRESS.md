@@ -722,3 +722,47 @@ Autorizado por el propietario. Detalle de las causas en `docs/COBERTURA_AGENDA_2
 - **Pruebas:** tests unitarios de clasificación, ingesta y extracción en verde. Las de integración necesitan Docker y
   se ajustó la de migraciones a 36 fuentes. El script editorial se probó contra una API simulada en todos sus casos
   (crear, aprobar, completar, omitir y aprobación fallida).
+
+## Expansión a toda la Sierra Norte (2026-12-12)
+
+- **Inventario.** Los 34 municipios de la Sierra Norte que faltaban, más 5 vecinos con agenda propia: Guadalix de la
+  Sierra, Soto del Real, Manzanares El Real, Talamanca de Jarama y Valdetorres de Jarama.
+  - Web oficial y coordenadas de Wikidata enlazadas desde la Wikipedia en español, más un sondeo de solo lectura de
+    cada web (robots.txt, RSS, API de The Events Calendar, iCal). Datos en `datos/expansion-sierra-norte/`.
+  - V20 los crea **inactivos**, de forma idempotente. Sin web: Piñuécar-Gandullas (el dominio no resuelve) y Prádena
+    del Rincón (no responde).
+- **Fuentes.** V20 registra 39 fuentes verificadas, con la ingesta desactivada por defecto
+  (`fuentes-nuevas.json`, con su evidencia). El paso 4 del despliegue habilita:
+  - la ingesta de 28 (DIARIA, SEMANAL o MENSUAL según la actividad del feed);
+  - la publicación automática de 17 feeds municipales con actividades propias (agendas de Soto del Real, Manzanares El
+    Real y Pinilla del Valle; RSS de Cabanillas, Canencia, Madarcos, Redueña, Gargantilla, El Berrueco, Lozoya,
+    El Atazar…).
+  - Las otras 11 quedan como referencia MANUAL: sin feed, feed antiguo o vetado por robots.txt.
+- **Comprobación de la política automática.** Se ejecutó la ingesta real del backend sobre los feeds en vivo con
+  repositorios simulados (prueba temporal, no versionada). Unos 50 eventos se publicarían solos.
+  - La agenda de Manzanares El Real sirve JSON con marca BOM: `ExtractorEventos` ahora la admite.
+  - Se clasifican como trámite servicios itinerantes como DNI y pasaporte, oficina móvil u Ofibús, el consejo vecinal
+    y las suertes de leña.
+- **Ámbito.** Los municipios nuevos salen de la lista «fuera del ámbito» del clasificador. Se añaden alias de núcleos:
+  Sieteiglesias, Pinilla de Buitrago, Aoslos, Gandullas, Mangirón, Cinco Villas, Serrada de la Fuente…
+- **Eventos verificados.** `datos/eventos-verificados-2026-12-sierra-norte.json` recoge 74 eventos de 19 municipios
+  entre el 12-12-2026 y el 11-01-2027, cada uno comprobado en su web oficial o en el cartel publicado en ella.
+  - No repite lo que publica la ingesta.
+  - El despliegue omite los ya terminados.
+  - La cobertura por municipio está en `datos/expansion-sierra-norte/COBERTURA.md`.
+- **Automatización.** La ingesta de n8n pasa a las 06:30, 12:30 y 18:30, con un tope de 90 fuentes por ejecución.
+  - El backend evita duplicados por huella y por identificador externo.
+  - Se aplica con `--horario-n8n`: solo el flujo de ingesta de ProxiMolar y conservando sus credenciales (modo
+    `actualizar` de `scripts/n8n-proximolar.js`, probado contra un n8n simulado).
+- **Imágenes.** 17 fotos nuevas de pueblos de Wikimedia Commons (CC0, CC BY o CC BY-SA, con autoría y licencia en
+  `/creditos-fotos`). Las de Lozoya no eran del pueblo (eran de Buitrago) y se descartaron.
+- **SEO local.**
+  - Las agendas municipales con 3 o más eventos entran solas en el sitemap con el título «Qué hacer en X».
+  - Las que no llegan siguen como `noindex`.
+  - Nuevo bloque «Planes cerca de X», que enlaza los pueblos más cercanos con planes según las coordenadas que ya
+    sirve `/api/municipios`.
+- **Pruebas.**
+  - Backend unitarias: 103 en verde.
+  - Frontend: lint, typecheck, 17 tests y build en verde.
+  - El test de integración de migraciones (requiere Docker) se ajustó a 51 municipios y 75 fuentes, y comprueba que
+    V20 es idempotente.

@@ -95,7 +95,8 @@ class MigracionActualizacionIntegrationTest {
             // Los nuevos estados de moderación se aceptan y los inventados se siguen rechazando.
             jdbc.update("UPDATE solicitud_comercio SET estado = 'ARCHIVADA'");
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> jdbc.update("UPDATE solicitud_comercio SET estado = 'OTRO'"));
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(12));
+            // V14: 12 municipios del norte y V20: 39 de la Sierra Norte y vecinos, todos inactivos salvo el que ya lo estaba.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(51));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio WHERE activo", Integer.class), is(1));
             assertThat(jdbc.queryForObject("SELECT web_oficial FROM municipio WHERE slug = 'el-vellon'", String.class), is(nullValue()));
             assertThat(jdbc.queryForObject("SELECT latitud IS NOT NULL FROM municipio WHERE slug = 'el-molar'", Boolean.class), is(true));
@@ -103,8 +104,9 @@ class MigracionActualizacionIntegrationTest {
             // V15: taxonomía de la agenda sin ningún evento sembrado.
             assertThat(jdbc.queryForObject("SELECT count(*) FROM categoria_evento", Integer.class), is(17));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM evento", Integer.class), is(0));
-            // V16: 35 fuentes investigadas y V19: el RSS de actividades de La Cabrera; ninguna con ingesta ni publicación automática.
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(36));
+            // V16: 35 fuentes investigadas, V19: el RSS de actividades de La Cabrera y V20: 39 fuentes de los municipios nuevos;
+            // ninguna con ingesta ni publicación automática.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(75));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento WHERE ingesta_habilitada OR publicacion_automatica", Integer.class), is(0));
             // V17: analítica y campañas nacen vacías (no se generan visitas ni promociones).
             assertThat(jdbc.queryForObject("SELECT count(*) FROM metrica_diaria", Integer.class), is(0));
@@ -124,9 +126,12 @@ class MigracionActualizacionIntegrationTest {
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                     () -> jdbc.update("UPDATE comercio SET eliminado_en = now() WHERE id = (SELECT min(id) FROM comercio)"));
 
-            String sql = new ClassPathResource("db/migration/V14__municipios_norte_de_madrid.sql").getContentAsString(StandardCharsets.UTF_8);
-            jdbc.execute(sql);
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(12));
+            // V14 y V20 son idempotentes: repetirlas no duplica municipios ni fuentes.
+            for (String migracion : new String[] {"V14__municipios_norte_de_madrid.sql", "V20__expansion_sierra_norte.sql"}) {
+                jdbc.execute(new ClassPathResource("db/migration/" + migracion).getContentAsString(StandardCharsets.UTF_8));
+            }
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(51));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(75));
         }
     }
 }

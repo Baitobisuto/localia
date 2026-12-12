@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Promociones } from "@/components/Promociones";
-import { obtenerCategoriasEvento, obtenerEventos } from "@/lib/api";
-import { agruparPlanes } from "@/lib/agenda";
+import { obtenerCategoriasEvento, obtenerEventos, obtenerMunicipios, obtenerResumenAgenda } from "@/lib/api";
+import { agruparPlanes, pueblosCercanos } from "@/lib/agenda";
 import { tieneGuiaMunicipal } from "@/lib/seo-local";
 import type { PeriodoAgenda } from "@/lib/types";
 import { EscenaEvento, escenaCategoria, semillaTexto } from "./EscenaEvento";
@@ -17,11 +17,12 @@ type Props = { titulo: string; intro: string; ruta: string; periodo?: PeriodoAge
 export { UMBRAL_INDEXACION_AGENDA } from "@/lib/agenda";
 
 // Cuerpo común de las páginas de planes y eventos: cabecera ilustrada con migas y filtros, exploración por tipo,
-// resultados agrupados y estado vacío útil. Las migas solo enlazan la guía municipal si está publicada (si no, sería un
+// resultados agrupados, estado vacío útil y, en la agenda de un pueblo, los pueblos cercanos con planes. Las migas solo enlazan la guía municipal si está publicada (si no, sería un
 // 404); la agenda municipal enlaza a la regional y a Pueblos.
 export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos", municipio, categoria = "", gratis = false, activa }: Props) {
-  const [datos, categorias, conGuia] = await Promise.all([obtenerEventos(periodo, municipio?.slug ?? "", categoria, gratis), obtenerCategoriasEvento(),
-    municipio ? tieneGuiaMunicipal(municipio.slug).catch(() => false) : false]);
+  const [datos, categorias, conGuia, cercanos] = await Promise.all([obtenerEventos(periodo, municipio?.slug ?? "", categoria, gratis), obtenerCategoriasEvento(),
+    municipio ? tieneGuiaMunicipal(municipio.slug).catch(() => false) : false,
+    municipio ? Promise.all([obtenerMunicipios(), obtenerResumenAgenda()]).then(([m, r]) => pueblosCercanos(municipio.slug, m, r)).catch(() => []) : []]);
   const base = municipio ? `/${municipio.slug}/agenda` : "/agenda";
   const filtros = municipio ? [{ ruta: base, titulo: "Próximos" }, { ruta: "/agenda", titulo: "Toda la zona" }, { ruta: "/pueblos", titulo: "Otros pueblos" }] : [
     { ruta: "/agenda", titulo: "Próximos" }, { ruta: "/agenda/hoy", titulo: "Hoy" },
@@ -69,6 +70,10 @@ export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos",
             <Link className="button button-outline" href="/pueblos">Planes por pueblo</Link></p></div>
       </div>}
       {datos.totalPaginas > 1 && <p className="agenda-nota">Se muestran los {datos.elementos.length} planes más próximos.</p>}
+      {municipio && cercanos.length > 0 && <nav className="vacio-planes-acciones" aria-labelledby="planes-cerca">
+        <h2 id="planes-cerca" className="agenda-grupo-titulo">Planes cerca de {municipio.nombre}</h2>
+        {cercanos.map(c => <Link key={c.slug} className="button button-outline" href={`/${c.slug}/agenda`}>{c.nombre} · {c.proximos === 1 ? "1 plan" : `${c.proximos} planes`}</Link>)}
+      </nav>}
       <section className="propon-plan"><div><h2>¿Organizas algo en tu pueblo?</h2><p>Cuéntanoslo y lo revisamos para añadirlo a la agenda. Es gratis.</p></div>
         <Link className="button" href="/agenda/enviar">Propón un plan</Link></section>
       <p className="agenda-nota">Fechas y horarios según la fuente de cada plan: confírmalos con la organización antes de ir.</p>

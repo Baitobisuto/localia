@@ -1,0 +1,2211 @@
+[
+ {
+  "slug": "la-acebeda",
+  "web": "https://laacebeda.org/",
+  "status": 200,
+  "final": "https://laacebeda.org/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "La Acebeda - Ayuntamiento de la Acebeda",
+  "feeds": [
+   {
+    "url": "https://laacebeda.org/feed/",
+    "final": "https://laacebeda.org/feed/",
+    "n": 10,
+    "ultimo": "2026-11-10",
+    "muestra": [
+     {
+      "t": "Festival del Boletus IV – Setas de Otoño",
+      "f": "2026-11-10",
+      "u": "https://laacebeda.org/festival-del-boletus-iv-setas-de-otono/"
+     },
+     {
+      "t": "Muebles nuevos del Archivo Municipal",
+      "f": "2026-06-18",
+      "u": "https://laacebeda.org/muebles-nuevos-del-archivo-municipal/"
+     },
+     {
+      "t": "PLIEGO ARRENDAMIENTO VIVIENDA IVIMA 2026",
+      "f": "2026-04-01",
+      "u": "https://laacebeda.org/pliego-arrendamiento-vivienda-ivima-2026/"
+     },
+     {
+      "t": "Plan de Actuación Municipal ante Emergencias por Incendios Forestales para el municipio de",
+      "f": "2026-02-04",
+      "u": "https://laacebeda.org/plan-de-actuacion-municipal-ante-emergencias-por-incendios-forestales-para-el-municipio-de-la-acebeda/"
+     },
+     {
+      "t": "EXPOSICIÓN PÚBLICA CUENTA GENERAL 2024",
+      "f": "2025-10-08",
+      "u": "https://laacebeda.org/exposicion-publica-cuenta-general-2024/"
+     },
+     {
+      "t": "Bando de Pleno Extraordinario",
+      "f": "2025-10-03",
+      "u": "https://laacebeda.org/bando-de-pleno-extraordinario/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "alameda-del-valle",
+  "web": "http://www.alamedadelvalle.es/",
+  "status": 200,
+  "final": "https://www.alamedadelvalle.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Alameda del Valle",
+  "feeds": [
+   {
+    "url": "https://www.alamedadelvalle.es/feed/",
+    "final": "https://www.alamedadelvalle.es/feed/",
+    "n": 10,
+    "ultimo": "2026-07-21",
+    "muestra": [
+     {
+      "t": "Fiestas de Santa Ana en Alameda del Valle",
+      "f": "2026-07-21",
+      "u": "https://www.alamedadelvalle.es/fiestas-de-santa-ana-en-alameda-del-valle/"
+     },
+     {
+      "t": "Campamento de Verano 2026",
+      "f": "2026-06-01",
+      "u": "https://www.alamedadelvalle.es/campamento-de-verano-2026/"
+     },
+     {
+      "t": "LOS JÓVENES DE ALAMEDA SE MUEVEN",
+      "f": "2026-05-22",
+      "u": "https://www.alamedadelvalle.es/los-jovenes-de-alameda-se-mueven/"
+     },
+     {
+      "t": "Ayudas del programa para fomento de empleo juvenil: Activación profesional (2025)",
+      "f": "2026-01-22",
+      "u": "https://www.alamedadelvalle.es/ayudas-del-programa-para-fomento-de-empleo-juvenil-activacion-profesional-2025/"
+     },
+     {
+      "t": "Programa público de empleo-formación para la Activación Profesional. Año 2025",
+      "f": "2025-11-29",
+      "u": "https://www.alamedadelvalle.es/programa-publico-de-empleo-formacion-para-la-activacion-profesional-ano-2025/"
+     },
+     {
+      "t": "Programa público de empleo-formación para la Activación Profesional destinado a revertir e",
+      "f": "2025-10-29",
+      "u": "https://www.alamedadelvalle.es/programa-publico-de-empleo-formacion-para-la-activacion-profesional-destinado-a-revertir-el-despoblamiento-en-los-municipios-rurales-2025/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "el-atazar",
+  "web": "https://elatazar.org/",
+  "status": 200,
+  "final": "https://elatazar.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "El Atazar",
+  "feeds": [
+   {
+    "url": "https://elatazar.org/feed/",
+    "final": "https://elatazar.org/feed/",
+    "n": 10,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "Caminos y encuentros",
+      "f": "2026-12-11",
+      "u": "https://elatazar.org/caminos-y-encuentros/"
+     },
+     {
+      "t": "Bingo musical intermunicipal",
+      "f": "2026-12-10",
+      "u": "https://elatazar.org/bingo-musical-intermunicipal/"
+     },
+     {
+      "t": "Concurso de jerséis navideños",
+      "f": "2026-12-09",
+      "u": "https://elatazar.org/concurso-de-jerseis-navidenos/"
+     },
+     {
+      "t": "Oficina Móvil Atención al Ciudadano",
+      "f": "2026-12-09",
+      "u": "https://elatazar.org/oficina-movil-atencion-al-ciudadano-2/"
+     },
+     {
+      "t": "Encendemos la Navidad en El Atazar",
+      "f": "2026-12-03",
+      "u": "https://elatazar.org/encendemos-la-navidad-en-el-atazar/"
+     },
+     {
+      "t": "Programación  navideña 2026-2027",
+      "f": "2026-12-02",
+      "u": "https://elatazar.org/programacion-navidena-2026-2027/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "berzosa-del-lozoya",
+  "web": "https://www.berzosadelozoya.com/",
+  "status": 200,
+  "final": "https://www.berzosadelozoya.com/",
+  "error": null,
+  "spam": [],
+  "titulo": "Inicio - Ayuntamiento Berzosa de Lozoya",
+  "feeds": [
+   {
+    "url": "https://www.berzosadelozoya.com/feed/",
+    "final": "https://www.berzosadelozoya.com/feed/",
+    "n": 1,
+    "ultimo": "2026-10-13",
+    "muestra": [
+     {
+      "t": "",
+      "f": "2026-10-13",
+      "u": "https://www.berzosadelozoya.com/5081-2/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "el-berrueco",
+  "web": "http://www.elberrueco.org/",
+  "status": 200,
+  "final": "https://www.elberrueco.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "El Berrueco &#8211; Ayuntamiento y Turismo &#8211; Página Web Oficial del Ayuntamiento de ",
+  "feeds": [
+   {
+    "url": "https://www.elberrueco.org/feed/",
+    "final": "https://www.elberrueco.org/feed/",
+    "n": 10,
+    "ultimo": "2026-12-01",
+    "muestra": [
+     {
+      "t": "BELÉN VIVIENTE DE EL BERRUECO – XXVI EDICIÓN",
+      "f": "2026-12-01",
+      "u": "https://www.elberrueco.org/belen-viviente-de-el-berrueco-xxvi-edicion/"
+     },
+     {
+      "t": "BELÉN ARTESANAL DE GANCHILLO",
+      "f": "2026-12-01",
+      "u": "https://www.elberrueco.org/belen-artesanal-de-ganchillo-2/"
+     },
+     {
+      "t": "ENCENDIDO NAVIDEÑO – 6 DE DICIEMBRE A LAS 18:30H EN LA PLAZA DE LA PICOTA",
+      "f": "2026-11-30",
+      "u": "https://www.elberrueco.org/el-pueblo-de-navidad/"
+     },
+     {
+      "t": "IX CERTAMEN DE FACHADAS NAVIDEÑAS",
+      "f": "2026-11-19",
+      "u": "https://www.elberrueco.org/ix-certamen-de-fachadas-navidenas/"
+     },
+     {
+      "t": "TALLER CUANDO LAS EMOCIONES DUELEN",
+      "f": "2026-11-03",
+      "u": "https://www.elberrueco.org/taller-cuando-las-emociones-duelen/"
+     },
+     {
+      "t": "LUTO OFICIAL 29, 30 Y 31 DE OCTUBRE DE 2026",
+      "f": "2026-10-29",
+      "u": "https://www.elberrueco.org/luto-oficial-29-30-y-31-de-octubre-de-2026/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "braojos",
+  "web": "http://www.braojos.org/",
+  "status": 200,
+  "final": "https://www.braojos.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Braojos de la Sierra - Ayuntamiento de Braojos de la Sierra",
+  "feeds": []
+ },
+ {
+  "slug": "cabanillas-de-la-sierra",
+  "web": "https://www.cabanillasdelasierra.es/",
+  "status": 200,
+  "final": "https://www.cabanillasdelasierra.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Cabanillas de la Sierra - Ayuntamiento de Cabanillas de la Sierra",
+  "feeds": [
+   {
+    "url": "https://www.cabanillasdelasierra.es/agenda?format=feed&type=rss",
+    "final": "https://www.cabanillasdelasierra.es/agenda?format=feed&type=rss",
+    "n": 10,
+    "ultimo": "2026-12-30",
+    "muestra": [
+     {
+      "t": "Ruta intergeneracional en Cabanillas de la Sierra.",
+      "f": "2026-12-17",
+      "u": "https://www.cabanillasdelasierra.es/agenda/591-ruta-intergeneracional-en-cabanillas-de-la-sierra"
+     },
+     {
+      "t": "Taller y Concurso de Tarjetas de Navidad y Adornos para el Árbol",
+      "f": "2026-12-17",
+      "u": "https://www.cabanillasdelasierra.es/agenda/587-taller-y-concurso-de-tarjetas-de-navidad-y-adornos-para-el-arbol"
+     },
+     {
+      "t": "Clase abierta de MARCHA NÓRDICA ",
+      "f": "2026-12-18",
+      "u": "https://www.cabanillasdelasierra.es/agenda/589-clase-abierta-de-marcha-nordica-3"
+     },
+     {
+      "t": "Comida para Mayores de Cabanillas",
+      "f": "2026-12-19",
+      "u": "https://www.cabanillasdelasierra.es/agenda/573-comida-para-mayores-de-cabanillas"
+     },
+     {
+      "t": "Día de las personas migrantes",
+      "f": "2026-12-20",
+      "u": "https://www.cabanillasdelasierra.es/agenda/590-dia-de-las-personas-migrantes"
+     },
+     {
+      "t": "Rondalla Tina Gracia de Peñagrande",
+      "f": "2026-12-22",
+      "u": "https://www.cabanillasdelasierra.es/agenda/588-rondalla-tina-gracia-de-penagrande"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "canencia",
+  "web": "https://www.canencia.es/",
+  "status": 200,
+  "final": "https://www.canencia.es/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Ayuntamiento de Canencia - Ayuntamiento de Canencia",
+  "feeds": [
+   {
+    "url": "https://www.canencia.es/agenda?format=feed&type=rss",
+    "final": "https://www.canencia.es/agenda?format=feed&type=rss",
+    "n": 10,
+    "ultimo": "2027-01-27",
+    "muestra": [
+     {
+      "t": "Ofibús de Caixabank (Información general)",
+      "f": "2026-12-15",
+      "u": "https://www.canencia.es/agenda/242-ofibus-de-caixabank-16"
+     },
+     {
+      "t": "Actividades I Semana de la Soledad No Deseada \"Un lugar lleno de Encuentros\" (Servicios So",
+      "f": "2026-12-15",
+      "u": "https://www.canencia.es/agenda/251-actividades-i-semana-de-la-soledad-no-deseada-un-lugar-lleno-de-encuentros"
+     },
+     {
+      "t": "Bibliobús (Cultura)",
+      "f": "2026-12-16",
+      "u": "https://www.canencia.es/agenda/239-bibliobus-6"
+     },
+     {
+      "t": "Multiaventura en Navidad desde Canencia (Juventud)",
+      "f": "2026-12-23",
+      "u": "https://www.canencia.es/agenda/253-multiaventura-en-navidad-desde-canencia"
+     },
+     {
+      "t": "¡Nos vamos al teatro! (Cultura)",
+      "f": "2026-12-27",
+      "u": "https://www.canencia.es/agenda/254-nos-vamos-al-teatro"
+     },
+     {
+      "t": "Taller DJ con DJ YULIAN (Juventud)",
+      "f": "2026-12-28",
+      "u": "https://www.canencia.es/agenda/255-taller-dj-con-dj-yulian-2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "cervera-de-buitrago",
+  "web": "https://www.cerveradebuitrago.org/",
+  "status": 200,
+  "final": "https://www.cerveradebuitrago.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Cervera de Buitrago &#8211; Web del Ayuntamiento de Cervera de Buitrago",
+  "feeds": [
+   {
+    "url": "https://www.cerveradebuitrago.org/feed/",
+    "final": "https://www.cerveradebuitrago.org/feed/",
+    "n": 7,
+    "ultimo": "2026-08-13",
+    "muestra": [
+     {
+      "t": "Casa de Niños/as             «El Cervatillo»",
+      "f": "2026-08-13",
+      "u": "https://www.cerveradebuitrago.org/casa-de-ninos-as-el-cervatillo/"
+     },
+     {
+      "t": "ADMISIÓN CASA DE NIÑOS Y NIÑAS“EL CERVATILLO DORMILÓN”          Curso 2026-2027 (Nacidos e",
+      "f": "2026-03-05",
+      "u": "https://www.cerveradebuitrago.org/admision-casa-de-ninos-y-ninasel-cervatillo-dormilon-curso-2026-2027-nacidos-en-2024-2025-y-2026/"
+     },
+     {
+      "t": "Convocatoria Ayudas LEADER",
+      "f": "2026-02-13",
+      "u": "https://www.cerveradebuitrago.org/convocatoria-ayudas-leader/"
+     },
+     {
+      "t": "REAL PATRONATO SOBRE DISCAPACIDAD",
+      "f": "2026-01-20",
+      "u": "https://www.cerveradebuitrago.org/real-patronato-sobre-discapacidad/"
+     },
+     {
+      "t": "Subvención para contratación desempleados",
+      "f": "2025-11-19",
+      "u": "https://www.cerveradebuitrago.org/subvencion-para-contratacion-desempleados/"
+     },
+     {
+      "t": "¡Ya está abierto el plazo de admisión para la Casita de Niños de Cervera de Buitrago!",
+      "f": "2025-02-25",
+      "u": "https://www.cerveradebuitrago.org/calendario-de-admision/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "garganta-de-los-montes",
+  "web": "http://www.gargantadelosmontes.es/",
+  "status": 200,
+  "final": "https://www.gargantadelosmontes.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Garganta de los Montes",
+  "feeds": [
+   {
+    "url": "https://www.gargantadelosmontes.es/index.php/feed/",
+    "final": "https://www.gargantadelosmontes.es/index.php/feed/",
+    "n": 10,
+    "ultimo": "2020-06-18",
+    "muestra": [
+     {
+      "t": "Disfruta la naturaleza de nuestro municipio",
+      "f": "2020-06-18",
+      "u": "https://www.gargantadelosmontes.es/index.php/2020/06/18/disfruta-nuestro-municipio/"
+     },
+     {
+      "t": "Guía de naturaleza de Garganta de los Montes y El Cuadrón",
+      "f": "2020-06-18",
+      "u": "https://www.gargantadelosmontes.es/index.php/2020/06/18/guia-de-naturaleza-de-garganta-de-los-montes-y-el-cuadron/"
+     },
+     {
+      "t": "Fotografías 360º para descargar",
+      "f": "2019-05-10",
+      "u": "https://www.gargantadelosmontes.es/index.php/2019/05/10/fotografias-360o-para-descargar/"
+     },
+     {
+      "t": "Desplegable información turística y mapa de rutas",
+      "f": "2019-05-08",
+      "u": "https://www.gargantadelosmontes.es/index.php/2019/05/08/desplegable-informacion-turistica-y-mapa-de-rutas/"
+     },
+     {
+      "t": "Audioguías",
+      "f": "2019-04-29",
+      "u": "https://www.gargantadelosmontes.es/index.php/2019/04/29/audioguias-audio-guides/"
+     },
+     {
+      "t": "Lugares de interés El Cuadrón",
+      "f": "2019-04-25",
+      "u": "https://www.gargantadelosmontes.es/index.php/2019/04/25/lugares-de-interes-el-cuadron/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "gargantilla-del-lozoya-y-pinilla-de-buitrago",
+  "web": "https://www.gargantillaypinilla.madrid/",
+  "status": 200,
+  "final": "https://gargantillaypinilla.madrid/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento Gargantilla y Pinilla &#8211; Página web del Ayuntamiento de Gargantilla y Pi",
+  "feeds": [
+   {
+    "url": "https://gargantillaypinilla.madrid/feed/",
+    "final": "https://gargantillaypinilla.madrid/feed/",
+    "n": 10,
+    "ultimo": "2026-12-12",
+    "muestra": [
+     {
+      "t": "🎄✨ ¡La Navidad se vive en nuestros pueblos! ✨🎄",
+      "f": "2026-12-12",
+      "u": "https://gargantillaypinilla.madrid/%f0%9f%8e%84%e2%9c%a8-la-navidad-se-vive-en-nuestros-pueblos-%e2%9c%a8%f0%9f%8e%84/"
+     },
+     {
+      "t": "🎄 ¡Vive la Navidad en Gargantilla del Lozoya y Pinilla de Buitrago!",
+      "f": "2026-12-10",
+      "u": "https://gargantillaypinilla.madrid/%f0%9f%8e%84-vive-la-navidad-en-gargantilla-del-lozoya-y-pinilla-de-buitrago/"
+     },
+     {
+      "t": "❄️ INVIERNO SEGURO",
+      "f": "2026-12-10",
+      "u": "https://gargantillaypinilla.madrid/%e2%9d%84%ef%b8%8f-invierno-seguro/"
+     },
+     {
+      "t": "👑✨ ¡Llega el Paje Real!",
+      "f": "2026-12-04",
+      "u": "https://gargantillaypinilla.madrid/%f0%9f%91%91%e2%9c%a8-llega-el-paje-real/"
+     },
+     {
+      "t": "Taller Gratuito de Iniciación a la Astrología en Gargantilla del Lozoya",
+      "f": "2026-12-02",
+      "u": "https://gargantillaypinilla.madrid/taller-gratuito-de-iniciacion-a-la-astrologia-en-gargantilla-del-lozoya/"
+     },
+     {
+      "t": "Taller de Dulces Navideños",
+      "f": "2026-11-25",
+      "u": "https://gargantillaypinilla.madrid/taller-de-dulces-navidenos/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "gascones",
+  "web": "http://www.gascones.com/",
+  "status": 200,
+  "final": "https://www.gascones.com/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Ayuntamiento de Gascones",
+  "feeds": [
+   {
+    "url": "https://www.gascones.com/agenda?format=feed&type=rss",
+    "final": "https://www.gascones.com/agenda?format=feed&type=rss",
+    "n": 10,
+    "ultimo": "2021-11-01",
+    "muestra": [
+     {
+      "t": "Fiestas en honor de Nuestra Señora del Rosario (Festejos)",
+      "f": "2017-08-04",
+      "u": "https://www.gascones.com/agenda/32-fiestas-en-honor-de-nuestra-senora-del-rosario"
+     },
+     {
+      "t": "Fiestas de Nuestra Señora Virgen del Rosario (Festejos)",
+      "f": "2018-10-06",
+      "u": "https://www.gascones.com/agenda/34-fiestas-de-nuestra-senora-virgen-del-rosario"
+     },
+     {
+      "t": "Reunión informativa sobre el uso del nuevo contenedor marrón, implantado recientemente en ",
+      "f": "2019-07-20",
+      "u": "https://www.gascones.com/agenda/38-reunion-informativa-sobre-el-uso-del-nuevo-contenedor-marron-implantado-recientemente-en-el-municipio"
+     },
+     {
+      "t": "Programa de Fiestas 2019 (Festejos)",
+      "f": "2019-08-01",
+      "u": "https://www.gascones.com/agenda/39-programa-de-fiestas-2019"
+     },
+     {
+      "t": "Exposición de fotografía y marquetería (Festejos)",
+      "f": "2019-08-02",
+      "u": "https://www.gascones.com/agenda/43-exposicion-de-fotografia-y-marqueteria"
+     },
+     {
+      "t": "Tiro al plato  (Festejos)",
+      "f": "2019-08-03",
+      "u": "https://www.gascones.com/agenda/42-tiro-al-plato"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "la-hiruela",
+  "web": "https://ayuntamientolahiruela.es/",
+  "status": 200,
+  "final": "https://ayuntamientolahiruela.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento La Hiruela",
+  "feeds": [
+   {
+    "url": "https://ayuntamientolahiruela.es/feed/",
+    "final": "https://ayuntamientolahiruela.es/feed/",
+    "n": 10,
+    "ultimo": "2026-11-10",
+    "muestra": [
+     {
+      "t": "Ruta de palabra viva • 15/11",
+      "f": "2026-11-10",
+      "u": "https://ayuntamientolahiruela.es/ruta-de-palabra-viva-15-11/"
+     },
+     {
+      "t": "Caravana de poetas • 14/11",
+      "f": "2026-11-09",
+      "u": "https://ayuntamientolahiruela.es/caravana-de-poetas-14-11/"
+     },
+     {
+      "t": "Jugar, aprender y crecer • 11/11",
+      "f": "2026-11-06",
+      "u": "https://ayuntamientolahiruela.es/jugar-aprender-y-crecer-2/"
+     },
+     {
+      "t": "XX edición Fiesta Recolección del Pero",
+      "f": "2026-10-02",
+      "u": "https://ayuntamientolahiruela.es/xx-edicion-fiesta-recoleccion-del-pero/"
+     },
+     {
+      "t": "Cine en el frontón: «Robot dreams»",
+      "f": "2026-10-02",
+      "u": "https://ayuntamientolahiruela.es/cine-en-el-fronton-robot-dreams/"
+     },
+     {
+      "t": "Actividades de yoga y pilates",
+      "f": "2026-09-25",
+      "u": "https://ayuntamientolahiruela.es/actividades-de-yoga-y-pilates/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "horcajo-de-la-sierra-aoslos",
+  "web": "http://www.horcajodelasierra-aoslos.es/",
+  "status": 200,
+  "final": "https://www.horcajodelasierra-aoslos.es/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Ayuntamiento de Horcajo de la Sierra - Aoslos - Ayuntamiento de Horcajo de la Sierra-Aoslo",
+  "feeds": []
+ },
+ {
+  "slug": "horcajuelo-de-la-sierra",
+  "web": "https://horcajuelodelasierra.es/",
+  "status": 200,
+  "final": "https://horcajuelodelasierra.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Horcajuelo de la Sierra - Ayuntamiento de Horcajuelo de la Sierra",
+  "feeds": [
+   {
+    "url": "https://horcajuelodelasierra.es/feed/",
+    "final": "https://horcajuelodelasierra.es/feed/",
+    "n": 10,
+    "ultimo": "2026-12-10",
+    "muestra": [
+     {
+      "t": "El Ayuntamiento de Horcajuelo de la Sierra activa la campaña preventiva ante inclemencias ",
+      "f": "2026-12-10",
+      "u": "https://horcajuelodelasierra.es/noticias/horcajuelo-activa-plan-inclemencias-invernales-bando-de-recomendaciones/"
+     },
+     {
+      "t": "«Pueblos con Vida en Navidad 2026» en Horcajuelo de la Sierra: propuestas culturales, tall",
+      "f": "2026-12-02",
+      "u": "https://horcajuelodelasierra.es/noticias/pueblos-con-vida-en-navidad-2026-2026-horcajuelo-de-la-sierra/"
+     },
+     {
+      "t": "Calendario 2027 del Servicio de Información al Consumidor en Horcajuelo de la Sierra",
+      "f": "2026-12-02",
+      "u": "https://horcajuelodelasierra.es/noticias/calendario-2027-servicio-informacion-consumidor-horcajuelo/"
+     },
+     {
+      "t": "Modificación de los horarios de las líneas 191A “BUITRAGO – BRAOJOS” y 191C “BUITRAGO-MONT",
+      "f": "2026-11-30",
+      "u": "https://horcajuelodelasierra.es/noticias/modificados-horarios-linea-191a-191c-1-diciembre-26/"
+     },
+     {
+      "t": "Actas de escrutinio de las elecciones generales 29NOV26",
+      "f": "2026-11-30",
+      "u": "https://horcajuelodelasierra.es/noticias/actas-escrutinio-elecciones-generales-29nov26/"
+     },
+     {
+      "t": "¡Ayúdanos a recuperar los frutales tradicionales  de la Sierra del Rincón!",
+      "f": "2026-11-26",
+      "u": "https://horcajuelodelasierra.es/noticias/ayudanos-a-recuperar-los-frutales-tradicionales-de-la-sierra-del-rincon/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "lozoya",
+  "web": "http://www.lozoya.es",
+  "status": 200,
+  "final": "https://www.lozoya.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Lozoya &#8211; Sitio web del Ayuntamiento de Lozoya",
+  "feeds": [
+   {
+    "url": "https://www.lozoya.es/feed/",
+    "final": "https://www.lozoya.es/feed/",
+    "n": 10,
+    "ultimo": "2026-12-09",
+    "muestra": [
+     {
+      "t": "La Gramola Navideña",
+      "f": "2026-12-09",
+      "u": "https://www.lozoya.es/la-gramola-navidena/"
+     },
+     {
+      "t": "Masterchef Junior Navideño",
+      "f": "2026-12-09",
+      "u": "https://www.lozoya.es/masterchef-junior-navideno/"
+     },
+     {
+      "t": "Inauguración de la Ludoteca de Lozoya",
+      "f": "2026-12-01",
+      "u": "https://www.lozoya.es/inauguracion-de-la-ludoteca-de-lozoya/"
+     },
+     {
+      "t": "Actividades de Navidad 2026",
+      "f": "2026-11-28",
+      "u": "https://www.lozoya.es/actividades-de-navidad-2026/"
+     },
+     {
+      "t": "Programación de Navidad 2026",
+      "f": "2026-11-27",
+      "u": "https://www.lozoya.es/programacion-de-navidad-2026/"
+     },
+     {
+      "t": "Marcha Nórdica – 28 de noviembre 2026",
+      "f": "2026-11-25",
+      "u": "https://www.lozoya.es/marcha-nordica-28-de-noviembre-2026/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "madarcos",
+  "web": "https://www.madarcos.madrid/",
+  "status": 200,
+  "final": "https://www.madarcos.madrid/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Ayuntamiento de Madarcos - Ayuntamiento de Madarcos",
+  "feeds": [
+   {
+    "url": "https://www.madarcos.madrid/agenda?format=feed&type=rss",
+    "final": "https://www.madarcos.madrid/agenda?format=feed&type=rss",
+    "n": 4,
+    "ultimo": "2026-12-23",
+    "muestra": [
+     {
+      "t": "Actividades diciembre (Información general)",
+      "f": "2026-12-01",
+      "u": "https://www.madarcos.madrid/agenda/357-actividades-diciembre"
+     },
+     {
+      "t": "Actividades I Semana de la Soledad No Deseada \"Un lugar lleno de Encuentros\" (Servicios So",
+      "f": "2026-12-15",
+      "u": "https://www.madarcos.madrid/agenda/356-actividades-i-semana-de-la-soledad-no-deseada-un-lugar-lleno-de-encuentros"
+     },
+     {
+      "t": "Programa de Navidad (Festejos)",
+      "f": "2026-12-15",
+      "u": "https://www.madarcos.madrid/agenda/360-programa-de-navidad"
+     },
+     {
+      "t": "Campamento de Navidad (Cultura)",
+      "f": "2026-12-23",
+      "u": "https://www.madarcos.madrid/agenda/359-campamento-de-navidad-2"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "montejo-de-la-sierra",
+  "web": "https://www.montejodelasierra.net/",
+  "status": 200,
+  "final": "https://www.montejodelasierra.net/",
+  "error": null,
+  "spam": [],
+  "titulo": "Montejo de la Sierra ➡️ Web Oficial del Pueblo de Madrid",
+  "feeds": [
+   {
+    "url": "https://www.montejodelasierra.net/feed/",
+    "final": "https://www.montejodelasierra.net/feed/",
+    "n": 30,
+    "ultimo": "2026-09-17",
+    "muestra": [
+     {
+      "t": "La Comunidad de Madrid impulsa la conservación y promoción del Hayedo de Montejo",
+      "f": "2026-09-17",
+      "u": "https://www.montejodelasierra.net/la-comunidad-de-madrid-impulsa-la-conservacion-y-promocion-del-hayedo-de-montejo/"
+     },
+     {
+      "t": "Plan de Embellecimiento Montejo de la Sierra",
+      "f": "2026-08-06",
+      "u": "https://www.montejodelasierra.net/plan-de-embellecimiento-montejo-de-la-sierra/"
+     },
+     {
+      "t": "Admisión Casa de Niños y Niñas Curso 2025-2026",
+      "f": "2026-03-10",
+      "u": "https://www.montejodelasierra.net/admision-casa-de-ninos-y-ninas-curso-2025-2026/"
+     },
+     {
+      "t": "Program Público de Empleo Cartel Juvenil",
+      "f": "2025-11-18",
+      "u": "https://www.montejodelasierra.net/anexo_iv-cartel-juvenil/"
+     },
+     {
+      "t": "CARTEL ACTIVACIÓN PROFESIONAL 2025",
+      "f": "2025-11-18",
+      "u": "https://www.montejodelasierra.net/cartel-activacion-profesional-2025/"
+     },
+     {
+      "t": "Programa de Activación Profesional 2025",
+      "f": "2025-11-18",
+      "u": "https://www.montejodelasierra.net/anexo-cartel-rurales-2025/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "navalafuente",
+  "web": "http://www.navalafuente.org",
+  "status": 200,
+  "final": "https://www.navalafuente.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Navalafuente",
+  "feeds": [
+   {
+    "url": "https://www.navalafuente.org/feed/",
+    "final": "https://www.navalafuente.org/feed/",
+    "n": 10,
+    "ultimo": "2026-12-09",
+    "muestra": [
+     {
+      "t": "Navalafuente decreta tres días de luto oficial",
+      "f": "2026-12-09",
+      "u": "https://www.navalafuente.org/navalafuente-decreta-tres-dias-de-luto-oficial/"
+     },
+     {
+      "t": "Encendido de las luces navideñas en Navalafuente",
+      "f": "2026-12-03",
+      "u": "https://www.navalafuente.org/encendido-de-las-luces-navidenas-en-navalafuente/"
+     },
+     {
+      "t": "¡Llega el Campamento de Navidad 2026/2027 a Navalafuente!",
+      "f": "2026-11-30",
+      "u": "https://www.navalafuente.org/llega-el-campamento-de-navidad-2026-2027-a-navalafuente/"
+     },
+     {
+      "t": "Finaliza la formación del programa de activación profesional 2026 en Navalafuente",
+      "f": "2026-11-27",
+      "u": "https://www.navalafuente.org/finaliza-la-formacion-del-programa-de-activacion-profesional-2026-en-navalafuente/"
+     },
+     {
+      "t": "Programa Fiestas de Navidad 2026",
+      "f": "2026-11-26",
+      "u": "https://www.navalafuente.org/programa-fiestas-de-navidad-2026/"
+     },
+     {
+      "t": "Navalafuente, parte del Camino de Santiago Complutense",
+      "f": "2026-11-17",
+      "u": "https://www.navalafuente.org/navalafuente-parte-del-camino-de-santiago-complutense/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "navarredonda-y-san-mames",
+  "web": "https://navarredondaysanmames.org/",
+  "status": 200,
+  "final": "https://navarredondaysanmames.org/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Navarredonda y San Mamés &#8211; Pueblo de la sierra norte de Madrid",
+  "feeds": [
+   {
+    "url": "https://navarredondaysanmames.org/feed/",
+    "final": "https://navarredondaysanmames.org/feed/",
+    "n": 10,
+    "ultimo": "2026-12-02",
+    "muestra": [
+     {
+      "t": "SERVICIO DE OFICINA MÓVIL DE CAIXABANK",
+      "f": "2026-12-02",
+      "u": "https://navarredondaysanmames.org/servicio-de-oficina-movil-de-caixabank-7/"
+     },
+     {
+      "t": "SERVICIO DE ATENCIÓN AL CIUDADANO",
+      "f": "2026-12-02",
+      "u": "https://navarredondaysanmames.org/servicio-de-atencion-al-ciudadano-7/"
+     },
+     {
+      "t": "II FERIA DEL LIBRO DE OTOÑO 2026.- TORREMOCHA DE JARAMA",
+      "f": "2026-11-20",
+      "u": "https://navarredondaysanmames.org/ii-feria-del-libro-de-otono-2026-torremocha-de-jarama/"
+     },
+     {
+      "t": "NO ATENCIÓN TRABAJADORA SOCIAL",
+      "f": "2026-11-20",
+      "u": "https://navarredondaysanmames.org/no-atencion-trabajadora-social-4/"
+     },
+     {
+      "t": "SUERTES Y LOTES DE LEÑA 2027 SAN MAMÉS",
+      "f": "2026-11-17",
+      "u": "https://navarredondaysanmames.org/suertes-y-lotes-de-lena-2027-san-mames/"
+     },
+     {
+      "t": "TALLER DE CREACION ARTISTICA",
+      "f": "2026-11-16",
+      "u": "https://navarredondaysanmames.org/taller-de-creacion-artistica/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "patones",
+  "web": "https://www.patones.net/",
+  "status": 200,
+  "final": "https://www.patones.net/",
+  "error": null,
+  "spam": [],
+  "titulo": "Un reino de cultura y naturaleza &#8211; Un reino de cultura y naturaleza",
+  "feeds": [
+   {
+    "url": "https://www.patones.net/feed/",
+    "final": "https://www.patones.net/feed/",
+    "n": 1,
+    "ultimo": "2021-01-18",
+    "muestra": [
+     {
+      "t": "¡Hola, mundo!",
+      "f": "2021-01-18",
+      "u": "https://www.patones.net/2021/01/18/hola-mundo/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "pinilla-del-valle",
+  "web": "https://www.pinilladelvalle.org/",
+  "status": 200,
+  "final": "https://www.pinilladelvalle.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Pinilla del Valle",
+  "feeds": [
+   {
+    "url": "https://www.pinilladelvalle.org/events/feed/",
+    "final": "https://www.pinilladelvalle.org/events/feed/",
+    "n": 8,
+    "ultimo": "2026-12-31",
+    "muestra": [
+     {
+      "t": "ACTIVIDADES CASA DE LA CULTURA DICIEMBRE",
+      "f": "2026-12-03",
+      "u": "https://www.pinilladelvalle.org/event/actividades-casa-de-la-cultura-diciembre/"
+     },
+     {
+      "t": "ACTIVIDADES DEPORTIVAS DICIEMBRE",
+      "f": "2026-12-04",
+      "u": "https://www.pinilladelvalle.org/event/actividades-deportivas-diciembre/"
+     },
+     {
+      "t": "CONCURSO DE POSTALES NAVIDEÑAS",
+      "f": "2026-12-05",
+      "u": "https://www.pinilladelvalle.org/event/concurso-de-postales-navidenas/"
+     },
+     {
+      "t": "CONCURSO DECORACION NAVIDEÑA",
+      "f": "2026-12-05",
+      "u": "https://www.pinilladelvalle.org/event/concurso-decoracion-navidena/"
+     },
+     {
+      "t": "CONCURSO PUEBLO NAVIDEÑO: BELENES Y/O ARBOLES DE NAVIDAD",
+      "f": "2026-12-05",
+      "u": "https://www.pinilladelvalle.org/event/concurso-pueblo-navideno/"
+     },
+     {
+      "t": "CONCURSO DE VILLANCICOS",
+      "f": "2026-12-05",
+      "u": "https://www.pinilladelvalle.org/event/concurso-de-villancicos/"
+     }
+    ]
+   },
+   {
+    "url": "https://www.pinilladelvalle.org/feed/",
+    "final": "https://www.pinilladelvalle.org/feed/",
+    "n": 10,
+    "ultimo": "2026-12-06",
+    "muestra": [
+     {
+      "t": "Pleno Extraordinario 9 de diciembre, a las 10h",
+      "f": "2026-12-06",
+      "u": "https://www.pinilladelvalle.org/pleno-extraordinario-9-de-diciembre-a-las-10h/"
+     },
+     {
+      "t": "Pleno Ordinario -12 de Noviembre, a las 9.30h",
+      "f": "2026-11-10",
+      "u": "https://www.pinilladelvalle.org/pleno-ordinario-12-de-noviembre-12-de-noviembre-a-las-9-30h/"
+     },
+     {
+      "t": "PLENO EXTRAORDINARIO- 3 de Noviembre , a las 10.00h",
+      "f": "2026-10-29",
+      "u": "https://www.pinilladelvalle.org/pleno-extraordinario-3-de-noviembre-de-2026/"
+     },
+     {
+      "t": "DECRETO DE TRES DIAS DE LUTO NACIONAL",
+      "f": "2026-10-29",
+      "u": "https://www.pinilladelvalle.org/decreto-de-tres-dias-de-luto-nacional/"
+     },
+     {
+      "t": "Pleno Ordinario – 26 de Octubre, a las 09.30h",
+      "f": "2026-10-21",
+      "u": "https://www.pinilladelvalle.org/pleno-ordinario-26-de-octubre-a-las-09-30h/"
+     },
+     {
+      "t": "PROGRAMA DE ACTIVIDAD FISICA Y SALUD EN MAYORES DE 65 AÑOS",
+      "f": "2026-10-01",
+      "u": "https://www.pinilladelvalle.org/programa-de-actividad-fisica-y-salud-en-mayores-de-65-anos/"
+     }
+    ]
+   }
+  ],
+  "tribe": [
+   {
+    "t": "¡BINGO NAVIDEÑO MUSICAL!",
+    "f": "2026-12-12 18:00:00",
+    "lugar": null,
+    "u": "https://www.pinilladelvalle.org/event/6510/"
+   },
+   {
+    "t": "¡SAN SILVESTRE DE LA JUVENTUD VETERANA!",
+    "f": "2026-12-30 12:00:00",
+    "lugar": null,
+    "u": "https://www.pinilladelvalle.org/event/san-silvestre-de-la-juventud-veterana/"
+   },
+   {
+    "t": "SAN SILVESTRE PINILLANA",
+    "f": "2026-12-31 11:00:00",
+    "lugar": null,
+    "u": "https://www.pinilladelvalle.org/event/san-silvestre-pinillana/"
+   }
+  ],
+  "ical": 8
+ },
+ {
+  "slug": "pinuecar-gandullas",
+  "web": "http://ayuntamientopiuecargandullas.es/",
+  "status": 0,
+  "final": "http://ayuntamientopiuecargandullas.es/",
+  "error": "<urlopen error [Errno -2] Name or service not known>",
+  "spam": [],
+  "titulo": null,
+  "feeds": []
+ },
+ {
+  "slug": "pradena-del-rincon",
+  "web": "https://pradena.eadministracion.es/",
+  "status": 0,
+  "final": "https://pradena.eadministracion.es/",
+  "error": "<urlopen error timed out>",
+  "spam": [],
+  "titulo": null,
+  "feeds": []
+ },
+ {
+  "slug": "puebla-de-la-sierra",
+  "web": "https://puebladelasierra.es/",
+  "status": 200,
+  "final": "https://puebladelasierra.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Inicio - AYUNTAMIENTO DE PUEBLA DE LA SIERRA",
+  "feeds": [
+   {
+    "url": "https://puebladelasierra.es/feed/",
+    "final": "https://puebladelasierra.es/feed/",
+    "n": 2,
+    "ultimo": "2024-10-09",
+    "muestra": [
+     {
+      "t": "Ayuda rehabilitación energética de edificios residenciales y viviendas – PRTR",
+      "f": "2024-10-09",
+      "u": "https://puebladelasierra.es/2024/10/09/ayuda-rehabilitacion-energetica-de-edificios-residenciales-y-viviendas-prtr/"
+     },
+     {
+      "t": "Pueblo de supervivientes",
+      "f": "2020-11-25",
+      "u": "https://puebladelasierra.es/2020/11/25/pueblo-de-supervivientes/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "puentes-viejas",
+  "web": "http://www.puentesviejas.org/",
+  "status": 200,
+  "final": "https://www.puentesviejas.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Puentes Viejas &#8211; Tu lugar en la Sierra Norte",
+  "feeds": [
+   {
+    "url": "https://www.puentesviejas.org/feed/",
+    "final": "https://www.puentesviejas.org/feed/",
+    "n": 10,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "Caminos y Encuentros",
+      "f": "2026-12-11",
+      "u": "https://www.puentesviejas.org/2026/12/11/caminos-y-encuentros/"
+     },
+     {
+      "t": "Sesión Ordinaria del Pleno del Ayuntamiento",
+      "f": "2026-12-10",
+      "u": "https://www.puentesviejas.org/2026/12/10/sesion-ordinaria-del-pleno-del-ayuntamiento-11/"
+     },
+     {
+      "t": "Suertes de Leña en Serrada de la Fuente",
+      "f": "2026-12-10",
+      "u": "https://www.puentesviejas.org/2026/12/10/suertes-de-lena-en-serrada-de-la-fuente/"
+     },
+     {
+      "t": "Suertes de Leña en Cinco Villas y Mangirón",
+      "f": "2026-12-10",
+      "u": "https://www.puentesviejas.org/2026/12/10/suertes-de-lena-en-cinco-villas-y-mangiron-2/"
+     },
+     {
+      "t": "Concurso Cubo de Rubik ADENI",
+      "f": "2026-12-10",
+      "u": "https://www.puentesviejas.org/2026/12/10/concurso-cubo-de-rubik-adeni/"
+     },
+     {
+      "t": "Taller de velas y Villancicos",
+      "f": "2026-12-09",
+      "u": "https://www.puentesviejas.org/2026/12/09/taller-de-velas-y-villancicos/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "reduena",
+  "web": "https://www.reduena.com/",
+  "status": 200,
+  "final": "https://www.reduena.com/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Ayuntamiento de Redueña",
+  "feeds": [
+   {
+    "url": "https://www.reduena.com/feed/",
+    "final": "https://www.reduena.com/feed/",
+    "n": 10,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "Redueña, Pueblo de Estrellas: una Navidad que hacemos entre todos ⭐",
+      "f": "2026-12-11",
+      "u": "https://www.reduena.com/reduena-pueblo-de-estrellas-una-navidad-que-hacemos-entre-todos-%e2%ad%90/"
+     },
+     {
+      "t": "Reconociendo la dependencia: derechos y procedimientos",
+      "f": "2026-12-09",
+      "u": "https://www.reduena.com/reconociendo-la-dependencia-derechos-y-procedimientos/"
+     },
+     {
+      "t": "II Torneo Navideño Infantil de Hockey en Línea en Redueña",
+      "f": "2026-12-04",
+      "u": "https://www.reduena.com/ii-torneo-navideno-infantil-de-hockey-en-linea-en-reduena/"
+     },
+     {
+      "t": "🎄✨ ¡El Elfo Mágico vuelve a Redueña!",
+      "f": "2026-12-04",
+      "u": "https://www.reduena.com/%f0%9f%8e%84%e2%9c%a8-el-elfo-magico-vuelve-a-reduena/"
+     },
+     {
+      "t": "Fiestas Patronales de Santa Lucía 2026",
+      "f": "2026-12-03",
+      "u": "https://www.reduena.com/fiestas-patronales-de-santa-lucia-2026/"
+     },
+     {
+      "t": "Taller de adornos navideños: ¡Ayúdanos a decorar el pueblo!",
+      "f": "2026-12-02",
+      "u": "https://www.reduena.com/taller-de-adornos-navidenos-ayudanos-a-decorar-el-pueblo/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "robledillo-de-la-jara",
+  "web": "https://www.robledillodelajara.es/",
+  "status": 200,
+  "final": "https://www.robledillodelajara.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Robledillo de la Jara &#8211; Robledillo de la Jara",
+  "feeds": [
+   {
+    "url": "https://www.robledillodelajara.es/feed/",
+    "final": "https://www.robledillodelajara.es/feed/",
+    "n": 2,
+    "ultimo": "2018-03-13",
+    "muestra": [
+     {
+      "t": "Inauguramos la página web",
+      "f": "2018-03-13",
+      "u": "https://www.robledillodelajara.es/inauguramos-la-pagina-web/"
+     },
+     {
+      "t": "Disponible sede electrónica para el ciudadano",
+      "f": "2018-03-13",
+      "u": "https://www.robledillodelajara.es/disponible-sede-electronica-para-el-ciudadano/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "robregordo",
+  "web": "https://www.robregordo.com/",
+  "status": 200,
+  "final": "https://robregordo.com/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Robregordo &#8211; Ayuntamiento de Robregordo",
+  "feeds": [
+   {
+    "url": "https://robregordo.com/feed/",
+    "final": "https://robregordo.com/feed/",
+    "n": 10,
+    "ultimo": "2026-12-10",
+    "muestra": [
+     {
+      "t": "",
+      "f": "2026-12-10",
+      "u": "https://robregordo.com/794-2/?utm_source=rss&utm_medium=rss&utm_campaign=794-2"
+     },
+     {
+      "t": "",
+      "f": "2026-12-08",
+      "u": "https://robregordo.com/navidad-2026/?utm_source=rss&utm_medium=rss&utm_campaign=navidad-2026"
+     },
+     {
+      "t": "Teatro en Todoteca",
+      "f": "2026-11-25",
+      "u": "https://robregordo.com/teatro-en-todoteca/?utm_source=rss&utm_medium=rss&utm_campaign=teatro-en-todoteca"
+     },
+     {
+      "t": "Perros Sueltos",
+      "f": "2026-11-25",
+      "u": "https://robregordo.com/perros-sueltos/?utm_source=rss&utm_medium=rss&utm_campaign=perros-sueltos"
+     },
+     {
+      "t": "Escuela de Montaña",
+      "f": "2026-11-20",
+      "u": "https://robregordo.com/escuela-de-montana/?utm_source=rss&utm_medium=rss&utm_campaign=escuela-de-montana"
+     },
+     {
+      "t": "Cajero automático",
+      "f": "2026-11-16",
+      "u": "https://robregordo.com/cajero-automatico/?utm_source=rss&utm_medium=rss&utm_campaign=cajero-automatico"
+     }
+    ]
+   }
+  ],
+  "tribe": []
+ },
+ {
+  "slug": "la-serna-del-monte",
+  "web": "http://www.lasernadelmonte.org/",
+  "status": 200,
+  "final": "http://www.lasernadelmonte.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de La Serna del Monte – Página web del Ayuntamiento de La Serna del Monte",
+  "feeds": [
+   {
+    "url": "http://www.lasernadelmonte.org/feed/",
+    "final": "http://www.lasernadelmonte.org/feed/",
+    "n": 8,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "PUEBLOS CON VIDA EN NAVIDAD",
+      "f": "2026-12-11",
+      "u": "https://www.lasernadelmonte.org/pueblos-con-vida-en-navidad/"
+     },
+     {
+      "t": "SUBVENCIÓN PARA LA ADQUISICIÓN DE INMUEBLE EN C/ PELIGROS 12",
+      "f": "2026-09-08",
+      "u": "https://www.lasernadelmonte.org/subvencion-para-la-adquisicion-de-inmueble-en-c-peligros-12/"
+     },
+     {
+      "t": "TRIO DE ECLIPSES",
+      "f": "2026-08-05",
+      "u": "https://www.lasernadelmonte.org/trio-de-eclipses/"
+     },
+     {
+      "t": "CURSO MONITOR DE OCIO Y TIEMPO LIBRE",
+      "f": "2026-05-12",
+      "u": "https://www.lasernadelmonte.org/curso-monitor-de-ocio-y-tiempo-libre/"
+     },
+     {
+      "t": "PROGRAMA DE EMPLEO PÚBLICO",
+      "f": "2026-04-17",
+      "u": "https://www.lasernadelmonte.org/programa-de-empleo-publico/"
+     },
+     {
+      "t": "BANDO: QUEMAS",
+      "f": "2026-03-11",
+      "u": "https://www.lasernadelmonte.org/bando-quemas/"
+     }
+    ]
+   },
+   {
+    "url": "https://www.lasernadelmonte.org/feed/",
+    "final": "https://www.lasernadelmonte.org/feed/",
+    "n": 8,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "PUEBLOS CON VIDA EN NAVIDAD",
+      "f": "2026-12-11",
+      "u": "https://www.lasernadelmonte.org/pueblos-con-vida-en-navidad/"
+     },
+     {
+      "t": "SUBVENCIÓN PARA LA ADQUISICIÓN DE INMUEBLE EN C/ PELIGROS 12",
+      "f": "2026-09-08",
+      "u": "https://www.lasernadelmonte.org/subvencion-para-la-adquisicion-de-inmueble-en-c-peligros-12/"
+     },
+     {
+      "t": "TRIO DE ECLIPSES",
+      "f": "2026-08-05",
+      "u": "https://www.lasernadelmonte.org/trio-de-eclipses/"
+     },
+     {
+      "t": "CURSO MONITOR DE OCIO Y TIEMPO LIBRE",
+      "f": "2026-05-12",
+      "u": "https://www.lasernadelmonte.org/curso-monitor-de-ocio-y-tiempo-libre/"
+     },
+     {
+      "t": "PROGRAMA DE EMPLEO PÚBLICO",
+      "f": "2026-04-17",
+      "u": "https://www.lasernadelmonte.org/programa-de-empleo-publico/"
+     },
+     {
+      "t": "BANDO: QUEMAS",
+      "f": "2026-03-11",
+      "u": "https://www.lasernadelmonte.org/bando-quemas/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "somosierra",
+  "web": "http://www.aytosomosierra.es/",
+  "status": 200,
+  "final": "https://www.aytosomosierra.es/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Ayuntamiento de Somosierra - Ayuntamiento de Somosierra",
+  "feeds": []
+ },
+ {
+  "slug": "torremocha-de-jarama",
+  "web": "https://torremochadejarama.es/",
+  "status": 200,
+  "final": "https://torremochadejarama.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Torremocha de Jarama",
+  "feeds": []
+ },
+ {
+  "slug": "valdemanco",
+  "web": "http://www.valdemanco.org/",
+  "status": 200,
+  "final": "https://www.valdemanco.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Valdemanco &#8211; Sitio Oficial del Ayuntamiento de Valdemanco",
+  "feeds": [
+   {
+    "url": "https://www.valdemanco.org/feed/",
+    "final": "https://www.valdemanco.org/feed/",
+    "n": 10,
+    "ultimo": "2026-12-04",
+    "muestra": [
+     {
+      "t": "Concurso de postales de navidad 2026/2027",
+      "f": "2026-12-04",
+      "u": "https://www.valdemanco.org/concurso-de-postales-de-navidad-2026-2027/"
+     },
+     {
+      "t": "Concurso de cuentos navidad 2026/2027",
+      "f": "2026-12-04",
+      "u": "https://www.valdemanco.org/concurso-de-cuentos-navidad-2026-2027/"
+     },
+     {
+      "t": "Programación Navidad 2026/2027",
+      "f": "2026-12-04",
+      "u": "https://www.valdemanco.org/programacion-navidad-2026-2027/"
+     },
+     {
+      "t": "Inscripción actividades deportivas curso 2026/2027",
+      "f": "2026-09-10",
+      "u": "https://www.valdemanco.org/inscripcion-actividades-deportivas-curso-2026-2027/"
+     },
+     {
+      "t": "Campamento de verano 2026",
+      "f": "2026-05-27",
+      "u": "https://www.valdemanco.org/campamento-de-verano-2026/"
+     },
+     {
+      "t": "Convocatorias a plazas",
+      "f": "2026-05-08",
+      "u": "https://www.valdemanco.org/convocatorias-a-plazas/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "villavieja-del-lozoya",
+  "web": "https://villaviejadellozoya.es/",
+  "status": 200,
+  "final": "https://villaviejadellozoya.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Inicio | Ayuntamiento Villavieja del Lozoya",
+  "feeds": [
+   {
+    "url": "https://villaviejadellozoya.es/feed/",
+    "final": "https://villaviejadellozoya.es/feed/",
+    "n": 10,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "La magia de la Navidad llega a Villavieja del Lozoya",
+      "f": "2026-12-11",
+      "u": "https://villaviejadellozoya.es/la-magia-de-la-navidad-llega-a-villavieja-del-lozoya/"
+     },
+     {
+      "t": "PROCESO DE SELECCIÓN DE UNA PLAZA DE TÉCNICO DE GESTIÓN DE ASUNTOS GENERALES MUNICIPAL DE ",
+      "f": "2026-12-11",
+      "u": "https://villaviejadellozoya.es/proceso-de-seleccion-de-una-plaza-de-tecnico-de-gestion-de-asuntos-generales-municipal-de-naturaleza-funcionarial/"
+     },
+     {
+      "t": "CONTENIDOS DEL PORTAL DEL CONSUMIDOR SEMANA DEL 7 AL 13 DE DICIEMBRE",
+      "f": "2026-12-11",
+      "u": "https://villaviejadellozoya.es/contenidos-del-portal-del-consumidor-semana-del-7-al-13-de-diciembre/"
+     },
+     {
+      "t": "Campamento de Navidad",
+      "f": "2026-12-03",
+      "u": "https://villaviejadellozoya.es/campamento-de-navidad/"
+     },
+     {
+      "t": "CONTENIDOS DEL PORTAL DEL CONSUMIDOR SEMANA DEL 30 DE NOVIEMBRE AL 6 DE DICIEMBRE",
+      "f": "2026-12-02",
+      "u": "https://villaviejadellozoya.es/contenidos-del-portal-del-consumidor-semana-del-30-de-noviembre-al-6-de-diciembre/"
+     },
+     {
+      "t": "Boletín informativo LA FRAGUA, diciembre 2026",
+      "f": "2026-12-02",
+      "u": "https://villaviejadellozoya.es/boletin-informativo-la-fragua-diciembre-2026/"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "guadalix-de-la-sierra",
+  "web": "http://www.guadalixdelasierra.com/",
+  "status": 200,
+  "final": "https://www.guadalixdelasierra.com/",
+  "error": null,
+  "spam": [],
+  "titulo": "Noticias",
+  "feeds": [
+   {
+    "url": "https://www.guadalixdelasierra.com/?format=feed&type=rss",
+    "final": "https://www.guadalixdelasierra.com/?format=feed&type=rss",
+    "n": 6,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "PROGRAMA DE DESARROLLO DE OCIO Y PARTICIPACIÓN JUVENIL",
+      "f": "2026-12-11",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2229-111226"
+     },
+     {
+      "t": "SESIÓN ORDINARIA DE PLENO",
+      "f": "2026-12-11",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2228-161226"
+     },
+     {
+      "t": " BOLSA DE EMPLEO ÚNICA DE MONITORES DE OCIO Y TIEMPO LIBRE ",
+      "f": "2026-12-02",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2227-bolsa-monitores-listados"
+     },
+     {
+      "t": "SESIÓN EXTRAORDINARIA DE PLENO",
+      "f": "2026-12-01",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2226-11275"
+     },
+     {
+      "t": "ACTAS ELECCIONES A CORTES GENERALES 2026",
+      "f": "2026-12-01",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2225-actas-electorales-2026"
+     },
+     {
+      "t": "PROGRAMA DE DESARROLLO DE OCIO Y PARTICIPACIÓN JUVENIL",
+      "f": "2026-11-26",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2224-261126"
+     }
+    ]
+   },
+   {
+    "url": "https://www.guadalixdelasierra.com/index.php?format=feed&type=rss",
+    "final": "https://www.guadalixdelasierra.com/index.php?format=feed&type=rss",
+    "n": 6,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "PROGRAMA DE DESARROLLO DE OCIO Y PARTICIPACIÓN JUVENIL",
+      "f": "2026-12-11",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2229-111226"
+     },
+     {
+      "t": "SESIÓN ORDINARIA DE PLENO",
+      "f": "2026-12-11",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2228-161226"
+     },
+     {
+      "t": " BOLSA DE EMPLEO ÚNICA DE MONITORES DE OCIO Y TIEMPO LIBRE ",
+      "f": "2026-12-02",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2227-bolsa-monitores-listados"
+     },
+     {
+      "t": "SESIÓN EXTRAORDINARIA DE PLENO",
+      "f": "2026-12-01",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2226-11275"
+     },
+     {
+      "t": "ACTAS ELECCIONES A CORTES GENERALES 2026",
+      "f": "2026-12-01",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2225-actas-electorales-2026"
+     },
+     {
+      "t": "PROGRAMA DE DESARROLLO DE OCIO Y PARTICIPACIÓN JUVENIL",
+      "f": "2026-11-26",
+      "u": "https://www.guadalixdelasierra.com/index.php/78-ayuntamiento/2224-261126"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "soto-del-real",
+  "web": "http://www.ayto-sotodelreal.es/",
+  "status": 200,
+  "final": "https://www.ayto-sotodelreal.es/",
+  "error": null,
+  "spam": [
+   "slot"
+  ],
+  "titulo": "Home - Ayuntamiento - Soto del Real",
+  "feeds": [
+   {
+    "url": "https://www.ayto-sotodelreal.es/feed/",
+    "final": "https://www.ayto-sotodelreal.es/feed/",
+    "n": 10,
+    "ultimo": "2026-12-09",
+    "muestra": [
+     {
+      "t": "Vive la Navidad en Soto del Real",
+      "f": "2026-12-09",
+      "u": "https://www.ayto-sotodelreal.es/vive-la-navidad-en-soto-del-real/"
+     },
+     {
+      "t": "Campamentos urbanos de Navidad 26-27",
+      "f": "2026-11-26",
+      "u": "https://www.ayto-sotodelreal.es/campamentos-urbanos-de-navidad-26-27/"
+     },
+     {
+      "t": "El Ayuntamiento de Soto estrena Cronos, una nueva plataforma digital para gestionar las ac",
+      "f": "2026-11-25",
+      "u": "https://www.ayto-sotodelreal.es/el-ayuntamiento-de-soto-estrena-cronos-una-nueva-plataforma-digital-para-gestionar-las-actividades-municipales/"
+     },
+     {
+      "t": "Convocatoria Pleno Ordinario 26 de noviembre de 2026",
+      "f": "2026-11-24",
+      "u": "https://www.ayto-sotodelreal.es/convocatoria-pleno-ordinario-26-de-noviembre-de-2026/"
+     },
+     {
+      "t": "El Ayuntamiento de Soto del Real vuelve a impulsar el comercio local esta Navidad",
+      "f": "2026-11-24",
+      "u": "https://www.ayto-sotodelreal.es/el-ayuntamiento-de-soto-del-real-vuelve-a-impulsar-el-comercio-local-esta-navidad/"
+     },
+     {
+      "t": "IX Concurso de Decoración e Iluminación Navideña de Escaparates 2026",
+      "f": "2026-11-24",
+      "u": "https://www.ayto-sotodelreal.es/ix-concurso-de-decoracion-e-iluminacion-navidena-de-escaparates-2026/"
+     }
+    ]
+   }
+  ],
+  "tribe": [
+   {
+    "t": "IV FESTIVAL DE LA COMEDIA: CHISTEANDO",
+    "f": "2026-12-12 20:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/iv-festival-de-la-comedia-chisteando/"
+   },
+   {
+    "t": "RUTA GUIADA",
+    "f": "2026-12-13 10:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/rutas-guiadas-otono-26-3/"
+   },
+   {
+    "t": "ASAMBLEA DE LA INFANCIA",
+    "f": "2026-12-13 12:30:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/asamblea-de-la-infancia/"
+   },
+   {
+    "t": "RAGNARÖK",
+    "f": "2026-12-13 19:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/ragnarok/"
+   },
+   {
+    "t": "ZUMBA",
+    "f": "2026-12-14 17:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/zumba-9/"
+   },
+   {
+    "t": "DECORAMOS EL CENTRO DE MAYORES",
+    "f": "2026-12-14 18:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/decoramos-el-centro-de-mayores/"
+   },
+   {
+    "t": "COMIDA DE NAVIDAD",
+    "f": "2026-12-15 14:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/comida-de-navidad/"
+   },
+   {
+    "t": "LECTURA TEATRAL",
+    "f": "2026-12-16 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/lectura-teatral-11/"
+   },
+   {
+    "t": "JUEGOS DE PROBABILIDAD",
+    "f": "2026-12-17 18:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/juegos-de-probabilidad-11/"
+   },
+   {
+    "t": "CURSO SALVAMENTO Y SOCORRISMO ACUÁTICO",
+    "f": "2026-12-18 00:00:00",
+    "lugar": "Complejo deportivo Prado Real",
+    "u": "https://www.ayto-sotodelreal.es/event/curso-salvamento-y-socorrismo-acuatico/"
+   },
+   {
+    "t": "EVENTO DE VIDEOJUEGOS. CASA DE LA JUVENTUD",
+    "f": "2026-12-18 17:00:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/evento-de-videojuegos-casa-de-la-juventud/"
+   },
+   {
+    "t": "GIMNASIA DE MANTENIMIENTO",
+    "f": "2026-12-18 17:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/gimnasia-de-mantenimiento-10/"
+   },
+   {
+    "t": "HAZ TU PROPUESTA",
+    "f": "2026-12-18 18:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/haz-tu-propuesta-5/"
+   },
+   {
+    "t": "CARRERA SOLIDARIA DE NAVIDAD",
+    "f": "2026-12-19 10:00:00",
+    "lugar": "Plaza de la Villa",
+    "u": "https://www.ayto-sotodelreal.es/event/carrera-solidaria-de-navidad/"
+   },
+   {
+    "t": "SEMINARIO NACIONAL Y CAMPEONATO FEDERACIÓN ESPAÑOLA DE HAPKIDO",
+    "f": "2026-12-19 10:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/seminario-nacional-y-campeonato-federacion-espanola-de-hapkido/"
+   },
+   {
+    "t": "MERCADO ARTESANO",
+    "f": "2026-12-20 10:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/mercado-artesano-66/"
+   },
+   {
+    "t": "DOMINGO DE VIDEOJUEGOS",
+    "f": "2026-12-20 12:30:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/evento-de-videojuegos-casa-de-la-infancia-juventud/"
+   },
+   {
+    "t": "DOMINGO DE CROMOS",
+    "f": "2026-12-20 12:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/domingo-de-cromos-14/"
+   },
+   {
+    "t": "III TORNEO NAVIDEÑO DE MUS",
+    "f": "2026-12-20 16:30:00",
+    "lugar": "CENTRO MAYORES",
+    "u": "https://www.ayto-sotodelreal.es/event/iii-torneo-navideno-de-mus/"
+   },
+   {
+    "t": "EXCURSIÓN: NATURALEZA ENCENDIDA",
+    "f": "2026-12-21 17:00:00",
+    "lugar": "CENTRO MAYORES",
+    "u": "https://www.ayto-sotodelreal.es/event/excursion-naturaleza-encendida/"
+   },
+   {
+    "t": "LECTURA EN RESIDENCIAS",
+    "f": "2026-12-22 17:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/lectura-en-residencias-78/"
+   },
+   {
+    "t": "TORNEO BATALLA DE GENIOS",
+    "f": "2026-12-22 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/torneo-batalla-de-genios/"
+   },
+   {
+    "t": "TERTULIA INTERGENERACIONAL",
+    "f": "2026-12-22 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/tertulia-intergeneracional-7/"
+   },
+   {
+    "t": "CAMPAMENTOS URBANOS NAVIDAD",
+    "f": "2026-12-23 08:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/campamentos-urbanos-navidad-casa-de-la-juventud/"
+   },
+   {
+    "t": "EXCURSIÓN PATINAJE SOBRE HIELO",
+    "f": "2026-12-23 11:00:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/excursion-patinaje-sobre-hielo-casa-de-la-infancia-juventud/"
+   },
+   {
+    "t": "LECTURA TEATRAL",
+    "f": "2026-12-23 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/lectura-teatral-12/"
+   },
+   {
+    "t": "APERITIVO CON CHARANGA Y DJ",
+    "f": "2026-12-24 13:00:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/aperitivo-con-charanga-y-dj/"
+   },
+   {
+    "t": "PARQUE DE LA NAVIDAD",
+    "f": "2026-12-26 00:00:00",
+    "lugar": "Colegio Chozas de la Sierra",
+    "u": "https://www.ayto-sotodelreal.es/event/parque-de-la-navidad-5/"
+   },
+   {
+    "t": "CONCIERTO NAVIDAD «BARROCO Y VILLANCICOS»",
+    "f": "2026-12-26 19:30:00",
+    "lugar": "Iglesia Inmaculada Concepción",
+    "u": "https://www.ayto-sotodelreal.es/event/concierto-navidad-barroco-villancicos/"
+   },
+   {
+    "t": "ZUMBA",
+    "f": "2026-12-28 17:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/zumba-10/"
+   },
+   {
+    "t": "DANZA-TEATRO: PAÑUELOS",
+    "f": "2026-12-28 18:00:00",
+    "lugar": "CENTRO DE ARTE Y TURISMO (CAT)",
+    "u": "https://www.ayto-sotodelreal.es/event/danza-teatro-panuelos/"
+   },
+   {
+    "t": "JUEGOS NAVIDEÑOS",
+    "f": "2026-12-28 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/juegos-navidenos/"
+   },
+   {
+    "t": "IV FESTIVAL DE LA COMEDIA: LA MANSIÓN ENCANTADA&#8230;.DE CONOCERTE",
+    "f": "2026-12-29 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/iv-festival-de-la-comedia-la-mansion-encantada-de-conocerte/"
+   },
+   {
+    "t": "TERTULIA INTERGENERACIONAL",
+    "f": "2026-12-29 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/tertulia-intergeneracional-8/"
+   },
+   {
+    "t": "FUROR NAVIDEÑO",
+    "f": "2026-12-29 18:30:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/furor-navideno/"
+   },
+   {
+    "t": "FIESTA PREUVAS",
+    "f": "2026-12-30 17:00:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/fiesta-preuvas-3/"
+   },
+   {
+    "t": "APERITIVO CON CHARANGA Y DJ",
+    "f": "2026-12-31 13:00:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/aperitivo-con-charanga-y-dj-2/"
+   },
+   {
+    "t": "FIESTA NOCHEVIEJA",
+    "f": "2027-01-01 01:00:00",
+    "lugar": "CENTRO DE ARTE Y TURISMO (CAT)",
+    "u": "https://www.ayto-sotodelreal.es/event/fiesta-nochevieja/"
+   },
+   {
+    "t": "TARDE JUEGOS DE MESA. CASA DE LA JUVENTUD",
+    "f": "2027-01-02 18:00:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/tarde-juegos-de-mesa-casa-de-la-juventud/"
+   },
+   {
+    "t": "ROCK &#038; LEARN &#8211; MUSIC IN ACTION",
+    "f": "2027-01-03 18:00:00",
+    "lugar": "CENTRO DE ARTE Y TURISMO (CAT)",
+    "u": "https://www.ayto-sotodelreal.es/event/rock-learn-music-in-action/"
+   },
+   {
+    "t": "CABALGATA Y VISITA A LOS RRMM",
+    "f": "2027-01-05 17:00:00",
+    "lugar": "CENTRO DE ARTE Y TURISMO (CAT)",
+    "u": "https://www.ayto-sotodelreal.es/event/cabalgata-y-visita-a-los-rrmm/"
+   },
+   {
+    "t": "TARDE JUEGOS DE MESA. CASA DE LA JUVENTUD",
+    "f": "2027-01-07 18:00:00",
+    "lugar": "Casa de la Juventud",
+    "u": "https://www.ayto-sotodelreal.es/event/tarde-juegos-de-mesa-casa-de-la-juventud-2/"
+   },
+   {
+    "t": "MERCADILLO DE SEGUNDA MANO",
+    "f": "2027-01-14 11:00:00",
+    "lugar": "Plaza de la Villa",
+    "u": "https://www.ayto-sotodelreal.es/event/mercadillo-de-segunda-mano-2/"
+   },
+   {
+    "t": "DONACIÓN DE SANGRE",
+    "f": "2027-01-30 10:15:00",
+    "lugar": null,
+    "u": "https://www.ayto-sotodelreal.es/event/donacion-de-sangre-20/"
+   }
+  ],
+  "ical": 30
+ },
+ {
+  "slug": "manzanares-el-real",
+  "web": "https://manzanareselreal.es/",
+  "status": 200,
+  "final": "https://manzanareselreal.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Manzanares El Real - Web del Ayuntamiento de Manzanares El Real: informaci",
+  "feeds": [
+   {
+    "url": "https://manzanareselreal.es/feed/",
+    "final": "https://manzanareselreal.es/feed/",
+    "n": 20,
+    "ultimo": "2026-12-11",
+    "muestra": [
+     {
+      "t": "El Mercado de Navidad reúne al comercio local y a la artesanía de Manzanares El Real",
+      "f": "2026-12-11",
+      "u": "https://manzanareselreal.es/el-mercado-de-navidad-reune-al-comercio-local-y-la-artesania-de-manzanares-el-real/"
+     },
+     {
+      "t": "Juventud organiza dos nuevas excursiones para disfrutar de la Navidad en Madrid y del pati",
+      "f": "2026-12-11",
+      "u": "https://manzanareselreal.es/juventud-organiza-dos-nuevas-excursiones-para-disfrutar-de-la-navidad-en-madrid-y-del-patinaje-sobre-hielo/"
+     },
+     {
+      "t": "Ampliación del horario de estudio y calendario especial de Navidad de la Biblioteca Munici",
+      "f": "2026-12-11",
+      "u": "https://manzanareselreal.es/ampliacion-del-horario-de-estudio-y-calendario-especial-de-navidad-de-la-biblioteca-municipal/"
+     },
+     {
+      "t": "Agenda fin de semana del 11 al 13 de diciembre",
+      "f": "2026-12-11",
+      "u": "https://manzanareselreal.es/agenda-fin-de-semana-del-11al-13-de-diciembre/"
+     },
+     {
+      "t": "Agenda deportiva del 12 al 13 de diciembre",
+      "f": "2026-12-10",
+      "u": "https://manzanareselreal.es/agenda-deportiva-del-12-al-13-de-diciembre/"
+     },
+     {
+      "t": "Agenda semanal del 9 al 13 de diciembre",
+      "f": "2026-12-09",
+      "u": "https://manzanareselreal.es/agenda-semanal-del-9-al-13-de-diciembre/"
+     }
+    ]
+   }
+  ],
+  "tribe": [
+   {
+    "t": "MANZA T CUIDA | TALLER DE APOYO EN EL CUIDADO DE LA SALUD MENTAL",
+    "f": "2026-12-12 10:30:00",
+    "lugar": "Centro de Atención Ciudadana (CAC)",
+    "u": "https://manzanareselreal.es/agenda-municipal/manza-t-cuida-taller-de-apoyo-en-el-cuidado-de-la-salud-mental/"
+   },
+   {
+    "t": "CONSEJO VECINAL DE MOVILIDAD",
+    "f": "2026-12-12 11:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/consejo-vecinal-de-movilidad-2/"
+   },
+   {
+    "t": "TALLER DE ESTUCHERÍA",
+    "f": "2026-12-12 16:30:00",
+    "lugar": "Espacio Cultural Panaderos",
+    "u": "https://manzanareselreal.es/agenda-municipal/taller-de-estucheria/"
+   },
+   {
+    "t": "Noche+Joven",
+    "f": "2026-12-12 21:30:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/nochejoven-2/"
+   },
+   {
+    "t": "JORNADA ESPECIAL: DÍA DE LOS DERECHOS HUMANOS",
+    "f": "2026-12-13 00:00:00",
+    "lugar": "Sala “El Rodaje”,",
+    "u": "https://manzanareselreal.es/agenda-municipal/dia-de-los-derechos-humanos/"
+   },
+   {
+    "t": "1.ª CARRERA SOLIDARIA I AM – «CORREMOS POR ELLOS» [ACTIVIDAD EXTERNA]",
+    "f": "2026-12-13 12:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/1-a-carrera-solidaria-i-am-corremos-por-ellos-actividad-externa/"
+   },
+   {
+    "t": "ESPECTÁCULO NAVIDEÑO VICTORY BROADWAY &#8211; ZINCALÓ",
+    "f": "2026-12-13 12:30:00",
+    "lugar": "Sala “El Rodaje”,",
+    "u": "https://manzanareselreal.es/agenda-municipal/espectaculo-broadway-navideno/"
+   },
+   {
+    "t": "VISITA OFICINA DE EMPLEO MÓVIL",
+    "f": "2026-12-16 10:00:00",
+    "lugar": "AVENIDA MADRID 2",
+    "u": "https://manzanareselreal.es/agenda-municipal/visita-oficina-de-empleo-movil-2/"
+   },
+   {
+    "t": "COMIDA DE NAVIDAD DE MAYORES 2026",
+    "f": "2026-12-17 13:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/comida-de-navidad-de-mayores-2026/"
+   },
+   {
+    "t": "RENOVACIÓN DEL DNI Y PASAPORTE EN MANZANARES EL REAL",
+    "f": "2026-12-18 09:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/renovacion-del-dni-y-pasaporte-en-manzanares-el-real-5/"
+   },
+   {
+    "t": "TRIBU: MERIENDA DE NAVIDAD",
+    "f": "2026-12-18 16:30:00",
+    "lugar": "Centro de Atención Ciudadana (CAC)",
+    "u": "https://manzanareselreal.es/agenda-municipal/tribu-merienda-de-navidad-2/"
+   },
+   {
+    "t": "VOCES DE LA PEDRIZA. CONCIERTO TRADICIONAL DE NAVIDAD",
+    "f": "2026-12-18 20:00:00",
+    "lugar": "Iglesia de Ntra. Sra. de las Nieves",
+    "u": "https://manzanareselreal.es/agenda-municipal/voces-de-la-pedriza-concierto-tradicional-de-navidad/"
+   },
+   {
+    "t": "BELÉN VIVIENTE",
+    "f": "2026-12-19 00:00:00",
+    "lugar": "Polideportivo municipal",
+    "u": "https://manzanareselreal.es/agenda-municipal/belen-viviente/"
+   },
+   {
+    "t": "MANZA T CUIDA | TALLER DE ESTIMULACIÓN CUTÁNEA Y CIRCULATORIA",
+    "f": "2026-12-19 10:30:00",
+    "lugar": "Centro de Atención Ciudadana (CAC)",
+    "u": "https://manzanareselreal.es/agenda-municipal/manza-t-cuida-taller-de-estimulacion-cutanea-y-circulatoria/"
+   },
+   {
+    "t": "EXCURSIÓN MÁGICAS NAVIDADES DE TORREJÓN",
+    "f": "2026-12-19 15:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/excursion-magicas-navidades-de-torrejon/"
+   },
+   {
+    "t": "UNIDAD MÓVIL PARA PRUEBAS RÁPIDAS DE VIH E ITS",
+    "f": "2026-12-21 08:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/unidad-movil-para-pruebas-rapidas-de-vih-e-its/"
+   },
+   {
+    "t": "EXCURSIÓN PLAZA MAYOR DE MADRID",
+    "f": "2026-12-23 11:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/excursion-plaza-mayor-de-madrid/"
+   },
+   {
+    "t": "TALLER DE FILOSOFÍA: EGERIA DE GALICIA",
+    "f": "2026-12-27 19:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/taller-de-filosofia-egeria-de-galicia/"
+   },
+   {
+    "t": "EXCURSIÓN PATINAJE SOBRE HIELO",
+    "f": "2026-12-30 11:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/excursion-patinaje-sobre-hielo-3/"
+   },
+   {
+    "t": "SAN SILVESTRE 2026",
+    "f": "2026-12-31 08:00:00",
+    "lugar": "Plaza del Pueblo",
+    "u": "https://manzanareselreal.es/agenda-municipal/san-silvestre-2026/"
+   },
+   {
+    "t": "CONCIERTO DE AÑO NUEVO",
+    "f": "2027-01-02 20:00:00",
+    "lugar": "Sala “El Rodaje”,",
+    "u": "https://manzanareselreal.es/agenda-municipal/concierto-de-ano-nuevo-2/"
+   },
+   {
+    "t": "CABALGATA DE REYES",
+    "f": "2027-01-05 18:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/cabalgata-de-reyes-2/"
+   },
+   {
+    "t": "CLUB DE JUEGOS DE MESA",
+    "f": "2027-01-14 17:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/club-de-juegos-de-mesa-4/"
+   },
+   {
+    "t": "MANEJO DEL DOLOR BASADO EN MINDFULNESS MBPM",
+    "f": "2027-01-19 11:30:00",
+    "lugar": "Centro de Atención Ciudadana (CAC)",
+    "u": "https://manzanareselreal.es/agenda-municipal/manejo-del-dolor-basado-en-mindfulness-mbpm/"
+   },
+   {
+    "t": "TALLER DE FILOSOFÍA: GUILLERMINA DE BOHEMIA",
+    "f": "2027-01-24 19:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/taller-de-filosofia-guillermina-de-bohemia/"
+   },
+   {
+    "t": "REDUCCIÓN DEL ESTRÉS BASADO EN MINDFULNESS MBSR",
+    "f": "2027-01-26 11:30:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/78892/"
+   },
+   {
+    "t": "ARTE EN FAMILIA «BESTIARIO EN EL ARTE ROMÁNICO»",
+    "f": "2027-01-30 17:00:00",
+    "lugar": "Espacio Cultural Panaderos",
+    "u": "https://manzanareselreal.es/agenda-municipal/arte-en-familia-bestiario-en-el-arte-romanico/"
+   },
+   {
+    "t": "CLUB DE JUEGOS DE MESA",
+    "f": "2027-02-11 17:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/club-de-juegos-de-mesa-5/"
+   },
+   {
+    "t": "ARTE EN FAMILIA: «BARBARA HEPWORTH, ESCULTURA DE VACÍO»",
+    "f": "2027-02-27 17:00:00",
+    "lugar": "Espacio Cultural Panaderos",
+    "u": "https://manzanareselreal.es/agenda-municipal/arte-en-familia-barbara-hepworth-escultura-de-vacio/"
+   },
+   {
+    "t": "TALLER DE FILOSOFÍA: MARIE DE GOURNAY",
+    "f": "2027-02-28 19:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/taller-de-filosofia-marie-de-gournay/"
+   },
+   {
+    "t": "CLUB DE JUEGOS DE MESA",
+    "f": "2027-03-11 17:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/club-de-juegos-de-mesa-6/"
+   },
+   {
+    "t": "ARTE EN FAMILIA: «EMILY KARAKA Y EL ARTE MAORÍ»",
+    "f": "2027-03-13 17:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/arte-en-familia-emily-karaka-y-el-arte-maori/"
+   },
+   {
+    "t": "TALLER DE FILOSOFÍA: FLORA TRISTÁN",
+    "f": "2027-03-28 19:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/taller-de-filosfia-flora-tristan/"
+   },
+   {
+    "t": "CLUB DE JUEGOS DE MESA",
+    "f": "2027-04-08 17:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/77269/"
+   },
+   {
+    "t": "ARTE EN FAMILIA: «MARC CHAGALL Y SU MUNDO ONÍRICO»",
+    "f": "2027-04-24 17:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/arte-en-familia-marc-chagall-y-su-mundo-onirico/"
+   },
+   {
+    "t": "TALLER DE FILOSOFÍA: MARÍA ZAMBRANO",
+    "f": "2027-04-25 19:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/taller-de-filosofia-maria-zambrano/"
+   },
+   {
+    "t": "CLUB DE JUEGOS DE MESA",
+    "f": "2027-05-13 17:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/club-de-juegos-de-mesa-7/"
+   },
+   {
+    "t": "ARTE EN FAMILIA: «GEORGIA O´KEEFFE, PRECIOSISMO EN EL ARTE»",
+    "f": "2027-05-15 17:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/arte-en-familia-georgia-okeeffe-preciosismo-en-el-arte/"
+   },
+   {
+    "t": "TALLER DE FILOSOFÍA: AYN RAND",
+    "f": "2027-05-23 19:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/taller-de-filosofia-ayn-rand/"
+   },
+   {
+    "t": "CLUB DE JUEGOS DE MESA",
+    "f": "2027-06-10 17:00:00",
+    "lugar": "Biblioteca municipal «Concha Méndez»",
+    "u": "https://manzanareselreal.es/agenda-municipal/77274/"
+   },
+   {
+    "t": "ARTE EN FAMILIA: «ALEXANDER CALDER, ESCULTOR DEL VIENTO»",
+    "f": "2027-06-12 17:00:00",
+    "lugar": null,
+    "u": "https://manzanareselreal.es/agenda-municipal/arte-en-familia-alexander-calder-escultor-del-viento/"
+   }
+  ],
+  "ical": 25
+ },
+ {
+  "slug": "talamanca-de-jarama",
+  "web": "https://www.talamancadejarama.org/",
+  "status": 200,
+  "final": "https://www.talamancadejarama.org/",
+  "error": null,
+  "spam": [],
+  "titulo": "Talamanca &#8211; Ayuntamiento de Talamanca de Jarama",
+  "feeds": [
+   {
+    "url": "https://www.talamancadejarama.org/feed/",
+    "final": "https://www.talamancadejarama.org/feed/",
+    "n": 195,
+    "ultimo": "2026-10-13",
+    "muestra": [
+     {
+      "t": "Exposición Censo Electoral",
+      "f": "2026-10-13",
+      "u": "https://www.talamancadejarama.org/2026/10/13/exposicion-censo-electoral/"
+     },
+     {
+      "t": "RECAUDACION, IBI URBANA, RUSTICA E IAE 2026",
+      "f": "2026-09-30",
+      "u": "https://www.talamancadejarama.org/2026/09/30/recaudacion-ibi-urbana-rustica-e-iae-2026/"
+     },
+     {
+      "t": "BANDO BOLSA DE TRABAJO EDUCADOR@S INFANTILES 2026 – Bases en «Perfil del Contratante»",
+      "f": "2026-09-28",
+      "u": "https://www.talamancadejarama.org/2026/09/28/bando-bolsa-de-trabajo-educadors-infantiles-2026-bases-en-perfil-del-contratante/"
+     },
+     {
+      "t": "Oferta de Empleo – Personal Limpieza Dependencias 2026-2027",
+      "f": "2026-07-22",
+      "u": "https://www.talamancadejarama.org/2026/07/22/oferta-de-empleo-personal-limpieza-dependencias-2026-2027/"
+     },
+     {
+      "t": "Programa de Activación Profesional 2026/2027",
+      "f": "2026-07-08",
+      "u": "https://www.talamancadejarama.org/2026/07/08/programa-de-activacion-profesional-2026-2027/"
+     },
+     {
+      "t": "PROTOCOLO DE ACTUACIÓN PARA LA PROTECCIÓN INTEGRAL A LA INFANCIA Y ADOLESCENCIA FRENTE A L",
+      "f": "2026-06-20",
+      "u": "https://www.talamancadejarama.org/2026/06/20/protocolo-de-actuacion-para-la-proteccion-integral-a-la-infancia-y-adolescencia-frente-a-la-violencia/"
+     }
+    ]
+   }
+  ],
+  "tribe": []
+ },
+ {
+  "slug": "valdetorres-de-jarama",
+  "web": "https://www.ayto-valdetorresdejarama.es/",
+  "status": 200,
+  "final": "https://www.ayto-valdetorresdejarama.es/",
+  "error": null,
+  "spam": [],
+  "titulo": "Ayuntamiento de Valdetorres de Jarama",
+  "feeds": []
+ }
+]

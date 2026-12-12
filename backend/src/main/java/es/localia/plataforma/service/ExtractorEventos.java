@@ -134,11 +134,12 @@ public final class ExtractorEventos {
         return v == null ? null : v.replace("\\n", "\n").replace("\\N", "\n").replace("\\,", ",").replace("\\;", ";").replace("\\\\", "\\");
     }
 
-    // API REST de The Events Calendar (WordPress): /wp-json/tribe/events/v1/events, fechas en hora local del sitio.
+    // API REST de The Events Calendar (WordPress): /wp-json/tribe/events/v1/events, fechas en hora local del sitio. Algunos
+    // sitios anteponen una marca BOM UTF-8 al JSON (Manzanares El Real): se ignora.
     static List<EventoExtraido> wordpressEventos(String texto) {
         List<EventoExtraido> eventos = new ArrayList<>();
         try {
-            JsonNode raiz = JSON.readTree(texto);
+            JsonNode raiz = JSON.readTree(texto != null && texto.startsWith("\uFEFF") ? texto.substring(1) : texto);
             for (JsonNode e : raiz.path("events")) {
                 if (eventos.size() >= MAXIMO_EVENTOS) break;
                 String titulo = limpiar(e.path("title").asText(null), 200);

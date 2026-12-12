@@ -4,7 +4,7 @@ Esta carpeta contiene tres flujos de n8n exportados en JSON que orquestan la API
 
 | Fichero | Disparo (Europe/Madrid) | Qué hace | Ámbito necesario |
 |---|---|---|---|
-| [`ingesta-programada.json`](ingesta-programada.json) | Diario 06:30 | Lista las fuentes, elige las que tocan según su frecuencia, las ejecuta una a una y deja un resumen para revisión | `EJECUTAR` |
+| [`ingesta-programada.json`](ingesta-programada.json) | Diario 06:30, 12:30 y 18:30 | Lista las fuentes, elige las que tocan según su frecuencia, las ejecuta una a una y deja un resumen para revisión | `EJECUTAR` |
 | [`resumen-fin-de-semana.json`](resumen-fin-de-semana.json) | Jueves 18:00 | Obtiene el informe de fin de semana y deja `textoSugerido` como borrador | `LEER_INFORMES` |
 | [`informe-calidad.json`](informe-calidad.json) | Lunes 08:00 | Obtiene el informe de calidad y lo formatea como texto (email opcional, **desactivado**) | `LEER_INFORMES` |
 
@@ -68,7 +68,7 @@ Solo después de una prueba manual correcta: abre el flujo y cambia el interrupt
 ## 5. Detalle del flujo de ingesta programada
 
 ```
-Cada día 06:30
+Cada día 06:30, 12:30 y 18:30
   → Obtener fuentes (GET /ingesta/fuentes)
   → Seleccionar fuentes que tocan hoy (Code)
   → Fuentes una a una (Split In Batches, tamaño 1)
@@ -144,3 +144,21 @@ Para fuentes que el backend no sabe leer, un flujo futuro de n8n podría estruct
 | Send Email | `n8n-nodes-base.emailSend` | 2.1 |
 
 Los nodos HTTP llevan a la vez `onError: "continueRegularOutput"` (formato actual) y `continueOnFail: true` (formato antiguo) para que el comportamiento sea el mismo en versiones anteriores de n8n.
+
+## Tres ejecuciones diarias (desde la expansión a la Sierra Norte)
+
+- **Horario.** La ingesta programada corre a las 06:30, 12:30 y 18:30 (Europe/Madrid), con la expresión cron
+  `30 6,12,18 * * *`. Así los eventos que los ayuntamientos publican por la mañana aparecen el mismo día.
+- **Sin duplicados.** Repetir la ejecución no crea eventos dobles: el backend descarta lo ya visto por la huella del
+  contenido y por el identificador externo. Solo se publica lo nuevo que cumple la política automática.
+- **Sin sobrecarga.**
+  - Las fuentes `DIARIA` (unas 30) se leen en las tres ejecuciones, una a una y con 5 s de pausa: unas tres peticiones
+    al día por feed municipal.
+  - Las `SEMANAL`, `MENSUAL` e `IRREGULAR` solo cuando toca según su intervalo.
+  - El tope de seguridad sube a 90 fuentes por ejecución.
+- **Cómo se aplica.** `bash scripts/desplegar-produccion.sh --actualizar --horario-n8n` actualiza solo el flujo
+  «ProxiMolar · Ingesta programada de eventos» con el modo `actualizar` de `scripts/n8n-proximolar.js`:
+  - comprueba antes que cada nodo HTTP conserva la credencial que ya tiene en n8n; si falta alguna, no escribe nada;
+  - desactiva el flujo, lo sustituye y lo reactiva;
+  - no toca otros flujos (IAZUM incluido) ni las credenciales;
+  - si algo falla, restaura la copia previa del flujo.

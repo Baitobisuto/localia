@@ -299,9 +299,9 @@ class IngestaRegresionTest {
     void reprocesarCompletaFechasYMarcaEquivalentesSinTocarLoRevisado() {
         FuenteEvento f = fuente(20L, "RSS");
         CandidatoEvento sorteo = candidato(10L, "VIII SORTEO NAVIDEÑO DE COMERCIO LOCAL DEL 5 DE DICIEMBRE AL 5 DE ENERO", null, f, "PENDIENTE");
-        CandidatoEvento p1 = candidato(11L, "La Pastolera de Braojos", null, f, "PENDIENTE");
-        CandidatoEvento p2 = candidato(12L, "Llega La Pastolera, de Braojos", "Actuación el 19 de diciembre a las 19:00 en la Plaza Mayor de Braojos.", f, "PENDIENTE");
-        CandidatoEvento p3 = candidato(13L, "Concierto: La Pastolera de Braojos", null, f, "PENDIENTE");
+        CandidatoEvento p1 = candidato(11L, "La Pastolera de Cercedilla", null, f, "PENDIENTE");
+        CandidatoEvento p2 = candidato(12L, "Llega La Pastolera, de Cercedilla", "Actuación el 19 de diciembre a las 19:00 en la Plaza Mayor de Cercedilla.", f, "PENDIENTE");
+        CandidatoEvento p3 = candidato(13L, "Concierto: La Pastolera de Cercedilla", null, f, "PENDIENTE");
         Montaje m = montaje(new Object[]{99L, "Feria aprobada (ejemplo)", HOY.plusDays(3), null, 3L, 20L, "https://example.org/n/99", "APROBADO", 90});
         when(m.candidatos().pendientesDeIngesta(any())).thenReturn(List.of(p3, p2, p1, sorteo));
 
@@ -317,8 +317,8 @@ class IngestaRegresionTest {
         assertEquals("PENDIENTE", p2.getEstado());
         assertEquals(LocalDate.of(2026, 12, 19), p2.getFechaInicio());
         assertEquals(LocalTime.of(19, 0), p2.getHoraInicio());
-        assertEquals("Plaza Mayor de Braojos", p2.getLugar());
-        assertEquals(ClasificadorCandidatos.FUERA_DE_AREA, p2.getClasificacion(), "Braojos está fuera del ámbito");
+        assertEquals("Plaza Mayor de Cercedilla", p2.getLugar());
+        assertEquals(ClasificadorCandidatos.FUERA_DE_AREA, p2.getClasificacion(), "Cercedilla está fuera del ámbito");
         assertEquals("DUPLICADO", p1.getEstado());
         assertEquals("DUPLICADO", p3.getEstado());
         assertTrue(p1.getMotivoRevision().contains("#12"));

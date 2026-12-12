@@ -3,6 +3,9 @@
 #
 #   cd /srv/proyectos/proximolar && bash scripts/desplegar-produccion.sh               (primer despliegue, configura n8n)
 #   cd /srv/proyectos/proximolar && bash scripts/desplegar-produccion.sh --actualizar  (actualización: n8n no se toca)
+#   cd /srv/proyectos/proximolar && bash scripts/desplegar-produccion.sh --actualizar --horario-n8n
+#        (actualización que además sustituye el flujo «ProxiMolar · Ingesta programada de eventos» por el de n8n/: horario y
+#         tope de fuentes; conserva sus credenciales y su estado activo, no crea credenciales y no toca ningún otro flujo)
 #
 # --actualizar reutiliza todo el procedimiento salvo n8n: no pide su clave ni cambia sus flujos ni sus credenciales (la
 # automatización diaria sigue igual) y conserva el override del Compose anterior para el rollback.
@@ -33,11 +36,17 @@
 # Exige que backend/, n8n/ y scripts/ no tengan cambios sin commit (la imagen y el git push se refieren a HEAD).
 set -euo pipefail
 ACTUALIZAR=false
-case "${1:-}" in
-  --actualizar) ACTUALIZAR=true ;;
-  "") ;;
-  *) echo "uso: bash scripts/desplegar-produccion.sh [--actualizar]"; exit 2 ;;
-esac
+HORARIO_N8N=false
+for opcion in "$@"; do
+  case "$opcion" in
+    --actualizar) ACTUALIZAR=true ;;
+    --horario-n8n) HORARIO_N8N=true ;;
+    *) echo "uso: bash scripts/desplegar-produccion.sh [--actualizar [--horario-n8n]]"; exit 2 ;;
+  esac
+done
+$ACTUALIZAR || ! $HORARIO_N8N || { echo "--horario-n8n solo se usa con --actualizar (el despliegue completo ya configura los flujos)"; exit 2; }
+# n8n cambia en el despliegue completo y, en una actualización, solo si se pide --horario-n8n.
+N8N_CAMBIA=true; if $ACTUALIZAR && ! $HORARIO_N8N; then N8N_CAMBIA=false; fi
 umask 077 # la copia contiene datos personales (envíos públicos) y hashes de administradores
 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
@@ -50,7 +59,8 @@ BACKEND=proximolar-backend
 N8N=n8n
 FLUJOS=(n8n/ingesta-programada.json n8n/informe-calidad.json n8n/resumen-fin-de-semana.json)
 FLUJO_INGESTA="ProxiMolar · Ingesta programada de eventos"
-DATOS_EVENTOS=datos/eventos-verificados-2026-12.json # eventos verificados uno a uno para la revisión editorial
+DATOS_EVENTOS=datos/eventos-verificados-2026-12-sierra-norte.json # eventos verificados uno a uno para la revisión editorial
+DATOS_ANTERIORES=datos/eventos-verificados-2026-12.json # se reprocesan sin duplicar por si alguno no llegó a publicarse
 PG=(docker exec -i proximolar-postgres sh -c 'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' psql)
 API_INTERNA=http://proximolar-backend:8080/api # container_name: único aunque n8n esté también en la red de IAZUM
 FALLOS=()
@@ -92,7 +102,9 @@ pedir_clave() {
 
 paso "0. Validación previa (sin cambios en producción)"
 command -v python3 > /dev/null || falla "hace falta python3 en el host"
-if $ACTUALIZAR; then echo "modo actualización: n8n (flujos, credenciales y configuración) no se modifica"; else pedir_clave; fi
+if ! $N8N_CAMBIA; then echo "modo actualización: n8n (flujos, credenciales y configuración) no se modifica"
+elif $ACTUALIZAR; then echo "modo actualización con --horario-n8n: solo se sustituye «$FLUJO_INGESTA» conservando sus credenciales"; pedir_clave
+else pedir_clave; fi
 for c in proximolar-postgres "$BACKEND" proximolar-caddy "$N8N"; do
   [ "$(docker inspect -f '{{.State.Running}}' "$c" 2>/dev/null)" = true ] || falla "el contenedor $c no está en marcha"
 done
@@ -198,7 +210,7 @@ docker image inspect "$ORIGINAL" > /dev/null 2>&1 || falla "no existe localmente
 echo "imagen original del backend: $ORIGINAL · en marcha: $IMAGEN_ACTUAL"
 # Lo que se despliega tiene que estar en el commit: la etiqueta de la imagen y el git push final se refieren a HEAD.
 [ -z "$(git status --porcelain --untracked-files=no -- backend n8n scripts datos)" ] || falla "hay cambios sin commit en backend/, n8n/, scripts/ o datos/: haz commit antes de desplegar"
-for f in "$DATOS_EVENTOS" scripts/editorial-eventos.js; do git ls-files --error-unmatch "$f" > /dev/null 2>&1 || falla "$f no está en el commit"; done
+for f in "$DATOS_EVENTOS" "$DATOS_ANTERIORES" scripts/editorial-eventos.js; do git ls-files --error-unmatch "$f" > /dev/null 2>&1 || falla "$f no está en el commit"; done
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["eventos"] and d["fechaConsulta"]' "$DATOS_EVENTOS" || falla "$DATOS_EVENTOS no es válido"
 [ -f "$REPO/backend/Dockerfile" ] || falla "no existe $REPO/backend/Dockerfile"
 grep -q "DIAS_PUBLICACION_AUTOMATICA" "$REPO/backend/src/main/java/es/localia/plataforma/service/IngestaService.java" || falla "el workspace no incluye la publicación automática nueva"
@@ -211,8 +223,9 @@ echo "código: $(git rev-parse --short HEAD) · imagen nueva: $NUEVA"
 # n8n: llega al backend, la API pública responde con la clave y cada flujo de ProxiMolar existe como mucho una vez.
 docker exec "$N8N" node -e "require('http').get('$API_INTERNA/eventos?tamano=1', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))" \
   || falla "n8n no llega a $API_INTERNA por la red interna"
-if ! $ACTUALIZAR; then
-NOMBRES=$(python3 -c 'import json,sys; print(json.dumps([json.load(open(f))["name"] for f in sys.argv[1:]]))' "${FLUJOS[@]}")
+if $N8N_CAMBIA; then
+if $ACTUALIZAR; then NOMBRES=$(python3 -c 'import json,sys; print(json.dumps([sys.argv[1]]))' "$FLUJO_INGESTA")
+else NOMBRES=$(python3 -c 'import json,sys; print(json.dumps([json.load(open(f))["name"] for f in sys.argv[1:]]))' "${FLUJOS[@]}"); fi
 N8N_ANTES=$(N8N_API_KEY="$CLAVE_N8N" python3 -c 'import json,os,sys; print(json.dumps({"apiKey": os.environ["N8N_API_KEY"], "modo": "comprobar", "nombres": json.loads(sys.argv[1])}))' "$NOMBRES" | n8n_api) \
   || falla "API de n8n: $N8N_ANTES"
 if [ -n "$PARTIDA" ] && [ -f "$PARTIDA/n8n-flujos-antes.json" ]; then
@@ -293,7 +306,7 @@ paso "2. Script de rollback"
     "$DIR/eventos-editoriales" "$DIR/eventos-editoriales" 'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
   printf 'if [ -s %q ]; then echo "UPDATE municipio SET activo = FALSE WHERE id IN ($(cat %q));" | docker exec -i proximolar-postgres sh -c %q; fi\n' \
     "$DIR/municipios-activados" "$DIR/municipios-activados" 'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
-  if $ACTUALIZAR; then echo "echo 'Rollback $TS aplicado (n8n no se tocó en esta actualización).'"; else
+  if ! $N8N_CAMBIA; then echo "echo 'Rollback $TS aplicado (n8n no se tocó en esta actualización).'"; else
   echo 'CLAVE_N8N=${N8N_API_KEY:-}; unset N8N_API_KEY'
   echo 'if [ -z "$CLAVE_N8N" ] && [ -r /dev/tty ]; then read -rsp "Clave de la API de n8n para restaurar los flujos (vacío para omitir): " CLAVE_N8N < /dev/tty; echo; fi'
   echo 'CLAVE_N8N=$(printf "%s" "$CLAVE_N8N" | sed -e "s/\x1b\[20[01]~//g" | tr -d "\r\n\t ")'
@@ -404,6 +417,34 @@ UPDATE fuente_evento SET publicacion_automatica = TRUE
         'https://www.ayuntamientodebustarviejo.org/feed/', 'https://www.buitrago.org/inicio/agenda?format=feed&type=rss',
         'https://www.lacabrera.es/portfolio-types/actividades-y-eventos/feed/')
      OR url_feed LIKE 'https://www.ayuntamientodebustarviejo.org/wp-json/tribe/%');
+-- V20 (Sierra Norte y vecinos): ingesta de los feeds municipales evaluados el 2026-12-12 con su frecuencia registrada
+-- (datos/expansion-sierra-norte/fuentes-nuevas.json) y publicación automática de las que tienen agenda o actividades propias.
+UPDATE fuente_evento SET activa = TRUE, ingesta_habilitada = TRUE
+ WHERE estrategia <> 'MANUAL' AND url_feed IN ('https://www.ayto-sotodelreal.es/wp-json/tribe/events/v1/events?per_page=50',
+        'https://manzanareselreal.es/wp-json/tribe/events/v1/events?per_page=50',
+        'https://www.pinilladelvalle.org/wp-json/tribe/events/v1/events?per_page=50',
+        'https://www.cabanillasdelasierra.es/agenda?format=feed&type=rss', 'https://www.canencia.es/agenda?format=feed&type=rss',
+        'https://www.madarcos.madrid/agenda?format=feed&type=rss', 'https://gargantillaypinilla.madrid/feed/',
+        'https://www.reduena.com/feed/', 'https://www.elberrueco.org/feed/', 'https://www.lozoya.es/feed/',
+        'https://elatazar.org/feed/', 'https://www.puentesviejas.org/feed/', 'https://www.valdemanco.org/feed/',
+        'https://villaviejadellozoya.es/feed/', 'https://www.navalafuente.org/feed/', 'https://robregordo.com/feed/',
+        'https://horcajuelodelasierra.es/feed/', 'https://www.ayto-sotodelreal.es/feed/', 'https://manzanareselreal.es/feed/',
+        'https://www.guadalixdelasierra.com/?format=feed&type=rss', 'https://laacebeda.org/feed/',
+        'https://navarredondaysanmames.org/feed/', 'https://ayuntamientolahiruela.es/feed/',
+        'https://www.lasernadelmonte.org/feed/', 'https://www.braojos.org/agenda?format=feed&type=rss',
+        'https://www.cerveradebuitrago.org/feed/', 'https://www.alamedadelvalle.es/feed/',
+        'https://www.talamancadejarama.org/feed/');
+UPDATE fuente_evento SET publicacion_automatica = TRUE
+ WHERE ingesta_habilitada AND verificada AND confianza = 'ALTA' AND COALESCE(restricciones, '') NOT LIKE '%RIESGO%'
+   AND url_feed IN ('https://www.ayto-sotodelreal.es/wp-json/tribe/events/v1/events?per_page=50',
+        'https://manzanareselreal.es/wp-json/tribe/events/v1/events?per_page=50',
+        'https://www.pinilladelvalle.org/wp-json/tribe/events/v1/events?per_page=50',
+        'https://www.cabanillasdelasierra.es/agenda?format=feed&type=rss', 'https://www.canencia.es/agenda?format=feed&type=rss',
+        'https://www.madarcos.madrid/agenda?format=feed&type=rss', 'https://gargantillaypinilla.madrid/feed/',
+        'https://www.reduena.com/feed/', 'https://www.elberrueco.org/feed/', 'https://www.lozoya.es/feed/',
+        'https://elatazar.org/feed/', 'https://www.puentesviejas.org/feed/', 'https://www.valdemanco.org/feed/',
+        'https://villaviejadellozoya.es/feed/', 'https://www.navalafuente.org/feed/', 'https://robregordo.com/feed/',
+        'https://horcajuelodelasierra.es/feed/');
 COMMIT;
 SELECT id, left(nombre, 55) AS fuente, estrategia, frecuencia, publicacion_automatica AS auto FROM fuente_evento WHERE ingesta_habilitada ORDER BY id;
 SQL
@@ -459,7 +500,15 @@ python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") els
 # 2) Plan sin duplicados: para cada evento verificado, el evento vigente del mismo municipio con el mismo enlace y día de
 #    inicio, o con fechas solapadas y un título equivalente (claves del fichero); si no lo hay, el candidato pendiente del
 #    mismo enlace.
-PLAN=$("${PG[@]}" -At -v datos="$(python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), ensure_ascii=False))' "$REPO/$DATOS_EVENTOS")" <<'SQL'
+#    Se procesan el fichero de la expansión y el anterior (lo ya publicado no se duplica). Los eventos que ya han terminado (fecha de Madrid) se omiten: no se publica nada pasado.
+VIGENTES_FICHERO=$(python3 -c '
+import json, sys, datetime, zoneinfo
+hoy = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Madrid")).date().isoformat()
+d = {"eventos": [e for f in sys.argv[1:] for e in json.load(open(f))["eventos"]]}
+pasados = [e for e in d["eventos"] if (e.get("fechaFin") or e["fechaInicio"]) < hoy]
+for e in pasados: print("  omitido (ya terminado): %s · %s · %s" % (e["fechaInicio"], e["municipio"], e["titulo"]), file=sys.stderr)
+print(json.dumps({"eventos": [e for e in d["eventos"] if e not in pasados]}, ensure_ascii=False))' "$REPO/$DATOS_EVENTOS" "$REPO/$DATOS_ANTERIORES")
+PLAN=$("${PG[@]}" -At -v datos="$VIGENTES_FICHERO" <<'SQL'
 WITH d AS (SELECT t.i, t.e FROM jsonb_array_elements((:'datos')::jsonb -> 'eventos') WITH ORDINALITY AS t(e, i)),
 p AS (
   SELECT d.i, d.e AS datos, m.id AS municipio_id, c.id AS categoria_id,
@@ -511,8 +560,19 @@ ACTIVADOS=$("${PG[@]}" -At -c "WITH r AS (UPDATE municipio SET activo = TRUE WHE
 [ -z "$ACTIVADOS" ] || printf '%s\n' "$ACTIVADOS" > "$DIR/municipios-activados"
 echo "municipios activados: ${ACTIVADOS:-ninguno}"
 
-if $ACTUALIZAR; then
+if ! $N8N_CAMBIA; then
 paso "6. n8n: sin cambios (modo actualización; los flujos y credenciales actuales siguen en uso)"
+elif $ACTUALIZAR; then
+paso "6. n8n: horario del flujo de ingesta (mismas credenciales, sin tocar otros flujos)"
+SALIDA=$(N8N_API_KEY="$CLAVE_N8N" python3 -c 'import json,os,sys; print(json.dumps({"apiKey": os.environ["N8N_API_KEY"], "modo": "actualizar", "flujos": [json.load(open(sys.argv[1]))]}))' \
+  "$REPO/n8n/ingesta-programada.json" | n8n_api) || true
+echo "n8n: $SALIDA"
+if ! python3 -c 'import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d.get("ok") and any(w["name"]==sys.argv[2] and w["active"] for w in d["flujos"]) else 1)' "$SALIDA" "$FLUJO_INGESTA" 2>/dev/null; then
+  RESTAURADO=$(N8N_API_KEY="$CLAVE_N8N" python3 -c 'import json,os,sys; print(json.dumps({"apiKey": os.environ["N8N_API_KEY"], "modo": "restaurar", "flujos": json.load(open(sys.argv[1]))["flujos"]}))' \
+    "$DIR/n8n-flujos-antes.json" | n8n_api) || true
+  echo "n8n restaurado: $RESTAURADO"
+  anotar "no se pudo actualizar el horario de «$FLUJO_INGESTA» (se ha intentado dejar como estaba; rollback: bash $DIR/rollback.sh)"
+fi
 else
 paso "6. n8n: credenciales nativas y flujos de ProxiMolar (sin reiniciar n8n ni tocar otros flujos)"
 T_EJECUTAR=$(nuevo_token); T_INFORMES=$(nuevo_token)
@@ -565,7 +625,7 @@ RESOLVER=(); [ -n "$IP_CADDY" ] && RESOLVER=(--resolve "api.proximolar.es:443:${
 API=$(curl -s --max-time 20 "${RESOLVER[@]}" -o /dev/null -w '%{http_code}' https://api.proximolar.es/api/eventos || true)
 WEB=$(curl -s --max-time 20 -o /dev/null -w '%{http_code}' https://proximolar.es/agenda || true)
 echo "publicados próximos 30 días=$PROXIMOS · caducados publicados=$CADUCADOS · duplicados=$DUPLICADOS · ejecuciones con error=$ERRORES"
-echo "fuentes con ingesta=$ACTIVAS · con publicación automática=$AUTO · API pública HTTP $API · web HTTP $WEB · próxima ingesta n8n: cada día a las 06:30"
+echo "fuentes con ingesta=$ACTIVAS · con publicación automática=$AUTO · API pública HTTP $API · web HTTP $WEB · ingesta n8n: $(python3 -c 'import json,sys; print([n for n in json.load(open(sys.argv[1]))["nodes"] if n["type"].endswith("scheduleTrigger")][0]["name"].lower())' "$REPO/n8n/ingesta-programada.json")$($N8N_CAMBIA || echo " (si n8n ya tiene esta versión del flujo)")"
 echo "publicados vigentes=$VIGENTES · en «Otros»=$EN_OTROS · en municipios inactivos=$OCULTOS"
 # Contenido real de la agenda pública: cada evento de la API pública se busca en https://proximolar.es/agenda por su enlace
 # (/<municipio>/agenda/<slug>). La agenda se genera en cada petición; se reintenta por si la web tarda en responder.

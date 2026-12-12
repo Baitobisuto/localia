@@ -117,3 +117,19 @@ Reglas que aplica:
 - Si el texto menciona un municipio fuera del ámbito, o uno distinto del de la fuente, el candidato **queda sin municipio**
   y con un aviso; no se le asigna el de la fuente.
 - La categoría se sugiere solo si el titular coincide con una única categoría.
+
+## Sierra Norte completa (V20, 2026-12-12)
+
+Hay 39 fuentes nuevas, una por municipio y dos en Soto del Real y Manzanares El Real (agenda estructurada y RSS de
+noticias). La relación completa, con su evidencia, el modo y la frecuencia, está en
+`datos/expansion-sierra-norte/fuentes-nuevas.json`.
+
+- **Modos.**
+  - Publicación automática: 17 fuentes.
+  - Solo ingesta con revisión: 11.
+  - Referencia manual: 11.
+- **Criterio de publicación automática.** Fuente municipal verificada, de confianza ALTA y sin spam, cuyos elementos
+  son mayoritariamente actividades propias. Se comprobó ejecutando la ingesta real del backend sobre el feed en vivo.
+- **Feeds de noticias mixtos.** Van con confianza MEDIA y solo ingesta.
+- **Fuentes MANUAL.** Feeds vacíos desde hace meses o años, webs sin feed, o feeds de sección vetados por robots.txt
+  (Montejo de la Sierra).

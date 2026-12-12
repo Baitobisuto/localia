@@ -1,0 +1,431 @@
+[
+ {
+  "nombre": "La Acebeda",
+  "slug": "la-acebeda",
+  "articulo": "https://es.wikipedia.org/wiki/La_Acebeda",
+  "wikidata": "Q1621071",
+  "webs": [
+   "https://laacebeda.org/"
+  ],
+  "lat": 41.08305556,
+  "lon": -3.61666667
+ },
+ {
+  "nombre": "Alameda del Valle",
+  "slug": "alameda-del-valle",
+  "articulo": "https://es.wikipedia.org/wiki/Alameda_del_Valle",
+  "wikidata": "Q1648402",
+  "webs": [
+   "http://www.alamedadelvalle.es/"
+  ],
+  "lat": 40.92194444,
+  "lon": -3.84583333
+ },
+ {
+  "nombre": "El Atazar",
+  "slug": "el-atazar",
+  "articulo": "https://es.wikipedia.org/wiki/El_Atazar",
+  "wikidata": "Q1772153",
+  "webs": [
+   "https://elatazar.org/"
+  ],
+  "lat": 40.93444444,
+  "lon": -3.47194444
+ },
+ {
+  "nombre": "Berzosa del Lozoya",
+  "slug": "berzosa-del-lozoya",
+  "articulo": "https://es.wikipedia.org/wiki/Berzosa_del_Lozoya",
+  "wikidata": "Q1772302",
+  "webs": [
+   "https://www.berzosadelozoya.com/"
+  ],
+  "lat": 40.97527778,
+  "lon": -3.52444444
+ },
+ {
+  "nombre": "El Berrueco",
+  "slug": "el-berrueco",
+  "articulo": "https://es.wikipedia.org/wiki/El_Berrueco",
+  "wikidata": "Q645201",
+  "webs": [
+   "http://www.elberrueco.org/"
+  ],
+  "lat": 40.88805556,
+  "lon": -3.56055556
+ },
+ {
+  "nombre": "Braojos",
+  "slug": "braojos",
+  "articulo": "https://es.wikipedia.org/wiki/Braojos_de_la_Sierra",
+  "wikidata": "Q1915186",
+  "webs": [
+   "http://www.braojos.org/"
+  ],
+  "lat": 41.04,
+  "lon": -3.64305556
+ },
+ {
+  "nombre": "Cabanillas de la Sierra",
+  "slug": "cabanillas-de-la-sierra",
+  "articulo": "https://es.wikipedia.org/wiki/Cabanillas_de_la_Sierra",
+  "wikidata": "Q1772200",
+  "webs": [
+   "https://www.cabanillasdelasierra.es/"
+  ],
+  "lat": 40.82138889,
+  "lon": -3.62583333
+ },
+ {
+  "nombre": "Canencia",
+  "slug": "canencia",
+  "articulo": "https://es.wikipedia.org/wiki/Canencia",
+  "wikidata": "Q985038",
+  "webs": [
+   "https://www.canencia.es/"
+  ],
+  "lat": 40.90944444,
+  "lon": -3.7375
+ },
+ {
+  "nombre": "Cervera de Buitrago",
+  "slug": "cervera-de-buitrago",
+  "articulo": "https://es.wikipedia.org/wiki/Cervera_de_Buitrago",
+  "wikidata": "Q1772231",
+  "webs": [
+   "https://www.cerveradebuitrago.org/"
+  ],
+  "lat": 40.92055556,
+  "lon": -3.53055556
+ },
+ {
+  "nombre": "Garganta de los Montes",
+  "slug": "garganta-de-los-montes",
+  "articulo": "https://es.wikipedia.org/wiki/Garganta_de_los_Montes",
+  "wikidata": "Q1752777",
+  "webs": [
+   "http://www.gargantadelosmontes.es/"
+  ],
+  "lat": 40.92166667,
+  "lon": -3.68666667
+ },
+ {
+  "nombre": "Gargantilla del Lozoya y Pinilla de Buitrago",
+  "slug": "gargantilla-del-lozoya-y-pinilla-de-buitrago",
+  "articulo": "https://es.wikipedia.org/wiki/Gargantilla_del_Lozoya_y_Pinilla_de_Buitrago",
+  "wikidata": "Q1984845",
+  "webs": [
+   "https://www.gargantillaypinilla.madrid/"
+  ],
+  "lat": 40.96555556,
+  "lon": -3.71694444
+ },
+ {
+  "nombre": "Gascones",
+  "slug": "gascones",
+  "articulo": "https://es.wikipedia.org/wiki/Gascones",
+  "wikidata": "Q1772211",
+  "webs": [
+   "http://www.gascones.com/"
+  ],
+  "lat": 41.0175,
+  "lon": -3.64222222
+ },
+ {
+  "nombre": "La Hiruela",
+  "slug": "la-hiruela",
+  "articulo": "https://es.wikipedia.org/wiki/La_Hiruela",
+  "wikidata": "Q1751945",
+  "webs": [
+   "https://ayuntamientolahiruela.es/"
+  ],
+  "lat": 41.07861111,
+  "lon": -3.45444444
+ },
+ {
+  "nombre": "Horcajo de la Sierra-Aoslos",
+  "slug": "horcajo-de-la-sierra-aoslos",
+  "articulo": "https://es.wikipedia.org/wiki/Horcajo_de_la_Sierra-Aoslos",
+  "wikidata": "Q1985367",
+  "webs": [
+   "http://www.horcajodelasierra-aoslos.es/"
+  ],
+  "lat": 41.06805556,
+  "lon": -3.58583333
+ },
+ {
+  "nombre": "Horcajuelo de la Sierra",
+  "slug": "horcajuelo-de-la-sierra",
+  "articulo": "https://es.wikipedia.org/wiki/Horcajuelo_de_la_Sierra",
+  "wikidata": "Q768730",
+  "webs": [
+   "https://horcajuelodelasierra.es/"
+  ],
+  "lat": 41.06,
+  "lon": -3.54527778
+ },
+ {
+  "nombre": "Lozoya",
+  "slug": "lozoya",
+  "articulo": "https://es.wikipedia.org/wiki/Lozoya_%28Madrid%29",
+  "wikidata": "Q599830",
+  "webs": [
+   "http://www.lozoya.es"
+  ],
+  "lat": 40.95583333,
+  "lon": -3.79666667
+ },
+ {
+  "nombre": "Madarcos",
+  "slug": "madarcos",
+  "articulo": "https://es.wikipedia.org/wiki/Madarcos",
+  "wikidata": "Q985048",
+  "webs": [
+   "https://www.madarcos.madrid/"
+  ],
+  "lat": 41.04722222,
+  "lon": -3.58194444
+ },
+ {
+  "nombre": "Montejo de la Sierra",
+  "slug": "montejo-de-la-sierra",
+  "articulo": "https://es.wikipedia.org/wiki/Montejo_de_la_Sierra",
+  "wikidata": "Q1772215",
+  "webs": [
+   "https://www.montejodelasierra.net/"
+  ],
+  "lat": 41.05916667,
+  "lon": -3.53
+ },
+ {
+  "nombre": "Navalafuente",
+  "slug": "navalafuente",
+  "articulo": "https://es.wikipedia.org/wiki/Navalafuente",
+  "wikidata": "Q55486",
+  "webs": [
+   "http://www.navalafuente.org"
+  ],
+  "lat": 40.82305556,
+  "lon": -3.67305556
+ },
+ {
+  "nombre": "Navarredonda y San Mamés",
+  "slug": "navarredonda-y-san-mames",
+  "articulo": "https://es.wikipedia.org/wiki/Navarredonda_y_San_Mam%C3%A9s",
+  "wikidata": "Q942521",
+  "webs": [
+   "https://navarredondaysanmames.org/"
+  ],
+  "lat": 40.992747,
+  "lon": -3.708756
+ },
+ {
+  "nombre": "Patones",
+  "slug": "patones",
+  "articulo": "https://es.wikipedia.org/wiki/Patones",
+  "wikidata": "Q1999704",
+  "webs": [
+   "https://www.patones.net/"
+  ],
+  "lat": 40.85472222,
+  "lon": -3.48527778
+ },
+ {
+  "nombre": "Pinilla del Valle",
+  "slug": "pinilla-del-valle",
+  "articulo": "https://es.wikipedia.org/wiki/Pinilla_del_Valle",
+  "wikidata": "Q1980517",
+  "webs": [
+   "https://www.pinilladelvalle.org/"
+  ],
+  "lat": 40.92805556,
+  "lon": -3.82444444
+ },
+ {
+  "nombre": "Piñuécar-Gandullas",
+  "slug": "pinuecar-gandullas",
+  "articulo": "https://es.wikipedia.org/wiki/Pi%C3%B1u%C3%A9car-Gandullas",
+  "wikidata": "Q579372",
+  "webs": [
+   "http://ayuntamientopiuecargandullas.es/"
+  ],
+  "lat": 41.03305556,
+  "lon": -3.59777778
+ },
+ {
+  "nombre": "Prádena del Rincón",
+  "slug": "pradena-del-rincon",
+  "articulo": "https://es.wikipedia.org/wiki/Pr%C3%A1dena_del_Rinc%C3%B3n",
+  "wikidata": "Q2046216",
+  "webs": [
+   "https://pradena.eadministracion.es/"
+  ],
+  "lat": 41.04388889,
+  "lon": -3.54
+ },
+ {
+  "nombre": "Puebla de la Sierra",
+  "slug": "puebla-de-la-sierra",
+  "articulo": "https://es.wikipedia.org/wiki/Puebla_de_la_Sierra",
+  "wikidata": "Q1980510",
+  "webs": [
+   "https://puebladelasierra.es/"
+  ],
+  "lat": 41.0125,
+  "lon": -3.44472222
+ },
+ {
+  "nombre": "Puentes Viejas",
+  "slug": "puentes-viejas",
+  "articulo": "https://es.wikipedia.org/wiki/Puentes_Viejas",
+  "wikidata": "Q1980527",
+  "webs": [
+   "http://www.puentesviejas.org/"
+  ],
+  "lat": 40.965,
+  "lon": -3.58416667
+ },
+ {
+  "nombre": "Redueña",
+  "slug": "reduena",
+  "articulo": "https://es.wikipedia.org/wiki/Redue%C3%B1a",
+  "wikidata": "Q939207",
+  "webs": [
+   "https://www.reduena.com/"
+  ],
+  "lat": 40.81638889,
+  "lon": -3.60361111
+ },
+ {
+  "nombre": "Robledillo de la Jara",
+  "slug": "robledillo-de-la-jara",
+  "articulo": "https://es.wikipedia.org/wiki/Robledillo_de_la_Jara",
+  "wikidata": "Q1980536",
+  "webs": [
+   "https://www.robledillodelajara.es/"
+  ],
+  "lat": 40.9525,
+  "lon": -3.52555556
+ },
+ {
+  "nombre": "Robregordo",
+  "slug": "robregordo",
+  "articulo": "https://es.wikipedia.org/wiki/Robregordo",
+  "wikidata": "Q1772196",
+  "webs": [
+   "https://www.robregordo.com/"
+  ],
+  "lat": 41.10444444,
+  "lon": -3.595
+ },
+ {
+  "nombre": "La Serna del Monte",
+  "slug": "la-serna-del-monte",
+  "articulo": "https://es.wikipedia.org/wiki/La_Serna_del_Monte",
+  "wikidata": "Q584772",
+  "webs": [
+   "http://www.lasernadelmonte.org/"
+  ],
+  "lat": 41.03138889,
+  "lon": -3.62472222
+ },
+ {
+  "nombre": "Somosierra",
+  "slug": "somosierra",
+  "articulo": "https://es.wikipedia.org/wiki/Somosierra_%28Madrid%29",
+  "wikidata": "Q1016225",
+  "webs": [
+   "http://www.aytosomosierra.es/"
+  ],
+  "lat": 41.1325,
+  "lon": -3.58166667
+ },
+ {
+  "nombre": "Torremocha de Jarama",
+  "slug": "torremocha-de-jarama",
+  "articulo": "https://es.wikipedia.org/wiki/Torremocha_de_Jarama",
+  "wikidata": "Q1765576",
+  "webs": [
+   "https://torremochadejarama.es/"
+  ],
+  "lat": 40.8344207,
+  "lon": -3.4968733
+ },
+ {
+  "nombre": "Valdemanco",
+  "slug": "valdemanco",
+  "articulo": "https://es.wikipedia.org/wiki/Valdemanco",
+  "wikidata": "Q1915163",
+  "webs": [
+   "http://www.valdemanco.org/"
+  ],
+  "lat": 40.8725,
+  "lon": -3.66305556
+ },
+ {
+  "nombre": "Villavieja del Lozoya",
+  "slug": "villavieja-del-lozoya",
+  "articulo": "https://es.wikipedia.org/wiki/Villavieja_del_Lozoya",
+  "wikidata": "Q1978459",
+  "webs": [
+   "https://villaviejadellozoya.es/"
+  ],
+  "lat": 41.00583333,
+  "lon": -3.67111111
+ },
+ {
+  "nombre": "Guadalix de la Sierra",
+  "slug": "guadalix-de-la-sierra",
+  "articulo": "https://es.wikipedia.org/wiki/Guadalix_de_la_Sierra",
+  "wikidata": "Q55482",
+  "webs": [
+   "http://www.guadalixdelasierra.com/"
+  ],
+  "lat": 40.785,
+  "lon": -3.695
+ },
+ {
+  "nombre": "Soto del Real",
+  "slug": "soto-del-real",
+  "articulo": "https://es.wikipedia.org/wiki/Soto_del_Real",
+  "wikidata": "Q53697",
+  "webs": [
+   "http://www.ayto-sotodelreal.es/"
+  ],
+  "lat": 40.75416667,
+  "lon": -3.78333333
+ },
+ {
+  "nombre": "Manzanares el Real",
+  "slug": "manzanares-el-real",
+  "articulo": "https://es.wikipedia.org/wiki/Manzanares_el_Real",
+  "wikidata": "Q55483",
+  "webs": [
+   "https://manzanareselreal.es/"
+  ],
+  "lat": 40.72722222,
+  "lon": -3.86111111
+ },
+ {
+  "nombre": "Talamanca de Jarama",
+  "slug": "talamanca-de-jarama",
+  "articulo": "https://es.wikipedia.org/wiki/Talamanca_de_Jarama",
+  "wikidata": "Q1641021",
+  "webs": [
+   "https://www.talamancadejarama.org/"
+  ],
+  "lat": 40.74444444,
+  "lon": -3.50805556
+ },
+ {
+  "nombre": "Valdetorres de Jarama",
+  "slug": "valdetorres-de-jarama",
+  "articulo": "https://es.wikipedia.org/wiki/Valdetorres_de_Jarama",
+  "wikidata": "Q969446",
+  "webs": [
+   "https://www.ayto-valdetorresdejarama.es/"
+  ],
+  "lat": 40.6952636,
+  "lon": -3.5136313
+ }
+]

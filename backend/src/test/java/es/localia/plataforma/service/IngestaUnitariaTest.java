@@ -53,6 +53,7 @@ class IngestaUnitariaTest {
         assertNull(e.get(0).precio());
         assertEquals("Calle Mayor 1, El Molar", e.get(0).direccion());
         assertEquals("42", e.get(0).idExterno());
+        assertEquals(1, ExtractorEventos.wordpressEventos("\uFEFF" + json).size(), "una marca BOM al principio no invalida la respuesta");
     }
 
     @Test

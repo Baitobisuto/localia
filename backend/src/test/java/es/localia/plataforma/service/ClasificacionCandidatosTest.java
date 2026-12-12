@@ -85,6 +85,11 @@ class ClasificacionCandidatosTest {
                 evento("Convocatoria de pleno ordinario (ejemplo)", null, null, null), EL_MOLAR, AMBITO, HOY).codigo());
         assertEquals(ClasificadorCandidatos.AVISO_ADMINISTRATIVO, ClasificadorCandidatos.clasificar(
                 evento("Aviso por nevadas en el municipio (ejemplo)", null, null, null), LA_CABRERA, AMBITO, HOY).codigo());
+        // Servicios itinerantes con fecha, hora y lugar (agenda de Manzanares El Real) tampoco son planes.
+        assertEquals(ClasificadorCandidatos.AVISO_ADMINISTRATIVO, ClasificadorCandidatos.clasificar(
+                evento("Renovación del DNI y pasaporte (ejemplo)", null, null, null), EL_MOLAR, AMBITO, HOY).codigo());
+        assertEquals(ClasificadorCandidatos.AVISO_ADMINISTRATIVO, ClasificadorCandidatos.clasificar(
+                evento("Ofibús de Caixabank (ejemplo)", null, null, null), EL_MOLAR, AMBITO, HOY).codigo());
         // Una actividad con palabra administrativa sigue siendo actividad (concurso, fiesta…).
         assertNotEquals(ClasificadorCandidatos.AVISO_ADMINISTRATIVO, ClasificadorCandidatos.clasificar(
                 evento("Fiesta de Año Nuevo: cortes de tráfico (ejemplo)", null, null, null), EL_MOLAR, AMBITO, HOY).codigo());

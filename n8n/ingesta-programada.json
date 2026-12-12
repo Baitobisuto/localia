@@ -3,7 +3,7 @@
   "nodes": [
     {
       "id": "85716fac-9db3-5b9b-8ac3-ccdb5e71eba7",
-      "name": "Cada día 06:30",
+      "name": "Cada día 06:30, 12:30 y 18:30",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
@@ -15,7 +15,7 @@
           "interval": [
             {
               "field": "cronExpression",
-              "expression": "30 6 * * *"
+              "expression": "30 6,12,18 * * *"
             }
           ]
         }
@@ -66,7 +66,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Decide qué fuentes toca ejecutar hoy según su frecuencia. No llama a nada: solo filtra.\n// DIARIA: siempre. SEMANAL: sin ejecución previa o > 6 días. MENSUAL: > 27 días. IRREGULAR: > 2 días.\n// Se omiten las fuentes MANUAL (el backend las rechaza con 409) y cualquier frecuencia desconocida.\nconst MAXIMO_FUENTES = 40; // tope de seguridad por ejecución: evita recorridos desproporcionados\nconst UMBRAL_DIAS = { DIARIA: -1, SEMANAL: 6, MENSUAL: 27, IRREGULAR: 2 };\nconst DIA_MS = 24 * 60 * 60 * 1000;\nconst ahora = Date.now();\nconst entradas = $input.all();\n\nconst fallo = entradas.find(i => i.json && i.json.error);\nif (fallo) {\n  const e = fallo.json.error;\n  throw new Error('No se pudo obtener la lista de fuentes: ' + (typeof e === 'string' ? e : (e.message || JSON.stringify(e))));\n}\n\nconst fuentes = entradas.map(i => i.json).filter(f => f && Number.isInteger(f.id));\nconst elegidas = [];\nfor (const f of fuentes) {\n  if (f.estrategia === 'MANUAL') continue;\n  const umbral = UMBRAL_DIAS[f.frecuencia];\n  if (umbral === undefined) continue;\n  let toca;\n  if (umbral < 0 || !f.ultimaEjecucion) {\n    toca = true;\n  } else {\n    const ultima = Date.parse(f.ultimaEjecucion);\n    toca = Number.isNaN(ultima) ? true : (ahora - ultima) / DIA_MS > umbral;\n  }\n  if (toca) elegidas.push({ json: { id: f.id, nombre: f.nombre, municipio: f.municipio, frecuencia: f.frecuencia, ultimaEjecucion: f.ultimaEjecucion } });\n}\nreturn elegidas.slice(0, MAXIMO_FUENTES);\n"
+        "jsCode": "// Decide qué fuentes toca ejecutar hoy según su frecuencia. No llama a nada: solo filtra.\n// DIARIA: siempre. SEMANAL: sin ejecución previa o > 6 días. MENSUAL: > 27 días. IRREGULAR: > 2 días.\n// Se omiten las fuentes MANUAL (el backend las rechaza con 409) y cualquier frecuencia desconocida.\nconst MAXIMO_FUENTES = 90; // tope de seguridad por ejecución (hay ~60 fuentes): evita recorridos desproporcionados\nconst UMBRAL_DIAS = { DIARIA: -1, SEMANAL: 6, MENSUAL: 27, IRREGULAR: 2 };\nconst DIA_MS = 24 * 60 * 60 * 1000;\nconst ahora = Date.now();\nconst entradas = $input.all();\n\nconst fallo = entradas.find(i => i.json && i.json.error);\nif (fallo) {\n  const e = fallo.json.error;\n  throw new Error('No se pudo obtener la lista de fuentes: ' + (typeof e === 'string' ? e : (e.message || JSON.stringify(e))));\n}\n\nconst fuentes = entradas.map(i => i.json).filter(f => f && Number.isInteger(f.id));\nconst elegidas = [];\nfor (const f of fuentes) {\n  if (f.estrategia === 'MANUAL') continue;\n  const umbral = UMBRAL_DIAS[f.frecuencia];\n  if (umbral === undefined) continue;\n  let toca;\n  if (umbral < 0 || !f.ultimaEjecucion) {\n    toca = true;\n  } else {\n    const ultima = Date.parse(f.ultimaEjecucion);\n    toca = Number.isNaN(ultima) ? true : (ahora - ultima) / DIA_MS > umbral;\n  }\n  if (toca) elegidas.push({ json: { id: f.id, nombre: f.nombre, municipio: f.municipio, frecuencia: f.frecuencia, ultimaEjecucion: f.ultimaEjecucion } });\n}\nreturn elegidas.slice(0, MAXIMO_FUENTES);\n"
       }
     },
     {
@@ -253,17 +253,6 @@
     }
   ],
   "connections": {
-    "Cada día 06:30": {
-      "main": [
-        [
-          {
-            "node": "Obtener fuentes",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Obtener fuentes": {
       "main": [
         [
@@ -360,6 +349,17 @@
         [
           {
             "node": "Sin novedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cada día 06:30, 12:30 y 18:30": {
+      "main": [
+        [
+          {
+            "node": "Obtener fuentes",
             "type": "main",
             "index": 0
           }

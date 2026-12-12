@@ -37,29 +37,34 @@ public final class ClasificadorCandidatos {
     public static final int DIAS_NOTICIA_ANTIGUA = 60;
 
     // Municipios conocidos fuera del ámbito que aparecen en publicaciones de la zona (lista corta y revisable; «Madrid» se
-    // excluye porque casi todos los textos citan la «Comunidad de Madrid»).
+    // excluye porque casi todos los textos citan la «Comunidad de Madrid»). Los del ámbito salen de la tabla municipio (toda
+    // la Sierra Norte y sus vecinos desde V20) y no deben figurar aquí.
     private static final List<String> FUERA_DEL_AMBITO = List.of(
             "Torrejón de Ardoz", "Alcalá de Henares", "Alcobendas", "San Sebastián de los Reyes", "Colmenar Viejo", "Tres Cantos", "Algete",
-            "Talamanca de Jarama", "Valdetorres de Jarama", "Fuente el Saz de Jarama", "Guadalix de la Sierra", "Cabanillas de la Sierra",
-            "Redueña", "Torremocha de Jarama", "Patones", "Uceda", "El Atazar", "Puentes Viejas", "Braojos", "Gargantilla del Lozoya",
-            "Pinilla del Valle", "Alameda del Valle", "Montejo de la Sierra", "Horcajo de la Sierra", "La Acebeda", "Robregordo", "Somosierra",
-            "Navalafuente", "Valdemanco", "Manzanares el Real", "Soto del Real", "Cercedilla", "Navacerrada", "Collado Villalba", "Guadarrama",
-            "Getafe", "Leganés", "Móstoles", "Fuenlabrada", "Alcorcón", "Pozuelo de Alarcón", "Las Rozas", "Majadahonda", "Boadilla del Monte",
-            "Rivas-Vaciamadrid", "Coslada", "San Fernando de Henares", "Arganda del Rey", "Aranjuez", "Valdemoro", "Segovia", "Guadalajara");
+            "Fuente el Saz de Jarama", "Uceda", "Cercedilla", "Navacerrada", "Collado Villalba", "Guadarrama", "Getafe", "Leganés", "Móstoles",
+            "Fuenlabrada", "Alcorcón", "Pozuelo de Alarcón", "Las Rozas", "Majadahonda", "Boadilla del Monte", "Rivas-Vaciamadrid", "Coslada",
+            "San Fernando de Henares", "Arganda del Rey", "Aranjuez", "Valdemoro", "Segovia", "Guadalajara");
 
-    // Nombres alternativos habituales de municipios del ámbito, por slug.
-    private static final Map<String, List<String>> ALIAS = Map.of(
-            "buitrago-del-lozoya", List.of("buitrago"),
-            "miraflores-de-la-sierra", List.of("miraflores"),
-            "lozoyuela", List.of("lozoyuela"),
-            "san-agustin-del-guadalix", List.of("san agustin de guadalix"));
+    // Nombres alternativos habituales de municipios del ámbito (núcleos y nombres cortos), por slug.
+    private static final Map<String, List<String>> ALIAS = Map.ofEntries(
+            Map.entry("buitrago-del-lozoya", List.of("buitrago")),
+            Map.entry("miraflores-de-la-sierra", List.of("miraflores")),
+            Map.entry("lozoyuela", List.of("lozoyuela", "sieteiglesias", "navas de buitrago")),
+            Map.entry("san-agustin-del-guadalix", List.of("san agustin de guadalix")),
+            Map.entry("gargantilla-del-lozoya-y-pinilla-de-buitrago", List.of("gargantilla del lozoya", "pinilla de buitrago")),
+            Map.entry("horcajo-de-la-sierra-aoslos", List.of("horcajo de la sierra", "aoslos")),
+            Map.entry("pinuecar-gandullas", List.of("pinuecar", "gandullas")),
+            Map.entry("navarredonda-y-san-mames", List.of("navarredonda")),
+            Map.entry("puentes-viejas", List.of("paredes de buitrago", "serrada de la fuente", "mangiron", "cinco villas")));
 
     // Palabras del titular que indican un trámite o aviso del ayuntamiento, no un evento.
     private static final List<String> ADMINISTRATIVO = List.of("pleno", "sesion plenaria", "licitacion", "contratacion", "convocatoria",
             "bolsa de empleo", "oferta de empleo", "proceso selectivo", "subvencion", "subvenciones", "ayudas", "padron", "bando", "edicto",
             "tasa", "tasas", "ibi", "impuesto", "presupuesto", "presupuestos", "ordenanza", "informacion publica", "expediente", "corte de agua",
             "cortes de agua", "corte de trafico", "cortes de trafico", "nevada", "nevadas", "alerta", "obras", "bocm", "boe", "resolucion",
-            "admitidos", "plazo de presentacion", "tramite", "sede electronica", "aprovechamiento", "cierre", "empleo");
+            "admitidos", "plazo de presentacion", "tramite", "sede electronica", "aprovechamiento", "cierre", "empleo",
+            // servicios itinerantes y trámites de la agenda municipal que no son planes (vistos en Manzanares, Canencia y Navarredonda)
+            "dni", "pasaporte", "oficina movil", "ofibus", "consejo vecinal", "suertes de lena");
 
     // Palabras del titular que indican un evento o actividad.
     private static final List<String> EVENTO = List.of("concierto", "festival", "fiesta", "fiestas", "feria", "mercadillo", "mercado",

@@ -30,7 +30,7 @@ selección de fuentes por frecuencia, así que **reimportar es opcional**: los f
 | 4 | Credenciales en n8n (Header Auth) | `ProxiMolar ingesta`, `ProxiMolar ingesta (informes)` | **Editar el valor** de esas mismas credenciales (`Authorization` = `Bearer <token nuevo>`), o crear `… (producción)` y seleccionarlas en los nodos HTTP |
 | 5 | Revocación | — | Revocar en el panel **de vista previa** las credenciales de vista previa una vez comprobado producción |
 | 6 | Fuentes | 11 con ingesta habilitada en vista previa | Si la base de datos de producción es otra, sus fuentes llegan con la ingesta **deshabilitada** (V16): habilitar a mano en `/admin/ingesta/fuentes` solo las que se quieran, mejor de pocas en pocas |
-| 7 | Horario | Ingesta diaria 06:30, resumen jueves 18:00, calidad lunes 08:00 | Sin cambios |
+| 7 | Horario | Ingesta diaria 06:30, resumen jueves 18:00, calidad lunes 08:00 | Ingesta 06:30, 12:30 y 18:30 desde la expansión a la Sierra Norte (`--horario-n8n`, ver `n8n/README.md`); informes sin cambios |
 | 8 | Zona horaria | `settings.timezone = Europe/Madrid` en cada flujo | Igual; comprobar también `GENERIC_TIMEZONE=Europe/Madrid` en la instancia |
 | 9 | Acceso a `$env` | `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` | Igual |
 | 10 | Activación | `active: false` | Activar a mano tras la prueba (§4), primero los informes y después la ingesta |

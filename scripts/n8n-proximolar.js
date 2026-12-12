@@ -6,6 +6,8 @@
 //   comprobar  → valida la clave y que cada nombre de ProxiMolar existe como mucho una vez; devuelve los flujos actuales.
 //   configurar → crea credenciales nativas httpHeaderAuth, crea o actualiza por nombre cada flujo y activa los indicados.
 //   restaurar  → vuelve a poner el contenido y el estado activo guardados por «comprobar»; desactiva los creados después.
+//   actualizar → sustituye el contenido de flujos de ProxiMolar YA existentes conservando sus credenciales actuales (las
+//                del nodo del mismo nombre) y su estado activo; no crea credenciales ni flujos.
 // Imprime una sola línea JSON con el resultado; nunca imprime la clave ni los tokens.
 const AJUSTES = ['saveExecutionProgress', 'saveManualExecutions', 'saveDataErrorExecution', 'saveDataSuccessExecution',
   'executionTimeout', 'timezone', 'executionOrder'];
@@ -91,6 +93,44 @@ async function leerEntrada() {
       hecho.push({ name: antes.name, accion: 'restaurado', active: !!antes.active });
     }
     console.log(JSON.stringify({ ok: true, flujos: hecho }));
+    return;
+  }
+
+  if (d.modo === 'actualizar') {
+    // Primero se valida todo (nombres, flujos existentes y credenciales de cada nodo HTTP) y después se escribe.
+    const planes = [];
+    for (const w of d.flujos) {
+      propio(w.name);
+      const previo = unico(todos, w.name);
+      if (!previo) throw new Error(`«${w.name}» no existe en n8n: usa el despliegue completo para crearlo`);
+      const actual = await api('GET', '/workflows/' + previo.id);
+      const credencialesDe = Object.fromEntries((actual.nodes || []).filter(n => n.credentials).map(n => [n.name, n.credentials]));
+      const nodos = w.nodes.map(n => {
+        const copia = { ...n };
+        delete copia.credentials;
+        if (n.credentials && n.credentials.httpHeaderAuth) {
+          const c = credencialesDe[n.name];
+          if (!c || !c.httpHeaderAuth) throw new Error(`«${w.name}»: el nodo «${n.name}» no tiene credencial en n8n que conservar`);
+          copia.credentials = { httpHeaderAuth: c.httpHeaderAuth };
+        }
+        return copia;
+      });
+      if (JSON.stringify(nodos).includes('$env')) throw new Error(`«${w.name}» todavía usa $env`);
+      planes.push({ w, previo, nodos });
+    }
+    const resultado = [];
+    for (const { w, previo, nodos } of planes) {
+      if (previo.active) await fijarActivo(previo.id, false);
+      try {
+        await api('PUT', '/workflows/' + previo.id, cuerpo({ ...w, nodes: nodos }));
+      } finally {
+        if (previo.active) await fijarActivo(previo.id, true); // sigue activo tanto si se guardó como si no
+      }
+      const final = await api('GET', '/workflows/' + previo.id);
+      if (previo.active && !final.active) throw new Error(`«${w.name}» no ha quedado activo`);
+      resultado.push({ name: w.name, id: final.id, active: final.active });
+    }
+    console.log(JSON.stringify({ ok: true, flujos: resultado }));
     return;
   }
 

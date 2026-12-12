@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, Descubrir, EventoDetalle, Filtros, Municipio, PaginaEventos, PeriodoAgenda, Promocion } from "./types";
+import type { Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, Descubrir, EventoDetalle, Filtros, MunicipioConCoordenadas, PaginaEventos, PeriodoAgenda, Promocion } from "./types";
 import type { TipoSolicitud } from "./solicitudes";
 
 export const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api").replace(/\/$/, "");
@@ -28,7 +28,7 @@ async function consultarApi<T>(ruta: string): Promise<T> {
 }
 
 // Obtiene municipios una sola vez por renderizado de servidor.
-export const obtenerMunicipios = cache(() => consultarApi<Municipio[]>("/municipios"));
+export const obtenerMunicipios = cache(() => consultarApi<MunicipioConCoordenadas[]>("/municipios"));
 
 // Obtiene categorías una sola vez por renderizado de servidor.
 export const obtenerCategorias = cache(() => consultarApi<Categoria[]>("/categorias"));

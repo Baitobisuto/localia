@@ -98,3 +98,19 @@ test("la agenda agrupa por mes (un grupo por mes, no uno por plan) y por día en
   assert.equal(agenda.agruparPlanes([p("2026-12-13"), p("2027-01-05")], "proximos").length, 1);
   assert.equal(agenda.agruparPlanes([p("2026-12-13"), p("2026-12-13"), p("2026-12-13"), p("2027-01-05")], "hoy")[0].titulo, undefined);
 });
+
+test("la agenda de un pueblo sugiere los pueblos con planes más cercanos y sin coordenadas no sugiere nada", () => {
+  const municipios = [
+    { slug: "el-molar", nombre: "El Molar", latitud: 40.735, longitud: -3.581389 },
+    { slug: "venturada", nombre: "Venturada", latitud: 40.798889, longitud: -3.621667 },
+    { slug: "rascafria", nombre: "Rascafría", latitud: 40.904722, longitud: -3.879444 },
+    { slug: "pedrezuela", nombre: "Pedrezuela", latitud: 40.743889, longitud: -3.600833 },
+    { slug: "sin-coordenadas", nombre: "Sin coordenadas" },
+  ];
+  const resumen = [{ municipio: "venturada", proximos: 2 }, { municipio: "rascafria", proximos: 5 }, { municipio: "pedrezuela", proximos: 0 },
+    { municipio: "sin-coordenadas", proximos: 3 }];
+  const cerca = agenda.pueblosCercanos("el-molar", municipios, resumen);
+  assert.deepEqual(cerca.map(m => m.slug), ["venturada", "rascafria"], "ordenados por distancia, solo con planes y con coordenadas");
+  assert.ok(cerca[0].km > 7 && cerca[0].km < 9);
+  assert.deepEqual(agenda.pueblosCercanos("sin-coordenadas", municipios, resumen), []);
+});

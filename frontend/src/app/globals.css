@@ -685,3 +685,5 @@ table.tabla-cookies { border-collapse: collapse; width: 100%; font-size: 14px; }
 .creditos-lista img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; display: block; }
 .creditos-lista p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .creditos-lista a { text-decoration: underline; text-underline-offset: 2px; }
+/* Pueblos cercanos con planes en la agenda municipal: el título ocupa su propia línea. */
+.vacio-planes-acciones > h2 { flex-basis: 100%; margin: 36px 0 2px; }

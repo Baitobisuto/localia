@@ -1,0 +1,53 @@
+# Eventos que la ingesta automática publicaría sola (simulación del 2026-12-13 con la política real del backend).
+# Soto del Real, Manzanares El Real (agenda tribe) y Redueña, más:
+cabanillas-de-la-sierra 2026-12-17 17:00 Taller y Concurso de Tarjetas de Navidad y Adornos para el Árbol (Centro Cultural «El Fito»)
+cabanillas-de-la-sierra 2026-12-20 10:30 Día de las personas migrantes (Plaza del Ayuntamiento)
+gargantilla-del-lozoya-y-pinilla-de-buitrago 2026-12-19 10:30 Taller de Dulces Navideños (Sala Polivalente de Gargantilla)
+pinilla-del-valle 2026-12-30 12:00 ¡San Silvestre de la juventud veterana! (Plaza del Gobernador)
+   APROBADO  PROXIMO_EVENTO   2026-12-13 12:30 | lugar=Casa de la Juventud | ASAMBLEA DE LA INFANCIA
+   APROBADO  PROXIMO_EVENTO   2026-12-14 17:00 | lugar=Centro de Mayores | ZUMBA
+   APROBADO  PROXIMO_EVENTO   2026-12-14 18:00 | lugar=Centro de Mayores | DECORAMOS EL CENTRO DE MAYORES
+   APROBADO  PROXIMO_EVENTO   2026-12-15 14:30 | lugar=Centro de Mayores (Hogar del Jubilado) | COMIDA DE NAVIDAD
+   APROBADO  PROXIMO_EVENTO   2026-12-16 18:30 | lugar=Centro de Mayores | LECTURA TEATRAL
+   APROBADO  PROXIMO_EVENTO   2026-12-17 18:00 | lugar=Centro de Mayores | JUEGOS DE PROBABILIDAD
+   APROBADO  PROXIMO_EVENTO   2026-12-18 null | lugar=Complejo deportivo Prado Real | CURSO SALVAMENTO Y SOCORRISMO ACUÁTICO
+   APROBADO  PROXIMO_EVENTO   2026-12-18 17:00 | lugar=Casa de la Juventud | EVENTO DE VIDEOJUEGOS. CASA DE LA JUVENTUD
+   APROBADO  PROXIMO_EVENTO   2026-12-18 17:00 | lugar=Centro de Mayores | GIMNASIA DE MANTENIMIENTO
+   APROBADO  PROXIMO_EVENTO   2026-12-18 18:00 | lugar=Centro de Mayores | HAZ TU PROPUESTA
+   APROBADO  PROXIMO_EVENTO   2026-12-19 10:00 | lugar=Plaza de la Villa | CARRERA SOLIDARIA DE NAVIDAD
+   APROBADO  PROXIMO_EVENTO   2026-12-19 10:30 | lugar=CEIP Virgen del Rosario | SEMINARIO NACIONAL Y CAMPEONATO FEDERACIÓN ESPAÑOLA DE HAPKIDO
+   APROBADO  PROXIMO_EVENTO   2026-12-20 12:30 | lugar=Casa de la Juventud | DOMINGO DE VIDEOJUEGOS
+   APROBADO  PROXIMO_EVENTO   2026-12-20 12:30 | lugar=Plaza de la Villa | DOMINGO DE CROMOS
+   APROBADO  PROXIMO_EVENTO   2026-12-20 16:30 | lugar=CENTRO MAYORES | III TORNEO NAVIDEÑO DE MUS
+   APROBADO  PROXIMO_EVENTO   2026-12-21 17:00 | lugar=CENTRO MAYORES | EXCURSIÓN: NATURALEZA ENCENDIDA
+   APROBADO  PROXIMO_EVENTO   2026-12-22 17:00 | lugar=  Residencias del municipio | LECTURA EN RESIDENCIAS
+   APROBADO  PROXIMO_EVENTO   2026-12-22 18:30 | lugar=Centro de Mayores | TORNEO BATALLA DE GENIOS
+   APROBADO  PROXIMO_EVENTO   2026-12-22 18:30 | lugar=Centro de Mayores | TERTULIA INTERGENERACIONAL
+   APROBADO  PROXIMO_EVENTO   2026-12-23 18:30 | lugar=Centro de Mayores | LECTURA TEATRAL
+   APROBADO  PROXIMO_EVENTO   2026-12-24 13:00 | lugar=Casa de la Juventud | APERITIVO CON CHARANGA Y DJ
+   APROBADO  PROXIMO_EVENTO   2026-12-26 null | lugar=Colegio Chozas de la Sierra | PARQUE DE LA NAVIDAD
+   APROBADO  PROXIMO_EVENTO   2026-12-26 19:30 | lugar=Iglesia Inmaculada Concepción | CONCIERTO NAVIDAD «BARROCO Y VILLANCICOS»
+   APROBADO  PROXIMO_EVENTO   2026-12-28 17:00 | lugar=Centro de Mayores | ZUMBA
+   APROBADO  PROXIMO_EVENTO   2026-12-28 18:00 | lugar=CENTRO DE ARTE Y TURISMO (CAT) | DANZA-TEATRO: PAÑUELOS
+   APROBADO  PROXIMO_EVENTO   2026-12-28 18:30 | lugar=Centro de Mayores | JUEGOS NAVIDEÑOS
+   APROBADO  PROXIMO_EVENTO   2026-12-29 18:30 | lugar=Centro de Mayores | TERTULIA INTERGENERACIONAL
+   APROBADO  PROXIMO_EVENTO   2026-12-29 18:30 | lugar=Centro de Mayores | FUROR NAVIDEÑO
+   APROBADO  PROXIMO_EVENTO   2026-12-30 17:00 | lugar=Centro de Mayores | FIESTA PREUVAS
+   APROBADO  PROXIMO_EVENTO   2026-12-31 13:00 | lugar=Casa de la Juventud | APERITIVO CON CHARANGA Y DJ
+   APROBADO  PROXIMO_EVENTO   2027-01-01 01:00 | lugar=CENTRO DE ARTE Y TURISMO (CAT) | FIESTA NOCHEVIEJA
+   APROBADO  PROXIMO_EVENTO   2027-01-02 18:00 | lugar=Casa de la Juventud | TARDE JUEGOS DE MESA. CASA DE LA JUVENTUD
+   APROBADO  PROXIMO_EVENTO   2027-01-03 18:00 | lugar=CENTRO DE ARTE Y TURISMO (CAT) | ROCK & LEARN – MUSIC IN ACTION
+   APROBADO  PROXIMO_EVENTO   2027-01-05 17:00 | lugar=CENTRO DE ARTE Y TURISMO (CAT) | CABALGATA Y VISITA A LOS RRMM
+   APROBADO  PROXIMO_EVENTO   2027-01-07 18:00 | lugar=Casa de la Juventud | TARDE JUEGOS DE MESA. CASA DE LA JUVENTUD
+   APROBADO  PROXIMO_EVENTO   2026-12-13 12:30 | lugar=Sala “El Rodaje”, | ESPECTÁCULO NAVIDEÑO VICTORY BROADWAY – ZINCALÓ
+   APROBADO  PROXIMO_EVENTO   2026-12-18 09:00 | lugar=Plaza del Pueblo | RENOVACIÓN DEL DNI Y PASAPORTE EN MANZANARES EL REAL
+   APROBADO  PROXIMO_EVENTO   2026-12-18 16:30 | lugar=Centro de Atención Ciudadana (CAC) | TRIBU: MERIENDA DE NAVIDAD
+   APROBADO  PROXIMO_EVENTO   2026-12-18 20:00 | lugar=Iglesia de Ntra. Sra. de las Nieves | VOCES DE LA PEDRIZA. CONCIERTO TRADICIONAL DE NAVIDAD
+   APROBADO  PROXIMO_EVENTO   2026-12-19 null | lugar=Polideportivo municipal | BELÉN VIVIENTE
+   APROBADO  PROXIMO_EVENTO   2026-12-19 10:30 | lugar=Centro de Atención Ciudadana (CAC) | MANZA T CUIDA | TALLER DE ESTIMULACIÓN CUTÁNEA Y CIRCUL
+   APROBADO  PROXIMO_EVENTO   2026-12-27 19:00 | lugar=Biblioteca municipal «Concha Méndez» | TALLER DE FILOSOFÍA: EGERIA DE GALICIA
+   APROBADO  PROXIMO_EVENTO   2026-12-31 08:00 | lugar=Plaza del Pueblo | SAN SILVESTRE 2026
+   APROBADO  PROXIMO_EVENTO   2027-01-02 20:00 | lugar=Sala “El Rodaje”, | CONCIERTO DE AÑO NUEVO
+   APROBADO  PROXIMO_EVENTO   2026-12-14 10:00 | lugar=Antiguo Ayuntamiento de Redueña | Reconociendo la dependencia: derechos y procedimientos
+   APROBADO  PROXIMO_EVENTO   2026-12-26 10:00 | lugar=instalaciones deportivas de Redueña (Frontón) | II Torneo Navideño Infantil de Hockey en Lí
+   APROBADO  PROXIMO_EVENTO   2026-12-31 22:00 | lugar=Plaza de la Villa | V Edición del Concurso de Decoración de Balcones y Fachadas Navideñas

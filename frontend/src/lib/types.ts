@@ -1,4 +1,6 @@
 export type Municipio = { id: number; nombre: string; slug: string };
+// Municipio del listado público: con las coordenadas de su centro urbano (ausentes en versiones antiguas de la API).
+export type MunicipioConCoordenadas = Municipio & { latitud?: number | null; longitud?: number | null };
 export type Categoria = Municipio & { icono: string | null };
 export type Imagen = {
   url: string; textoAlternativo: string; orden: number;
