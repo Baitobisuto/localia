@@ -397,3 +397,20 @@ Fases anteriores:
 3. Fotos de prioridad 1 (BM, El Puntito, Aerenisa, Café Plaza y una actual de Mesón Elcano) con el enlace de `datos/fotos-checklist.csv`.
 4. Pedir horarios a los 59 negocios sin horario (motivo «horario»). Confirmar Taller Miguel y Talleres Romero.
 5. Enviar el sitemap en GSC.
+
+### Agenda pública vacía tras el despliegue (2026-12-12)
+
+- **Causa raíz.** La agenda pública solo muestra eventos de municipios activos (`EventoRepository.buscarPublicados`:
+  `m.activo = true`). V14 crea inactivos los municipios de la expansión, y la ingesta publicó en San Agustín, Venturada,
+  Lozoyuela, Bustarviejo y Buitrago, así que la API devolvía `total 0`.
+- **Descartado:**
+  - el frontend (`force-dynamic`, `fetch` con `no-store`);
+  - la caché de Vercel (`MISS`, `private, no-store`);
+  - la generación estática;
+  - la ingesta y la base de datos.
+- **Arreglo.** `scripts/activar-municipios-agenda.sh` hace lo mismo que activarlos desde el panel: activa solo los
+  municipios con eventos publicados vigentes o con una fuente con publicación automática.
+  - Guarda un rollback.
+  - Verifica la API interna y la pública.
+  - Comprueba que `/agenda` enlaza cada evento.
+  - Lo que publique n8n después aparece solo, sin reconstruir el frontend.
