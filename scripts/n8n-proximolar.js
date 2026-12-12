@@ -1,6 +1,7 @@
 // Configura SOLO los flujos de ProxiMolar en n8n mediante su API pública (sin reiniciar n8n, sin variables de entorno
-// y sin tocar otros flujos como los de IAZUM). Se ejecuta dentro del contenedor de n8n con su propio node:
-//   docker exec -i n8n node -e "$(cat scripts/n8n-proximolar.js)" < entrada.json
+// y sin tocar otros flujos como los de IAZUM). Se ejecuta con el node de la imagen local de n8n en un contenedor
+// temporal con la red del host, contra la URL de la API pública del host:
+//   docker run --rm -i --pull=never --network host --entrypoint node <imagen n8n> -e "$(cat …)" http://127.0.0.1:5678/api/v1 < entrada.json
 // La entrada (stdin, nunca argumentos) es JSON: { apiKey, modo, nombres?, flujos?, credenciales?, activar? }.
 //   comprobar  → valida la clave y que cada nombre de ProxiMolar existe como mucho una vez; devuelve los flujos actuales.
 //   configurar → crea credenciales nativas httpHeaderAuth, crea o actualiza por nombre cada flujo y activa los indicados.
@@ -22,8 +23,8 @@ async function leerEntrada() {
 
 (async () => {
   const d = await leerEntrada();
-  const ruta = (process.env.N8N_PATH || '/').replace(/\/+$/, '');
-  const base = `http://127.0.0.1:${process.env.N8N_PORT || 5678}${ruta}/api/v1`;
+  // Base de la API pública: primer argumento (la misma URL que responde con curl en el host), sin barra final.
+  const base = (process.argv[1] || 'http://127.0.0.1:5678/api/v1').replace(/\/+$/, '');
 
   // Llamada a la API pública de n8n; cualquier respuesta no 2xx es un error con su código (sin datos sensibles).
   const api = async (metodo, camino, cuerpo) => {

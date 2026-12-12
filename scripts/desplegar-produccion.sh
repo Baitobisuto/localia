@@ -46,8 +46,14 @@ anotar() { echo "FALLO: $*"; FALLOS+=("$*"); }
 interno() { docker exec proximolar-caddy wget -q -T 150 -O - "$@" 2>/dev/null; }
 etiqueta() { docker inspect -f "{{index .Config.Labels \"com.docker.compose.$1\"}}" "$BACKEND"; }
 id_de() { docker image inspect -f '{{.Id}}' "$1" 2>/dev/null || true; }
-# Ejecuta scripts/n8n-proximolar.js con el node del contenedor de n8n; la entrada (con secretos) va por stdin.
-n8n_api() { docker exec -i "$N8N" node -e "$(cat "$REPO/scripts/n8n-proximolar.js")"; }
+# API pública de n8n: la misma URL que responde en el host (curl http://127.0.0.1:5678/api/v1/workflows). Se puede
+# cambiar con N8N_API_BASE. scripts/n8n-proximolar.js corre con el node de la imagen local de n8n (sin descargar nada) en
+# un contenedor temporal con la red del host; el contenedor n8n no se toca. La clave y los tokens van solo por stdin.
+N8N_API_BASE=${N8N_API_BASE:-http://127.0.0.1:5678/api/v1}
+n8n_api() {
+  docker run --rm -i --pull=never --network host --entrypoint node "$(docker inspect -f '{{.Image}}' "$N8N")" \
+    -e "$(cat "$REPO/scripts/n8n-proximolar.js")" "$N8N_API_BASE"
+}
 # Ejecuta fuentes del backend desde el contenedor de n8n (red interna) con el token por stdin: nunca aparece en ps.
 # Entrada: {url, token, ids}. Un reintento por fuente a los 20 s (p. ej. 409 si n8n la estaba ejecutando).
 INGESTA_JS='const leer = async () => { let s = ""; for await (const c of process.stdin) s += c; return JSON.parse(s); };
@@ -59,10 +65,14 @@ INGESTA_JS='const leer = async () => { let s = ""; for await (const c of process
   for (const id of d.ids) { let r = await una(id); if (r.http !== 200) { await new Promise(z => setTimeout(z, 20000)); r = await una(id); }
     console.log(JSON.stringify({ id, ...r })); } })();'
 # Clave de la API de n8n: de N8N_API_KEY (que se retira del entorno para que no la hereden docker, git ni curl) o pedida.
+# Se limpian retornos de carro, espacios y marcas de pegado del terminal (ESC[200~ / ESC[201~) que invalidarían la clave,
+# y se muestra solo su longitud y el inicio de su SHA-256 (compárala con: printf %s "$CLAVE" | sha256sum).
 pedir_clave() {
   CLAVE_N8N=${N8N_API_KEY:-}; unset N8N_API_KEY
   if [ -z "$CLAVE_N8N" ] && [ -r /dev/tty ]; then read -rsp "Clave de la API de n8n (no se muestra): " CLAVE_N8N < /dev/tty; echo; fi
+  CLAVE_N8N=$(printf '%s' "$CLAVE_N8N" | sed -e 's/\x1b\[20[01]~//g' | tr -d '\r\n\t ')
   [ -n "$CLAVE_N8N" ] || falla "falta la clave de la API de n8n (n8n > Settings > n8n API)"
+  echo "clave de n8n: ${#CLAVE_N8N} caracteres, sha256 $(printf '%s' "$CLAVE_N8N" | sha256sum | cut -c1-12)… · API: $N8N_API_BASE"
 }
 
 paso "0. Validación previa (sin cambios en producción)"
@@ -248,10 +258,11 @@ paso "2. Script de rollback"
   echo "} | docker exec -i proximolar-postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\"'"
   echo 'CLAVE_N8N=${N8N_API_KEY:-}; unset N8N_API_KEY'
   echo 'if [ -z "$CLAVE_N8N" ] && [ -r /dev/tty ]; then read -rsp "Clave de la API de n8n para restaurar los flujos (vacío para omitir): " CLAVE_N8N < /dev/tty; echo; fi'
+  echo 'CLAVE_N8N=$(printf "%s" "$CLAVE_N8N" | sed -e "s/\x1b\[20[01]~//g" | tr -d "\r\n\t ")'
   echo 'if [ -n "$CLAVE_N8N" ]; then'
-  printf '  N8N_API_KEY="$CLAVE_N8N" python3 -c %q %q | docker exec -i %s node -e "$(cat %q)"\n' \
+  printf '  N8N_API_KEY="$CLAVE_N8N" python3 -c %q %q | docker run --rm -i --pull=never --network host --entrypoint node "$(docker inspect -f "{{.Image}}" %s)" -e "$(cat %q)" %q\n' \
     'import json,os,sys; print(json.dumps({"apiKey": os.environ["N8N_API_KEY"], "modo": "restaurar", "flujos": json.load(open(sys.argv[1]))["flujos"]}))' \
-    "$DIR/n8n-flujos-antes.json" "$N8N" "$REPO/scripts/n8n-proximolar.js"
+    "$DIR/n8n-flujos-antes.json" "$N8N" "$REPO/scripts/n8n-proximolar.js" "$N8N_API_BASE"
   echo 'else'
   echo '  echo "AVISO: sin la clave de n8n no se restauran los flujos (repite el rollback para hacerlo)"'
   echo 'fi'
