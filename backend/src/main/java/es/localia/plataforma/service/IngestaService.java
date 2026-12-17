@@ -29,6 +29,9 @@ public class IngestaService {
     static final int CALIDAD_MINIMA_PUBLICACION = 80;
     // Solo se publica sin revisión lo que empieza en los próximos 30 días: lo posterior espera en la bandeja.
     static final int DIAS_PUBLICACION_AUTOMATICA = 30;
+    // Horizonte de las pruebas deportivas confirmadas con datos estructurados (feed o API) de una fuente deportiva: las carreras
+    // se anuncian con meses de antelación y su fecha viene del propio calendario del organizador, no del texto.
+    static final int DIAS_PUBLICACION_DEPORTES = 365;
     private static final String VERSION_PRIVACIDAD = "2026-12-10";
 
     enum Resultado { NUEVO, DUPLICADO, DESCARTADO, PUBLICADO }
@@ -328,7 +331,7 @@ public class IngestaService {
         if (equivalente != null && !("PENDIENTE".equals(equivalente.estado()) && c.getCalidad() > equivalente.calidad())) {
             return Resultado.DUPLICADO; // ya hay uno equivalente igual o más completo (o ya revisado): no se repite
         }
-        Long existente = eventoExistente(municipio, e);
+        Long existente = eventoExistente(municipio != null ? municipio.getId() : c.getMunicipioSugeridoId(), e);
         if (existente != null) {
             c.setEstado("DUPLICADO");
             c.setEventoId(existente);
@@ -407,7 +410,7 @@ public class IngestaService {
         Clasificacion r = reprocesar(c, fuente, unido, conPagina, contexto);
         candidatos.save(c);
         if (!permitirPublicacion || !puedePublicarseSolo(fuente, c, r.texto()) || anuncioConOtroEseDia(c, contexto)) return false;
-        if (eventoExistente(fuente.getMunicipio(), unidoConFechas(c, unido)) != null) return false; // ya está en la agenda
+        if (eventoExistente(fuente.getMunicipio() == null ? null : fuente.getMunicipio().getId(), unidoConFechas(c, unido)) != null) return false; // ya está en la agenda
         Firma propia = firma(c.getId(), c);
         if (contexto.firmas().stream().anyMatch(o -> !Objects.equals(o.candidatoId(), c.getId()) && "APROBADO".equals(o.estado()) && equivalentes(propia, o)))
             return false; // otro candidato equivalente ya se aprobó (p. ej. desde otra fuente)
@@ -639,15 +642,17 @@ public class IngestaService {
 
     // Política automática ampliada (autorizada por el propietario el 2026-12-12) para lo leído del texto de la propia fuente
     // (+TEXTO, +LUGAR y +PAGINA con texto): todas las condiciones de la política base y, además, que el evento empiece en los
-    // próximos 30 días. Las fechas leídas tienen que ser un día o un intervalo continuo (nunca días sueltos ni recurrencias)
+    // próximos 30 días (365 si son datos estructurados de una fuente del grupo DEPORTES; lo leído del texto, siempre 30). Las fechas leídas tienen que ser un día o un intervalo continuo (nunca días sueltos ni recurrencias)
     // y el lugar leído tiene que tener nombre propio («Bodegas de El Charcón», no «parque»). Los datos que solo vienen del
     // JSON-LD de la página (+PAGINA sin +TEXTO, aunque el lugar salga del texto) siguen sin publicarse solos, ni un texto que
     // cita otras fechas de actividades distintas (un programa).
     boolean puedePublicarseSolo(FuenteEvento f, CandidatoEvento c, ExtractorTexto.DatosTexto texto) {
         LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
-        if (c.getFechaInicio() == null || c.getFechaInicio().isAfter(hoy.plusDays(DIAS_PUBLICACION_AUTOMATICA))) return false;
         String marcas = Objects.toString(c.getEstrategiaExtraccion(), "");
-        if (!marcas.matches(".*\\+(TEXTO|LUGAR|PAGINA).*")) return puedePublicarseSolo(f, c);
+        boolean estructurado = !marcas.matches(".*\\+(TEXTO|LUGAR|PAGINA).*");
+        int horizonte = estructurado && "DEPORTES".equals(f.getGrupo()) ? DIAS_PUBLICACION_DEPORTES : DIAS_PUBLICACION_AUTOMATICA;
+        if (c.getFechaInicio() == null || c.getFechaInicio().isAfter(hoy.plusDays(horizonte))) return false;
+        if (estructurado) return puedePublicarseSolo(f, c);
         boolean fechasDelTexto = marcas.contains("+TEXTO"), lugarDelTexto = marcas.contains("+LUGAR");
         if (marcas.contains("+PAGINA") && !fechasDelTexto) return false; // las fechas vendrían del JSON-LD de la página
         if (fechasDelTexto && (texto == null || texto.intervalo() == null || texto.intervalo().diasSueltos() || texto.recurrencia() != null
@@ -743,14 +748,15 @@ public class IngestaService {
     }
 
     // Busca un evento del mismo municipio y fecha con el mismo título normalizado o equivalente (mismas palabras
-    // significativas y mismos números de edición).
-    private Long eventoExistente(Municipio municipio, EventoExtraido e) {
-        if (municipio == null || e.fechaInicio() == null) return null;
+    // significativas y mismos números de edición). municipioId: el de la fuente o, en fuentes comarcales y regionales, el
+    // sugerido por el clasificador (así un agregador no repite una prueba ya publicada por otra fuente).
+    private Long eventoExistente(Long municipioId, EventoExtraido e) {
+        if (municipioId == null || e.fechaInicio() == null) return null;
         String titulo = AdminComercioService.normalizarNombre(e.titulo());
-        Firma propia = firma(null, e.titulo(), e.fechaInicio(), null, municipio.getId(), null, null, null, 0);
-        return eventos.findByMunicipioIdAndFechaInicio(municipio.getId(), e.fechaInicio()).stream()
+        Firma propia = firma(null, e.titulo(), e.fechaInicio(), null, municipioId, null, null, null, 0);
+        return eventos.findByMunicipioIdAndFechaInicio(municipioId, e.fechaInicio()).stream()
                 .filter(ev -> AdminComercioService.normalizarNombre(ev.getTitulo()).equals(titulo)
-                        || equivalentes(propia, firma(null, ev.getTitulo(), e.fechaInicio(), null, municipio.getId(), null, null, null, 0)))
+                        || equivalentes(propia, firma(null, ev.getTitulo(), e.fechaInicio(), null, municipioId, null, null, null, 0)))
                 .map(Evento::getId).findFirst().orElse(null);
     }
 

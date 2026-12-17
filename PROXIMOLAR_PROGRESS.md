@@ -783,3 +783,21 @@ Autorizado por el propietario. Detalle de las causas en `docs/COBERTURA_AGENDA_2
   no los indica; no se deducen ni se inventan.
 - **Incidencia detectada:** `api.proximolar.es` rechaza conexiones desde internet (puerto 443), y por eso `/agenda`,
   `/sitemap.xml` y las fichas de producción responden 500. Hay que revisarlo en el homelab (Caddy o redirección de puertos).
+
+## Recuperación de producción y cobertura deportiva (2026-12-17)
+
+- **Caída:** desde el contenedor, el backend interno responde (200) pero `proximolar-caddy` no está en la red y el host no
+  escucha en 192.168.1.10:80/443; `iazum.es` (mismo Caddy) da 521. Caddy no volvió a arrancar tras el corte de luz. Causa
+  probable: publica sus puertos en la IP concreta 192.168.1.10 y, si Docker arranca antes de que la interfaz tenga esa IP,
+  el arranque falla con «cannot assign requested address» y la política `unless-stopped` no lo reintenta (los fallos de
+  arranque no son salidas). Se confirma con `docker inspect` en el host. Recuperación: `docker start proximolar-caddy`.
+- **SEO (ec82595):** sin cambios; se despliega con el `git push` del script del host. Revisión de Google: `AggregateOffer`
+  es subtipo de `Offer` (válido; Google solo documenta `Offer`, sin error), y la ubicación solo con municipio es válida
+  (`location.address` con localidad, región y país; `streetAddress` es recomendado, no obligatorio).
+- **Deportes:** V21 (El Boalo inactivo + 9 fuentes deportivas), clasificador con disciplinas deportivas y alias
+  Mataelpino/Cerceda, horizonte de 365 días para datos estructurados de fuentes DEPORTES, deduplicación de agregadores contra
+  eventos publicados, `SportsEvent` en la categoría Deporte, 9 pruebas de Iberika Trail verificadas
+  (`datos/deportes/`), paso 4 habilita GoTrail (solo candidatos) y paso 5b publica el fichero de deportes.
+- **Pruebas:** unitarias del backend (Clasificación, IngestaRegresion, IngestaUnitaria: 59 en verde, JDK temporal en el
+  scratchpad); frontend `agenda.test.mjs` 11/11 y typecheck en verde. Integración (Docker) ajustada a 52 municipios y 84
+  fuentes, pendiente de ejecutar en el host.

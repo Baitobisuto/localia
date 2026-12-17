@@ -59,8 +59,10 @@ BACKEND=proximolar-backend
 N8N=n8n
 FLUJOS=(n8n/ingesta-programada.json n8n/informe-calidad.json n8n/resumen-fin-de-semana.json)
 FLUJO_INGESTA="ProxiMolar · Ingesta programada de eventos"
-DATOS_EVENTOS=datos/eventos-verificados-2026-12-sierra-norte.json # eventos verificados uno a uno para la revisión editorial
-DATOS_ANTERIORES=datos/eventos-verificados-2026-12.json # se reprocesan sin duplicar por si alguno no llegó a publicarse
+DATOS_EVENTOS=datos/deportes/eventos-deportivos-2026-12.json # eventos verificados uno a uno para la revisión editorial
+# Ficheros anteriores: se reprocesan sin duplicar por si alguno no llegó a publicarse (cada evento conserva la fecha de
+# consulta de su fichero).
+DATOS_ANTERIORES=(datos/eventos-verificados-2026-12-sierra-norte.json datos/eventos-verificados-2026-12.json)
 PG=(docker exec -i proximolar-postgres sh -c 'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' psql)
 API_INTERNA=http://proximolar-backend:8080/api # container_name: único aunque n8n esté también en la red de IAZUM
 FALLOS=()
@@ -210,7 +212,7 @@ docker image inspect "$ORIGINAL" > /dev/null 2>&1 || falla "no existe localmente
 echo "imagen original del backend: $ORIGINAL · en marcha: $IMAGEN_ACTUAL"
 # Lo que se despliega tiene que estar en el commit: la etiqueta de la imagen y el git push final se refieren a HEAD.
 [ -z "$(git status --porcelain --untracked-files=no -- backend n8n scripts datos)" ] || falla "hay cambios sin commit en backend/, n8n/, scripts/ o datos/: haz commit antes de desplegar"
-for f in "$DATOS_EVENTOS" "$DATOS_ANTERIORES" scripts/editorial-eventos.js; do git ls-files --error-unmatch "$f" > /dev/null 2>&1 || falla "$f no está en el commit"; done
+for f in "$DATOS_EVENTOS" "${DATOS_ANTERIORES[@]}" scripts/editorial-eventos.js; do git ls-files --error-unmatch "$f" > /dev/null 2>&1 || falla "$f no está en el commit"; done
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["eventos"] and d["fechaConsulta"]' "$DATOS_EVENTOS" || falla "$DATOS_EVENTOS no es válido"
 [ -f "$REPO/backend/Dockerfile" ] || falla "no existe $REPO/backend/Dockerfile"
 grep -q "DIAS_PUBLICACION_AUTOMATICA" "$REPO/backend/src/main/java/es/localia/plataforma/service/IngestaService.java" || falla "el workspace no incluye la publicación automática nueva"
@@ -445,6 +447,10 @@ UPDATE fuente_evento SET publicacion_automatica = TRUE
         'https://elatazar.org/feed/', 'https://www.puentesviejas.org/feed/', 'https://www.valdemanco.org/feed/',
         'https://villaviejadellozoya.es/feed/', 'https://www.navalafuente.org/feed/', 'https://robregordo.com/feed/',
         'https://horcajuelodelasierra.es/feed/');
+-- V21 (deportes): ingesta semanal de los calendarios de GoTrail (JSON-LD SportsEvent; agregador, confianza MEDIA). Nunca
+-- se publican solos: sus candidatos se revisan y el backend los marca duplicados si la prueba ya está publicada.
+UPDATE fuente_evento SET activa = TRUE, ingesta_habilitada = TRUE, frecuencia = 'SEMANAL'
+ WHERE estrategia = 'HTML' AND grupo = 'DEPORTES' AND url LIKE 'https://gotrail.run/calendario-montana/espana/comunidad-de-madrid/%';
 COMMIT;
 SELECT id, left(nombre, 55) AS fuente, estrategia, frecuencia, publicacion_automatica AS auto FROM fuente_evento WHERE ingesta_habilitada ORDER BY id;
 SQL
@@ -500,14 +506,15 @@ python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") els
 # 2) Plan sin duplicados: para cada evento verificado, el evento vigente del mismo municipio con el mismo enlace y día de
 #    inicio, o con fechas solapadas y un título equivalente (claves del fichero); si no lo hay, el candidato pendiente del
 #    mismo enlace.
-#    Se procesan el fichero de la expansión y el anterior (lo ya publicado no se duplica). Los eventos que ya han terminado (fecha de Madrid) se omiten: no se publica nada pasado.
+#    Se procesan el fichero de deportes y los anteriores (lo ya publicado no se duplica). Los eventos que ya han terminado (fecha de Madrid) se omiten: no se publica nada pasado.
 VIGENTES_FICHERO=$(python3 -c '
 import json, sys, datetime, zoneinfo
 hoy = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Madrid")).date().isoformat()
-d = {"eventos": [e for f in sys.argv[1:] for e in json.load(open(f))["eventos"]]}
+ficheros = [json.load(open(f)) for f in sys.argv[1:]]
+d = {"eventos": [dict(e, fechaConsulta=e.get("fechaConsulta") or f["fechaConsulta"]) for f in ficheros for e in f["eventos"]]}
 pasados = [e for e in d["eventos"] if (e.get("fechaFin") or e["fechaInicio"]) < hoy]
 for e in pasados: print("  omitido (ya terminado): %s · %s · %s" % (e["fechaInicio"], e["municipio"], e["titulo"]), file=sys.stderr)
-print(json.dumps({"eventos": [e for e in d["eventos"] if e not in pasados]}, ensure_ascii=False))' "$REPO/$DATOS_EVENTOS" "$REPO/$DATOS_ANTERIORES")
+print(json.dumps({"eventos": [e for e in d["eventos"] if e not in pasados]}, ensure_ascii=False))' "$REPO/$DATOS_EVENTOS" "${DATOS_ANTERIORES[@]/#/$REPO/}")
 PLAN=$("${PG[@]}" -At -v datos="$VIGENTES_FICHERO" <<'SQL'
 WITH d AS (SELECT t.i, t.e FROM jsonb_array_elements((:'datos')::jsonb -> 'eventos') WITH ORDINALITY AS t(e, i)),
 p AS (

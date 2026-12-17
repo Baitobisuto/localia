@@ -55,6 +55,7 @@ public final class ClasificadorCandidatos {
             Map.entry("horcajo-de-la-sierra-aoslos", List.of("horcajo de la sierra", "aoslos")),
             Map.entry("pinuecar-gandullas", List.of("pinuecar", "gandullas")),
             Map.entry("navarredonda-y-san-mames", List.of("navarredonda")),
+            Map.entry("el-boalo", List.of("mataelpino", "cerceda")),
             Map.entry("puentes-viejas", List.of("paredes de buitrago", "serrada de la fuente", "mangiron", "cinco villas")));
 
     // Palabras del titular que indican un trámite o aviso del ayuntamiento, no un evento.
@@ -72,7 +73,10 @@ public final class ClasificadorCandidatos {
             "senderista", "senderismo", "senda", "excursion", "carrera", "cross", "trail", "san silvestre", "torneo", "campeonato", "actuacion",
             "espectaculo", "baile", "verbena", "coro", "recital", "charla", "conferencia", "jornada", "jornadas", "visita guiada", "programacion",
             "pista de hielo", "campamento", "concurso", "zambomba", "musical", "danza", "romeria", "procesion", "sorteo", "yincana", "gymkana",
-            "pasacalles", "titeres", "magia", "certamen", "encendido", "carnaval", "halloween", "gala", "exhibicion", "belen viviente");
+            "pasacalles", "titeres", "magia", "certamen", "encendido", "carnaval", "halloween", "gala", "exhibicion", "belen viviente",
+            // pruebas deportivas (carreras, ciclismo, triatlón, orientación, marchas organizadas)
+            "maraton", "media maraton", "duatlon", "triatlon", "mtb", "btt", "gravel", "ciclismo", "cicloturista", "marcha senderista",
+            "carrera de orientacion", "prueba de orientacion", "trofeo", "kilometro vertical");
 
     // Categoría sugerida (slug de categoria_evento) por palabras, en orden de prioridad: si coinciden varias, gana la más
     // específica (una «visita teatralizada» es patrimonio; un «concierto infantil», música).
@@ -86,7 +90,9 @@ public final class ClasificadorCandidatos {
             Map.entry("literatura-y-charlas", List.of("charla", "conferencia", "club de lectura", "presentacion del libro", "presentacion de libro")),
             Map.entry("talleres", List.of("taller", "talleres", "curso")),
             Map.entry("deporte", List.of("carrera", "cross", "trail", "san silvestre", "torneo", "campeonato", "gimnasia", "padel", "futbol",
-                    "baloncesto", "balonmano", "duatlon", "triatlon", "pista de hielo", "petanca", "rally")),
+                    "baloncesto", "balonmano", "duatlon", "triatlon", "pista de hielo", "petanca", "rally", "maraton", "media maraton", "running",
+                    "mtb", "btt", "gravel", "ciclismo", "ciclista", "cicloturista", "carrera de orientacion", "prueba de orientacion",
+                    "kilometro vertical", "duatlon cross", "acuatlon")),
             Map.entry("naturaleza", List.of("ruta senderista", "senderismo", "senda", "marcha", "micologica", "micologicas")),
             Map.entry("mercados-y-ferias", List.of("mercadillo", "mercado", "mercados", "feria", "mercabrera")),
             Map.entry("gastronomia", List.of("gastronomica", "gastronomicas", "degustacion", "cata", "chocolatada", "caldo")),

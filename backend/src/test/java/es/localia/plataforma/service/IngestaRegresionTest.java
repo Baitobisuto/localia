@@ -636,6 +636,35 @@ class IngestaRegresionTest {
     }
 
     @Test
+    void pruebasDeportivasEstructuradasTienenHorizonteDe365Dias() {
+        java.time.Clock reloj = java.time.Clock.fixed(HOY.atStartOfDay(CalendarioEventos.MADRID).toInstant(), CalendarioEventos.MADRID);
+        IngestaService activada = new IngestaService(null, null, null, null, null, null, null, null, null, reloj, true);
+        CandidatoEvento c = new CandidatoEvento();
+        c.setEstrategiaExtraccion("HTML");
+        c.setClasificacion(ClasificadorCandidatos.PROXIMO_EVENTO);
+        c.setMunicipio(new Municipio("Pueblo de ejemplo", "pueblo"));
+        c.setFechaInicio(HOY.plusDays(200));
+        c.setLugar("Polideportivo de ejemplo");
+        c.setUrlOriginal("https://example.org/carrera");
+        c.setEstadoEvento("PROGRAMADO");
+        c.setCalidad(100);
+        FuenteEvento f = fuente(21L, "HTML");
+        f.setPublicacionAutomatica(true);
+        f.setVerificada(true);
+        f.setConfianza("ALTA");
+        f.setGrupo("DEPORTES");
+        assertTrue(activada.puedePublicarseSolo(f, c, null), "carrera confirmada en el calendario estructurado del organizador");
+        c.setFechaInicio(HOY.plusDays(366));
+        assertFalse(activada.puedePublicarseSolo(f, c, null), "más allá de 365 días no se publica sola");
+        c.setFechaInicio(HOY.plusDays(200));
+        f.setGrupo("EVENTOS");
+        assertFalse(activada.puedePublicarseSolo(f, c, null), "el resto de fuentes conserva el horizonte de 30 días");
+        f.setGrupo("DEPORTES");
+        c.setEstrategiaExtraccion("RSS+TEXTO");
+        assertFalse(activada.puedePublicarseSolo(f, c, null), "fechas leídas del texto: siempre 30 días");
+    }
+
+    @Test
     void jsonLdEventSinOfertasNiGratuidadNoSeDescarta() {
         // Defecto previo: el ternario boolean/Boolean lanzaba NullPointerException y el evento se perdía en silencio.
         List<EventoExtraido> e = ExtractorEventos.jsonLd("<script type=\"application/ld+json\">{\"@type\":\"Event\",\"name\":\"Taller (ejemplo)\","

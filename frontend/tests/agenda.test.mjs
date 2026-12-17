@@ -132,3 +132,15 @@ test("la agenda de un pueblo sugiere los pueblos con planes más cercanos y sin 
   assert.ok(cerca[0].km > 7 && cerca[0].km < 9);
   assert.deepEqual(agenda.pueblosCercanos("sin-coordenadas", municipios, resumen), []);
 });
+
+test("las pruebas de la categoría Deporte se marcan como SportsEvent con su tramo de precios", () => {
+  const carrera = { ...belen, categoria: { id: 7, nombre: "Deporte", slug: "deporte" }, gratuito: false,
+    precio: "Corta: 29 € federados o 32 €; larga: 37 € federados o 40 € (más gastos de gestión)" };
+  const s = agenda.crearSchemaEvento(carrera, new Date("2026-12-12T12:00:00Z"));
+  assert.equal(s["@type"], "SportsEvent");
+  assert.equal(s.offers["@type"], "AggregateOffer");
+  assert.equal(s.offers.lowPrice, 29);
+  assert.equal(s.offers.highPrice, 40);
+  assert.equal(s.isAccessibleForFree, undefined, "un precio conocido nunca se marca gratuito");
+  assert.equal(agenda.crearSchemaEvento(belen, new Date("2026-12-12T12:00:00Z"))["@type"], "Event");
+});

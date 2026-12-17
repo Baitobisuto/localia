@@ -222,7 +222,8 @@ export function descripcionEvento(e: EventoDetalle): string {
   return `${e.categoria.nombre}: ${e.titulo}. ${textoFechaEvento(e)} en ${[e.lugar, e.municipio.nombre].filter(Boolean).join(", ")}.${precio}`;
 }
 
-// Event de schema.org solo con datos registrados y con fuente; no aplica a eventos terminados hace más de 30 días.
+// Event de schema.org (SportsEvent, subtipo que Google admite, en la categoría Deporte) solo con datos registrados y con
+// fuente; no aplica a eventos terminados hace más de 30 días.
 // location: el lugar registrado o, si falta, el municipio (lo mismo que muestra la ficha en «Dónde»). offers según
 // ofertaEvento. image: la imagen propia de la ficha (alojada en ProxiMolar) o, si no hay, la tarjeta generada para el plan
 // (título, fecha y lugar; 1200×630), la misma que su og:image; nunca un cartel externo ni una foto ilustrativa ajena.
@@ -236,7 +237,7 @@ export function crearSchemaEvento(e: EventoDetalle, ahora = new Date()): object 
   const url = new URL(rutaEvento(e), sitio).href;
   const imagen = imagenEvento(e.imagenUrl) ?? `${rutaEvento(e)}/tarjeta.png`;
   return {
-    "@context": "https://schema.org", "@type": "Event", "@id": `${url}#evento`, name: e.titulo, description: descripcionEvento(e),
+    "@context": "https://schema.org", "@type": e.categoria.slug === "deporte" ? "SportsEvent" : "Event", "@id": `${url}#evento`, name: e.titulo, description: descripcionEvento(e),
     url,
     startDate: conHora(e.fechaInicio, e.horaInicio),
     endDate: e.fechaFin || e.horaFin ? conHora(fechaFinReal(e), e.horaFin) : undefined,

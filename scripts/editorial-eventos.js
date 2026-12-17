@@ -18,7 +18,8 @@ const peticion = async (d, metodo, ruta, cuerpo) => {
   } catch (e) { return { http: 0, cuerpo: null, texto: String(e.message) }; } finally { clearTimeout(t); }
 };
 
-// Entrada completa del evento (EventoEntradaDto) con los datos verificados; de un evento existente conserva slug, imagen,
+// Entrada completa del evento (EventoEntradaDto) con los datos verificados y la fecha de consulta de su fichero (o la
+// general); de un evento existente conserva slug, imagen,
 // coordenadas, accesibilidad y destacado, que no forman parte de la verificación.
 const entrada = (p, fechaConsulta, previo) => ({
   municipioId: p.municipioId, categoriaId: p.categoriaId, titulo: p.datos.titulo, slug: previo ? previo.slug : null,
@@ -27,7 +28,7 @@ const entrada = (p, fechaConsulta, previo) => ({
   latitud: previo ? previo.latitud : null, longitud: previo ? previo.longitud : null, gratuito: p.datos.gratuito, precio: p.datos.precio,
   organizador: p.datos.organizador, urlInformacion: p.datos.urlInformacion, urlEntradas: p.datos.urlEntradas,
   imagenUrl: previo ? previo.imagenUrl : null, imagenCredito: previo ? previo.imagenCredito : null, accesibilidad: previo ? previo.accesibilidad : null,
-  fuenteNombre: p.datos.fuenteNombre, fuenteUrl: p.datos.fuenteUrl, fechaConsulta, destacado: previo ? previo.destacado : false,
+  fuenteNombre: p.datos.fuenteNombre, fuenteUrl: p.datos.fuenteUrl, fechaConsulta: p.datos.fechaConsulta || fechaConsulta, destacado: previo ? previo.destacado : false,
 });
 
 // Un evento creado por la ingesta y sin cambios de una persona se puede completar (eventoRevisado, de la auditoría, cubre

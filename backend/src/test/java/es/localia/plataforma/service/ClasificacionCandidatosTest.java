@@ -33,6 +33,24 @@ class ClasificacionCandidatosTest {
     }
 
     @Test
+    void pruebasDeportivasSeClasificanComoDeporteYMataelpinoEsElBoalo() {
+        // Agregador regional (sin municipio de fuente): títulos FICTICIOS con disciplinas de la cobertura deportiva.
+        MunicipioConocido elBoalo = new MunicipioConocido(52L, "El Boalo", "el-boalo");
+        List<MunicipioConocido> ambito = List.of(EL_MOLAR, LA_CABRERA, elBoalo);
+        for (String titulo : List.of("Marcha BTT de ejemplo", "Duatlón cross de ejemplo", "Media maratón de ejemplo",
+                "Carrera de orientación de ejemplo", "Ruta cicloturista de ejemplo")) {
+            Clasificacion r = ClasificadorCandidatos.clasificar(evento(titulo, null, HOY.plusDays(40), null), null, ambito, HOY);
+            assertEquals("deporte", r.categoriaSugerida(), titulo);
+            assertEquals(ClasificadorCandidatos.PROXIMO_EVENTO, r.codigo(), titulo);
+        }
+        Clasificacion trail = ClasificadorCandidatos.clasificar(evento("Trail de ejemplo en Mataelpino", null, HOY.plusDays(90), null), null, ambito, HOY);
+        assertEquals(52L, trail.municipioSugeridoId(), "Mataelpino es un núcleo de El Boalo");
+        assertEquals("deporte", trail.categoriaSugerida());
+        assertEquals("naturaleza", ClasificadorCandidatos.clasificar(evento("Marcha senderista de ejemplo", null, HOY.plusDays(5), null),
+                null, ambito, HOY).categoriaSugerida(), "una marcha senderista sigue siendo senderismo");
+    }
+
+    @Test
     void excursionFueraDelAmbitoDesdeUnaFuenteMunicipalSeMarcaYNoSeAsignaElMunicipio() {
         // Caso real anonimizado: la agenda de Bustarviejo publicó una excursión a Torrejón de Ardoz (datos ficticios).
         Clasificacion r = ClasificadorCandidatos.clasificar(evento("Excursión a Torrejón de Ardoz (ejemplo)", "Salida en autobús desde la plaza.",
