@@ -91,3 +91,11 @@ test("la asignación es idempotente: repetir la revisión da el mismo resultado"
   assert.deepEqual(primera.map(a => a.eventoId), conflictos.map(c => c[3]));
   assert.ok(primera.every(a => a.eventoRevisado), "los revisados por una persona se omiten, no se sobrescriben");
 });
+
+test("los nueve Iberika ya publicados (131 a 139) se reconocen y no se duplican al repetir la revisión", () => {
+  const deportes = JSON.parse(readFileSync(new URL("../datos/deportes/eventos-deportivos-2026-12.json", import.meta.url))).eventos;
+  assert.equal(deportes.length, 9);
+  // Como en producción: creados y publicados por la revisión editorial (administrador temporal), luego revisado = true.
+  const plan = deportes.map((e, i) => ({ datos: e, existentes: [existente(131 + i, e)] }));
+  assert.deepEqual(asignarEventos(plan), deportes.map((_, i) => ({ eventoId: 131 + i, eventoRevisado: true })));
+});

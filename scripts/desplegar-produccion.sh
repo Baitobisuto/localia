@@ -4,11 +4,16 @@
 #   cd /srv/proyectos/proximolar && bash scripts/desplegar-produccion.sh               (primer despliegue, configura n8n)
 #   cd /srv/proyectos/proximolar && bash scripts/desplegar-produccion.sh --actualizar  (actualización: n8n no se toca)
 #   cd /srv/proyectos/proximolar && bash scripts/desplegar-produccion.sh --actualizar --horario-n8n
+#   cd /srv/proyectos/proximolar && bash scripts/desplegar-produccion.sh --reanudar-editorial=<fecha del intento>
 #        (actualización que además sustituye el flujo «ProxiMolar · Ingesta programada de eventos» por el de n8n/: horario y
 #         tope de fuentes; conserva sus credenciales y su estado activo, no crea credenciales y no toca ningún otro flujo)
 #
 # --actualizar reutiliza todo el procedimiento salvo n8n: no pide su clave ni cambia sus flujos ni sus credenciales (la
 # automatización diaria sigue igual) y conserva el override del Compose anterior para el rollback.
+# --reanudar-editorial=<fecha> (implica --actualizar) completa un intento sin éxito cuyo backend ya está en marcha y cuya
+# ingesta ya terminó (backups/<fecha>): no reconstruye ni redespliega el backend, no toca las fuentes ni repite la ingesta;
+# hace copia y rollback, la revisión editorial (5b) y la validación completa (7) con las ejecuciones de ingesta de aquel
+# intento. Exige que el backend en marcha se construyera con el mismo backend/ que HEAD.
 # Pide la clave de la API de n8n sin mostrarla (o la toma de N8N_API_KEY, que se retira del entorno). Usa una clave
 # dedicada a este despliegue y bórrala en n8n al terminar: la API de n8n tiene alcance sobre todos los flujos.
 #
@@ -37,14 +42,19 @@
 set -euo pipefail
 ACTUALIZAR=false
 HORARIO_N8N=false
+REANUDAR=false
+INGESTA_REANUDADA="" # fecha (backups/<fecha>) del intento cuya ingesta se reutiliza con --reanudar-editorial
 for opcion in "$@"; do
   case "$opcion" in
     --actualizar) ACTUALIZAR=true ;;
     --horario-n8n) HORARIO_N8N=true ;;
-    *) echo "uso: bash scripts/desplegar-produccion.sh [--actualizar [--horario-n8n]]"; exit 2 ;;
+    --reanudar-editorial=[0-9]*) REANUDAR=true; ACTUALIZAR=true; INGESTA_REANUDADA=${opcion#*=} ;;
+    *) echo "uso: bash scripts/desplegar-produccion.sh [--actualizar [--horario-n8n] | --reanudar-editorial=<fecha>]"; exit 2 ;;
   esac
 done
 $ACTUALIZAR || ! $HORARIO_N8N || { echo "--horario-n8n solo se usa con --actualizar (el despliegue completo ya configura los flujos)"; exit 2; }
+! $REANUDAR || ! $HORARIO_N8N || { echo "--reanudar-editorial no cambia n8n: no admite --horario-n8n"; exit 2; }
+[[ "$INGESTA_REANUDADA" =~ ^([0-9]{8}-[0-9]{6})?$ ]] || { echo "--reanudar-editorial espera la fecha del intento (p. ej. 20261217-131322)"; exit 2; }
 # n8n cambia en el despliegue completo y, en una actualización, solo si se pide --horario-n8n.
 N8N_CAMBIA=true; if $ACTUALIZAR && ! $HORARIO_N8N; then N8N_CAMBIA=false; fi
 umask 077 # la copia contiene datos personales (envíos públicos) y hashes de administradores
@@ -53,6 +63,7 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 cd "$REPO"
 TS=$(date +%Y%m%d-%H%M%S)
 DIR="$REPO/backups/$TS"
+INGESTA_TS=${INGESTA_REANUDADA:-$TS} # ejecuciones de ingesta que valida el paso 7 (las de este intento o las reutilizadas)
 mkdir -p "$DIR"
 exec > >(tee -a "$DIR/despliegue.log") 2>&1
 BACKEND=proximolar-backend
@@ -81,6 +92,32 @@ avisar_externo() { echo "AVISO [conectividad externa]: $*"; AVISOS_EXTERNOS+=("$
 interno() { docker exec proximolar-caddy wget -q -T 150 -O - "$@" 2>/dev/null; }
 etiqueta() { docker inspect -f "{{index .Config.Labels \"com.docker.compose.$1\"}}" "$BACKEND"; }
 id_de() { docker image inspect -f '{{.Id}}' "$1" 2>/dev/null || true; }
+# Los datos de la revisión editorial nunca van como argumento de un programa: un solo argumento no puede superar 128 KiB
+# en Linux (MAX_ARG_STRLEN; el plan del despliegue 20261217-131322 lo superó: «Argument list too long»). Van en ficheros
+# o por stdin, que no tienen ese límite.
+# Línea de psql que define :datos con el contenido de un fichero JSON (en base64: sin comillas ni barras que escapar).
+datos_psql() { printf '\\set datos '"'"'%s'"'"'\n' "$(base64 -w0 < "$1")"; }
+# Comprueba el plan editorial (fichero JSON): no vacío y con municipio y categoría resueltos en cada entrada; si no, nombra
+# cada slug desconocido.
+validar_plan_editorial() {
+  python3 - "$1" <<'PY'
+import json, sys
+texto = open(sys.argv[1], encoding="utf-8").read()
+if not texto.strip():
+    print("la consulta del plan no devolvió datos (error de psql en el log)"); sys.exit(1)
+try:
+    plan = json.loads(texto)
+except ValueError as e:
+    print("plan ilegible: %s" % e); sys.exit(1)
+if not plan:
+    print("plan vacío"); sys.exit(1)
+faltan = sorted({"municipio «%s»" % p["datos"].get("municipio") for p in plan if not p.get("municipioId")}
+                | {"categoría «%s»" % p["datos"].get("categoria") for p in plan if not p.get("categoriaId")})
+if faltan:
+    print("desconocidos en la base de datos: " + ", ".join(faltan)); sys.exit(1)
+print("plan editorial: %d eventos, todos con municipio y categoría" % len(plan))
+PY
+}
 # API pública de n8n: la misma URL que responde en el host (curl http://127.0.0.1:5678/api/v1/workflows). Se puede
 # cambiar con N8N_API_BASE. scripts/n8n-proximolar.js corre con el node de la imagen local de n8n (sin descargar nada) en
 # un contenedor temporal con la red del host; el contenedor n8n no se toca. La clave y los tokens van solo por stdin.
@@ -229,7 +266,25 @@ for f in "${FLUJOS[@]}"; do
   if grep -q '\$env' "$REPO/$f"; then falla "$f todavía usa \$env"; fi
 done
 NUEVA="$REPOSITORIO:$(git rev-parse --short HEAD)-$TS"
+if $REANUDAR; then
+  # Reanudación: el backend en marcha debe ser el que desplegó aquel intento, con el mismo backend/ que HEAD, y su
+  # ingesta debe haber terminado (credencial temporal revocada); si no, hace falta un despliegue normal.
+  PREVIO="$REPO/backups/$INGESTA_REANUDADA"
+  [ -f "$PREVIO/despliegue.log" ] || falla "no existe $PREVIO/despliegue.log"
+  ! grep -q "RESULTADO: ÉXITO" "$PREVIO/despliegue.log" || falla "el intento $INGESTA_REANUDADA ya terminó con ÉXITO: no hay nada que reanudar"
+  grep -q "^credencial temporal revocada" "$PREVIO/despliegue.log" || falla "la ingesta del intento $INGESTA_REANUDADA no terminó: despliega con --actualizar"
+  IMAGEN_PREVIA=$(sed -n 's/^backend en marcha con \([^ ]*\) y publicación automática$/\1/p' "$PREVIO/despliegue.log" | tail -1)
+  [ -n "$IMAGEN_PREVIA" ] && [ "$(id_de "$IMAGEN_PREVIA")" = "$IMAGEN_ACTUAL" ] || falla "el backend en marcha no es el que desplegó $INGESTA_REANUDADA (${IMAGEN_PREVIA:-desconocido})"
+  COMMIT_PREVIO=$(docker image inspect -f '{{index .Config.Labels "es.proximolar.commit"}}' "$IMAGEN_ACTUAL")
+  git cat-file -e "$COMMIT_PREVIO^{commit}" 2>/dev/null || falla "la imagen en marcha no indica un commit conocido ($COMMIT_PREVIO)"
+  git diff --quiet "$COMMIT_PREVIO" HEAD -- backend || falla "backend/ ha cambiado desde $COMMIT_PREVIO: hace falta un despliegue con --actualizar"
+  docker exec "$BACKEND" printenv INGESTA_PUBLICACION_AUTOMATICA | grep -qx true || falla "el backend en marcha no tiene la publicación automática"
+  [ "$("${PG[@]}" -At -c "SELECT count(*) FROM ejecucion_ingesta WHERE iniciada_por = 'credencial:despliegue-$INGESTA_REANUDADA'")" -gt 0 ] \
+    || falla "no hay ejecuciones de ingesta del intento $INGESTA_REANUDADA"
+  echo "reanudación de $INGESTA_REANUDADA: backend $IMAGEN_PREVIA (backend/ de ${COMMIT_PREVIO:0:7}, igual que HEAD $(git rev-parse --short HEAD)); se reutilizan su despliegue y su ingesta"
+else
 echo "código: $(git rev-parse --short HEAD) · imagen nueva: $NUEVA"
+fi
 # n8n: llega al backend, la API pública responde con la clave y cada flujo de ProxiMolar existe como mucho una vez.
 docker exec "$N8N" node -e "require('http').get('$API_INTERNA/eventos?tamano=1', r => process.exit(r.statusCode === 200 ? 0 : 1)).on('error', () => process.exit(1))" \
   || falla "n8n no llega a $API_INTERNA por la red interna"
@@ -334,6 +389,10 @@ chmod 700 "$DIR/rollback.sh"
 bash -n "$DIR/rollback.sh" || falla "el rollback generado no es válido"
 echo "rollback: bash $DIR/rollback.sh"
 
+if $REANUDAR; then
+paso "3. Backend: se reutiliza el desplegado por $INGESTA_REANUDADA ($IMAGEN_PREVIA, sin reconstruir)"
+interno "$API_INTERNA/eventos?tamano=1" > /dev/null || anotar "aplicación" "el backend en marcha no responde"
+else
 paso "3. Backend nuevo (imagen versionada desde el workspace)"
 DOCKERFILE_SHA=$(sha256sum "$REPO/backend/Dockerfile" | cut -d' ' -f1) # el Dockerfile es del propietario y no está en git
 echo "backend/Dockerfile sha256=$DOCKERFILE_SHA"
@@ -406,9 +465,13 @@ interno "$API_INTERNA/eventos?tamano=1" > /dev/null || revertir_backend
 docker exec "$BACKEND" printenv INGESTA_PUBLICACION_AUTOMATICA | grep -qx true || revertir_backend
 [ "$(docker inspect -f '{{.Image}}' "$BACKEND")" = "$NUEVA_ID" ] || revertir_backend
 echo "backend en marcha con $NUEVA y publicación automática"
+fi
 FALLIDAS_FLYWAY=$("${PG[@]}" -At -c "SELECT count(*) FROM flyway_schema_history WHERE NOT success" 2>/dev/null || echo '?')
 [ "$FALLIDAS_FLYWAY" = 0 ] || anotar "base de datos" "flyway_schema_history tiene migraciones fallidas o no se puede leer ($FALLIDAS_FLYWAY)"
 
+if $REANUDAR; then
+paso "4. Fuentes fiables: sin cambios (ya aplicadas por $INGESTA_REANUDADA)"
+else
 paso "4. Fuentes fiables"
 "${PG[@]}" <<'SQL'
 BEGIN;
@@ -467,12 +530,21 @@ UPDATE fuente_evento SET activa = TRUE, ingesta_habilitada = TRUE, frecuencia = 
 COMMIT;
 SELECT id, left(nombre, 55) AS fuente, estrategia, frecuencia, publicacion_automatica AS auto FROM fuente_evento WHERE ingesta_habilitada ORDER BY id;
 SQL
+fi
 
 cuenta_sql() { "${PG[@]}" -At -c "$1"; }
 # Token aleatorio (base64url, sin relleno) y su huella SHA-256 en hexadecimal, igual que TokenSeguro del backend.
 nuevo_token() { head -c 32 /dev/urandom | base64 | tr '+/' '-_' | tr -d '=\n'; }
 huella() { printf '%s' "$1" | sha256sum | cut -d' ' -f1; }
 
+if $REANUDAR; then
+paso "5. Ingesta: se reutilizan las ejecuciones de $INGESTA_REANUDADA (no se repite)"
+IDS=$("${PG[@]}" -At -c "SELECT id FROM fuente_evento WHERE ingesta_habilitada AND activa ORDER BY id" | paste -sd, -)
+# Última ejecución de cada fuente en aquel intento, clasificada igual que clasificar_ingesta: OK, EXTERNO o INTERNO.
+CLASIFICADOS=$("${PG[@]}" -At -F $'\t' -c "SELECT fuente_id, CASE WHEN estado = 'OK' THEN 'OK' WHEN COALESCE(error, '') ~ '$ERROR_EXTERNO' THEN 'EXTERNO' ELSE 'INTERNO' END,
+  regexp_replace(COALESCE(error, 'estado ' || estado), '\s+', ' ', 'g') FROM (SELECT DISTINCT ON (fuente_id) fuente_id, estado, error FROM ejecucion_ingesta
+  WHERE iniciada_por = 'credencial:despliegue-$INGESTA_REANUDADA' ORDER BY fuente_id, id DESC) u ORDER BY fuente_id")
+else
 paso "5. Ingesta de las fuentes habilitadas (credencial temporal, revocada al terminar)"
 TOKEN=$(nuevo_token)
 revocar() { "${PG[@]}" -c "UPDATE credencial_ingesta SET activa = FALSE, revocada_en = now() WHERE nombre = 'despliegue-$TS' AND activa" > /dev/null || true; }
@@ -508,6 +580,7 @@ for ronda in $(seq 1 "$REINTENTOS_EXTERNOS"); do
   [ "$(grep -c . <<< "$NUEVOS" || true)" = "$(tr ',' '\n' <<< "$EXTERNAS" | grep -c .)" ] || anotar "ingesta interna" "el reintento $ronda no devolvió resultado de todas las fuentes ($EXTERNAS)"
   CLASIFICADOS=$(awk -F'\t' 'NR == FNR {nuevo[$1] = $0; next} ($1 in nuevo) {print nuevo[$1]; next} {print}' <(printf '%s\n' "$NUEVOS") <(printf '%s\n' "$CLASIFICADOS"))
 done
+fi
 N_EXTERNAS=0
 while IFS=$'\t' read -r id tipo error; do
   case "$tipo" in
@@ -520,9 +593,11 @@ done <<< "$CLASIFICADOS"
 N_FUENTES=$(tr ',' '\n' <<< "$IDS" | grep -c . || true)
 [ "$N_EXTERNAS" -le $(( N_FUENTES / 5 > 2 ? N_FUENTES / 5 : 2 )) ] || anotar "aplicación" "$N_EXTERNAS de $N_FUENTES fuentes sin conexión: revisa la red saliente del servidor"
 [ "$(grep -c . <<< "$CLASIFICADOS" || true)" = "$N_FUENTES" ] || anotar "ingesta interna" "la ingesta no devolvió resultado de todas las fuentes ($IDS)"
+if ! $REANUDAR; then
 revocar; trap - EXIT
 if [ "$("${PG[@]}" -At -c "SELECT count(*) FROM credencial_ingesta WHERE nombre = 'despliegue-$TS' AND activa")" = 0 ]; then echo "credencial temporal revocada"
 else anotar "seguridad" "la credencial temporal despliegue-$TS sigue activa: revócala en el panel"; fi
+fi
 
 paso "5b. Revisión editorial: reclasificación y eventos verificados ($DATOS_EVENTOS)"
 # Administrador temporal sin contraseña utilizable (no admite inicio de sesión) con una sesión de 15 minutos cuyo token
@@ -553,16 +628,18 @@ python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") els
 #    scripts/editorial-eventos.js por título, claves del fichero y hora (municipio, día o enlace compartidos nunca bastan:
 #    un programa municipal publica varias actividades el mismo día con el mismo enlace).
 #    Se procesan el fichero de deportes y los anteriores (lo ya publicado no se duplica). Los eventos que ya han terminado (fecha de Madrid) se omiten: no se publica nada pasado.
-VIGENTES_FICHERO=$(python3 -c '
+#    Los eventos vigentes y el plan van en ficheros de $DIR y llegan a psql y python por stdin o por ruta (ver datos_psql).
+FICHERO_VIGENTES="$DIR/eventos-vigentes.json"; FICHERO_PLAN="$DIR/plan-editorial.json"
+python3 -c '
 import json, sys, datetime, zoneinfo
 hoy = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Madrid")).date().isoformat()
 ficheros = [json.load(open(f)) for f in sys.argv[1:]]
 d = {"eventos": [dict(e, fechaConsulta=e.get("fechaConsulta") or f["fechaConsulta"]) for f in ficheros for e in f["eventos"]]}
 pasados = [e for e in d["eventos"] if (e.get("fechaFin") or e["fechaInicio"]) < hoy]
 for e in pasados: print("  omitido (ya terminado): %s · %s · %s" % (e["fechaInicio"], e["municipio"], e["titulo"]), file=sys.stderr)
-print(json.dumps({"eventos": [e for e in d["eventos"] if e not in pasados]}, ensure_ascii=False))' "$REPO/$DATOS_EVENTOS" "${DATOS_ANTERIORES[@]/#/$REPO/}")
-PLAN=$("${PG[@]}" -At -v datos="$VIGENTES_FICHERO" <<'SQL'
-WITH d AS (SELECT t.i, t.e FROM jsonb_array_elements((:'datos')::jsonb -> 'eventos') WITH ORDINALITY AS t(e, i)),
+print(json.dumps({"eventos": [e for e in d["eventos"] if e not in pasados]}, ensure_ascii=False))' "$REPO/$DATOS_EVENTOS" "${DATOS_ANTERIORES[@]/#/$REPO/}" > "$FICHERO_VIGENTES"
+{ datos_psql "$FICHERO_VIGENTES"; cat <<'SQL'; } | "${PG[@]}" -At > "$FICHERO_PLAN" || : > "$FICHERO_PLAN"
+WITH d AS (SELECT t.i, t.e FROM jsonb_array_elements(convert_from(decode(:'datos', 'base64'), 'UTF8')::jsonb -> 'eventos') WITH ORDINALITY AS t(e, i)),
 p AS (
   SELECT d.i, d.e AS datos, m.id AS municipio_id, c.id AS categoria_id,
          -- eventoRevisado: alguna persona actuó sobre el evento en el panel (la auditoría solo registra a la ingesta como credencial:).
@@ -580,17 +657,17 @@ p AS (
 SELECT json_agg(json_build_object('datos', datos, 'municipioId', municipio_id, 'categoriaId', categoria_id, 'existentes', existentes,
                                   'candidatoId', candidato_id) ORDER BY i) FROM p;
 SQL
-) || PLAN=""
-if [ -z "$PLAN" ] || ! python3 -c 'import json,sys; p=json.loads(sys.argv[1]); sys.exit(0 if p and all(x["municipioId"] and x["categoriaId"] for x in p) else 1)' "$PLAN"; then
-  anotar "ingesta interna" "no se pudo preparar la revisión editorial (municipio o categoría desconocidos en $DATOS_EVENTOS)"
+if ! COMPROBACION_PLAN=$(validar_plan_editorial "$FICHERO_PLAN"); then
+  anotar "ingesta interna" "no se pudo preparar la revisión editorial: $COMPROBACION_PLAN (plan: $FICHERO_PLAN)"
 else
+  echo "$COMPROBACION_PLAN"
   # 3) Cada evento: completar el existente, aprobar el candidato o crear el borrador, y publicar.
   EDITORIAL=$(T="$T_EDITOR" python3 -c 'import json,os,sys; print(json.dumps({"api": sys.argv[1], "token": os.environ["T"],
-    "fechaConsulta": json.load(open(sys.argv[2]))["fechaConsulta"], "plan": json.loads(sys.argv[3])}))' "$API_INTERNA" "$REPO/$DATOS_EVENTOS" "$PLAN" | editorial) || true
+    "fechaConsulta": json.load(open(sys.argv[2]))["fechaConsulta"], "plan": json.load(open(sys.argv[3]))}))' "$API_INTERNA" "$REPO/$DATOS_EVENTOS" "$FICHERO_PLAN" | editorial) || true
   printf '%s\n' "$EDITORIAL" > "$DIR/editorial.jsonl"
   PUBLICADOS_AHORA=$(python3 -c 'import json,sys; print(",".join(str(int(f["eventoId"])) for f in map(json.loads, filter(str.strip, open(sys.argv[1]))) if f.get("publicadoAhora")))' "$DIR/editorial.jsonl" || true)
   [ -z "$PUBLICADOS_AHORA" ] || printf '%s\n' "$PUBLICADOS_AHORA" > "$DIR/eventos-editoriales"
-  python3 - "$DIR/editorial.jsonl" "$(python3 -c 'import json,sys; print(len(json.loads(sys.argv[1])))' "$PLAN")" <<'PY' || anotar "ingesta interna" "la revisión editorial no ha incorporado todos los eventos verificados (detalle en $DIR/editorial.jsonl)"
+  python3 - "$DIR/editorial.jsonl" "$(python3 -c 'import json,sys; print(len(json.load(open(sys.argv[1]))))' "$FICHERO_PLAN")" <<'PY' || anotar "ingesta interna" "la revisión editorial no ha incorporado todos los eventos verificados (detalle en $DIR/editorial.jsonl)"
 import json, sys
 filas = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
 eventos = [f for f in filas if f.get("paso") == "evento"]
@@ -650,7 +727,7 @@ fi
 fi
 
 paso "7. Validación"
-"${PG[@]}" -v ts="$TS" <<'SQL'
+"${PG[@]}" -v ts="$INGESTA_TS" <<'SQL'
 SELECT e.fecha_inicio, e.fecha_fin, left(e.titulo, 60) AS titulo, m.slug AS municipio FROM evento e JOIN municipio m ON m.id = e.municipio_id
  WHERE e.estado_publicacion = 'PUBLICADO' AND COALESCE(e.fecha_fin, e.fecha_inicio) >= current_date ORDER BY e.fecha_inicio;
 SELECT estado, clasificacion, count(*) FROM candidato_evento GROUP BY 1, 2 ORDER BY 1, 2;
@@ -664,8 +741,8 @@ cuenta() { "${PG[@]}" -At -c "$1"; }
 PROXIMOS=$(cuenta "SELECT count(*) FROM evento WHERE estado_publicacion = 'PUBLICADO' AND COALESCE(fecha_fin, fecha_inicio) >= current_date AND fecha_inicio <= current_date + 30")
 CADUCADOS=$(cuenta "SELECT count(*) FROM evento WHERE estado_publicacion = 'PUBLICADO' AND COALESCE(fecha_fin, fecha_inicio) < current_date")
 DUPLICADOS=$(cuenta "SELECT count(*) FROM (SELECT 1 FROM evento WHERE estado_publicacion = 'PUBLICADO' AND COALESCE(fecha_fin, fecha_inicio) >= current_date GROUP BY municipio_id, fecha_inicio, lower(titulo) HAVING count(*) > 1) d")
-# Última ejecución de cada fuente en este despliegue (los reintentos sustituyen al intento fallido).
-ULTIMAS="SELECT DISTINCT ON (fuente_id) estado, COALESCE(error, '') AS error FROM ejecucion_ingesta WHERE iniciada_por = 'credencial:despliegue-$TS' ORDER BY fuente_id, id DESC"
+# Última ejecución de cada fuente en este despliegue o en el reanudado (los reintentos sustituyen al intento fallido).
+ULTIMAS="SELECT DISTINCT ON (fuente_id) estado, COALESCE(error, '') AS error FROM ejecucion_ingesta WHERE iniciada_por = 'credencial:despliegue-$INGESTA_TS' ORDER BY fuente_id, id DESC"
 ERRORES=$(cuenta "SELECT count(*) FROM ($ULTIMAS) u WHERE estado <> 'OK' AND error !~ '$ERROR_EXTERNO'")
 SIN_CONEXION=$(cuenta "SELECT count(*) FROM ($ULTIMAS) u WHERE estado <> 'OK' AND error ~ '$ERROR_EXTERNO'")
 AUTO=$(cuenta "SELECT count(*) FROM fuente_evento WHERE publicacion_automatica")
