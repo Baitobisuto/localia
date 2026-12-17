@@ -66,9 +66,17 @@ DATOS_ANTERIORES=(datos/eventos-verificados-2026-12-sierra-norte.json datos/even
 PG=(docker exec -i proximolar-postgres sh -c 'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" "$@"' psql)
 API_INTERNA=http://proximolar-backend:8080/api # container_name: único aunque n8n esté también en la red de IAZUM
 FALLOS=()
+AVISOS_EXTERNOS=()
+# Errores de ingesta que solo dependen de la web de la fuente (conexión, DNS, lentitud, HTTP 408/429/5xx): mismos textos
+# que ClienteHttpSeguro. Cualquier otro error de una ejecución es una regresión interna.
+ERROR_EXTERNO='^(No se ha podido conectar con la fuente|No se puede resolver el host|La descarga tardó demasiado|La fuente respondió HTTP (408|429|5[0-9][0-9]))'
+REINTENTOS_EXTERNOS=2 # rondas de reintento acotadas para las fuentes sin conexión (60 s y 120 s de espera)
 paso() { printf '\n== %s\n' "$*"; }
 falla() { printf '\nERROR: %s\n' "$*"; exit 1; }
-anotar() { echo "FALLO: $*"; FALLOS+=("$*"); }
+# Fallo que impide el éxito, con su tipo: aplicación, base de datos, ingesta interna o seguridad.
+anotar() { local tipo=$1; shift; echo "FALLO [$tipo]: $*"; FALLOS+=("[$tipo] $*"); }
+# Fallo temporal de conectividad externa con la aplicación sana: se avisa de forma explícita, no bloquea.
+avisar_externo() { echo "AVISO [conectividad externa]: $*"; AVISOS_EXTERNOS+=("$*"); }
 # Petición desde la red interna (Caddy trae wget de busybox; el backend no publica puertos).
 interno() { docker exec proximolar-caddy wget -q -T 150 -O - "$@" 2>/dev/null; }
 etiqueta() { docker inspect -f "{{index .Config.Labels \"com.docker.compose.$1\"}}" "$BACKEND"; }
@@ -377,6 +385,9 @@ fi
 # Vuelve a la imagen ORIGINAL, sin publicación automática, si el backend nuevo no arranca o no responde.
 revertir_backend() {
   docker logs --tail 60 "$BACKEND" 2>/dev/null || true
+  if docker logs --tail 400 "$BACKEND" 2>&1 | grep -qE 'FlywayException|FlywayValidateException|Migration .* failed|Validate failed|SchemaManagementException|PSQLException|Connection to .* refused'; then
+    echo "TIPO DE FALLO: base de datos o migración (Flyway/PostgreSQL); la copia está en $DIR/proximolar.dump"
+  else echo "TIPO DE FALLO: aplicación (el backend nuevo no arranca o no responde)"; fi
   echo "El backend nuevo no está operativo: se vuelve a la imagen original."
   docker tag "$ORIGINAL" "$IMAGEN_REF"
   if [ -f "$DIR/compose.override.antes.yml" ]; then
@@ -395,6 +406,8 @@ interno "$API_INTERNA/eventos?tamano=1" > /dev/null || revertir_backend
 docker exec "$BACKEND" printenv INGESTA_PUBLICACION_AUTOMATICA | grep -qx true || revertir_backend
 [ "$(docker inspect -f '{{.Image}}' "$BACKEND")" = "$NUEVA_ID" ] || revertir_backend
 echo "backend en marcha con $NUEVA y publicación automática"
+FALLIDAS_FLYWAY=$("${PG[@]}" -At -c "SELECT count(*) FROM flyway_schema_history WHERE NOT success" 2>/dev/null || echo '?')
+[ "$FALLIDAS_FLYWAY" = 0 ] || anotar "base de datos" "flyway_schema_history tiene migraciones fallidas o no se puede leer ($FALLIDAS_FLYWAY)"
 
 paso "4. Fuentes fiables"
 "${PG[@]}" <<'SQL'
@@ -466,18 +479,50 @@ revocar() { "${PG[@]}" -c "UPDATE credencial_ingesta SET activa = FALSE, revocad
 trap revocar EXIT
 "${PG[@]}" -c "INSERT INTO credencial_ingesta (nombre, hash_token, ambitos) VALUES ('despliegue-$TS', '$(huella "$TOKEN")', 'EJECUTAR')"
 IDS=$("${PG[@]}" -At -c "SELECT id FROM fuente_evento WHERE ingesta_habilitada AND activa ORDER BY id" | paste -sd, -)
-RESULTADOS=$(T="$TOKEN" python3 -c 'import json,os,sys; print(json.dumps({"url": sys.argv[1], "token": os.environ["T"], "ids": [int(x) for x in sys.argv[2].split(",") if x]}))' \
-  "$API_INTERNA/ingesta/ejecuciones" "$IDS" | docker exec -i "$N8N" node -e "$INGESTA_JS") || true
-while IFS= read -r linea; do
-  [ -n "$linea" ] || continue
-  echo "fuente: $linea"
-  python3 -c 'import json,sys; r=json.loads(sys.argv[1]); sys.exit(0 if r["http"] == 200 and json.loads(r["cuerpo"]).get("estado") == "OK" else 1)' "$linea" 2>/dev/null \
-    || anotar "la ingesta de la fuente $(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["id"])' "$linea" 2>/dev/null || echo '?') ha fallado"
-done <<< "$RESULTADOS"
-[ "$(grep -c . <<< "$RESULTADOS" || true)" = "$(tr ',' '\n' <<< "$IDS" | grep -c . || true)" ] || anotar "la ingesta no devolvió resultado de todas las fuentes ($IDS)"
+# Cada resultado es OK, EXTERNO (la web de la fuente no responde) o INTERNO (cualquier otro: respuesta de nuestra API
+# distinta de 200, error de extracción o de datos). Las fuentes EXTERNO se reintentan en rondas acotadas.
+clasificar_ingesta() {
+  python3 -c '
+import json, re, sys
+for linea in filter(str.strip, sys.stdin):
+    try:
+        r = json.loads(linea); c = json.loads(r["cuerpo"]) if r["http"] == 200 else {}
+        tipo = "OK" if c.get("estado") == "OK" else "EXTERNO" if r["http"] == 200 and re.match(sys.argv[1], c.get("error") or "") else "INTERNO"
+        detalle = c.get("error") or ("HTTP %s %s" % (r["http"], r["cuerpo"][:200]) if r["http"] != 200 else "estado %s" % c.get("estado"))
+        print("%s\t%s\t%s" % (r["id"], tipo, " ".join(str(detalle).split())))
+    except Exception as e: print("?\tINTERNO\tresultado ilegible: %s" % e)' "$ERROR_EXTERNO"
+}
+ingesta_de() { T="$TOKEN" python3 -c 'import json,os,sys; print(json.dumps({"url": sys.argv[1], "token": os.environ["T"], "ids": [int(x) for x in sys.argv[2].split(",") if x]}))' \
+  "$API_INTERNA/ingesta/ejecuciones" "$1" | docker exec -i "$N8N" node -e "$INGESTA_JS"; }
+RESULTADOS=$(ingesta_de "$IDS") || true
+while IFS= read -r linea; do [ -n "$linea" ] && echo "fuente: $linea"; done <<< "$RESULTADOS"
+CLASIFICADOS=$(clasificar_ingesta <<< "$RESULTADOS")
+for ronda in $(seq 1 "$REINTENTOS_EXTERNOS"); do
+  EXTERNAS=$(awk -F'\t' '$2 == "EXTERNO" {print $1}' <<< "$CLASIFICADOS" | paste -sd, -)
+  [ -n "$EXTERNAS" ] || break
+  echo "reintento $ronda/$REINTENTOS_EXTERNOS de las fuentes sin conexión ($EXTERNAS) dentro de $((ronda * 60)) s"
+  sleep $((ronda * 60))
+  REINTENTO=$(ingesta_de "$EXTERNAS") || true
+  while IFS= read -r linea; do [ -n "$linea" ] && echo "fuente (reintento $ronda): $linea"; done <<< "$REINTENTO"
+  NUEVOS=$(clasificar_ingesta <<< "$REINTENTO")
+  [ "$(grep -c . <<< "$NUEVOS" || true)" = "$(tr ',' '\n' <<< "$EXTERNAS" | grep -c .)" ] || anotar "ingesta interna" "el reintento $ronda no devolvió resultado de todas las fuentes ($EXTERNAS)"
+  CLASIFICADOS=$(awk -F'\t' 'NR == FNR {nuevo[$1] = $0; next} ($1 in nuevo) {print nuevo[$1]; next} {print}' <(printf '%s\n' "$NUEVOS") <(printf '%s\n' "$CLASIFICADOS"))
+done
+N_EXTERNAS=0
+while IFS=$'\t' read -r id tipo error; do
+  case "$tipo" in
+    OK) ;;
+    EXTERNO) N_EXTERNAS=$((N_EXTERNAS + 1)); avisar_externo "la fuente $id sigue sin responder tras $REINTENTOS_EXTERNOS reintentos ($error); la ingesta programada la reintentará" ;;
+    *) anotar "ingesta interna" "la ingesta de la fuente $id ha fallado: $error" ;;
+  esac
+done <<< "$CLASIFICADOS"
+# Muchas fuentes sin conexión a la vez apuntan a la red del servidor, no a las fuentes: entonces sí es un fallo.
+N_FUENTES=$(tr ',' '\n' <<< "$IDS" | grep -c . || true)
+[ "$N_EXTERNAS" -le $(( N_FUENTES / 5 > 2 ? N_FUENTES / 5 : 2 )) ] || anotar "aplicación" "$N_EXTERNAS de $N_FUENTES fuentes sin conexión: revisa la red saliente del servidor"
+[ "$(grep -c . <<< "$CLASIFICADOS" || true)" = "$N_FUENTES" ] || anotar "ingesta interna" "la ingesta no devolvió resultado de todas las fuentes ($IDS)"
 revocar; trap - EXIT
 if [ "$("${PG[@]}" -At -c "SELECT count(*) FROM credencial_ingesta WHERE nombre = 'despliegue-$TS' AND activa")" = 0 ]; then echo "credencial temporal revocada"
-else anotar "la credencial temporal despliegue-$TS sigue activa: revócala en el panel"; fi
+else anotar "seguridad" "la credencial temporal despliegue-$TS sigue activa: revócala en el panel"; fi
 
 paso "5b. Revisión editorial: reclasificación y eventos verificados ($DATOS_EVENTOS)"
 # Administrador temporal sin contraseña utilizable (no admite inicio de sesión) con una sesión de 15 minutos cuyo token
@@ -502,7 +547,7 @@ editorial() {
 # 1) Reclasificación de los candidatos pendientes y recategorización de los eventos automáticos que quedaron en «Otros».
 RECLASIFICACION=$(T="$T_EDITOR" python3 -c 'import json,os,sys; print(json.dumps({"api": sys.argv[1], "token": os.environ["T"], "reclasificar": True}))' "$API_INTERNA" | editorial) || true
 echo "$RECLASIFICACION"
-python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") else 1)' "$RECLASIFICACION" 2>/dev/null || anotar "la reclasificación de candidatos ha fallado"
+python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") else 1)' "$RECLASIFICACION" 2>/dev/null || anotar "ingesta interna" "la reclasificación de candidatos ha fallado"
 # 2) Plan sin duplicados: para cada evento verificado, los eventos vigentes del mismo municipio con fechas solapadas
 #    (existentes) y el candidato pendiente del mismo enlace. Qué evento es el mismo lo decide asignarEventos en
 #    scripts/editorial-eventos.js por título, claves del fichero y hora (municipio, día o enlace compartidos nunca bastan:
@@ -537,7 +582,7 @@ SELECT json_agg(json_build_object('datos', datos, 'municipioId', municipio_id, '
 SQL
 ) || PLAN=""
 if [ -z "$PLAN" ] || ! python3 -c 'import json,sys; p=json.loads(sys.argv[1]); sys.exit(0 if p and all(x["municipioId"] and x["categoriaId"] for x in p) else 1)' "$PLAN"; then
-  anotar "no se pudo preparar la revisión editorial (municipio o categoría desconocidos en $DATOS_EVENTOS)"
+  anotar "ingesta interna" "no se pudo preparar la revisión editorial (municipio o categoría desconocidos en $DATOS_EVENTOS)"
 else
   # 3) Cada evento: completar el existente, aprobar el candidato o crear el borrador, y publicar.
   EDITORIAL=$(T="$T_EDITOR" python3 -c 'import json,os,sys; print(json.dumps({"api": sys.argv[1], "token": os.environ["T"],
@@ -545,7 +590,7 @@ else
   printf '%s\n' "$EDITORIAL" > "$DIR/editorial.jsonl"
   PUBLICADOS_AHORA=$(python3 -c 'import json,sys; print(",".join(str(int(f["eventoId"])) for f in map(json.loads, filter(str.strip, open(sys.argv[1]))) if f.get("publicadoAhora")))' "$DIR/editorial.jsonl" || true)
   [ -z "$PUBLICADOS_AHORA" ] || printf '%s\n' "$PUBLICADOS_AHORA" > "$DIR/eventos-editoriales"
-  python3 - "$DIR/editorial.jsonl" "$(python3 -c 'import json,sys; print(len(json.loads(sys.argv[1])))' "$PLAN")" <<'PY' || anotar "la revisión editorial no ha incorporado todos los eventos verificados (detalle en $DIR/editorial.jsonl)"
+  python3 - "$DIR/editorial.jsonl" "$(python3 -c 'import json,sys; print(len(json.loads(sys.argv[1])))' "$PLAN")" <<'PY' || anotar "ingesta interna" "la revisión editorial no ha incorporado todos los eventos verificados (detalle en $DIR/editorial.jsonl)"
 import json, sys
 filas = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
 eventos = [f for f in filas if f.get("paso") == "evento"]
@@ -561,7 +606,7 @@ unset T_EDITOR
 cerrar_editorial; trap - EXIT
 if [ "$(cuenta_sql "SELECT count(*) FROM sesion_administrador s JOIN administrador a ON a.id = s.administrador_id WHERE a.usuario = '$EDITOR'")" = 0 ] \
    && [ "$(cuenta_sql "SELECT count(*) FROM administrador WHERE usuario = '$EDITOR' AND activo")" = 0 ]; then echo "administrador temporal $EDITOR desactivado y sin sesiones"
-else anotar "el administrador temporal $EDITOR sigue activo o con sesión: desactívalo en el panel"; fi
+else anotar "seguridad" "el administrador temporal $EDITOR sigue activo o con sesión: desactívalo en el panel"; fi
 # 4) Los municipios con eventos publicados vigentes deben estar activos para que la agenda pública los muestre.
 ACTIVADOS=$("${PG[@]}" -At -c "WITH r AS (UPDATE municipio SET activo = TRUE WHERE NOT activo AND id IN (SELECT municipio_id FROM evento WHERE estado_publicacion = 'PUBLICADO' AND fin_efectivo >= now()) RETURNING id) SELECT COALESCE(string_agg(id::text, ','), '') FROM r")
 [ -z "$ACTIVADOS" ] || printf '%s\n' "$ACTIVADOS" > "$DIR/municipios-activados"
@@ -578,7 +623,7 @@ if ! python3 -c 'import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d.get
   RESTAURADO=$(N8N_API_KEY="$CLAVE_N8N" python3 -c 'import json,os,sys; print(json.dumps({"apiKey": os.environ["N8N_API_KEY"], "modo": "restaurar", "flujos": json.load(open(sys.argv[1]))["flujos"]}))' \
     "$DIR/n8n-flujos-antes.json" | n8n_api) || true
   echo "n8n restaurado: $RESTAURADO"
-  anotar "no se pudo actualizar el horario de «$FLUJO_INGESTA» (se ha intentado dejar como estaba; rollback: bash $DIR/rollback.sh)"
+  anotar "aplicación" "no se pudo actualizar el horario de «$FLUJO_INGESTA» (se ha intentado dejar como estaba; rollback: bash $DIR/rollback.sh)"
 fi
 else
 paso "6. n8n: credenciales nativas y flujos de ProxiMolar (sin reiniciar n8n ni tocar otros flujos)"
@@ -600,7 +645,7 @@ if ! python3 -c 'import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d.get
   echo "n8n restaurado: $RESTAURADO"
   "${PG[@]}" -c "UPDATE credencial_ingesta SET activa = FALSE, revocada_en = now() WHERE activa AND nombre IN ('n8n-ejecutar-$TS', 'n8n-informes-$TS')" > /dev/null || true
   if python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") else 1)' "$RESTAURADO" 2>/dev/null; then ESTADO_N8N="flujos restaurados"; else ESTADO_N8N="LA RESTAURACIÓN DE LOS FLUJOS TAMBIÉN HA FALLADO: revísalos en n8n"; fi
-  anotar "n8n no ha quedado configurado con la ingesta activa ($ESTADO_N8N; credenciales nuevas revocadas; rollback del resto: bash $DIR/rollback.sh)"
+  anotar "aplicación" "n8n no ha quedado configurado con la ingesta activa ($ESTADO_N8N; credenciales nuevas revocadas; rollback del resto: bash $DIR/rollback.sh)"
 fi
 fi
 
@@ -619,7 +664,10 @@ cuenta() { "${PG[@]}" -At -c "$1"; }
 PROXIMOS=$(cuenta "SELECT count(*) FROM evento WHERE estado_publicacion = 'PUBLICADO' AND COALESCE(fecha_fin, fecha_inicio) >= current_date AND fecha_inicio <= current_date + 30")
 CADUCADOS=$(cuenta "SELECT count(*) FROM evento WHERE estado_publicacion = 'PUBLICADO' AND COALESCE(fecha_fin, fecha_inicio) < current_date")
 DUPLICADOS=$(cuenta "SELECT count(*) FROM (SELECT 1 FROM evento WHERE estado_publicacion = 'PUBLICADO' AND COALESCE(fecha_fin, fecha_inicio) >= current_date GROUP BY municipio_id, fecha_inicio, lower(titulo) HAVING count(*) > 1) d")
-ERRORES=$(cuenta "SELECT count(*) FROM ejecucion_ingesta WHERE iniciada_por = 'credencial:despliegue-$TS' AND estado <> 'OK'")
+# Última ejecución de cada fuente en este despliegue (los reintentos sustituyen al intento fallido).
+ULTIMAS="SELECT DISTINCT ON (fuente_id) estado, COALESCE(error, '') AS error FROM ejecucion_ingesta WHERE iniciada_por = 'credencial:despliegue-$TS' ORDER BY fuente_id, id DESC"
+ERRORES=$(cuenta "SELECT count(*) FROM ($ULTIMAS) u WHERE estado <> 'OK' AND error !~ '$ERROR_EXTERNO'")
+SIN_CONEXION=$(cuenta "SELECT count(*) FROM ($ULTIMAS) u WHERE estado <> 'OK' AND error ~ '$ERROR_EXTERNO'")
 AUTO=$(cuenta "SELECT count(*) FROM fuente_evento WHERE publicacion_automatica")
 ACTIVAS=$(cuenta "SELECT count(*) FROM fuente_evento WHERE ingesta_habilitada AND activa")
 EN_OTROS=$(cuenta "SELECT count(*) FROM evento e JOIN categoria_evento c ON c.id = e.categoria_evento_id WHERE e.estado_publicacion = 'PUBLICADO' AND e.fin_efectivo >= now() AND c.slug = 'otros'")
@@ -631,7 +679,7 @@ case "$IP_CADDY" in 0.0.0.0|"[::]"|"::") IP_CADDY=127.0.0.1 ;; esac
 RESOLVER=(); [ -n "$IP_CADDY" ] && RESOLVER=(--resolve "api.proximolar.es:443:${IP_CADDY//[\[\]]/}")
 API=$(curl -s --max-time 20 "${RESOLVER[@]}" -o /dev/null -w '%{http_code}' https://api.proximolar.es/api/eventos || true)
 WEB=$(curl -s --max-time 20 -o /dev/null -w '%{http_code}' https://proximolar.es/agenda || true)
-echo "publicados próximos 30 días=$PROXIMOS · caducados publicados=$CADUCADOS · duplicados=$DUPLICADOS · ejecuciones con error=$ERRORES"
+echo "publicados próximos 30 días=$PROXIMOS · caducados publicados=$CADUCADOS · duplicados=$DUPLICADOS · ejecuciones con error interno=$ERRORES · fuentes sin conexión=$SIN_CONEXION"
 echo "fuentes con ingesta=$ACTIVAS · con publicación automática=$AUTO · API pública HTTP $API · web HTTP $WEB · ingesta n8n: $(python3 -c 'import json,sys; print([n for n in json.load(open(sys.argv[1]))["nodes"] if n["type"].endswith("scheduleTrigger")][0]["name"].lower())' "$REPO/n8n/ingesta-programada.json")$($N8N_CAMBIA || echo " (si n8n ya tiene esta versión del flujo)")"
 echo "publicados vigentes=$VIGENTES · en «Otros»=$EN_OTROS · en municipios inactivos=$OCULTOS"
 # Contenido real de la agenda pública: cada evento de la API pública se busca en https://proximolar.es/agenda por su enlace
@@ -650,18 +698,19 @@ for _ in 1 2 3 4; do
 done
 echo "agenda pública: API con $TOTAL_API eventos · visibles en https://proximolar.es/agenda: $VISIBLES"
 cut -f2 <<< "$RUTAS" | sed '/^$/d; s/^/  · /'
-[ "$PROXIMOS" -gt 0 ] || anotar "no hay eventos publicados en los próximos 30 días"
-[ "$ERRORES" = 0 ] || anotar "$ERRORES ejecuciones de ingesta terminaron con error"
-[ "$DUPLICADOS" = 0 ] || anotar "hay $DUPLICADOS posibles eventos publicados duplicados"
-[ "$API" = 200 ] || anotar "la API pública responde HTTP $API"
-[ "$WEB" = 200 ] || anotar "la web pública responde HTTP $WEB"
+[ "$PROXIMOS" -gt 0 ] || anotar "aplicación" "no hay eventos publicados en los próximos 30 días"
+[ "$ERRORES" = 0 ] || anotar "ingesta interna" "$ERRORES ejecuciones de ingesta terminaron con un error interno"
+[ "$DUPLICADOS" = 0 ] || anotar "base de datos" "hay $DUPLICADOS posibles eventos publicados duplicados"
+[ "$API" = 200 ] || anotar "aplicación" "la API pública responde HTTP $API"
+[ "$WEB" = 200 ] || anotar "aplicación" "la web pública responde HTTP $WEB"
 [ "$CADUCADOS" = 0 ] || echo "aviso: $CADUCADOS eventos publicados ya terminados (la API pública no los muestra)"
-[ "$OCULTOS" = 0 ] || anotar "$OCULTOS eventos publicados están en municipios inactivos (no se ven en la agenda)"
-[ "$VIGENTES" = 0 ] || [ "$EN_OTROS" -lt "$VIGENTES" ] || anotar "todos los eventos publicados están en la categoría «Otros»"
-[ "${TOTAL_API:-0}" -gt 0 ] || anotar "la API pública no devuelve eventos"
-[ "$VISIBLES" -ge "${DEBEN:-1}" ] || anotar "la agenda pública muestra $VISIBLES de ${DEBEN:-?} eventos esperados"
+[ "$OCULTOS" = 0 ] || anotar "aplicación" "$OCULTOS eventos publicados están en municipios inactivos (no se ven en la agenda)"
+[ "$VIGENTES" = 0 ] || [ "$EN_OTROS" -lt "$VIGENTES" ] || anotar "aplicación" "todos los eventos publicados están en la categoría «Otros»"
+[ "${TOTAL_API:-0}" -gt 0 ] || anotar "aplicación" "la API pública no devuelve eventos"
+[ "$VISIBLES" -ge "${DEBEN:-1}" ] || anotar "aplicación" "la agenda pública muestra $VISIBLES de ${DEBEN:-?} eventos esperados"
 
 paso "Resultado"
+[ ${#AVISOS_EXTERNOS[@]} = 0 ] || { echo "Avisos de conectividad externa (no bloquean: la aplicación está sana):"; printf ' - %s\n' "${AVISOS_EXTERNOS[@]}"; }
 if [ ${#FALLOS[@]} -gt 0 ]; then
   echo "RESULTADO: FALLO. No se hace git push. Motivos:"; printf ' - %s\n' "${FALLOS[@]}"
   echo "El backend nuevo sigue en marcha. Para deshacerlo todo: bash $DIR/rollback.sh · log: $DIR/despliegue.log"
