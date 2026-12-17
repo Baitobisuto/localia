@@ -44,15 +44,33 @@ test("sin hora de fin, el calendario no inventa una duración", () => {
   assert.equal(inicio, fin);
 });
 
-test("el JSON-LD del Belén usa el inicio del primer día y el cierre del último, sin organizador ni imagen inventados", () => {
+test("el JSON-LD del Belén usa el inicio del primer día y el cierre del último, sin organizador inventado y con la tarjeta propia como imagen", () => {
   const s = agenda.crearSchemaEvento(belen, new Date("2026-12-12T12:00:00Z"));
   assert.equal(s.startDate, "2026-12-19T18:00:00+01:00");
   assert.equal(s.endDate, "2026-12-20T21:00:00+01:00");
   assert.equal(s.organizer, undefined);
-  assert.equal(s.image, undefined);
+  assert.equal(s.performer, undefined);
+  assert.deepEqual(s.image, ["https://proximolar.es/el-molar/agenda/belen/tarjeta.png"]);
+  assert.equal(s.description, "Representación en las bodegas.");
   assert.equal(s.location.name, "Bodegas de El Charcón");
   assert.deepEqual(s.offers && { price: s.offers.price, currency: s.offers.priceCurrency }, { price: 0, currency: "EUR" });
-  assert.equal(agenda.crearSchemaEvento({ ...belen, lugar: null }), null);
+  assert.equal(agenda.crearSchemaEvento({ ...belen, lugar: null }, new Date("2026-12-12T12:00:00Z")).location.name, "El Molar");
+  assert.equal(agenda.crearSchemaEvento({ ...belen, fuenteUrl: null }), null);
+});
+
+test("sin resumen la descripción se compone solo con lo que muestra la ficha; sin precio conocido no hay offers", () => {
+  const s = agenda.crearSchemaEvento({ ...belen, resumen: null, descripcion: null, gratuito: null, precio: null }, new Date("2026-12-12T12:00:00Z"));
+  assert.equal(s.description, `Tradiciones: XVIII Belén Viviente. ${agenda.textoFechaEvento(belen)} en Bodegas de El Charcón, El Molar.`);
+  assert.equal(s.offers, undefined);
+  assert.equal(s.isAccessibleForFree, undefined);
+});
+
+test("un tramo explícito de precios es AggregateOffer; un texto abierto no se interpreta", () => {
+  const ahora = new Date("2026-12-12T12:00:00Z");
+  const s = agenda.crearSchemaEvento({ ...belen, gratuito: null, precio: "6 € anticipada, 8 € en taquilla" }, ahora);
+  assert.deepEqual({ ...s.offers, url: undefined }, { "@type": "AggregateOffer", lowPrice: 6, highPrice: 8, offerCount: 2, priceCurrency: "EUR", url: undefined });
+  assert.equal(agenda.crearSchemaEvento({ ...belen, gratuito: null, precio: "Desde 6 € hasta 8 €" }, ahora).offers, undefined);
+  assert.equal(agenda.crearSchemaEvento({ ...belen, gratuito: false, precio: "12 €" }, ahora).offers.price, 12);
 });
 
 test("solo se muestran imágenes de evento alojadas en ProxiMolar, nunca enlaces externos", () => {
@@ -67,7 +85,7 @@ test("solo se muestran imágenes de evento alojadas en ProxiMolar, nunca enlaces
   assert.equal(agenda.imagenEvento("https://api.proximolar.es/media/0123456789abcdef0123456789abcdef-1280.webp?x=1"), undefined);
   assert.equal(agenda.imagenEvento("https://api.proximolar.es/mediax/0123456789abcdef0123456789abcdef-1280.webp"), undefined);
   const conCartelExterno = agenda.crearSchemaEvento({ ...belen, imagenUrl: "https://elmolar.org/cartel.jpg" }, new Date("2026-12-12T12:00:00Z"));
-  assert.equal(conCartelExterno.image, undefined);
+  assert.deepEqual(conCartelExterno.image, ["https://proximolar.es/el-molar/agenda/belen/tarjeta.png"]);
 });
 
 test("cada categoría tiene ilustración propia y las desconocidas usan la genérica", () => {

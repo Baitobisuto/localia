@@ -117,17 +117,17 @@ Cuidado con la geografía: no se etiqueta un municipio como «Sierra Norte» sin
 
 | Propiedad | Regla |
 |---|---|
-| `name`, `startDate`, `location` | **Obligatorias para Google.** Sin lugar o sin fecha verificados **no se emite** `Event` (la ficha puede existir, sin marcado). |
+| `name`, `startDate`, `location` | **Obligatorias para Google.** Sin fuente registrada **no se emite** `Event`. Sin lugar concreto, `location` es el municipio (lo mismo que muestra la ficha en «Dónde»). |
 | `startDate`/`endDate` | ISO 8601 con desfase de Madrid calculado por fecha (`+01:00` en invierno, `+02:00` en verano, nunca fijo). Eventos de día completo: solo fecha (`2027-08-15`). Multidía: `startDate` y `endDate`. |
 | `eventStatus` | `EventScheduled` por defecto; `EventCancelled`, `EventPostponed`, `EventRescheduled` (+ `previousStartDate`), `EventMovedOnline`. Siempre coherente con el aviso visible. |
 | `eventAttendanceMode` | `OfflineEventAttendanceMode`; `Mixed` solo si la retransmisión está verificada. |
 | `location` | `Place` con `name` y `address` `PostalAddress` (`streetAddress` si se conoce, `addressLocality`, `postalCode`, `addressRegion: "Comunidad de Madrid"`, `addressCountry: "ES"`). Si solo se conoce «casco urbano», `addressLocality` sin calle **[Supuesto: puede generar advertencia no bloqueante]**. `geo` solo con coordenadas verificadas. |
-| `description` | Resumen propio, igual en esencia al visible. |
+| `description` | Resumen propio, igual en esencia al visible. Sin resumen (la ingesta automática no copia textos de terceros): frase compuesta solo con los datos visibles (`descripcionEvento`: categoría, título, fecha, lugar y precio conocido). |
 | `organizer` | `Organization` (o `Person` solo si es un organizador público) con `name` y `url` oficiales. Se omite si se desconoce. |
 | `offers` | **Solo con precio conocido y con fuente:** `price` numérico, `priceCurrency: "EUR"`, `url` de inscripción oficial y `validFrom` si se conoce. Tramos: `AggregateOffer` (`lowPrice`/`highPrice`). No se pone `availability` salvo que la fuente la indique. |
 | `isAccessibleForFree` | `true` (y `offers.price: 0`) **solo si la gratuidad está verificada** en la fuente. Si se desconoce, se omiten las dos cosas. |
-| `image` | Solo imágenes con derechos registrados que representen el evento (cartel autorizado o foto propia). Nunca la ilustración genérica de categoría, igual que se hace hoy con las fichas (`seo.ts:48`). |
-| `performer` | Solo si el artista o club consta en la fuente. |
+| `image` | La imagen propia de la ficha (alojada en ProxiMolar, con derechos) o, si no hay, la tarjeta generada para ese plan (`/{m}/agenda/{evento}/tarjeta.png`, 1200×630, con título, fecha y lugar; es también su `og:image`). Nunca carteles externos ni fotos ilustrativas ajenas al plan. |
+| `performer` | Solo si el artista o club consta en la fuente. Hoy no hay campo de intérprete: se omite (advertencia no bloqueante y justificada). |
 
 **Qué NO marcar:**
 - Promociones, ofertas o menús de comercios como `Event`.

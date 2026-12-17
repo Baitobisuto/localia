@@ -195,31 +195,60 @@ function importeRegistrado(precio: string | null): number | undefined {
   return m ? Number(m[1].replace(",", ".")) : undefined;
 }
 
-// Event de schema.org solo con datos registrados y con fuente; exige lugar (requisito de Google) y no aplica a eventos
-// terminados hace más de 30 días. offers solo con precio conocido: gratuidad declarada por la fuente o importe único.
-// image solo con la imagen que muestra la propia ficha (alojada en ProxiMolar). En eventos de varios días endDate es el
-// final del último día; el horario de cada día figura en la descripción visible.
+// Tramos de precio explícitos («6 € anticipada, 8 € en taquilla»): mínimo y máximo de los importes que figuran. No se
+// interpreta un texto aproximado o abierto («desde», «a partir de», «consultar», «aprox.»).
+function tramoPrecios(precio: string | null): { minimo: number; maximo: number; cantidad: number } | undefined {
+  if (!precio || /desde|partir|consult|aprox|donativ|voluntad|\+/i.test(precio)) return undefined;
+  const importes = [...precio.matchAll(/(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:€|eur\b|euros?\b)/gi)].map(m => Number(m[1].replace(",", ".")));
+  return importes.length >= 2 ? { minimo: Math.min(...importes), maximo: Math.max(...importes), cantidad: importes.length } : undefined;
+}
+
+// Oferta de schema.org solo con precio conocido: gratuidad declarada por la fuente (0), importe único o tramo explícito.
+// Precio desconocido: sin offers (nunca se presenta como gratuito).
+function ofertaEvento(e: EventoDetalle): object | undefined {
+  const url = urlPublica(e.urlEntradas) ?? urlPublica(e.urlInformacion);
+  const importe = e.gratuito === true ? 0 : importeRegistrado(e.precio);
+  if (importe !== undefined) return { "@type": "Offer", price: importe, priceCurrency: "EUR", url };
+  const tramo = e.gratuito === false || e.gratuito == null ? tramoPrecios(e.precio) : undefined;
+  return tramo && { "@type": "AggregateOffer", lowPrice: tramo.minimo, highPrice: tramo.maximo, offerCount: tramo.cantidad, priceCurrency: "EUR", url };
+}
+
+// Descripción del evento: el resumen o la descripción propios; si faltan, una frase compuesta solo con los datos que la
+// ficha muestra (categoría, título, fecha, lugar y precio conocido), sin añadir nada que no conste.
+export function descripcionEvento(e: EventoDetalle): string {
+  const propia = e.resumen ?? e.descripcion;
+  if (propia) return propia;
+  const precio = e.gratuito === true ? " Entrada gratuita." : e.precio ? ` Precio: ${e.precio}.` : "";
+  return `${e.categoria.nombre}: ${e.titulo}. ${textoFechaEvento(e)} en ${[e.lugar, e.municipio.nombre].filter(Boolean).join(", ")}.${precio}`;
+}
+
+// Event de schema.org solo con datos registrados y con fuente; no aplica a eventos terminados hace más de 30 días.
+// location: el lugar registrado o, si falta, el municipio (lo mismo que muestra la ficha en «Dónde»). offers según
+// ofertaEvento. image: la imagen propia de la ficha (alojada en ProxiMolar) o, si no hay, la tarjeta generada para el plan
+// (título, fecha y lugar; 1200×630), la misma que su og:image; nunca un cartel externo ni una foto ilustrativa ajena.
+// organizer y performer solo si constan: no se deducen de la fuente. En eventos de varios días endDate es el final del
+// último día; el horario de cada día figura en la descripción visible.
 export function crearSchemaEvento(e: EventoDetalle, ahora = new Date()): object | null {
-  if (!e.lugar || !e.fuenteUrl) return null;
+  if (!e.fuenteUrl) return null;
   if (e.terminado && ahora.getTime() - new Date(e.finEfectivo).getTime() > 30 * 86400000) return null;
   const conHora = (f: string, h: string | null) => h ? `${f}T${h.slice(0, 5)}:00${desfaseMadrid(f)}` : f;
   const estados = { PROGRAMADO: "EventScheduled", CANCELADO: "EventCancelled", APLAZADO: "EventPostponed", REPROGRAMADO: "EventRescheduled" } as const;
-  const precio = e.gratuito === true ? 0 : importeRegistrado(e.precio);
   const url = new URL(rutaEvento(e), sitio).href;
+  const imagen = imagenEvento(e.imagenUrl) ?? `${rutaEvento(e)}/tarjeta.png`;
   return {
-    "@context": "https://schema.org", "@type": "Event", "@id": `${url}#evento`, name: e.titulo, description: e.resumen ?? e.descripcion ?? undefined,
+    "@context": "https://schema.org", "@type": "Event", "@id": `${url}#evento`, name: e.titulo, description: descripcionEvento(e),
     url,
     startDate: conHora(e.fechaInicio, e.horaInicio),
     endDate: e.fechaFin || e.horaFin ? conHora(fechaFinReal(e), e.horaFin) : undefined,
     eventStatus: `https://schema.org/${estados[e.estadoEvento]}`,
     previousStartDate: e.estadoEvento === "REPROGRAMADO" && e.fechaInicioAnterior ? e.fechaInicioAnterior : undefined,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-    location: { "@type": "Place", name: e.lugar, address: { "@type": "PostalAddress", streetAddress: e.direccion ?? undefined, addressLocality: e.municipio.nombre, addressRegion: "Comunidad de Madrid", addressCountry: "ES" },
+    location: { "@type": "Place", name: e.lugar ?? e.municipio.nombre, address: { "@type": "PostalAddress", streetAddress: e.direccion ?? undefined, addressLocality: e.municipio.nombre, addressRegion: "Comunidad de Madrid", addressCountry: "ES" },
       geo: e.latitud != null && e.longitud != null ? { "@type": "GeoCoordinates", latitude: e.latitud, longitude: e.longitud } : undefined },
     organizer: e.organizador ? { "@type": "Organization", name: e.organizador } : undefined,
     isAccessibleForFree: e.gratuito === true ? true : undefined,
-    offers: precio !== undefined ? { "@type": "Offer", price: precio, priceCurrency: "EUR", url: urlPublica(e.urlEntradas) ?? urlPublica(e.urlInformacion) } : undefined,
-    image: imagenEvento(e.imagenUrl) ? [new URL(imagenEvento(e.imagenUrl)!, sitio).href] : undefined,
+    offers: ofertaEvento(e),
+    image: [new URL(imagen, sitio).href],
   };
 }
 

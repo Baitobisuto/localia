@@ -766,3 +766,20 @@ Autorizado por el propietario. Detalle de las causas en `docs/COBERTURA_AGENDA_2
   - Frontend: lint, typecheck, 17 tests y build en verde.
   - El test de integración de migraciones (requiere Docker) se ajustó a 51 municipios y 75 fuentes, y comprueba que
     V20 es idempotente.
+
+## SEO de eventos: datos estructurados `Event` (2026-12-17)
+
+- **Causa de las advertencias de Search Console.** `crearSchemaEvento` omitía `description` cuando no había resumen (la
+  ingesta automática no copia textos de terceros y deja `resumen`/`descripcion` en null), `image` cuando no había imagen
+  propia (ningún evento la tiene) y todo el `Event` cuando faltaba el lugar. `organizer`, `offers` y `performer` faltan
+  porque la fuente no los indica.
+- **Corrección (solo frontend, `frontend/src/lib/agenda.ts`):** `description` compuesta con los datos visibles
+  (`descripcionEvento`); `image` = tarjeta generada del plan (la misma que `og:image`); `location` = municipio si no hay
+  lugar; tramos explícitos de precio como `AggregateOffer`. Sin cambios en backend, base de datos ni n8n: los eventos
+  futuros de la ingesta reciben lo mismo al renderizarse.
+- **Cobertura sobre los 113 eventos próximos:** `Event` 98→113, `description` 56→113, `image` 0→113, `offers` 7→8,
+  `organizer` 46→60 (por los 15 que antes no tenían marcado), `performer` 0→0.
+- **Advertencias restantes justificadas:** `organizer` (53), `offers` (105) y `performer` (113) se omiten porque la fuente
+  no los indica; no se deducen ni se inventan.
+- **Incidencia detectada:** `api.proximolar.es` rechaza conexiones desde internet (puerto 443), y por eso `/agenda`,
+  `/sitemap.xml` y las fichas de producción responden 500. Hay que revisarlo en el homelab (Caddy o redirección de puertos).
