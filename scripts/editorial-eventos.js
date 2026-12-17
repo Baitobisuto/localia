@@ -2,9 +2,49 @@
 // candidatos pendientes, aprobar el candidato pendiente del mismo enlace (o crear el borrador), completar sus datos y publicar.
 // Lo ejecuta scripts/desplegar-produccion.sh con el node de la imagen de n8n en un contenedor temporal de la red interna (el
 // contenedor n8n no se usa); la sesión temporal llega por stdin y nunca aparece en la línea de órdenes. Entrada: {api, token,
-// reclasificar, fechaConsulta, plan: [{datos, municipioId, categoriaId, eventoId, candidatoId}]}. Salida: una línea JSON por
-// paso ({paso, ok, ...}); publicadoAhora marca los eventos que esta revisión ha publicado (el rollback archiva solo esos).
+// reclasificar, fechaConsulta, plan: [{datos, municipioId, categoriaId, existentes, candidatoId}]}, donde existentes son los
+// eventos vigentes del mismo municipio con fechas solapadas ({id, titulo, fechaInicio, horaInicio, lugar, fuenteUrl,
+// urlInformacion, estadoPublicacion, revisado}); el evento de cada entrada lo decide asignarEventos. Salida: una línea JSON
+// por paso ({paso, ok, ...}); publicadoAhora marca los eventos que esta revisión ha publicado (el rollback archiva solo esos).
 const leer = async () => { let s = ""; for await (const c of process.stdin) s += c; return JSON.parse(s); };
+
+// Texto comparable: minúsculas, sin tildes ni signos y con los espacios colapsados.
+const normalizar = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const hora = h => (h ? String(h).slice(0, 5) : null);
+
+// Grado de identidad entre un evento verificado del fichero y un evento existente (0 = son eventos distintos). Municipio,
+// fecha, enlace de la fuente o programa municipal compartidos nunca bastan: hace falta el título (3 = igual, 2 = contiene
+// una clave del fichero) o, con el mismo enlace y día, la misma hora de inicio (1). Una hora de inicio distinta en ambos
+// separa siempre dos actividades del mismo día (o dos sesiones de un evento que se repite).
+const identidad = (datos, ev) => {
+  const hd = hora(datos.horaInicio), he = hora(ev.horaInicio);
+  if (hd && he && hd !== he) return 0;
+  const titulo = normalizar(ev.titulo);
+  if (titulo && titulo === normalizar(datos.titulo)) return 3;
+  if ((datos.claves || []).map(normalizar).some(k => k.length >= 4 && (" " + titulo + " ").includes(" " + k + " "))) return 2;
+  const mismoEnlace = datos.fuenteUrl && (ev.fuenteUrl === datos.fuenteUrl || ev.urlInformacion === datos.fuenteUrl);
+  if (mismoEnlace && ev.fechaInicio === datos.fechaInicio && hd && he) return 1;
+  return 0;
+};
+
+// Asigna a cada entrada del plan como mucho un evento existente y cada evento a como mucho una entrada: se reparten primero
+// las coincidencias más fuertes (a igualdad, el evento publicado y el de menor id), de modo que dos actividades distintas de
+// un mismo programa nunca acaban en el mismo evento. Devuelve, por entrada, {eventoId, eventoRevisado} o nulls.
+const asignarEventos = plan => {
+  const pares = [];
+  plan.forEach((p, i) => (p.existentes || []).forEach(ev => {
+    const g = identidad(p.datos, ev);
+    if (g > 0) pares.push({ i, ev, g });
+  }));
+  pares.sort((a, b) => b.g - a.g || (b.ev.estadoPublicacion === "PUBLICADO") - (a.ev.estadoPublicacion === "PUBLICADO") || a.ev.id - b.ev.id || a.i - b.i);
+  const res = plan.map(() => ({ eventoId: null, eventoRevisado: false })), usados = new Set(), asignadas = new Set();
+  for (const { i, ev } of pares) {
+    if (asignadas.has(i) || usados.has(ev.id)) continue;
+    asignadas.add(i); usados.add(ev.id);
+    res[i] = { eventoId: ev.id, eventoRevisado: !!ev.revisado };
+  }
+  return res;
+};
 
 // Petición a la API de administración; devuelve {http, cuerpo} sin lanzar excepciones.
 const peticion = async (d, metodo, ruta, cuerpo) => {
@@ -91,16 +131,23 @@ const crear = async (d, p) => {
   return { ok: true, accion: "creado", eventoId: c.cuerpo.id, publicadoAhora: true };
 };
 
-(async () => {
+// Programa: reclasificación opcional y revisión de cada entrada del plan con el evento que le asigna asignarEventos.
+const ejecutar = async () => {
   const d = await leer();
   if (d.reclasificar) {
     const r = await peticion(d, "POST", "/admin/candidatos/reclasificar");
     console.log(JSON.stringify({ paso: "reclasificar", ok: r.http === 200, http: r.http, resultado: r.cuerpo || r.texto }));
   }
+  const plan = d.plan || [], asignacion = asignarEventos(plan);
   const usados = new Set(), eventosUsados = new Set();
-  for (const p of d.plan || []) {
+  for (const [i, entradaPlan] of plan.entries()) {
+    const p = { ...entradaPlan, ...asignacion[i] };
     let res;
     try { res = await procesar(d, p, usados, eventosUsados); } catch (e) { res = { ok: false, error: String(e.message) }; }
     console.log(JSON.stringify({ paso: "evento", municipio: p.datos.municipio, titulo: p.datos.titulo, fechaInicio: p.datos.fechaInicio, ...res }));
   }
-})();
+};
+
+// Con node -e (despliegue) se ejecuta; con require (tests) solo exporta la lógica de identidad.
+if (module.id === "[eval]" || require.main === module) ejecutar();
+else module.exports = { normalizar, identidad, asignarEventos };

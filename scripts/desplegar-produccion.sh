@@ -503,9 +503,10 @@ editorial() {
 RECLASIFICACION=$(T="$T_EDITOR" python3 -c 'import json,os,sys; print(json.dumps({"api": sys.argv[1], "token": os.environ["T"], "reclasificar": True}))' "$API_INTERNA" | editorial) || true
 echo "$RECLASIFICACION"
 python3 -c 'import json,sys; sys.exit(0 if json.loads(sys.argv[1]).get("ok") else 1)' "$RECLASIFICACION" 2>/dev/null || anotar "la reclasificación de candidatos ha fallado"
-# 2) Plan sin duplicados: para cada evento verificado, el evento vigente del mismo municipio con el mismo enlace y día de
-#    inicio, o con fechas solapadas y un título equivalente (claves del fichero); si no lo hay, el candidato pendiente del
-#    mismo enlace.
+# 2) Plan sin duplicados: para cada evento verificado, los eventos vigentes del mismo municipio con fechas solapadas
+#    (existentes) y el candidato pendiente del mismo enlace. Qué evento es el mismo lo decide asignarEventos en
+#    scripts/editorial-eventos.js por título, claves del fichero y hora (municipio, día o enlace compartidos nunca bastan:
+#    un programa municipal publica varias actividades el mismo día con el mismo enlace).
 #    Se procesan el fichero de deportes y los anteriores (lo ya publicado no se duplica). Los eventos que ya han terminado (fecha de Madrid) se omiten: no se publica nada pasado.
 VIGENTES_FICHERO=$(python3 -c '
 import json, sys, datetime, zoneinfo
@@ -519,20 +520,19 @@ PLAN=$("${PG[@]}" -At -v datos="$VIGENTES_FICHERO" <<'SQL'
 WITH d AS (SELECT t.i, t.e FROM jsonb_array_elements((:'datos')::jsonb -> 'eventos') WITH ORDINALITY AS t(e, i)),
 p AS (
   SELECT d.i, d.e AS datos, m.id AS municipio_id, c.id AS categoria_id,
-         (SELECT ev.id FROM evento ev
+         -- eventoRevisado: alguna persona actuó sobre el evento en el panel (la auditoría solo registra a la ingesta como credencial:).
+         (SELECT COALESCE(json_agg(json_build_object('id', ev.id, 'titulo', ev.titulo, 'fechaInicio', ev.fecha_inicio,
+                    'horaInicio', ev.hora_inicio, 'lugar', ev.lugar, 'fuenteUrl', ev.fuente_url, 'urlInformacion', ev.url_informacion,
+                    'estadoPublicacion', ev.estado_publicacion,
+                    'revisado', EXISTS (SELECT 1 FROM auditoria_administracion a WHERE a.entidad = 'EVENTO' AND a.entidad_id = ev.id
+                                          AND a.usuario NOT LIKE 'credencial:%')) ORDER BY ev.id), '[]'::json)
+            FROM evento ev
            WHERE ev.municipio_id = m.id AND ev.eliminado_en IS NULL AND ev.estado_publicacion <> 'ARCHIVADO'
              AND ev.fecha_inicio <= COALESCE((d.e ->> 'fechaFin')::date, (d.e ->> 'fechaInicio')::date)
-             AND COALESCE(ev.fecha_fin, ev.fecha_inicio) >= (d.e ->> 'fechaInicio')::date
-             AND ((ev.fecha_inicio = (d.e ->> 'fechaInicio')::date AND (ev.fuente_url = d.e ->> 'fuenteUrl' OR ev.url_informacion = d.e ->> 'fuenteUrl'))
-                  OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(d.e -> 'claves') k
-                              WHERE translate(lower(ev.titulo), 'áéíóúüñ', 'aeiouun') LIKE '%' || k || '%'))
-           ORDER BY (ev.estado_publicacion = 'PUBLICADO') DESC, ev.id LIMIT 1) AS evento_id,
+             AND COALESCE(ev.fecha_fin, ev.fecha_inicio) >= (d.e ->> 'fechaInicio')::date) AS existentes,
          (SELECT min(ca.id) FROM candidato_evento ca WHERE ca.estado = 'PENDIENTE' AND ca.url_original = d.e ->> 'fuenteUrl') AS candidato_id
     FROM d LEFT JOIN municipio m ON m.slug = d.e ->> 'municipio' LEFT JOIN categoria_evento c ON c.slug = d.e ->> 'categoria')
--- eventoRevisado: alguna persona actuó sobre el evento en el panel (la auditoría solo registra a la ingesta como credencial:).
-SELECT json_agg(json_build_object('datos', datos, 'municipioId', municipio_id, 'categoriaId', categoria_id, 'eventoId', evento_id,
-                                  'eventoRevisado', EXISTS (SELECT 1 FROM auditoria_administracion a WHERE a.entidad = 'EVENTO' AND a.entidad_id = evento_id
-                                                              AND a.usuario NOT LIKE 'credencial:%'),
+SELECT json_agg(json_build_object('datos', datos, 'municipioId', municipio_id, 'categoriaId', categoria_id, 'existentes', existentes,
                                   'candidatoId', candidato_id) ORDER BY i) FROM p;
 SQL
 ) || PLAN=""
