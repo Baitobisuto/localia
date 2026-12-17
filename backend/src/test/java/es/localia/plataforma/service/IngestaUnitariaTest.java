@@ -84,6 +84,27 @@ class IngestaUnitariaTest {
     }
 
     @Test
+    void leeSportsEventDentroDeItemList() {
+        // Estructura de los calendarios de GoTrail: BreadcrumbList (item = URL) e ItemList de ListItem con SportsEvent.
+        String html = """
+                <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+                {"@type":"ListItem","position":1,"name":"Inicio","item":"https://example.org/"}]}</script>
+                <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","itemListElement":[
+                {"@type":"ListItem","position":1,"item":{"@type":"SportsEvent","name":"Carrera de prueba","url":"https://example.org/carrera",
+                "startDate":"2027-03-06","endDate":"2027-03-06","eventStatus":"https://schema.org/EventScheduled",
+                "location":{"@type":"Place","name":"Mataelpino","address":{"@type":"PostalAddress","addressLocality":"El Boalo"}}}},
+                {"@type":"ListItem","position":2,"item":{"@type":"SportsEvent","name":"Otra carrera","startDate":"2027-04-11"}}]}</script>""";
+        List<EventoExtraido> e = ExtractorEventos.jsonLd(html);
+        assertEquals(2, e.size());
+        assertEquals("Carrera de prueba", e.get(0).titulo());
+        assertEquals(LocalDate.of(2027, 3, 6), e.get(0).fechaInicio());
+        assertNull(e.get(0).fechaFin());
+        assertEquals("Mataelpino", e.get(0).lugar());
+        assertEquals("https://example.org/carrera", e.get(0).url());
+        assertEquals("Otra carrera", e.get(1).titulo());
+    }
+
+    @Test
     void limpiaTextoNoFiable() {
         assertEquals("Hola mundo", ExtractorEventos.limpiar("<b>Hola</b>‮ \u0000mundo", 100));
         assertEquals("a & b", ExtractorEventos.limpiar("a &amp; b", 100));

@@ -257,7 +257,8 @@ public final class ExtractorEventos {
         return l.getLength() == 0 ? null : l.item(0).getTextContent();
     }
 
-    // Datos estructurados schema.org/Event incrustados como JSON-LD en una página HTML.
+    // Datos estructurados schema.org/Event incrustados como JSON-LD en una página HTML: en la raíz, en @graph o dentro de una
+    // ItemList (itemListElement[].item, como los calendarios de GoTrail con SportsEvent).
     static List<EventoExtraido> jsonLd(String html) {
         List<EventoExtraido> eventos = new ArrayList<>();
         for (String bloque : bloquesJsonLd(html)) {
@@ -270,6 +271,8 @@ public final class ExtractorEventos {
                     if (n.isArray()) { n.forEach(pendientes::add); continue; }
                     if (!n.isObject()) continue;
                     if (n.has("@graph")) pendientes.add(n.get("@graph"));
+                    if (n.has("itemListElement")) pendientes.add(n.get("itemListElement"));
+                    if (n.path("item").isObject()) pendientes.add(n.get("item"));
                     if (esEvento(n.path("@type"))) {
                         EventoExtraido e = eventoJsonLd(n);
                         if (e != null) eventos.add(e);
