@@ -209,3 +209,15 @@ test("JSON-LD: recorridos como subEvent con los mismos datos visibles; sin preci
   assert.equal(s.subEvent[2].offers, undefined);
   assert.equal(JSON.stringify(s).includes("aggregateRating"), false);
 });
+
+test("avisos por email: solo los que permiten los datos publicados", async () => {
+  const m = await cargar();
+  const base = { datosRevisados: true, inscripcionAbre: null, inscripcionCierra: null, inscripcionCierraHora: null, estadoInscripcion: null };
+  assert.deepEqual(m.opcionesAvisos(base).map(o => o.valor), ["CARRERA_7D", "CARRERA_24H", "CAMBIO"]);
+  const completa = { ...base, inscripcionAbre: "2027-01-10", inscripcionCierra: "2027-02-20", inscripcionCierraHora: "23:59", estadoInscripcion: "PROXIMAMENTE" };
+  assert.deepEqual(m.opcionesAvisos(completa).map(o => o.valor), ["APERTURA", "CARRERA_7D", "CARRERA_24H", "CIERRE_48H", "CAMBIO"]);
+  assert.deepEqual(m.opcionesAvisos({ ...completa, inscripcionCierraHora: null }).map(o => o.valor), ["APERTURA", "CARRERA_7D", "CARRERA_24H", "CAMBIO"]);
+  assert.deepEqual(m.opcionesAvisos({ ...completa, datosRevisados: false }).map(o => o.valor), ["CARRERA_7D", "CARRERA_24H", "CAMBIO"]);
+  assert.deepEqual(m.opcionesAvisos({ ...completa, estadoInscripcion: "CERRADA" }).map(o => o.valor), ["CARRERA_7D", "CARRERA_24H", "CAMBIO"]);
+  assert.ok(m.RESERVADOS.has("recordatorios"));
+});

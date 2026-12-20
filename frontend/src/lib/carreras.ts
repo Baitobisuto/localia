@@ -44,7 +44,7 @@ export const FIN_DE_SEMANA = "este-fin-de-semana";
 export const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const FACETAS = new Set([...DISCIPLINAS.map(d => d.slug), ...DISTANCIAS.map(d => d.slug), ...TEMATICAS_LANDING.map(t => t.slug), FIN_DE_SEMANA]);
 // Segmentos reservados bajo /carreras: rutas propias que no pueden ser geografía ni faceta.
-export const RESERVADOS = new Set(["buscar", "comparar", "mis-carreras", "circuito", "sitemap.xml"]);
+export const RESERVADOS = new Set(["buscar", "comparar", "mis-carreras", "circuito", "sitemap.xml", "recordatorios"]);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type FiltrosLanding = { comunidad?: string; provincia?: string; municipio?: string; disciplina?: string; distancia?: string; serie?: string;
@@ -507,3 +507,14 @@ export function anosListado(cs: Pick<Carrera, "fechaInicio">[]): string {
   const anos = [...new Set(cs.map(c => c.fechaInicio.slice(0, 4)))].sort();
   return anos.length === 0 ? "" : anos.length === 1 ? anos[0] : `${anos[0]}-${anos.at(-1)}`;
 }
+
+// Avisos por email que admiten los datos publicados de una carrera: fecha (7 días y 24 h) y cambios siempre; apertura y
+// cierre de inscripción solo con la capa revisada y la fecha (y hora, en el cierre) publicadas.
+export function opcionesAvisos(c: Pick<Carrera, "datosRevisados" | "inscripcionAbre" | "inscripcionCierra" | "inscripcionCierraHora" | "estadoInscripcion">): { valor: string; texto: string }[] {
+  const r = [{ valor: "CARRERA_7D", texto: "Una semana antes" }, { valor: "CARRERA_24H", texto: "El día antes" }, { valor: "CAMBIO", texto: "Si cambia la fecha o se cancela" }];
+  const cerrada = c.estadoInscripcion === "CERRADA" || c.estadoInscripcion === "COMPLETA";
+  if (c.datosRevisados && !cerrada && c.inscripcionAbre && c.estadoInscripcion !== "ABIERTA") r.unshift({ valor: "APERTURA", texto: "Cuando abra la inscripción" });
+  if (c.datosRevisados && !cerrada && c.inscripcionCierra && c.inscripcionCierraHora) r.splice(r.length - 1, 0, { valor: "CIERRE_48H", texto: "48 horas antes del cierre de inscripción" });
+  return r;
+}
+

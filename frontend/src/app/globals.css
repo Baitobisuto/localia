@@ -793,3 +793,16 @@ table.tabla-cookies { border-collapse: collapse; width: 100%; font-size: 14px; }
   .cr-buscador { padding: 12px; }
   .cr-contenido { padding-bottom: 120px; }
 }
+
+/* Recordatorios, «cerca de» y páginas de enlace */
+.cr-avisos { margin: .75rem 0; border: 1px solid var(--borde, #d7dde2); border-radius: 10px; padding: .5rem .75rem; }
+.cr-avisos summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.cr-avisos form { display: grid; gap: .5rem; margin-top: .5rem; }
+.cr-avisos fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.cr-avisos input[type="email"] { min-height: 44px; padding: .5rem; border: 1px solid #8a959e; border-radius: 8px; font: inherit; }
+.cr-check { display: flex; gap: .5rem; align-items: flex-start; }
+.cr-check input { width: 1.25rem; height: 1.25rem; margin-top: .1rem; }
+.cr-avisos-ok { color: #12633a; }
+.cr-cerca { margin-top: 2rem; }
+.cr-token { max-width: 40rem; padding-block: 2rem; }
+

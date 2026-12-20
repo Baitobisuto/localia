@@ -27,6 +27,7 @@ class CarrerasIntegrationTest extends IntegracionBase {
     @Autowired ObjectMapper json;
     @Autowired JdbcTemplate jdbc;
     @Autowired AutenticacionService autenticacion;
+    @Autowired es.localia.plataforma.service.EntregaRecordatorios entregaRecordatorios;
     private String token;
     private String sufijo;
 
@@ -124,6 +125,21 @@ class CarrerasIntegrationTest extends IntegracionBase {
         mvc.perform(get("/api/carreras?origen=el-molar&radio=10&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isNotEmpty());
         mvc.perform(get("/api/carreras?tematica=san-silvestre&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isNotEmpty());
         mvc.perform(get("/api/carreras?distancia=10k&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isEmpty());
+
+        // Recordatorios: sin consentimiento 400; con él 202 y confirmación simulada (nunca un envío real en pruebas).
+        String email = "prueba-" + sufijo + "@example.com";
+        mvc.perform(post("/api/recordatorios").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(
+                Map.of("eventoId", id, "email", email, "tipos", List.of("CARRERA_7D"), "consentimiento", false)))).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/recordatorios").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(
+                Map.of("eventoId", id, "email", email, "tipos", List.of("CARRERA_7D", "CAMBIO"), "consentimiento", true)))).andExpect(status().isAccepted());
+        assertThat(entregaRecordatorios.modo()).isEqualTo("SIMULADO");
+        String confirmacion = entregaRecordatorios.simulados().stream().filter(m -> email.equals(m.para())).findFirst().orElseThrow().texto();
+        String tokenConfirmacion = confirmacion.replaceAll("(?s).*token=([A-Za-z0-9_-]+).*", "$1");
+        mvc.perform(post("/api/recordatorios/confirmar").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("token", tokenConfirmacion))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("CONFIRMADA"));
+        mvc.perform(post("/api/recordatorios/confirmar").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("token", tokenConfirmacion))))
+                .andExpect(status().isNotFound());
+        assertThat(jdbc.queryForObject("select count(*) from suscripcion_recordatorio where evento_id = ? and email is not null", Integer.class, id)).isEqualTo(1);
 
         enviar(put("/api/admin/eventos/" + id + "/carrera/exclusion"), Map.of("motivo", "Prueba: no es una carrera a pie"), 204);
         mvc.perform(get("/api/carreras?provincia=madrid&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isEmpty());

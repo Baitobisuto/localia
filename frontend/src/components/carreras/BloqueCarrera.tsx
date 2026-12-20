@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Carrera } from "@/lib/types";
-import { DISTANCIA_PENDIENTE, TEXTO_INSCRIPCION, desnivelPorKm, enlacesCalendario, nombreDisciplina, rutaFicha, textoDesnivel, textoDistancia, textoHora, textoPrecioRecorrido } from "@/lib/carreras";
+import { FormularioRecordatorios } from "./FormularioRecordatorios";
+import { DISTANCIA_PENDIENTE, TEXTO_INSCRIPCION, desnivelPorKm, opcionesAvisos, enlacesCalendario, nombreDisciplina, rutaFicha, textoDesnivel, textoDistancia, textoHora, textoPrecioRecorrido } from "@/lib/carreras";
 import { formatearFecha, urlPublica } from "@/lib/enlaces";
 import { Icono } from "../Icono";
 import { BarraComparar, BotonGuardar, CasillaComparar } from "./AccionesCarrera";
@@ -29,6 +30,7 @@ export function BloqueCarrera({ carrera: c }: { carrera: Carrera }) {
       {resultados && <a className="button button-outline" href={resultados} target="_blank" rel="noopener noreferrer">Resultados<Icono nombre="external" size={16}/></a>}
       <BotonGuardar carrera={{ eventoId: c.eventoId, ruta: rutaFicha(c), titulo: c.titulo, fecha: c.fechaInicio, lugar: [c.nucleo, c.municipio.nombre].filter(Boolean).join(", ") }}/>
     </div>
+    {vigente && <FormularioRecordatorios eventoId={c.eventoId} opciones={opcionesAvisos(c)}/>}
     {c.recorridos.length === 0 && <p className="cr-pendiente"><strong>{DISTANCIA_PENDIENTE}.</strong>{" "}
       {c.datosRevisados ? "La organización aún no ha publicado los recorridos." : "Aún no hemos revisado los recorridos, precios ni el plazo de inscripción de esta edición: consulta la información oficial."}</p>}
     {c.recorridos.length > 0 && <>

@@ -49,4 +49,12 @@ public interface CarreraRepository extends JpaRepository<Carrera, Long> {
               and not exists (select 1 from Carrera c where c.eventoId = e.id)
               and not exists (select 1 from ExclusionCarrera x where x.eventoId = e.id)""")
     Optional<Evento> deportivoSinCapa(@Param("municipio") String municipio, @Param("slug") String slug);
+
+    // Evento deportivo publicado sin capa ni exclusión por id (recordatorios de carreras detectadas).
+    @Query("""
+            select e from Evento e join fetch e.municipio m left join fetch m.provincia p left join fetch p.comunidad join e.categoria cat
+            where cat.slug = 'deporte' and e.estadoPublicacion = 'PUBLICADO' and m.activo = true and e.id = :id
+              and not exists (select 1 from Carrera c where c.eventoId = e.id)
+              and not exists (select 1 from ExclusionCarrera x where x.eventoId = e.id)""")
+    Optional<Evento> deportivoSinCapaPorId(@Param("id") Long id);
 }

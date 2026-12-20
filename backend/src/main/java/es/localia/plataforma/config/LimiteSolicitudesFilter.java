@@ -99,6 +99,7 @@ public class LimiteSolicitudesFilter extends OncePerRequestFilter {
         if (ruta.startsWith("/api/solicitudes-")) return solicitudes;
         if (ruta.startsWith(AutorizacionApiFilter.RUTA_SESION)) return acceso;
         if (ruta.startsWith("/api/analitica")) return analitica;
+        if (ruta.startsWith("/api/recordatorios")) return solicitudes;
         return null;
     }
 

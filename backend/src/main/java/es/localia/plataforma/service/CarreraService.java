@@ -170,6 +170,14 @@ public class CarreraService {
         return new IndiceCarrerasDto(listaComunidades, listaSeries, porDisciplina, porTramo, vigentes.size(), actualizado, porTematica, porMes);
     }
 
+    // Carrera publicada (revisada o detectada) de un evento, para los recordatorios; vacío si el evento no es una carrera.
+    @Transactional(readOnly = true)
+    public Optional<Carrera> carreraDeEvento(Long eventoId) {
+        List<Carrera> revisada = carreras.publicadasPorId(List.of(eventoId));
+        if (!revisada.isEmpty()) return Optional.of(revisada.get(0));
+        return carreras.deportivoSinCapaPorId(eventoId).flatMap(CarreraService::detectada);
+    }
+
     // Ediciones vigentes: las de capa revisada más las detectadas por título, en orden de fecha y hora.
     List<Carrera> vigentes(Instant ahora) {
         List<Carrera> todas = new ArrayList<>(carreras.vigentes(ahora));

@@ -125,3 +125,35 @@ export const obtenerCarrera = cache(async (municipio: string, slug: string): Pro
 
 // Ediciones que contienen los recorridos indicados (comparador; como máximo 3 ids numéricos).
 export const compararRecorridos = cache((ids: string) => consultarApi<Carrera[]>(`/carreras/comparar?recorridos=${encodeURIComponent(ids)}`));
+
+// Recordatorios de carreras (escritura pública limitada por IP en el backend). La IP la fija la plataforma, como en las solicitudes.
+export type EstadoSuscripcion = { estado: "PENDIENTE" | "CONFIRMADA" | "BAJA"; titulo: string | null; rutaFicha: string | null; tipos: string[] };
+
+async function postRecordatorio<T>(ruta: string, cuerpo: unknown, ipVisitante?: string): Promise<T | undefined> {
+  const token = process.env.SOLICITUDES_TOKEN_FRONTEND;
+  const identificacion: Record<string, string> = token && ipVisitante ? { "X-Cliente-IP": ipVisitante, "X-Frontend-Token": token } : {};
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${apiUrl}/recordatorios${ruta}`, {
+      method: "POST", headers: { "Content-Type": "application/json", ...identificacion }, body: JSON.stringify(cuerpo),
+      cache: "no-store", signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new ErrorApi(503);
+  }
+  if (!respuesta.ok) throw new ErrorApi(respuesta.status);
+  return respuesta.status === 202 ? undefined : await respuesta.json() as T;
+}
+
+export async function suscribirRecordatorio(datos: { eventoId: number; email: string; tipos: string[]; consentimiento: boolean }, ip?: string): Promise<void> {
+  await postRecordatorio<void>("", datos, ip);
+}
+
+export async function confirmarRecordatorio(token: string, ip?: string): Promise<EstadoSuscripcion> {
+  return (await postRecordatorio<EstadoSuscripcion>("/confirmar", { token }, ip))!;
+}
+
+export async function bajaRecordatorio(token: string, ip?: string): Promise<EstadoSuscripcion> {
+  return (await postRecordatorio<EstadoSuscripcion>("/baja", { token }, ip))!;
+}
+
