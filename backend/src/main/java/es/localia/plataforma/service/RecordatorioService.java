@@ -122,8 +122,10 @@ public class RecordatorioService {
         return estado(s, carreras.carreraDeEvento(s.getEventoId()).orElse(null));
     }
 
-    // Ejecución periódica (desactivada por defecto): calcula y entrega los avisos debidos.
+    // Ejecución periódica (desactivada por defecto): calcula y entrega los avisos debidos. La transacción se abre aquí porque
+    // la llamada interna a procesar() no pasa por el proxy de Spring.
     @Scheduled(fixedDelayString = "${localia.recordatorios.intervalo:PT10M}", initialDelayString = "PT2M")
+    @Transactional
     public void programado() {
         if (habilitado) procesar();
     }

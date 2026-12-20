@@ -28,6 +28,7 @@ class CarrerasIntegrationTest extends IntegracionBase {
     @Autowired JdbcTemplate jdbc;
     @Autowired AutenticacionService autenticacion;
     @Autowired es.localia.plataforma.service.EntregaRecordatorios entregaRecordatorios;
+    @Autowired es.localia.plataforma.service.RecordatorioService recordatorios;
     private String token;
     private String sufijo;
 
@@ -140,6 +141,11 @@ class CarrerasIntegrationTest extends IntegracionBase {
         mvc.perform(post("/api/recordatorios/confirmar").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("token", tokenConfirmacion))))
                 .andExpect(status().isNotFound());
         assertThat(jdbc.queryForObject("select count(*) from suscripcion_recordatorio where evento_id = ? and email is not null", Integer.class, id)).isEqualTo(1);
+        // El procesado (desactivado en el planificador) corre contra PostgreSQL real; dos pasadas seguidas no repiten avisos.
+        recordatorios.procesar();
+        int envios = jdbc.queryForObject("select count(*) from envio_recordatorio", Integer.class);
+        recordatorios.procesar();
+        assertThat(jdbc.queryForObject("select count(*) from envio_recordatorio", Integer.class)).isEqualTo(envios);
 
         mvc.perform(get("/api/admin/eventos/" + id + "/carrera").header("Authorization", "Bearer " + token)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacion").value("DETECTADA")).andExpect(jsonPath("$.carrera.datosRevisados").value(false));
