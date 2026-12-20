@@ -1,0 +1,126 @@
+{
+ "descripcion": "Muestra de auditoría de cobertura en la Comunidad de Madrid: carreras del «Calendario Popular» de la Federación de Atletismo de Madrid (https://www.atletismomadrid.com/calendario/carreras-populares, años 2026 y 2027) con fecha desde el 2026-12-20. Solo se guardan fecha, nombre, lugar y tipo para medir cobertura (robots.txt: Content-Signal use=reference). Es un denominador parcial: la FAM solo lista pruebas de su calendario (homologadas), no todas las carreras de Madrid.",
+ "consultado": "2026-12-20",
+ "denominador": 13,
+ "cubiertasEnProduccion": 0,
+ "cubiertasEnRama": 1,
+ "carreras": [
+  {
+   "fecha": "2026-12-20",
+   "competicion": "42 Carrera Popular Villa de Aranjuez",
+   "lugar": "Aranjuez",
+   "tipo": "ruta",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2026-12-20",
+   "competicion": "XXXIII Cross Villa de Parla",
+   "lugar": "Parla (Parque de las Comunidades - Parque del Lago)",
+   "tipo": "cross",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2026-12-28",
+   "competicion": "XXXII San Silvestre Mostoleña",
+   "lugar": "Móstoles",
+   "tipo": "ruta",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2026-12-31",
+   "competicion": "45 San Silvestre Vicalvareña 2026",
+   "lugar": "Madrid",
+   "tipo": "ruta",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2026-12-31",
+   "competicion": "LXII Nationale - Nederlanden San Silvestre Vallecana",
+   "lugar": "Madrid",
+   "tipo": "ruta",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2027-01-09",
+   "competicion": "XXXVIII Cross del Rector UNED",
+   "lugar": "Ciudad Universitaria (Madrid)",
+   "tipo": "cross",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2027-01-10",
+   "competicion": "VII Trofeo Amigos del Atletismo de Valdemoro - Gran Premio Splendor",
+   "lugar": "Valdemoro",
+   "tipo": "cross",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2027-01-30",
+   "competicion": "XXII Cross del Rector UCJC",
+   "lugar": "Campus UCJC (Villafranca del Castillo)",
+   "tipo": "cross",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2027-02-13",
+   "competicion": "XXXI Cross Universitario Juan Mayorga - Universidad Europea",
+   "lugar": "Campus Univ. Europea (Villaviciosa de Odón)",
+   "tipo": "cross",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2027-02-27",
+   "competicion": "XI Carrera de Montaña Reino de Patones",
+   "lugar": "Patones",
+   "tipo": "trail",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": true,
+   "motivo": "Añadida a la revisión editorial con su fuente oficial (V27 completa la capa)"
+  },
+  {
+   "fecha": "2027-03-21",
+   "competicion": "XIX Memorial José Diaz Espada 10 k y 5 k",
+   "lugar": "Arganda del Rey",
+   "tipo": "ruta",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2027-09-03",
+   "competicion": "XLI Milla de Arganda",
+   "lugar": "Arganda del Rey",
+   "tipo": "ruta",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  },
+  {
+   "fecha": "2027-12-18",
+   "competicion": "IX Carrera de Navidad",
+   "lugar": "Arganda del Rey",
+   "tipo": "ruta",
+   "enProximolarProduccion": false,
+   "enRamaCarreras": false,
+   "motivo": "El municipio no está dado de alta en ProxiMolar"
+  }
+ ]
+}

@@ -219,6 +219,30 @@
    "claves": [
     "iberika"
    ]
+  },
+  {
+   "municipio": "patones",
+   "categoria": "deporte",
+   "titulo": "Carrera de Montaña Reino de Patones",
+   "resumen": "Carrera de montaña con recorridos de 17 y 11,5 km, ruta de andarines de 9 km y Pequetrail infantil de 1 km.",
+   "descripcion": "11.ª edición. Larga: 17 km y 1.000 m de desnivel positivo. Corta: 11,5 km y 550 m. Andarines: 9 km y 365 m. Pequetrail: 1 km para niños de 6 a 12 años, con inscripción el mismo día. Salida a las 10:00 desde el frontón municipal; entrega de dorsales el mismo día desde las 8:00. Límite de 300 corredores entre las dos distancias. Precios: larga 22 € hasta el 15 de enero y 25 € después; corta 20 € y 23 €; andarines 14 € y 15 €.",
+   "fechaInicio": "2027-02-27",
+   "horaInicio": "10:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "lugar": "Frontón municipal de Patones",
+   "direccion": null,
+   "gratuito": false,
+   "precio": "Larga 22 € (25 € desde el 16 de enero); corta 20 € (23 €); andarines 14 € (15 €)",
+   "organizador": "Asociación Patones se Mueve",
+   "urlInformacion": "https://patonessemueve.es/web/carrera-de-montana-reino-de-patones/",
+   "urlEntradas": null,
+   "fuenteNombre": "Patones se Mueve (organizador)",
+   "fuenteUrl": "https://patonessemueve.es/web/carrera-de-montana-reino-de-patones/",
+   "evidencia": "Página oficial consultada el 2026-12-20: «XI Carrera de Montaña Reino de Patones Fecha: 27/2/2027 Hora: 10:00 h. Lugar: Frontón municipal de Patones»; «Larga: 17 km. Desnivel: +1000 Corta: 11,5 km. Desnivel: +550 Andarines: 9 km. Desnivel +365 Pequetrail: 1 km»; precios «Larga: 22,00 € hasta el 15 enero. Luego 25,00 €», corta 20/23 €, andarines 14/15 €. También figura en el calendario de carreras populares 2027 de la Federación de Atletismo de Madrid.",
+   "claves": [
+    "reino de patones"
+   ]
   }
  ]
 }
