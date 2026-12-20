@@ -51,6 +51,14 @@ createServer((req, res) => {
     const e = lista.find(x => x.municipio.slug === m[1] && x.slug === m[2]);
     return e ? responder(e) : responder({ codigo: "RECURSO_NO_ENCONTRADO" }, 404);
   }
+  // Mismos contratos que EventoController: categorías de los eventos de prueba y próximos por municipio (de la guía).
+  if (p === "/api/eventos/categorias") return responder([...new Map(datos.eventos.map(e => [e.categoria.slug, e.categoria])).values()]);
+  if (p === "/api/eventos/resumen-municipios") return responder(datos.municipios.map(mu => ({ municipio: mu.slug, proximos: 0 })));
+  // Guía y promociones (CatalogoController y AnaliticaController): la API simulada solo tiene datos de carreras, así que
+  // responde listas vacías, como un backend sin comercios ni campañas (antes daban 404 y ensuciaban el log de staging).
+  if (p === "/api/categorias" || p === "/api/comercios" || p === "/api/promociones") return responder([]);
+  if (p === "/api/descubrir") return responder({ comercios: [], criterioComercios: "EDITORIAL", tendencia: [], categorias: [], criterioCategorias: "CATALOGO",
+    recientes: [], eventos: [], criterioEventos: "PROXIMOS", finDeSemana: [], promociones: [] });
   if (p === "/api/eventos") return responder({ elementos: [], pagina: 0, tamano: 24, total: 0, totalPaginas: 0 });
   if (p === "/api/municipios") return responder(datos.municipios);
   // Geografía oficial: dos poblaciones reales del INE sin carreras publicadas (solo nombres y provincia, sin datos de carreras).
