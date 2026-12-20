@@ -50,7 +50,7 @@ Guárdala fuera del servidor. A partir de V13 haz también copia del volumen de 
 | `MEDIA_URL_PUBLICA` | `https://api.proximolar.es/media` | Añade el origen a la CSP de imágenes. |
 | `ADMIN_HABILITADO` | **sin definir** | El panel debe responder 404 en Vercel. |
 
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-LW58894E52` **solo en el entorno Production** | Google Analytics 4 con consentimiento previo. Es pública (va en el JavaScript), no es un secreto. Al ser `NEXT_PUBLIC_*` se fija **en el build**: tras cambiarla hay que redesplegar. No la definas en Preview ni Development (aunque el código también exige `VERCEL_ENV=production` y el dominio `proximolar.es`). |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-LW58894E52` **solo en el entorno Production** | Google Analytics 4 con consentimiento previo. Es pública (va en el JavaScript), no es un secreto. Al ser `NEXT_PUBLIC_*` se fija **en el build**: tras cambiarla hay que redesplegar. No la definas en Preview ni Development (aunque el código también exige `VERCEL_ENV=production` en Vercel y el dominio `proximolar.es`). En un despliegue Docker debe pasarse como **argumento de build** (`ARG`/`ENV` antes de `next build`), no solo en tiempo de ejecución. |
 | `NEXT_PUBLIC_SITE_URL` | `https://proximolar.es` (ya existía) | GA4 solo actúa en este dominio. |
 
 **Obligatorio** antes de definir `NEXT_PUBLIC_GA_MEASUREMENT_ID` (la política de privacidad lo afirma): configura la propiedad

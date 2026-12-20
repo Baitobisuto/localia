@@ -130,7 +130,8 @@ podrían dar una aproximación, siempre en un bloque separado.
 ## 9. Google Analytics 4 (complementario, con consentimiento)
 
 - Se activa solo si se cumplen **todas**: `NEXT_PUBLIC_GA_MEASUREMENT_ID` con formato `G-…` (valor previsto: `G-LW58894E52`),
-  `VERCEL_ENV=production`, `NODE_ENV=production`, `ADMIN_HABILITADO` distinto de `true` y el navegador está en el dominio de
+  `NODE_ENV=production`, `VERCEL_ENV=production` si se despliega en Vercel (en Docker/`next start`, sin `VERCEL_ENV`, basta
+  `NODE_ENV`), `ADMIN_HABILITADO` distinto de `true` y el navegador está en el dominio de
   `NEXT_PUBLIC_SITE_URL` (`proximolar.es`). Quedan fuera desarrollo, previsualizaciones de Vercel, el alias `*.vercel.app`, la
   instancia del panel y cualquier ruta `/admin` o `/api`.
 - **Desactivado por defecto**: hasta que la persona pulsa «Aceptar» en el aviso no se carga ningún script de Google ni se crea

@@ -6,6 +6,7 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { PieCategorias } from "@/components/PieCategorias";
 import { NavegacionInferior } from "@/components/NavegacionInferior";
 import { sitio, indexable } from "@/lib/seo";
+import { idGoogleAnalytics as idGa } from "@/lib/google-analytics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,10 +20,12 @@ export const metadata: Metadata = {
 // Analítica sin cookies, desactivada por defecto; solo se activa con un token válido configurado en el entorno.
 const tokenAnalitica = /^[a-f0-9]{32}$/.test(process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN ?? "") ? process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN : undefined;
 
-// Google Analytics 4: solo con un ID válido, en el despliegue de producción de Vercel y nunca en la instancia del panel.
-// Las previsualizaciones (VERCEL_ENV=preview) y el desarrollo quedan excluidos; además solo actúa en el dominio canónico.
-const idGoogleAnalytics = /^G-[A-Z0-9]{4,15}$/.test(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "") && process.env.VERCEL_ENV === "production"
-  && process.env.NODE_ENV === "production" && process.env.ADMIN_HABILITADO !== "true" ? process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID : undefined;
+// Google Analytics 4: solo con un ID válido, en un build de producción (Vercel Production o Docker) y nunca en la instancia
+// del panel. Previews de Vercel y desarrollo quedan excluidos; además solo actúa en el dominio canónico.
+const idGoogleAnalytics = idGa({
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID, NODE_ENV: process.env.NODE_ENV,
+  VERCEL_ENV: process.env.VERCEL_ENV, ADMIN_HABILITADO: process.env.ADMIN_HABILITADO,
+});
 
 // Mantiene la navegación (cabecera en escritorio, barra inferior y menú en el móvil), el acceso directo al contenido y el
 // pie compartidos.
