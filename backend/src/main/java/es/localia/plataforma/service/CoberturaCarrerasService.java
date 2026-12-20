@@ -2,6 +2,7 @@ package es.localia.plataforma.service;
 
 import es.localia.plataforma.dto.CoberturaCarrerasDtos.*;
 import es.localia.plataforma.entity.*;
+import es.localia.plataforma.repository.CandidatoEventoRepository;
 import es.localia.plataforma.repository.FuenteEventoRepository;
 import es.localia.plataforma.repository.MunicipioIneRepository;
 import org.springframework.stereotype.Service;
@@ -20,15 +21,19 @@ public class CoberturaCarrerasService {
     private final FuenteEventoRepository fuentes;
     private final MunicipioIneRepository oficiales;
     private final Clock reloj;
+    private final CandidatoEventoRepository candidatos;
 
-    public CoberturaCarrerasService(CarreraService carreras, FuenteEventoRepository fuentes, MunicipioIneRepository oficiales, Clock reloj) {
+    public CoberturaCarrerasService(CarreraService carreras, FuenteEventoRepository fuentes, MunicipioIneRepository oficiales, Clock reloj,
+                                    CandidatoEventoRepository candidatos) {
+        this.candidatos = candidatos;
         this.carreras = carreras;
         this.fuentes = fuentes;
         this.oficiales = oficiales;
         this.reloj = reloj;
     }
 
-    // Construye el informe con las ediciones vigentes (revisadas y detectadas) y el registro de fuentes de carreras.
+    // Construye el informe con las ediciones vigentes (revisadas y detectadas) y el registro de fuentes de carreras. Una edición
+    // cuya fuente publica otra fecha, o la marca como cancelada o aplazada (detectado por la ingesta), encabeza su motivo.
     @Transactional(readOnly = true)
     public InformeCoberturaDto informe() {
         Instant ahora = reloj.instant();
@@ -41,6 +46,8 @@ public class CoberturaCarrerasService {
         List.of("5k", "10k", "media-maraton", "maraton", "ultra").forEach(t -> distancias.put(t, 0L));
         long revisadas = 0, conDistancia = 0;
         List<PendienteDto> revalidar = new ArrayList<>();
+        Map<Long, String> cambios = new HashMap<>();
+        for (Object[] f : candidatos.cambiosDetectados()) cambios.merge((Long) f[0], (String) f[1], (a, b) -> a + " · " + b);
         for (Carrera c : vigentes) {
             Evento e = c.getEvento();
             Municipio m = e.getMunicipio();
@@ -55,7 +62,7 @@ public class CoberturaCarrerasService {
             }
             disciplinas.merge(c.getDisciplina() == null ? "SIN_TIPO_PUBLICADO" : c.getDisciplina(), 1L, Long::sum);
             for (String t : distancias.keySet()) if (CarreraService.enTramo(lista, CarreraService.TRAMOS.get(t)[0], CarreraService.TRAMOS.get(t)[1])) distancias.merge(t, 1L, Long::sum);
-            String motivo = motivoRevalidar(c, hoy);
+            String motivo = cambios.containsKey(c.getEventoId()) ? "Cambio publicado por la fuente: " + cambios.get(c.getEventoId()) : motivoRevalidar(c, hoy);
             if (motivo != null) revalidar.add(new PendienteDto(c.getEventoId(), e.getTitulo(), m.getNombre(), e.getFechaInicio(), motivo));
         }
         List<FuenteSaludDto> salud = fuentes.deCarreras().stream().map(f -> new FuenteSaludDto(f.getId(), f.getNombre(), f.getUrl(),

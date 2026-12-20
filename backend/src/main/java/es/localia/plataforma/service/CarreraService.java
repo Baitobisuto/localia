@@ -321,6 +321,8 @@ public class CarreraService {
         return e == null || k.isAfter(e) ? k : e;
     }
 
+    // DTO público de una edición: datos del evento y de su capa, estado de inscripción mostrable y la imagen propia del evento
+    // (la que un administrador subió con su crédito; el frontend solo la usa si está en el almacén de medios de ProxiMolar).
     static CarreraDto convertir(Carrera c, List<RecorridoCarrera> rs, Double km, Punto punto, Instant ahora, LocalDate hoy) {
         Evento e = c.getEvento();
         Municipio m = e.getMunicipio();
@@ -337,7 +339,7 @@ public class CarreraService {
                 c.getFechaVerificacion(), actualizadoEn(c), km, punto != null && punto.aproximado(),
                 rs.stream().map(r -> new RecorridoDto(r.getId(), r.getNombre(), r.getModalidad(), r.getDistanciaM(), r.getDesnivelPositivoM(),
                         r.getHoraSalida(), r.getPrecioMin(), r.getPrecioMax(), r.getNotaPrecio(), r.getTerreno(), r.getUrlGpx(), r.getNota())).toList(),
-                !c.isDetectada());
+                !c.isDetectada(), e.getImagenUrl(), e.getImagenCredito());
     }
 
     private static double redondear(double km) { return Math.round(km * 10) / 10.0; }

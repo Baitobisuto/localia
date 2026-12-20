@@ -61,6 +61,10 @@ public class FuenteEvento {
     private String ultimoResultado;
     @Column(name = "errores_consecutivos")
     private int erroresConsecutivos;
+    // SHA-256 de los eventos extraídos en la última ejecución correcta (ingesta incremental).
+    @Column(name = "huella_contenido", length = 64)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.CHAR)
+    private String huellaContenido;
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
     @Column(name = "updated_at", insertable = false, updatable = false)
@@ -113,4 +117,6 @@ public class FuenteEvento {
     public void setErroresConsecutivos(int erroresConsecutivos) { this.erroresConsecutivos = erroresConsecutivos; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public String getHuellaContenido() { return huellaContenido; }
+    public void setHuellaContenido(String huellaContenido) { this.huellaContenido = huellaContenido; }
 }

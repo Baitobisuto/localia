@@ -138,3 +138,12 @@ test("las fotos de carreras se etiquetan como ilustrativas y no van al JSON-LD",
   assert.match(leer("../src/components/carreras/HeroCarreras.tsx"), /Foto ilustrativa/);
   for (const f of ["../src/lib/carreras.ts", "../src/lib/agenda.ts"]) assert.doesNotMatch(leer(f), /fotos-carreras|fotoCarrera/);
 });
+
+test("la imagen propia de una carrera (subida con permiso y crédito) va antes que la ilustrativa y solo si es local", () => {
+  const componente = leer("../src/components/carreras/FotoCarrera.tsx");
+  const propia = componente.indexOf("imagenEvento(carrera.imagenUrl"), ilustrativa = componente.indexOf("fotoCarrera(carrera)");
+  assert.ok(propia > 0 && propia < ilustrativa, "primero la imagen propia validada por imagenEvento (almacén de medios propio)");
+  assert.match(componente, /Imagen: \$\{carrera\.imagenCredito\}/, "con su crédito visible");
+  // El JSON-LD y og:image siguen sin usar fotos ilustrativas: solo la imagen propia o la tarjeta generada.
+  assert.doesNotMatch(leer("../src/lib/carreras.ts"), /fotos-carreras/);
+});

@@ -18,6 +18,10 @@ public interface CandidatoEventoRepository extends JpaRepository<CandidatoEvento
 
     java.util.Optional<CandidatoEvento> findByFuenteIdAndIdExterno(Long fuenteId, String idExterno);
 
+    // Cambios que la ingesta ha detectado en eventos ya aprobados: [eventoId, descripción].
+    @Query("select c.eventoId, c.cambioDetectado from CandidatoEvento c where c.cambioDetectado is not null and c.eventoId is not null")
+    java.util.List<Object[]> cambiosDetectados();
+
     // Datos mínimos de los candidatos de ingesta recientes (pendientes o aprobados) para detectar equivalentes: id, título,
     // fechas, municipio, fuente, URL, estado y calidad. LEFT JOIN explícitos: los candidatos sin municipio también cuentan.
     @Query("""

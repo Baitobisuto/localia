@@ -25,7 +25,7 @@ function incoherente(c: CandidatoAdmin): boolean {
   return c.sugerencias?.clasificacion === "FUERA_DE_AREA" || (c.municipioId == null && c.sugerencias?.municipioSugeridoId != null);
 }
 
-// Ficha compacta de un candidato: datos extraídos, avisos, sugerencias del clasificador (nunca aplicadas) y, en un
+// Ficha compacta de un candidato: datos extraídos, avisos, cambio publicado por la fuente si ya estaba aprobado, sugerencias del clasificador (nunca aplicadas) y, en un
 // desplegable, la evidencia de extracción y la revisión individual (aprobar a borrador, rechazar o marcar duplicado).
 function Candidato({ c, o }: { c: CandidatoAdmin; o: Opciones }) {
   const s = c.sugerencias;
@@ -79,6 +79,7 @@ function Candidato({ c, o }: { c: CandidatoAdmin; o: Opciones }) {
           {c.contactoEmail && <><dt>Contacto (privado)</dt><dd>{c.contactoNombre} · {c.contactoEmail}</dd></>}
           {c.revisadoPor && <><dt>Revisado</dt><dd>{c.revisadoPor}{c.revisadoEn && `, ${fechaHora.format(new Date(c.revisadoEn))}`}</dd></>}
           {c.motivoRevision && <><dt>Motivo</dt><dd>{c.motivoRevision}</dd></>}
+          {c.cambioDetectado && <><dt>Cambio en la fuente</dt><dd role="note">{c.cambioDetectado}. Revisa el evento y confírmalo con «Cambiar estado».</dd></>}
           {c.eventoId && <><dt>Evento</dt><dd><Link href={`/admin/eventos/${c.eventoId}`}>Borrador #{c.eventoId}</Link></dd></>}
         </dl>
         {c.descripcion && <details><summary>Descripción (texto de origen)</summary><p className="admin-texto-largo">{c.descripcion}</p></details>}

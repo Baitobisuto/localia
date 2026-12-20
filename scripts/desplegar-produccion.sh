@@ -684,8 +684,9 @@ cerrar_editorial; trap - EXIT
 if [ "$(cuenta_sql "SELECT count(*) FROM sesion_administrador s JOIN administrador a ON a.id = s.administrador_id WHERE a.usuario = '$EDITOR'")" = 0 ] \
    && [ "$(cuenta_sql "SELECT count(*) FROM administrador WHERE usuario = '$EDITOR' AND activo")" = 0 ]; then echo "administrador temporal $EDITOR desactivado y sin sesiones"
 else anotar "seguridad" "el administrador temporal $EDITOR sigue activo o con sesión: desactívalo en el panel"; fi
-# 4) Los municipios con eventos publicados vigentes deben estar activos para que la agenda pública los muestre.
-ACTIVADOS=$("${PG[@]}" -At -c "WITH r AS (UPDATE municipio SET activo = TRUE WHERE NOT activo AND id IN (SELECT municipio_id FROM evento WHERE estado_publicacion = 'PUBLICADO' AND fin_efectivo >= now()) RETURNING id) SELECT COALESCE(string_agg(id::text, ','), '') FROM r")
+# 4) Los municipios con eventos publicados vigentes deben estar activos para que la agenda pública los muestre. También se
+#    anotan (para el rollback) los municipios solo de carreras que el backend activó al publicar en ellos desde $INICIO.
+ACTIVADOS=$("${PG[@]}" -At -c "WITH r AS (UPDATE municipio SET activo = TRUE WHERE NOT activo AND id IN (SELECT municipio_id FROM evento WHERE estado_publicacion = 'PUBLICADO' AND fin_efectivo >= now()) RETURNING id), a AS (SELECT entidad_id AS id FROM auditoria_administracion WHERE accion = 'ACTIVAR_MUNICIPIO_CARRERAS' AND entidad_id IS NOT NULL AND creada_en >= TIMESTAMPTZ '$INICIO') SELECT COALESCE(string_agg(DISTINCT id::text, ','), '') FROM (SELECT id FROM r UNION SELECT id FROM a) t")
 [ -z "$ACTIVADOS" ] || printf '%s\n' "$ACTIVADOS" > "$DIR/municipios-activados"
 echo "municipios activados: ${ACTIVADOS:-ninguno}"
 

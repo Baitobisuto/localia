@@ -18,6 +18,7 @@ excluido de Git en `.git/info/exclude`). Base: `2dbe096`. **Nada está desplegad
 | I. Pruebas | Unitarias, de HTML y de SEO en local; integración con Docker **sin ejecutar** (§6, §9.4) |
 | P1 Carreras sin distancia | Hecho: incluidas como «Distancia pendiente de confirmar» (§9.1) |
 | P7 Panel y GPX | Panel de carreras y análisis de GPX hechos; **mapa no implementado** (bloqueo, §9.7) |
+| Automatización y crecimiento SEO | Hecho en local: imagen propia antes que la ilustrativa, ingesta de toda España con municipios solo de carreras, cambios detectados, activación automática, ingesta incremental, salud de fuentes; **ninguna fuente habilitada** por falta de permiso; plan de despliegue (§12) |
 
 Commits locales: ver `git log --oneline 2dbe096..carreras-running` (backend, frontend y este documento).
 Recuperación: la rama no toca `main`. Descartarla: `git worktree remove .worktrees/carreras && git branch -D carreras-running`.
@@ -708,3 +709,174 @@ restricciones de *personality rights*. Ninguna foto procede de webs de organizad
   las tarjetas los muestren, `/api/carreras` tendría que exponer `imagenUrl` e `imagenCredito` (cambio de backend no hecho).
 - Sin mediciones de campo (CrUX) ni Lighthouse: los valores de CLS y LCP son de laboratorio local.
 - No hay fotos libres adecuadas de pista: usa la ilustración.
+
+## 12. Automatización, crecimiento SEO y plan de despliegue (2026-12-20)
+
+Nada desplegado, publicado ni enviado. Sin push. Sin cambios en la interfaz pública salvo la imagen propia en las tarjetas.
+
+### 12.1 Qué se ha hecho
+
+| Punto | Resultado |
+|---|---|
+| 1. Imagen de cada carrera nueva | Automática y en este orden: (1) imagen propia del evento subida por un administrador con permiso y crédito (`imagen_url`/`imagen_credito`), ahora también en tarjetas y comparador (`CarreraDto` las expone; el frontend solo las acepta si están en el almacén de medios propio, mediante `imagenEvento`); (2) foto ilustrativa de su disciplina (§11), elegida por tipo, temática, distancia o título; (3) ilustración para pista. La edición manual de la imagen en el panel siempre prevalece. JSON-LD y `og:image` siguen sin fotos ilustrativas. **No se descargan imágenes de terceros**: una imagen oficial solo entra cuando un administrador confirma el permiso y la sube |
+| 2. Ingesta de toda España | Las fuentes de la vertical `CARRERAS` reconocen también los municipios solo de carreras y no aplican la lista «fuera del área» del norte de Madrid; su municipio oficial lo sigue sugiriendo el INE (`avisosCarrera`). Las fuentes de la agenda clasifican exactamente igual que antes (test) |
+| 3. Permisos de las fuentes | Revisión acotada hecha (§12.2). **Ninguna fuente habilitada** |
+| 4. Candidatos, duplicados, verificación, inscripción, cambios | Descubrimiento, deduplicación (título, claves y hora) y revisión: los existentes. **Nuevo:** si un elemento ya APROBADO vuelve de su fuente con otra fecha de inicio o como cancelado o aplazado, el candidato anota `cambio_detectado` (V31). El evento publicado **no** se toca: aparece en la bandeja de candidatos y encabeza «Por revalidar» en `/admin/carreras`; el administrador lo confirma con «Cambiar estado», que además avisa a los suscritos. El estado de inscripción ya era automático y prudente (plazo vencido → «Cerrada»; «Próximamente» con la fecha de apertura alcanzada → «Sin confirmar», nunca «Abierta») |
+| 5. Municipios solo de carreras | Siguen fuera de `/api/municipios`, de la agenda y de la clasificación de las fuentes de la agenda (test) |
+| 6. Aparición automática | Al publicar el primer evento en un municipio `CARRERAS` inactivo, este se activa (auditado: `ACTIVAR_MUNICIPIO_CARRERAS`). Antes había que hacerlo a mano o esperar al paso 5b del despliegue. Búsqueda, landings y sitemap son dinámicos: la carrera sale en la siguiente petición. Los municipios `GUIA` nunca se activan solos |
+| 7. Incremental y salud | `fuente_evento.huella_contenido` (V31): SHA-256 de lo extraído, de la semana ISO y de la versión de reglas. Una ejecución programada de una fuente correcta que devuelve lo mismo no lee páginas ni reclasifica (`resultado=sin_cambios` en el log). Como máximo, un reproceso completo semanal. Las ejecuciones manuales del panel siempre procesan. n8n: con 3 o más errores seguidos, la fuente espera 2, 4, 8… días (máximo 14) en vez de reintentarse en cada disparo. **La ingesta no hace ninguna llamada a Claude ni a otro modelo**: es determinista |
+| 8. SEO | Comprobador en producción: 67 páginas sin fallos; en staging, 34 en noindex y sitemap de carreras 404; auditoría de accesibilidad OK. Canónicas, `SportsEvent` y HTML de servidor sin cambios |
+| 9. 404 de `ListadoAgenda` en staging | **Fixtures incompletos, no regresión** (§12.3) |
+| 10. Despliegue y reversión | §12.4 |
+
+**Migración V31** (aditiva, todo admite null): `fuente_evento.huella_contenido CHAR(64)`, `candidato_evento.cambio_detectado VARCHAR(500)`, `candidato_evento.cambio_detectado_en TIMESTAMPTZ` y un índice parcial.
+
+### 12.2 Revisión de permisos de las fuentes
+
+`scripts/revisar-permisos-fuentes-carreras.mjs`:
+- revisa solo las 10 fuentes VERIFICADAS;
+- como máximo 4 peticiones por fuente (robots.txt, la URL registrada y hasta 2 páginas legales del mismo host), con 1,5 s de pausa;
+- respeta robots.txt en cada ruta;
+- busca expresiones fijas y trata el contenido como dato no fiable.
+
+Resultado en `datos/carreras/permisos-fuentes-carreras.json`:
+
+| Fuente | Condiciones encontradas | Formatos estructurados |
+|---|---|---|
+| RFEA (calendario) | Aviso legal y términos sin licencia ni prohibición explícitas | ninguno |
+| F. Aragonesa | «Advertencia legal» sin licencia explícita | RSS |
+| F. Castilla-La Mancha | Sin aviso legal enlazado | ninguno |
+| F. Catalana | Sin aviso legal enlazado | RSS, iCalendar, JSON-LD Event |
+| F. C. Valenciana | Sin aviso legal enlazado | ninguno |
+| F. Galega | Aviso legal sin licencia explícita | ninguno |
+| F. Madrid | Aviso legal y condiciones en PDF (no se analiza su texto) | RSS |
+| F. Murcia | Sin aviso legal enlazado | RSS |
+| F. Navarra | Aviso legal sin licencia explícita | ninguno |
+| FEDME | Aviso legal sin licencia explícita | RSS, iCalendar |
+
+**Decisión: ninguna se habilita.** Ninguna publica una licencia de reutilización. Que no se haya encontrado una prohibición no es
+un permiso.
+
+Para habilitar una fuente:
+1. Un humano lee sus condiciones completas o pide permiso por escrito a la federación.
+2. Anota la evidencia en `fuente_evento.evidencia` y `restricciones`.
+3. La habilita en `/admin/ingesta/fuentes` (queda auditado).
+4. La publicación automática sigue desactivada: todo pasa por la bandeja.
+
+Las candidatas más prácticas por formato son la Catalana (iCalendar y JSON-LD) y FEDME (iCalendar), una vez haya permiso.
+
+### 12.3 Diagnóstico de los 404 de `ListadoAgenda` en staging
+
+- `ListadoAgenda.tsx`, `src/app/agenda/**` y las rutas de `src/lib/api.ts` que usa son **idénticos a la base `2dbe096`**: no los ha cambiado esta rama.
+- El staging local usaba `tests/fixtures/api-simulada.mjs`, una API simulada creada en esta rama solo para `/carreras`. Un proxy con registro mostró las rutas que respondían 404:
+  - `/api/eventos/categorias` y `/api/eventos/resumen-municipios` (de `ListadoAgenda`);
+  - `/api/categorias`, `/api/comercios`, `/api/promociones` y `/api/descubrir` (guía, promociones e inicio).
+- Todas existen en el backend real: `EventoController`, `CatalogoController` y `AnaliticaController`.
+- Las páginas ya respondían 200: los 404 eran de lecturas secundarias, que se toleran.
+- **Corrección:** la API simulada responde ahora esas rutas con listas vacías, como un backend sin comercios ni campañas.
+- **Resultado:** las páginas `/`, `/agenda`, `/agenda/hoy`, `/agenda/fin-de-semana`, `/agenda/gratis`, `/agenda/categoria/deporte`, `/el-molar/agenda` y `/carreras` dan **0 errores de API**.
+
+### 12.4 Plan de despliegue y reversión (lo ejecuta el propietario; **no ejecutado**)
+
+Supuestos **NO VERIFICADOS** desde aquí:
+- el commit exacto que ejecuta producción (se asume `2dbe096` o anterior, con migraciones hasta V21);
+- que el frontend público se despliega en Vercel (según `docs/DESPLIEGUE.md`).
+
+**A. Antes (host de desarrollo, con Docker)**
+```
+cd /home/oscar/proximolar-claude-workspace/.worktrees/carreras
+(cd backend && ./mvnw verify)                       # 200+ tests: V22-V31 contra PostgreSQL 17 desechable
+bash scripts/probar-rollback.sh 2dbe096             # el backend anterior arranca sobre el esquema V31
+(cd frontend && npm ci && npm run lint && npm run typecheck && npm test && npm run build)
+node --test scripts/*.test.mjs
+```
+Si `verify` falla, no se sigue.
+
+**B. Integrar**
+1. En la copia principal hay cambios del propietario sin commit (GA4 en `frontend/src/app/layout.tsx`, `docs/ANALITICA.md` y `docs/DESPLIEGUE.md`): commitéalos o apártalos tú antes.
+2. Después: `git checkout main && git merge --no-ff carreras-running`.
+3. `scripts/desplegar-produccion.sh` exige `backend/`, `n8n/` y `scripts/` sin cambios y **hace `git push` al terminar con ÉXITO**: tenlo en cuenta.
+
+**C. Copia de seguridad** (además de la que hace el script)
+```
+cd /srv/proyectos/proximolar
+docker exec proximolar-postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > backups/antes-carreras-$(date +%F).dump
+docker image inspect proximolar-backend --format '{{.Id}}' > backups/antes-carreras-imagen.txt
+```
+
+**D. Backend y migraciones**
+1. Ejecuta: `bash scripts/desplegar-produccion.sh --actualizar`. El script:
+   - construye la imagen y Flyway aplica V22-V31;
+   - incorpora las carreras verificadas de `datos/deportes/eventos-deportivos-2026-12.json` (paso 5b);
+   - activa sus municipios;
+   - deja `backups/<fecha>/rollback.sh`, que vuelve a desactivar tanto los municipios que activa el script como los que
+     activa el backend al publicar (auditados como `ACTIVAR_MUNICIPIO_CARRERAS`).
+2. Comprueba:
+```
+docker logs proximolar-backend 2>&1 | grep -i "flyway\|migrat" | tail -5   # «now at version v31», sin errores
+curl -fsS https://api.proximolar.es/api/carreras/indice | head -c 300      # 19 comunidades
+curl -fsS "https://api.proximolar.es/api/carreras?provincia=madrid" | head -c 300
+curl -fsS https://api.proximolar.es/api/municipios | grep -c '"slug"'      # mismo número que antes: los municipios de carreras no salen
+curl -s -o /dev/null -w '%{http_code}\n' https://api.proximolar.es/api/ingesta/fuentes   # 401 sin token
+```
+3. Variables nuevas: ninguna obligatoria. Los recordatorios siguen en `SIMULADO` y desactivados.
+
+**E. Frontend** (después del backend: con el backend anterior, `/carreras` daría 500)
+1. Despliega el commit integrado en Vercel con `NEXT_PUBLIC_SITE_URL=https://proximolar.es`, `INDEXABLE=true` y el `API_URL` actual.
+2. Esto incluye `next` 16.5.3, que corrige los avisos críticos de npm audit. **Producción sigue expuesta con 16.3.4 hasta este paso.**
+
+**F. Ingesta y n8n**
+- Ninguna fuente de carreras queda habilitada (§12.2).
+- El flujo de ingesta con la espera por errores (`n8n/ingesta-programada.json`) solo se aplica con `--horario-n8n`. Sin esa opción n8n no se toca, y la espera por errores es la única diferencia funcional con el flujo actual.
+- Comprobación tras la primera ejecución programada:
+  - `/admin/ingesta` muestra las ejecuciones OK;
+  - en el log del backend, `resultado=sin_cambios` aparece en las fuentes que no han cambiado desde su ejecución anterior.
+
+**G. SEO**
+```
+node frontend/scripts/comprobar-seo-carreras.mjs https://proximolar.es --indexable
+curl -s https://proximolar.es/robots.txt | grep -i sitemap          # incluye /carreras/sitemap.xml
+curl -s https://proximolar.es/carreras/sitemap.xml | grep -c "<loc>"
+```
+Search Console (enviar el sitemap de carreras): solo con tu aprobación.
+
+**H. Pruebas de humo en producción** (a mano, 10 minutos)
+1. Comprueba en móvil y escritorio:
+   - `/carreras`, una landing provincial, `/carreras/buscar?distancia=10k`, una ficha de carrera, el comparador con 2 carreras y «Mis carreras».
+2. Comprueba que la guía y la agenda originales siguen igual:
+   - `/`, `/agenda`, la agenda de un municipio de la guía, un comercio y `/agenda/enviar`.
+3. Prueba los recordatorios:
+   - envía el formulario de una ficha;
+   - debe quedar «pendiente de confirmar» y **no llega correo** (modo simulado).
+4. Revisa el panel:
+   - `/admin/carreras` muestra cobertura y salud de fuentes;
+   - `/admin/ingesta` muestra la bandeja.
+
+**Reversión**
+- **Frontend:** en Vercel, «Promote» del despliegue anterior. Las fichas existentes siguen funcionando.
+- **Backend:** `bash backups/<fecha>/rollback.sh`, que generó el script y vuelve a la imagen original, las fuentes y los eventos publicados en 5b. Si no, vuelve a desplegar la imagen anotada en C.
+  - V22-V31 son aditivas y el backend anterior las ignora. Lo ensaya `probar-rollback.sh` en el paso A.
+  - **No** edites ni borres filas de `flyway_schema_history`.
+- **Datos** (solo si fuese imprescindible): `pg_restore --clean` de la copia de C. Se pierde lo creado después.
+- **Ocultar carreras sin revertir:** `UPDATE municipio SET activo = FALSE WHERE ambito = 'CARRERAS';` (no borra nada).
+
+### 12.5 Pruebas de esta fase (resultados reales en este contenedor)
+
+| Comprobación | Resultado |
+|---|---|
+| Backend unitarios (`-Dtest='!*IntegrationTest'`) | **OK**: 135 tests. Nuevos: `IngestaCarrerasAutomaticaTest` (8) |
+| Backend, compilación de integración | **OK**. Ejecución con PostgreSQL (V31 incluida): **NO VERIFICADA** (sin Docker) |
+| Frontend: `typecheck`, `lint`, `npm test` | **OK**: 37 tests |
+| `node --test scripts/*.test.mjs` | **OK**: 16 tests |
+| `npm run build` (producción, `INDEXABLE=true`) | **OK** |
+| Comprobador SEO, producción y staging | **OK**: 67 y 34 páginas |
+| Auditoría estática de accesibilidad | **OK** |
+| Lógica de selección de n8n (5 casos con errores y frecuencias) | **OK** |
+
+### 12.6 Bloqueos y pendientes
+
+- Ejecutar en el host `./mvnw verify` y `probar-rollback.sh 2dbe096`. **V22-V31 no se han ejecutado nunca contra PostgreSQL.**
+- Permiso de uso de cada fuente de carreras antes de habilitar su ingesta: decisión del propietario.
+- Imágenes oficiales: solo con permiso confirmado y subidas desde el panel. No hay ninguna todavía.
+- Producción con `next` 16.3.4 (avisos críticos) hasta desplegar el frontend.
+- Sin detección de cambios para elementos sin identificador externo (por ejemplo, RSS sin `guid` estable): crean un candidato nuevo que revisa un humano.

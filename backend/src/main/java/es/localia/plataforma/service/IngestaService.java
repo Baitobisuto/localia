@@ -36,10 +36,11 @@ public class IngestaService {
 
     enum Resultado { NUEVO, DUPLICADO, DESCARTADO, PUBLICADO }
 
-    // Datos de referencia del clasificador, cargados una vez por ejecución: municipios del ámbito, categorías por slug y
-    // firmas de los candidatos recientes (se amplía con los nuevos de la misma ejecución) para detectar equivalentes.
-    record ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias, List<Firma> firmas) {
-        ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias) { this(ambito, categorias, new ArrayList<>()); }
+    // Datos de referencia del clasificador, cargados una vez por ejecución: municipios del ámbito de la guía, categorías por
+    // slug, firmas de los candidatos recientes (se amplía con los nuevos de la misma ejecución) para detectar equivalentes y
+    // municipios solo de carreras (ámbito CARRERAS), que únicamente se usan con las fuentes de la vertical de carreras.
+    record ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias, List<Firma> firmas, List<MunicipioConocido> soloCarreras) {
+        ContextoClasificacion(List<MunicipioConocido> ambito, Map<String, Long> categorias) { this(ambito, categorias, new ArrayList<>(), List.of()); }
     }
 
     // Rasgos comparables de un candidato o evento: palabras significativas del título, números y ordinales romanos
@@ -105,14 +106,46 @@ public class IngestaService {
             URI url = URI.create(fuente.getUrlFeed() != null ? fuente.getUrlFeed() : fuente.getUrl());
             var respuesta = http.descargar(url, hostsRegistrados());
             List<EventoExtraido> extraidos = ExtractorEventos.extraer(fuente.getEstrategia(), respuesta.cuerpo());
+            String huellaContenido = huellaContenido(extraidos);
+            if (sinCambios(fuente, huellaContenido, iniciadaPor)) {
+                log.info("operacion=ingesta fuente_id={} resultado=sin_cambios", fuente.getId());
+                return finalizar(ejecucion, fuente, new int[] {extraidos.size(), 0, 0, 0, 0}, null);
+            }
             Set<EventoExtraido> conPagina = Collections.newSetFromMap(new IdentityHashMap<>());
             extraidos = completarConPaginas(fuente, extraidos, conPagina);
-            return finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, iniciadaPor, true, conPagina), null);
+            ResultadoEjecucionDto resultado = finalizar(ejecucion, fuente, procesar(fuente, ejecucion, extraidos, iniciadaPor, true, conPagina), null);
+            fuente.setHuellaContenido(huellaContenido);
+            fuentes.save(fuente);
+            return resultado;
         } catch (ClienteHttpSeguro.DescargaRechazada | IllegalArgumentException e) {
             return finalizar(ejecucion, fuente, new int[5], e.getMessage());
         } catch (RuntimeException inesperado) {
             throw cerrarConError(ejecucion, fuente, inesperado);
         }
+    }
+
+    // Versión de las reglas de procesado: cambiarla obliga a reprocesar todas las fuentes aunque su contenido no cambie.
+    private static final String VERSION_PROCESADO = "2026-12-20";
+
+    // Huella SHA-256 de lo extraído de la fuente (no del HTML/XML descargado: así las marcas de tiempo del feed no cuentan),
+    // de la semana ISO en curso (fuerza un reproceso completo al menos semanal, para fechas relativas y caducidades) y de la
+    // versión de las reglas.
+    String huellaContenido(List<EventoExtraido> extraidos) {
+        LocalDate hoy = LocalDate.now(reloj.withZone(CalendarioEventos.MADRID));
+        String semana = hoy.get(java.time.temporal.IsoFields.WEEK_BASED_YEAR) + "-W" + hoy.get(java.time.temporal.IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest((VERSION_PROCESADO + "|" + semana + "|" + extraidos)
+                    .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(h);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // Ingesta incremental: una ejecución programada (no la manual del panel) no reprocesa una fuente cuya última ejecución fue
+    // correcta y que devuelve exactamente los mismos eventos esta semana: no lee páginas de artículos ni vuelve a clasificar.
+    static boolean sinCambios(FuenteEvento fuente, String huella, String iniciadaPor) {
+        return !iniciadaPor.startsWith("admin:") && "OK".equals(fuente.getUltimoResultado()) && huella.equals(fuente.getHuellaContenido());
     }
 
     // Un fallo inesperado no puede dejar la ejecución EN_CURSO (bloquearía la fuente 10 minutos con 409): se registra como
@@ -194,11 +227,12 @@ public class IngestaService {
         return new ResultadoEjecucionDto(e.getId(), fuente.getId(), e.getEstado(), c[0], c[1], c[2], c[3], c[4], e.getError());
     }
 
-    // Municipios del ámbito de la guía (tabla municipio, ámbito GUIA: los de solo carreras siguen fuera de la ingesta de la
-    // agenda), categorías de evento y firmas de los candidatos de los últimos 180 días, para clasificar y deduplicar sin
-    // consultas por candidato.
+    // Municipios del ámbito de la guía (tabla municipio, ámbito GUIA) y, aparte, los de solo carreras (solo para las fuentes
+    // de carreras: las de la agenda nunca los ven), categorías de evento y firmas de los candidatos de los últimos 180 días,
+    // para clasificar y deduplicar sin consultas por candidato.
     ContextoClasificacion contextoClasificacion() {
-        List<MunicipioConocido> ambito = municipios.findAll().stream().filter(Municipio::esDeLaGuia).map(m -> new MunicipioConocido(m.getId(), m.getNombre(), m.getSlug())).toList();
+        List<MunicipioConocido> ambito = new ArrayList<>(), soloCarreras = new ArrayList<>();
+        for (Municipio m : municipios.findAll()) (m.esDeLaGuia() ? ambito : soloCarreras).add(new MunicipioConocido(m.getId(), m.getNombre(), m.getSlug()));
         Map<String, Long> cats = new HashMap<>();
         categorias.findAll().forEach(c -> cats.put(c.getSlug(), c.getId()));
         List<Firma> firmas = new ArrayList<>();
@@ -207,7 +241,7 @@ public class IngestaService {
             firmas.add(firma((Long) f[0], (String) f[1], (LocalDate) f[2], (LocalDate) f[3], (Long) f[4], (Long) f[5], (String) f[6], (String) f[7],
                     f[8] == null ? 0 : ((Number) f[8]).intValue()));
         }
-        return new ContextoClasificacion(ambito, cats, firmas);
+        return new ContextoClasificacion(ambito, cats, firmas, soloCarreras);
     }
 
     // Lee la página original de los artículos RSS que llegan sin fecha o sin lugar, para completar el texto (y usar su
@@ -314,6 +348,7 @@ public class IngestaService {
         if (e.idExterno() != null) {
             Optional<CandidatoEvento> previo = candidatos.findByFuenteIdAndIdExterno(fuente.getId(), e.idExterno());
             if (previo.isPresent()) {
+                detectarCambio(previo.get(), original);
                 boolean publicado = actualizarPendiente(previo.get(), fuente, original, conPagina, contexto, permitirPublicacion, iniciadaPor);
                 return publicado ? Resultado.PUBLICADO : Resultado.DUPLICADO;
             }
@@ -419,6 +454,36 @@ public class IngestaService {
         return true;
     }
 
+    // Un elemento ya APROBADO y enlazado a un evento no archivado que vuelve a llegar de su fuente con otra fecha de inicio
+    // estructurada, o como cancelado o aplazado, deja el cambio anotado en el candidato para revisión: el evento publicado no
+    // se toca (lo confirma un administrador con «Cambiar estado», que también avisa a los suscritos). Si el evento ya coincide
+    // con la fuente, la anotación se retira. Sin cambios respecto a lo anotado no escribe nada.
+    void detectarCambio(CandidatoEvento c, EventoExtraido nuevo) {
+        if (!"APROBADO".equals(c.getEstado()) || c.getEventoId() == null) return;
+        es.localia.plataforma.entity.Evento ev = eventos.findById(c.getEventoId()).orElse(null);
+        if (ev == null || "ARCHIVADO".equals(ev.getEstadoPublicacion())) return;
+        String cambio = describirCambio(ev.getFechaInicio(), ev.getEstadoEvento(), nuevo);
+        if (Objects.equals(cambio, c.getCambioDetectado())) return;
+        c.setCambioDetectado(cambio);
+        c.setCambioDetectadoEn(cambio == null ? null : reloj.instant());
+        candidatos.save(c);
+        if (cambio != null) log.info("operacion=ingesta candidato_id={} evento_id={} resultado=cambio_detectado", c.getId(), c.getEventoId());
+    }
+
+    // Diferencias entre lo publicado y lo que la fuente dice ahora (solo datos estructurados: fecha de inicio y estado
+    // cancelado o aplazado). null si no hay ninguna.
+    static String describirCambio(LocalDate fechaPublicada, String estadoPublicado, EventoExtraido fuente) {
+        List<String> partes = new ArrayList<>();
+        String estado = fuente.estadoEvento();
+        if (("CANCELADO".equals(estado) || "APLAZADO".equals(estado)) && !estado.equals(estadoPublicado)) {
+            partes.add("La fuente lo marca como " + estado.toLowerCase(Locale.ROOT));
+        }
+        if (fuente.fechaInicio() != null && !fuente.fechaInicio().equals(fechaPublicada) && !"CANCELADO".equals(estado)) {
+            partes.add("La fuente publica el " + fuente.fechaInicio() + " (en ProxiMolar: " + fechaPublicada + ")");
+        }
+        return partes.isEmpty() ? null : recortar(String.join(" · ", partes), 500);
+    }
+
     // Evento con las fechas y el lugar ya completados del candidato, para buscar equivalentes en la agenda.
     private static EventoExtraido unidoConFechas(CandidatoEvento c, EventoExtraido e) {
         return new EventoExtraido(e.idExterno(), c.getTitulo(), e.descripcion(), c.getFechaInicio(), c.getHoraInicio(), c.getFechaFin(), c.getHoraFin(),
@@ -462,11 +527,16 @@ public class IngestaService {
         return r;
     }
 
-    // Clasificación determinista con el municipio de la fuente y la fecha de hoy en Madrid.
+    // Clasificación determinista con el municipio de la fuente y la fecha de hoy en Madrid. Las fuentes de carreras cubren
+    // toda España: reconocen también los municipios solo de carreras y no aplican la lista «fuera del área» de la agenda (su
+    // municipio oficial lo sugiere avisosCarrera con el INE). Las fuentes de la agenda clasifican exactamente como antes.
     Clasificacion clasificar(EventoExtraido e, FuenteEvento fuente, ContextoClasificacion contexto) {
         Municipio mf = fuente == null ? null : fuente.getMunicipio();
+        boolean carreras = fuente != null && "CARRERAS".equals(fuente.getVertical());
+        List<MunicipioConocido> ambito = carreras && !contexto.soloCarreras().isEmpty()
+                ? java.util.stream.Stream.concat(contexto.ambito().stream(), contexto.soloCarreras().stream()).toList() : contexto.ambito();
         return ClasificadorCandidatos.clasificar(e, mf == null ? null : new MunicipioConocido(mf.getId(), mf.getNombre(), mf.getSlug()),
-                contexto.ambito(), LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)));
+                ambito, LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)), !carreras);
     }
 
     // Guarda en el candidato la clasificación (sugerencias y evidencia, separadas de los datos extraídos) y, si el texto no

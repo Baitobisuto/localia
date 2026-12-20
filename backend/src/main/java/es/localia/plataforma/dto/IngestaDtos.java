@@ -137,7 +137,8 @@ public final class IngestaDtos {
                                String direccion, Boolean gratuito, String precio, String organizador, String urlOriginal, String estadoEvento,
                                int calidad, String avisos, String estado, String motivoRevision, Long eventoId, String contactoNombre,
                                String contactoEmail, Instant recibidoEn, Instant revisadoEn, String revisadoPor,
-                               SugerenciasCandidatoDto sugerencias, EvidenciaExtraccionDto evidencia, List<String> faltan) {}
+                               SugerenciasCandidatoDto sugerencias, EvidenciaExtraccionDto evidencia, List<String> faltan,
+                               String cambioDetectado, Instant cambioDetectadoEn) {}
 
     // Sugerencias del clasificador determinista: NO son datos de la fuente y nunca se aplican sin confirmación.
     // clasificacion null = sin clasificar (candidatos anteriores a V18 o envíos públicos).

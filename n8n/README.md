@@ -67,6 +67,10 @@ Solo después de una prueba manual correcta: abre el flujo y cambia el interrupt
 
 ## 5. Detalle del flujo de ingesta programada
 
+**Salud de las fuentes (2026-12-20, sin probar en n8n):** una fuente con 3 o más errores consecutivos no se reintenta en cada
+disparo: espera 2, 4, 8… días (máximo 14) y vuelve a su frecuencia en cuanto una ejecución sale bien. Además, el backend no
+reprocesa una fuente programada cuyo contenido no ha cambiado esta semana (`resultado=sin_cambios`; ver `docs/CARRERAS.md` §12).
+
 ```
 Cada día 06:30, 12:30 y 18:30
   → Obtener fuentes (GET /ingesta/fuentes)

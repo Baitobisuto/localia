@@ -28,7 +28,7 @@ public final class CarreraDtos {
                              LocalDate inscripcionAbre, LocalDate inscripcionCierra, LocalTime inscripcionCierraHora, String urlInscripcion,
                              String urlReglamento, String urlResultados, String nota, SerieDto serie, String fuenteUrl,
                              LocalDate fechaVerificacion, Instant actualizadoEn, Double distanciaKm, boolean ubicacionAproximada,
-                             List<RecorridoDto> recorridos, boolean datosRevisados) {}
+                             List<RecorridoDto> recorridos, boolean datosRevisados, String imagenUrl, String imagenCredito) {}
 
     public record OrigenDto(String nombre, double latitud, double longitud, int radioKm) {}
 

@@ -68,7 +68,9 @@ export type CandidatoAdmin = { id: number; origen: string; fuenteId: number | nu
   lugar: string | null; direccion: string | null; gratuito: boolean | null; precio: string | null; organizador: string | null; urlOriginal: string | null;
   estadoEvento: string; calidad: number; avisos: string | null; estado: string; motivoRevision: string | null; eventoId: number | null;
   contactoNombre: string | null; contactoEmail: string | null; recibidoEn: string; revisadoEn: string | null; revisadoPor: string | null;
-  sugerencias: SugerenciasCandidato; evidencia: EvidenciaExtraccion; faltan: string[] };
+  sugerencias: SugerenciasCandidato; evidencia: EvidenciaExtraccion; faltan: string[];
+  // Cambio que la fuente publica de un candidato ya aprobado (otra fecha, cancelación o aplazamiento), pendiente de revisar.
+  cambioDetectado?: string | null; cambioDetectadoEn?: string | null };
 // Deducciones del clasificador: nunca se aplican solas. fechaDetectada es una fecha mencionada en el texto, no la del evento.
 export type SugerenciasCandidato = { clasificacion: string | null; clasificacionEtiqueta: string; motivoClasificacion: string | null;
   municipioSugeridoId: number | null; municipioSugerido: string | null; categoriaSugeridaId: number | null; categoriaSugerida: string | null;

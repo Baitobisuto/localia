@@ -71,6 +71,8 @@ export type Carrera = {
   recorridos: Recorrido[];
   // false: detectada por el título como carrera a pie; tipo, distancias y precios aún sin revisar (se muestran como pendientes).
   datosRevisados: boolean;
+  // Imagen propia del evento subida con permiso y su crédito (opcionales: la API simulada antigua no los trae).
+  imagenUrl?: string | null; imagenCredito?: string | null;
 };
 export type ResultadoCarreras = {
   elementos: Carrera[]; pagina: number; tamano: number; total: number; totalPaginas: number; sinUbicacion: number;

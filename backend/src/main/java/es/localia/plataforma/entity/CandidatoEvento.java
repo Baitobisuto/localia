@@ -97,6 +97,11 @@ public class CandidatoEvento {
     private String estrategiaExtraccion;
     @Column(name = "fragmento_evidencia")
     private String fragmentoEvidencia;
+    // Cambio que la fuente publica de un elemento ya aprobado (otra fecha, cancelación o aplazamiento), pendiente de revisión.
+    @Column(name = "cambio_detectado")
+    private String cambioDetectado;
+    @Column(name = "cambio_detectado_en")
+    private Instant cambioDetectadoEn;
 
     public CandidatoEvento() {}
 
@@ -179,4 +184,8 @@ public class CandidatoEvento {
     public void setEstrategiaExtraccion(String estrategiaExtraccion) { this.estrategiaExtraccion = estrategiaExtraccion; }
     public String getFragmentoEvidencia() { return fragmentoEvidencia; }
     public void setFragmentoEvidencia(String fragmentoEvidencia) { this.fragmentoEvidencia = fragmentoEvidencia; }
+    public String getCambioDetectado() { return cambioDetectado; }
+    public void setCambioDetectado(String cambioDetectado) { this.cambioDetectado = cambioDetectado; }
+    public Instant getCambioDetectadoEn() { return cambioDetectadoEn; }
+    public void setCambioDetectadoEn(Instant cambioDetectadoEn) { this.cambioDetectadoEn = cambioDetectadoEn; }
 }
