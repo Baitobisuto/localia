@@ -1,5 +1,9 @@
 # PROXIMOLAR — Progreso
 
+## Vertical de carreras `/carreras` (rama local `carreras-running`, 2026-12-20)
+
+En curso y sin desplegar. Estado, decisiones, pruebas, bloqueos y lista de despliegue en `docs/CARRERAS.md`.
+
 ## Biblioteca local de fotografías reales (2026-12-12)
 
 Las fotos reales sustituyen a las ilustraciones como recurso visual principal, sin rediseñar lo anterior. Detalle, créditos y foto por plan en `docs/FOTOS_TEMATICAS.md`.
