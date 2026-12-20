@@ -73,6 +73,28 @@ public class AdminCarreraService {
         return CarreraService.convertir(c, rs, null, CarreraService.ubicacion(c), ahora, LocalDate.ofInstant(ahora, CalendarioEventos.MADRID));
     }
 
+    // Situación del evento para el panel: capa revisada (con sus recorridos), detección por título o exclusión editorial.
+    @Transactional(readOnly = true)
+    public EstadoCarreraAdminDto estado(Long eventoId) {
+        Evento e = eventos.findById(eventoId).orElseThrow(() -> ErrorNegocio.noEncontrado("No se ha encontrado el evento"));
+        Instant ahora = reloj.instant();
+        LocalDate hoy = LocalDate.ofInstant(ahora, CalendarioEventos.MADRID);
+        List<OpcionDto> opcionesSerie = series.findAllByOrderByNombreAsc().stream().map(x -> new OpcionDto(x.getSlug(), x.getNombre())).toList();
+        List<OpcionDto> opcionesNucleo = nucleos.todos().stream().filter(n -> n.getMunicipio().getId().equals(e.getMunicipio().getId()))
+                .map(n -> new OpcionDto(n.getSlug(), n.getNombre())).toList();
+        Optional<Carrera> revisada = carreras.findById(eventoId);
+        if (revisada.isPresent()) {
+            List<RecorridoCarrera> rs = recorridos.findByEventoIdInOrderByEventoIdAscOrdenAscIdAsc(List.of(eventoId));
+            return new EstadoCarreraAdminDto("REVISADA", CarreraService.convertir(revisada.get(), rs, null, CarreraService.ubicacion(revisada.get()), ahora, hoy),
+                    null, null, opcionesSerie, opcionesNucleo);
+        }
+        Optional<ExclusionCarrera> exclusion = exclusiones.findById(eventoId);
+        if (exclusion.isPresent()) return new EstadoCarreraAdminDto("EXCLUIDA", null, exclusion.get().getMotivo(), exclusion.get().getCreadoPor(), opcionesSerie, opcionesNucleo);
+        Optional<Carrera> detectada = CarreraService.detectada(e);
+        return detectada.map(c -> new EstadoCarreraAdminDto("DETECTADA", CarreraService.convertir(c, List.of(), null, CarreraService.ubicacion(c), ahora, hoy),
+                null, null, opcionesSerie, opcionesNucleo)).orElseGet(() -> new EstadoCarreraAdminDto("NO_DETECTADA", null, null, null, opcionesSerie, opcionesNucleo));
+    }
+
     // Retira la capa de carrera (el evento sigue en la agenda).
     @Transactional
     public void eliminar(AdministradorAutenticado admin, Long eventoId) {

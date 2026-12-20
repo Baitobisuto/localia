@@ -5,6 +5,7 @@ export const seccionesAdmin = [
   { ruta: "/admin", titulo: "Inicio" },
   { ruta: "/admin/comercios", titulo: "Negocios" },
   { ruta: "/admin/eventos", titulo: "Agenda" },
+  { ruta: "/admin/carreras", titulo: "Carreras" },
   { ruta: "/admin/ingesta", titulo: "Ingesta de eventos" },
   { ruta: "/admin/solicitudes", titulo: "Solicitudes" },
   { ruta: "/admin/analitica", titulo: "Analítica" },

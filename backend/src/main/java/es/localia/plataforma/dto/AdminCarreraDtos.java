@@ -37,6 +37,13 @@ public final class AdminCarreraDtos {
                                     @NotNull @PastOrPresent LocalDate fechaVerificacion,
                                     @NotNull @Size(max = 12) List<@Valid RecorridoEntradaDto> recorridos) {}
 
+    // Situación de un evento en la vertical de carreras para el panel: REVISADA (capa guardada), DETECTADA (el título
+    // parece una carrera a pie), EXCLUIDA (decisión editorial) o NO_DETECTADA. Incluye las series y núcleos elegibles.
+    public record EstadoCarreraAdminDto(String situacion, es.localia.plataforma.dto.CarreraDtos.CarreraDto carrera, String motivoExclusion,
+                                        String excluidaPor, List<OpcionDto> series, List<OpcionDto> nucleos) {}
+
+    public record OpcionDto(String slug, String nombre) {}
+
     // Decisión editorial «no es una carrera a pie» para un evento deportivo detectado por su título.
     public record ExclusionEntradaDto(@NotBlank @Size(max = 300) String motivo) {}
 }

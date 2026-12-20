@@ -141,7 +141,11 @@ class CarrerasIntegrationTest extends IntegracionBase {
                 .andExpect(status().isNotFound());
         assertThat(jdbc.queryForObject("select count(*) from suscripcion_recordatorio where evento_id = ? and email is not null", Integer.class, id)).isEqualTo(1);
 
+        mvc.perform(get("/api/admin/eventos/" + id + "/carrera").header("Authorization", "Bearer " + token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacion").value("DETECTADA")).andExpect(jsonPath("$.carrera.datosRevisados").value(false));
         enviar(put("/api/admin/eventos/" + id + "/carrera/exclusion"), Map.of("motivo", "Prueba: no es una carrera a pie"), 204);
+        mvc.perform(get("/api/admin/eventos/" + id + "/carrera").header("Authorization", "Bearer " + token))
+                .andExpect(jsonPath("$.situacion").value("EXCLUIDA")).andExpect(jsonPath("$.motivoExclusion").value("Prueba: no es una carrera a pie"));
         mvc.perform(get("/api/carreras?provincia=madrid&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isEmpty());
         mvc.perform(get("/api/municipios/el-molar/eventos/" + slug + "/carrera")).andExpect(status().isNotFound());
         enviar(delete("/api/admin/eventos/" + id + "/carrera/exclusion"), Map.of(), 204);
@@ -160,6 +164,12 @@ class CarrerasIntegrationTest extends IntegracionBase {
         mvc.perform(get("/api/geografia/municipios?q=coruna")).andExpect(jsonPath("$[?(@.codigoIne == '15030')].nombre").value("A Coruña"));
         mvc.perform(get("/api/geografia/municipios?q=c")).andExpect(jsonPath("$.length()").value(0));
         mvc.perform(get("/api/admin/carreras/cobertura")).andExpect(status().isUnauthorized());
+        // Análisis GPX: solo con sesión de administrador; el fichero no se guarda.
+        org.springframework.mock.web.MockMultipartFile gpx = new org.springframework.mock.web.MockMultipartFile("gpx", "r.gpx", "application/gpx+xml",
+                "<gpx><trk><trkseg><trkpt lat=\"40\" lon=\"-3\"/><trkpt lat=\"40.01\" lon=\"-3\"/></trkseg></trk></gpx>".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        mvc.perform(multipart("/api/admin/carreras/gpx/analizar").file(gpx)).andExpect(status().isUnauthorized());
+        mvc.perform(multipart("/api/admin/carreras/gpx/analizar").file(gpx).header("Authorization", "Bearer " + token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.distanciaM").value(1112)).andExpect(jsonPath("$.desnivelPositivoM").doesNotExist());
         mvc.perform(get("/api/admin/carreras/cobertura").header("Authorization", "Bearer " + token)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.municipiosOficiales").value(8132)).andExpect(jsonPath("$.advertencia").isNotEmpty());
         // Alta guiada: nace inactiva y enlazada; repetirla es un conflicto.

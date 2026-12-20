@@ -2,6 +2,7 @@ package es.localia.plataforma.controller.admin;
 
 import es.localia.plataforma.config.AutorizacionApiFilter;
 import es.localia.plataforma.dto.AdminCarreraDtos.CarreraEntradaDto;
+import es.localia.plataforma.dto.AdminCarreraDtos.EstadoCarreraAdminDto;
 import es.localia.plataforma.dto.AdminCarreraDtos.ExclusionEntradaDto;
 import es.localia.plataforma.dto.AdministradorAutenticado;
 import es.localia.plataforma.dto.CarreraDtos.CarreraDto;
@@ -18,6 +19,9 @@ public class AdminCarreraController {
     private final AdminCarreraService servicio;
 
     public AdminCarreraController(AdminCarreraService servicio) { this.servicio = servicio; }
+
+    @GetMapping
+    public EstadoCarreraAdminDto estado(@PathVariable Long id) { return servicio.estado(id); }
 
     @PutMapping
     public CarreraDto guardar(@RequestAttribute(ADMIN) AdministradorAutenticado admin, @PathVariable Long id, @Valid @RequestBody CarreraEntradaDto d) {
