@@ -18,7 +18,8 @@ public final class CarreraDtos {
     public record RecorridoDto(Long id, String nombre, String modalidad, Integer distanciaM, Integer desnivelPositivoM, LocalTime horaSalida,
                                BigDecimal precioMin, BigDecimal precioMax, String notaPrecio, String terreno, String urlGpx, String nota) {}
 
-    // Edición de una carrera con su capa deportiva. distanciaKm: en línea recta desde el origen de la búsqueda (si lo hay);
+    // Edición de una carrera con su capa deportiva. datosRevisados: false si se ha detectado por el título y aún no tiene
+    // capa revisada (tipo, distancias y precios sin publicar: se muestran como pendientes). distanciaKm: en línea recta desde el origen de la búsqueda (si lo hay);
     // ubicacionAproximada: la posición usada es el centro del municipio, no la salida.
     public record CarreraDto(Long eventoId, String titulo, String slug, String resumen, MunicipioDto municipio, GeografiaDto provincia,
                              GeografiaDto comunidad, String nucleo, String zonaHoraria, LocalDate fechaInicio, LocalTime horaInicio,
@@ -27,7 +28,7 @@ public final class CarreraDtos {
                              LocalDate inscripcionAbre, LocalDate inscripcionCierra, LocalTime inscripcionCierraHora, String urlInscripcion,
                              String urlReglamento, String urlResultados, String nota, SerieDto serie, String fuenteUrl,
                              LocalDate fechaVerificacion, Instant actualizadoEn, Double distanciaKm, boolean ubicacionAproximada,
-                             List<RecorridoDto> recorridos) {}
+                             List<RecorridoDto> recorridos, boolean datosRevisados) {}
 
     public record OrigenDto(String nombre, double latitud, double longitud, int radioKm) {}
 

@@ -2,6 +2,7 @@ package es.localia.plataforma.controller.admin;
 
 import es.localia.plataforma.config.AutorizacionApiFilter;
 import es.localia.plataforma.dto.AdminCarreraDtos.CarreraEntradaDto;
+import es.localia.plataforma.dto.AdminCarreraDtos.ExclusionEntradaDto;
 import es.localia.plataforma.dto.AdministradorAutenticado;
 import es.localia.plataforma.dto.CarreraDtos.CarreraDto;
 import es.localia.plataforma.service.AdminCarreraService;
@@ -26,6 +27,19 @@ public class AdminCarreraController {
     @DeleteMapping
     public ResponseEntity<Void> eliminar(@RequestAttribute(ADMIN) AdministradorAutenticado admin, @PathVariable Long id) {
         servicio.eliminar(admin, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/exclusion")
+    public ResponseEntity<Void> excluir(@RequestAttribute(ADMIN) AdministradorAutenticado admin, @PathVariable Long id,
+                                        @Valid @RequestBody ExclusionEntradaDto d) {
+        servicio.excluir(admin, id, d.motivo());
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/exclusion")
+    public ResponseEntity<Void> readmitir(@RequestAttribute(ADMIN) AdministradorAutenticado admin, @PathVariable Long id) {
+        servicio.readmitir(admin, id);
         return ResponseEntity.noContent().build();
     }
 }

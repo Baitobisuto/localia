@@ -64,11 +64,13 @@ export type Carrera = {
   eventoId: number; titulo: string; slug: string; resumen: string | null; municipio: Municipio; provincia: Geografia | null;
   comunidad: Geografia | null; nucleo: string | null; zonaHoraria: string; fechaInicio: string; horaInicio: string | null;
   fechaFin: string | null; lugar: string | null; estadoEvento: EstadoEvento; fechaInicioAnterior: string | null; terminado: boolean;
-  disciplina: Disciplina; tematicas: string[]; fechaConfirmada: boolean; estadoInscripcion: EstadoInscripcion;
+  disciplina: Disciplina | null; tematicas: string[]; fechaConfirmada: boolean; estadoInscripcion: EstadoInscripcion;
   inscripcionAbre: string | null; inscripcionCierra: string | null; inscripcionCierraHora: string | null; urlInscripcion: string | null;
   urlReglamento: string | null; urlResultados: string | null; nota: string | null; serie: { nombre: string; slug: string; urlOficial: string | null } | null;
-  fuenteUrl: string; fechaVerificacion: string; actualizadoEn: string | null; distanciaKm: number | null; ubicacionAproximada: boolean;
+  fuenteUrl: string | null; fechaVerificacion: string | null; actualizadoEn: string | null; distanciaKm: number | null; ubicacionAproximada: boolean;
   recorridos: Recorrido[];
+  // false: detectada por el título como carrera a pie; tipo, distancias y precios aún sin revisar (se muestran como pendientes).
+  datosRevisados: boolean;
 };
 export type ResultadoCarreras = {
   elementos: Carrera[]; pagina: number; tamano: number; total: number; totalPaginas: number; sinUbicacion: number;

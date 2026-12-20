@@ -137,9 +137,63 @@ class CarreraServiceTest {
 
     // ---- Datos de prueba ----
 
+    @Test
+    void elClasificadorReconoceCarrerasAPieSoloPorPalabrasExpresas() {
+        var veterana = ClasificadorCarreras.detectar("¡SAN SILVESTRE DE LA JUVENTUD VETERANA!", null).orElseThrow();
+        assertThat(veterana.sanSilvestre()).isTrue();
+        assertThat(veterana.disciplina()).as("San Silvestre no basta para afirmar asfalto").isNull();
+        var solidaria = ClasificadorCarreras.detectar("IV San Silvestre Solidaria de Pinilla del Valle", "Carrera y marcha solidaria").orElseThrow();
+        assertThat(solidaria.solidaria()).isTrue();
+        assertThat(ClasificadorCarreras.detectar("SAN SILVESTRE 2026", null)).isPresent();
+        assertThat(ClasificadorCarreras.detectar("Iberika Trail Torrelaguna", null).orElseThrow().disciplina()).isEqualTo("TRAIL");
+        assertThat(ClasificadorCarreras.detectar("Cross escolar de El Molar", null).orElseThrow().disciplina()).isEqualTo("CROSS");
+        assertThat(ClasificadorCarreras.detectar("Carrera popular nocturna", null).orElseThrow().nocturna()).isTrue();
+        assertThat(ClasificadorCarreras.detectar("Media Maratón de Alcobendas", null)).isPresent();
+        for (String noEsCarrera : List.of("Torneo de pádel", "Carrera de sacos", "Carrera ciclista del Molar", "Maratón de spinning",
+                "Ruta senderista al Pico", "Pista de hielo", "Campeonato de mus", "Triatlón de Buitrago", "Marcha BTT", "Gimnasia rítmica")) {
+            assertThat(ClasificadorCarreras.detectar(noEsCarrera, null)).as(noEsCarrera).isEmpty();
+        }
+    }
+
+    @Test
+    void unaCarreraSinDistanciaPublicadaNoSeExcluyeDeLasBusquedasGeneralesNiGeograficas() {
+        Evento sanSilvestre = evento(torrelaguna, "San Silvestre de Torrelaguna", HOY.plusDays(11));
+        Evento padel = evento(torrelaguna, "Torneo de pádel", HOY.plusDays(12));
+        Carrera trail = carrera(evento(elMolar, "Trail El Molar", HOY.plusDays(40)), "TRAIL");
+        List<RecorridoCarrera> rs = List.of(recorrido(trail.getEventoId(), "10K", "CARRERA", 10000));
+        CarreraService servicio = servicio(List.of(trail), rs, List.of(sanSilvestre, padel));
+
+        var general = servicio.buscar(filtro().crear(), 0, 24);
+        assertThat(general.elementos()).extracting(CarreraDto::titulo).containsExactly("San Silvestre de Torrelaguna", "Trail El Molar");
+        CarreraDto ss = general.elementos().get(0);
+        assertThat(ss.datosRevisados()).isFalse();
+        assertThat(ss.recorridos()).as("nunca se inventan recorridos").isEmpty();
+        assertThat(ss.disciplina()).isNull();
+        assertThat(ss.tematicas()).containsExactly("san-silvestre");
+        assertThat(general.elementos().get(1).datosRevisados()).isTrue();
+
+        assertThat(servicio.buscar(filtro().provincia("madrid").crear(), 0, 24).total()).isEqualTo(2);
+        assertThat(servicio.buscar(filtro().comunidad("madrid").crear(), 0, 24).total()).isEqualTo(2);
+        assertThat(servicio.buscar(filtro().origen("el-molar").radio(25).crear(), 0, 24).elementos())
+                .extracting(CarreraDto::titulo).contains("San Silvestre de Torrelaguna");
+        assertThat(servicio.buscar(filtro().tematica("san-silvestre").crear(), 0, 24).elementos())
+                .extracting(CarreraDto::titulo).containsExactly("San Silvestre de Torrelaguna");
+
+        assertThat(servicio.buscar(filtro().distancia("10k").crear(), 0, 24).elementos()).as("distancia desconocida: fuera de un tramo concreto")
+                .extracting(CarreraDto::titulo).containsExactly("Trail El Molar");
+        assertThat(servicio.buscar(filtro().kmMax(12).crear(), 0, 24).elementos()).extracting(CarreraDto::titulo).containsExactly("Trail El Molar");
+        assertThat(servicio.buscar(filtro().disciplina("TRAIL").crear(), 0, 24).elementos()).as("tipo desconocido: no se afirma trail")
+                .extracting(CarreraDto::titulo).containsExactly("Trail El Molar");
+    }
+
     private CarreraService servicio(List<Carrera> vigentes, List<RecorridoCarrera> recorridos) {
+        return servicio(vigentes, recorridos, List.of());
+    }
+
+    private CarreraService servicio(List<Carrera> vigentes, List<RecorridoCarrera> recorridos, List<Evento> deportivosSinCapa) {
         CarreraRepository carreras = mock(CarreraRepository.class);
         when(carreras.vigentes(any())).thenReturn(vigentes);
+        when(carreras.deportivosSinCapa(any())).thenReturn(deportivosSinCapa);
         RecorridoCarreraRepository rs = mock(RecorridoCarreraRepository.class);
         when(rs.findByEventoIdInOrderByEventoIdAscOrdenAscIdAsc(any())).thenReturn(recorridos);
         MunicipioRepository municipios = mock(MunicipioRepository.class);

@@ -53,10 +53,16 @@ public class Carrera {
     private String actualizadoPor;
     @Column(name = "updated_at", insertable = false, updatable = false)
     private Instant updatedAt;
+    // TRUE en las carreras detectadas por título que aún no tienen capa revisada (no se guarda: solo lectura pública).
+    @Transient
+    private boolean detectada;
 
     protected Carrera() {}
 
-    public Carrera(Evento evento) { this.evento = evento; }
+    public Carrera(Evento evento) {
+        this.evento = evento;
+        this.eventoId = evento.getId();
+    }
 
     public Long getEventoId() { return eventoId; }
     public Evento getEvento() { return evento; }
@@ -80,6 +86,8 @@ public class Carrera {
     public LocalDate getFechaVerificacion() { return fechaVerificacion; }
     public String getActualizadoPor() { return actualizadoPor; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public boolean isDetectada() { return detectada; }
+    public void setDetectada(boolean detectada) { this.detectada = detectada; }
 
     public void setSerie(SerieCarrera serie) { this.serie = serie; }
     public void setNucleo(NucleoPoblacion nucleo) { this.nucleo = nucleo; }

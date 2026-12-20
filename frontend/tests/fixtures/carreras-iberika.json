@@ -1,5 +1,5 @@
 {
- "aviso": "Datos de prueba locales: fichas públicas de Iberika Trail (consultadas el 2026-12-20) y recorridos de V23. Solo para comprobar el frontend; no se publican.",
+ "aviso": "Datos de prueba locales: fichas públicas de Iberika Trail (consultadas el 2026-12-20) y recorridos de V23. Solo para comprobar el frontend; no se publican. Las tres San Silvestre (ids 901-903) reproducen solo los datos visibles en sus fichas públicas de proximolar.es (título, fecha, hora y lugar); sin capa de carrera revisada.",
  "indice": {
   "comunidades": [
    {
@@ -446,14 +446,14 @@
     "codigoIne": "13",
     "nombre": "Comunidad de Madrid",
     "slug": "madrid",
-    "proximas": 8,
+    "proximas": 11,
     "provincias": [
      {
       "codigoIne": "28",
       "nombre": "Madrid",
       "slug": "madrid",
       "zonaHoraria": "Europe/Madrid",
-      "proximas": 8,
+      "proximas": 11,
       "municipios": [
        {
         "codigoIne": "28027",
@@ -611,7 +611,7 @@
         "slug": "manzanares-el-real",
         "latitud": 40.727222,
         "longitud": -3.861111,
-        "proximas": 0,
+        "proximas": 1,
         "nucleos": []
        },
        {
@@ -647,7 +647,7 @@
         "slug": "pinilla-del-valle",
         "latitud": 40.928056,
         "longitud": -3.824444,
-        "proximas": 0,
+        "proximas": 2,
         "nucleos": []
        },
        {
@@ -879,10 +879,164 @@
    "maraton": 0,
    "ultra": 0
   },
-  "proximas": 8,
+  "proximas": 11,
   "actualizadoEn": "2026-12-17T12:34:47.140785Z"
  },
  "carreras": [
+  {
+   "eventoId": 901,
+   "titulo": "¡SAN SILVESTRE DE LA JUVENTUD VETERANA!",
+   "slug": "san-silvestre-de-la-juventud-veterana-2026",
+   "resumen": null,
+   "municipio": {
+    "id": 1001,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-30",
+   "horaInicio": "12:00:00",
+   "fechaFin": null,
+   "lugar": "Salida: Plaza del Gobernador",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "san-silvestre"
+   ],
+   "fechaConfirmada": false,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": null,
+   "serie": null,
+   "fuenteUrl": null,
+   "fechaVerificacion": null,
+   "actualizadoEn": "2026-12-15T09:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [],
+   "datosRevisados": false
+  },
+  {
+   "eventoId": 902,
+   "titulo": "SAN SILVESTRE 2026",
+   "slug": "san-silvestre-2026",
+   "resumen": null,
+   "municipio": {
+    "id": 1002,
+    "nombre": "Manzanares el Real",
+    "slug": "manzanares-el-real"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "08:00:00",
+   "fechaFin": null,
+   "lugar": "Plaza del Pueblo",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "san-silvestre"
+   ],
+   "fechaConfirmada": false,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": null,
+   "serie": null,
+   "fuenteUrl": null,
+   "fechaVerificacion": null,
+   "actualizadoEn": "2026-12-15T09:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [],
+   "datosRevisados": false
+  },
+  {
+   "eventoId": 903,
+   "titulo": "IV San Silvestre Solidaria de Pinilla del Valle",
+   "slug": "san-silvestre-pinillana-2026",
+   "resumen": null,
+   "municipio": {
+    "id": 1003,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "11:00:00",
+   "fechaFin": null,
+   "lugar": "Pinilla del Valle",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "solidaria",
+    "san-silvestre"
+   ],
+   "fechaConfirmada": false,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": null,
+   "serie": null,
+   "fuenteUrl": null,
+   "fechaVerificacion": null,
+   "actualizadoEn": "2026-12-15T09:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [],
+   "datosRevisados": false
+  },
   {
    "eventoId": 132,
    "titulo": "Iberika Trail Torrelaguna",
@@ -990,7 +1144,8 @@
      "urlGpx": null,
      "nota": null
     }
-   ]
+   ],
+   "datosRevisados": true
   },
   {
    "eventoId": 133,
@@ -1099,7 +1254,8 @@
      "urlGpx": null,
      "nota": null
     }
-   ]
+   ],
+   "datosRevisados": true
   },
   {
    "eventoId": 134,
@@ -1208,7 +1364,8 @@
      "urlGpx": null,
      "nota": null
     }
-   ]
+   ],
+   "datosRevisados": true
   },
   {
    "eventoId": 135,
@@ -1289,7 +1446,8 @@
      "urlGpx": null,
      "nota": "Desde categoría cadete."
     }
-   ]
+   ],
+   "datosRevisados": true
   },
   {
    "eventoId": 136,
@@ -1384,7 +1542,8 @@
      "urlGpx": null,
      "nota": null
     }
-   ]
+   ],
+   "datosRevisados": true
   },
   {
    "eventoId": 137,
@@ -1481,7 +1640,8 @@
      "urlGpx": null,
      "nota": null
     }
-   ]
+   ],
+   "datosRevisados": true
   },
   {
    "eventoId": 138,
@@ -1562,7 +1722,8 @@
      "urlGpx": null,
      "nota": "Desde categoría cadete."
     }
-   ]
+   ],
+   "datosRevisados": true
   },
   {
    "eventoId": 139,
@@ -1671,7 +1832,8 @@
      "urlGpx": null,
      "nota": "Precio no publicado en el reglamento 2027."
     }
-   ]
+   ],
+   "datosRevisados": true
   }
  ],
  "eventos": [
@@ -2026,6 +2188,138 @@
    "fuenteUrl": "https://iberikatrail.es/info/-molar/reglamento-2027",
    "fechaConsulta": "2026-12-17",
    "actualizadoEn": "2026-12-17T12:34:47.140785Z"
+  },
+  {
+   "id": 901,
+   "titulo": "¡SAN SILVESTRE DE LA JUVENTUD VETERANA!",
+   "slug": "san-silvestre-de-la-juventud-veterana-2026",
+   "resumen": null,
+   "descripcion": null,
+   "municipio": {
+    "id": 1001,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-30",
+   "horaInicio": "12:00:00",
+   "fechaFin": null,
+   "horaFin": "14:00:00",
+   "finEfectivo": "2026-12-30T13:00:00Z",
+   "terminado": false,
+   "lugar": "Salida: Plaza del Gobernador",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": null,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": null,
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": null,
+   "fuenteUrl": null,
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
+  },
+  {
+   "id": 902,
+   "titulo": "SAN SILVESTRE 2026",
+   "slug": "san-silvestre-2026",
+   "resumen": null,
+   "descripcion": null,
+   "municipio": {
+    "id": 1002,
+    "nombre": "Manzanares el Real",
+    "slug": "manzanares-el-real",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "08:00:00",
+   "fechaFin": null,
+   "horaFin": "14:00:00",
+   "finEfectivo": "2026-12-31T13:00:00Z",
+   "terminado": false,
+   "lugar": "Plaza del Pueblo",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": null,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": null,
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": null,
+   "fuenteUrl": null,
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
+  },
+  {
+   "id": 903,
+   "titulo": "IV San Silvestre Solidaria de Pinilla del Valle",
+   "slug": "san-silvestre-pinillana-2026",
+   "resumen": null,
+   "descripcion": null,
+   "municipio": {
+    "id": 1003,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "11:00:00",
+   "fechaFin": null,
+   "horaFin": "14:00:00",
+   "finEfectivo": "2026-12-31T13:00:00Z",
+   "terminado": false,
+   "lugar": "Pinilla del Valle",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": null,
+   "precio": null,
+   "organizador": "Ayuntamiento de Pinilla del Valle y Asociación Pato Amarillo",
+   "urlInformacion": null,
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": null,
+   "fuenteUrl": null,
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
   }
  ],
  "municipios": [

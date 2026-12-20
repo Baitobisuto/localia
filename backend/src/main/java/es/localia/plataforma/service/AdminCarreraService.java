@@ -21,11 +21,14 @@ public class AdminCarreraService {
     private final EventoRepository eventos;
     private final SerieCarreraRepository series;
     private final NucleoPoblacionRepository nucleos;
+    private final ExclusionCarreraRepository exclusiones;
     private final AuditoriaService auditoria;
     private final Clock reloj;
 
     public AdminCarreraService(CarreraRepository carreras, RecorridoCarreraRepository recorridos, EventoRepository eventos,
-                               SerieCarreraRepository series, NucleoPoblacionRepository nucleos, AuditoriaService auditoria, Clock reloj) {
+                               SerieCarreraRepository series, NucleoPoblacionRepository nucleos, ExclusionCarreraRepository exclusiones,
+                               AuditoriaService auditoria, Clock reloj) {
+        this.exclusiones = exclusiones;
         this.carreras = carreras;
         this.recorridos = recorridos;
         this.eventos = eventos;
@@ -76,6 +79,25 @@ public class AdminCarreraService {
         Carrera c = carreras.findById(eventoId).orElseThrow(() -> ErrorNegocio.noEncontrado("El evento no tiene datos de carrera"));
         carreras.delete(c);
         auditoria.registrar(admin, "ELIMINAR_CARRERA", "EVENTO", eventoId, null);
+    }
+
+    // Marca un evento como «no es una carrera a pie»: deja de aparecer en /carreras aunque su título lo parezca.
+    // Si tenía capa revisada, se conserva (la exclusión solo afecta a la detección automática) y se avisa del conflicto.
+    @Transactional
+    public void excluir(AdministradorAutenticado admin, Long eventoId, String motivo) {
+        Evento e = eventos.findById(eventoId).orElseThrow(() -> ErrorNegocio.noEncontrado("No se ha encontrado el evento"));
+        if (carreras.existsById(eventoId)) throw ErrorNegocio.invalido("El evento tiene datos de carrera revisados: retíralos antes de excluirlo");
+        if (exclusiones.existsById(eventoId)) return;
+        exclusiones.save(new ExclusionCarrera(eventoId, motivo.trim(), admin.usuario()));
+        auditoria.registrar(admin, "EXCLUIR_CARRERA", "EVENTO", eventoId, e.getTitulo() + ": " + motivo.trim());
+    }
+
+    // Deshace la exclusión: la detección automática vuelve a decidir.
+    @Transactional
+    public void readmitir(AdministradorAutenticado admin, Long eventoId) {
+        if (!exclusiones.existsById(eventoId)) return;
+        exclusiones.deleteById(eventoId);
+        auditoria.registrar(admin, "READMITIR_CARRERA", "EVENTO", eventoId, null);
     }
 
     // Reglas que no expresan las anotaciones: plazos coherentes, precios ordenados y nombres de recorrido únicos.

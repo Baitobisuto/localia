@@ -260,7 +260,7 @@ export function municipioDelIndice(indice: IndiceCarreras, slug: string): { m: M
 const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 
 export function textoDistancia(r: Pick<Recorrido, "distanciaM">): string {
-  return r.distanciaM == null ? "Distancia no publicada" : `${numero.format(r.distanciaM / 1000)} km`;
+  return r.distanciaM == null ? DISTANCIA_PENDIENTE : `${numero.format(r.distanciaM / 1000)} km`;
 }
 
 export function textoDesnivel(r: Pick<Recorrido, "desnivelPositivoM">): string {
@@ -289,23 +289,29 @@ export const TEXTO_INSCRIPCION: Record<EstadoInscripcion, string> = {
   CERRADA: "Inscripción cerrada", COMPLETA: "Dorsales agotados",
 };
 
-export function nombreDisciplina(d: Disciplina): string {
+// Nombre visible del tipo; sin tipo publicado se dice solo lo que consta: que es una carrera a pie.
+export function nombreDisciplina(d: Disciplina | null): string {
+  if (!d) return "Carrera a pie";
   return DISCIPLINAS.find(x => x.valor === d)?.nombre ?? d;
 }
+
+export const DISTANCIA_PENDIENTE = "Distancia pendiente de confirmar";
 
 // Recorridos competitivos (las marchas no son carreras: se muestran aparte y no se comparan).
 export function recorridosCompetitivos(c: Pick<Carrera, "recorridos">): Recorrido[] {
   return c.recorridos.filter(r => r.modalidad === "CARRERA");
 }
 
-// Resumen de distancias de una edición para tarjetas: «9 y 25 km + Fast Trail», solo con las publicadas.
+// Resumen de distancias de una edición para tarjetas: «9 y 25 km + Fast Trail», solo con las publicadas. Sin recorridos
+// publicados, la distancia está pendiente (nunca se supone); con solo marchas no hay resumen de carrera.
 export function resumenDistancias(c: Pick<Carrera, "recorridos">): string | undefined {
+  if (c.recorridos.length === 0) return DISTANCIA_PENDIENTE;
   const rs = recorridosCompetitivos(c);
   if (rs.length === 0) return undefined;
   const conDistancia = rs.filter(r => r.distanciaM != null).sort((a, b) => a.distanciaM! - b.distanciaM!).map(r => numero.format(r.distanciaM! / 1000));
   const sin = rs.length - conDistancia.length;
   const lista = conDistancia.length > 1 ? `${conDistancia.slice(0, -1).join(", ")} y ${conDistancia.at(-1)} km` : conDistancia.length ? `${conDistancia[0]} km` : "";
-  const extra = sin > 0 ? `${sin} ${sin === 1 ? "recorrido" : "recorridos"} sin distancia publicada` : "";
+  const extra = sin > 0 ? (conDistancia.length ? `${sin} ${sin === 1 ? "recorrido" : "recorridos"} con distancia pendiente de confirmar` : DISTANCIA_PENDIENTE) : "";
   return [lista, extra].filter(Boolean).join(" · ");
 }
 

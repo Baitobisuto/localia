@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Carrera } from "@/lib/types";
-import { TEXTO_INSCRIPCION, desnivelPorKm, enlacesCalendario, nombreDisciplina, rutaFicha, textoDesnivel, textoDistancia, textoHora, textoPrecioRecorrido } from "@/lib/carreras";
+import { DISTANCIA_PENDIENTE, TEXTO_INSCRIPCION, desnivelPorKm, enlacesCalendario, nombreDisciplina, rutaFicha, textoDesnivel, textoDistancia, textoHora, textoPrecioRecorrido } from "@/lib/carreras";
 import { formatearFecha, urlPublica } from "@/lib/enlaces";
 import { Icono } from "../Icono";
 import { BarraComparar, BotonGuardar, CasillaComparar } from "./AccionesCarrera";
@@ -19,7 +19,7 @@ export function BloqueCarrera({ carrera: c }: { carrera: Carrera }) {
       <li>{nombreDisciplina(c.disciplina)}</li>
       {c.serie && <li><Link href={`/carreras/circuito/${c.serie.slug}`}>{c.serie.nombre}</Link></li>}
       {c.tematicas.map(t => <li key={t}>{t === "san-silvestre" ? "San Silvestre" : t.charAt(0).toUpperCase() + t.slice(1)}</li>)}
-      <li>{c.fechaConfirmada ? "Fecha publicada por la organización" : "Fecha provisional"}</li>
+      {c.datosRevisados && <li>{c.fechaConfirmada ? "Fecha publicada por la organización" : "Fecha provisional"}</li>}
     </ul>
     <p className={`cr-inscripcion cr-ins-${c.estadoInscripcion.toLowerCase()}`}><strong>{TEXTO_INSCRIPCION[c.estadoInscripcion]}</strong>{plazo && ` · ${plazo}`}</p>
     {c.nota && <p className="cr-nota">{c.nota}</p>}
@@ -29,6 +29,8 @@ export function BloqueCarrera({ carrera: c }: { carrera: Carrera }) {
       {resultados && <a className="button button-outline" href={resultados} target="_blank" rel="noopener noreferrer">Resultados<Icono nombre="external" size={16}/></a>}
       <BotonGuardar carrera={{ eventoId: c.eventoId, ruta: rutaFicha(c), titulo: c.titulo, fecha: c.fechaInicio, lugar: [c.nucleo, c.municipio.nombre].filter(Boolean).join(", ") }}/>
     </div>
+    {c.recorridos.length === 0 && <p className="cr-pendiente"><strong>{DISTANCIA_PENDIENTE}.</strong>{" "}
+      {c.datosRevisados ? "La organización aún no ha publicado los recorridos." : "Aún no hemos revisado los recorridos, precios ni el plazo de inscripción de esta edición: consulta la información oficial."}</p>}
     {c.recorridos.length > 0 && <>
       <h3>Recorridos</h3>
       <ul className="cr-recorridos">{c.recorridos.map(r => {
@@ -59,7 +61,8 @@ export function BloqueCarrera({ carrera: c }: { carrera: Carrera }) {
       {vigente && <p className="cr-ayuda">«Añadir al calendario» descarga un archivo .ics que abren Apple Calendar, Outlook y Google Calendar. Es una copia:
         si la organización cambia la fecha, no se actualiza sola. Los avisos dependen de cada aplicación.</p>}
     </>}
-    <p className="fuente-evento"><Icono nombre="info" size={16}/><span>Datos de carrera comprobados el {formatearFecha(c.fechaVerificacion)}
+    <p className="fuente-evento"><Icono nombre="info" size={16}/><span>{c.datosRevisados ? "Datos de carrera comprobados" : "Evento consultado"}
+      {c.fechaVerificacion && <> el {formatearFecha(c.fechaVerificacion)}</>}
       {fuente && <> en <a href={fuente} target="_blank" rel="noopener noreferrer">{new URL(fuente).hostname}</a></>}. Confirma siempre en la web oficial.</span></p>
     <nav className="cr-relacionados" aria-label="Más carreras"><ul>
       {c.provincia && <li><Link href={`/carreras/${c.provincia.slug}`}>Más carreras en {c.provincia.nombre}</Link></li>}

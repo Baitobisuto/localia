@@ -20,7 +20,7 @@ const FILAS: Fila[] = [
   { titulo: "Fecha", valor: c => textoFechaEvento({ ...c, horaInicio: null, horaFin: null }) },
   { titulo: "Salida", valor: (c, r) => textoHora(r.horaSalida) ?? textoHora(c.horaInicio) ?? "No publicada" },
   { titulo: "Lugar", valor: c => [c.lugar, c.nucleo, c.municipio.nombre, c.provincia?.nombre].filter(Boolean).join(", ") },
-  { titulo: "Tipo", valor: c => nombreDisciplina(c.disciplina) },
+  { titulo: "Tipo", valor: c => c.disciplina ? nombreDisciplina(c.disciplina) : "No publicado" },
   { titulo: "Distancia", valor: (_, r) => <>{textoDistancia(r)}{r.nota && <small>{r.nota}</small>}</> },
   { titulo: "Desnivel positivo", valor: (_, r) => textoDesnivel(r) },
   { titulo: "Desnivel por km", valor: (_, r) => { const v = desnivelPorKm(r); return v === undefined ? "Sin datos suficientes" : <>{v} m/km <small>Calculado por ProxiMolar</small></>; } },
@@ -28,7 +28,7 @@ const FILAS: Fila[] = [
   { titulo: "Precio", valor: (_, r) => <>{textoPrecioRecorrido(r)}{r.notaPrecio && <small>{r.notaPrecio}</small>}</> },
   { titulo: "Inscripción", valor: c => TEXTO_INSCRIPCION[c.estadoInscripcion] },
   { titulo: "Track oficial (GPX)", valor: (_, r) => { const u = urlPublica(r.urlGpx); return u ? <a href={u} target="_blank" rel="noopener noreferrer">Descargar de la web oficial</a> : "No publicado"; } },
-  { titulo: "Verificado", valor: c => { const u = urlPublica(c.fuenteUrl); return <>{formatearFecha(c.fechaVerificacion)}{u && <> · <a href={u} target="_blank" rel="noopener noreferrer">fuente</a></>}</>; } },
+  { titulo: "Verificado", valor: c => { const u = urlPublica(c.fuenteUrl); return <>{c.fechaVerificacion ? formatearFecha(c.fechaVerificacion) : "Sin fecha"}{u && <> · <a href={u} target="_blank" rel="noopener noreferrer">fuente</a></>}</>; } },
 ];
 
 // Comparador de 2 o 3 recorridos con los datos publicados, unidades homogéneas y «no publicado» explícito. No hay puntuación

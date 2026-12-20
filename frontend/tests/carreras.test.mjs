@@ -126,13 +126,15 @@ const carrera = (extra = {}) => ({
 test("formato: lo que no consta se dice; el desnivel por km es un cálculo y solo con ambos datos", () => {
   const [larga, fast, marcha] = carrera().recorridos;
   assert.equal(c.textoDistancia(larga), "25 km");
-  assert.equal(c.textoDistancia(fast), "Distancia no publicada");
+  assert.equal(c.textoDistancia(fast), "Distancia pendiente de confirmar");
   assert.equal(c.textoDesnivel(fast), "No publicado");
   assert.equal(c.desnivelPorKm(larga), 50);
   assert.equal(c.desnivelPorKm(fast), undefined);
   assert.equal(c.textoPrecioRecorrido(larga), "32 € – 40 €");
   assert.equal(c.textoPrecioRecorrido(marcha), "Precio no publicado");
-  assert.equal(c.resumenDistancias(carrera()), "25 km · 1 recorrido sin distancia publicada");
+  assert.equal(c.resumenDistancias(carrera()), "25 km · 1 recorrido con distancia pendiente de confirmar");
+  assert.equal(c.resumenDistancias(carrera({ recorridos: [] })), "Distancia pendiente de confirmar");
+  assert.equal(c.nombreDisciplina(null), "Carrera a pie");
   assert.equal(c.recorridosCompetitivos(carrera()).length, 2, "la marcha no es una carrera");
 });
 

@@ -15,9 +15,11 @@ export function TarjetaCarrera({ carrera: c }: { carrera: Carrera }) {
   return <article className="cr-tarjeta">
     <div className="cr-fecha" aria-hidden="true"><small>{fecha.semana}</small><strong>{fecha.dia}</strong><small>{fecha.mes}</small></div>
     <div className="cr-cuerpo">
-      <p className="cr-meta"><span className={`cr-disciplina cr-${c.disciplina.toLowerCase()}`}>{nombreDisciplina(c.disciplina)}</span>
+      <p className="cr-meta"><span className={`cr-disciplina cr-${(c.disciplina ?? "pie").toLowerCase()}`}>{nombreDisciplina(c.disciplina)}</span>
         {c.tematicas.includes("nocturna") && <span className="cr-etiqueta">Nocturna</span>}
         {c.tematicas.includes("san-silvestre") && <span className="cr-etiqueta">San Silvestre</span>}
+        {c.tematicas.includes("solidaria") && <span className="cr-etiqueta">Solidaria</span>}
+        {c.tematicas.includes("infantil") && <span className="cr-etiqueta">Infantil</span>}
         {!c.fechaConfirmada && <span className="cr-etiqueta cr-provisional">Fecha provisional</span>}</p>
       <h3><Link href={rutaFicha(c)}>{c.titulo}</Link></h3>
       {aviso && <p className="cr-aviso" role="note">{aviso}</p>}

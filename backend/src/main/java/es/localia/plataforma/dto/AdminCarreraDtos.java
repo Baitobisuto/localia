@@ -23,7 +23,7 @@ public final class AdminCarreraDtos {
 
     // Sustituye la capa de carrera completa de un evento. Los recorridos se identifican por su nombre dentro de la edición:
     // uno con el mismo nombre conserva su id (y el UID de calendario); los que faltan se eliminan.
-    public record CarreraEntradaDto(@NotNull @Pattern(regexp = "ASFALTO|TRAIL|CROSS|OBSTACULOS|PISTA|MIXTA") String disciplina,
+    public record CarreraEntradaDto(@Pattern(regexp = "ASFALTO|TRAIL|CROSS|OBSTACULOS|PISTA|MIXTA") String disciplina,
                                     @Size(max = 120) @Pattern(regexp = "|[a-z0-9]+(?:-[a-z0-9]+)*") String serie,
                                     @Size(max = 120) @Pattern(regexp = "|[a-z0-9]+(?:-[a-z0-9]+)*") String nucleo,
                                     boolean nocturna, boolean solidaria, boolean infantil, boolean sanSilvestre, boolean fechaConfirmada,
@@ -36,4 +36,7 @@ public final class AdminCarreraDtos {
                                     @NotBlank @Size(max = 2000) @URL(protocol = "https") String fuenteUrl,
                                     @NotNull @PastOrPresent LocalDate fechaVerificacion,
                                     @NotNull @Size(max = 12) List<@Valid RecorridoEntradaDto> recorridos) {}
+
+    // Decisión editorial «no es una carrera a pie» para un evento deportivo detectado por su título.
+    public record ExclusionEntradaDto(@NotBlank @Size(max = 300) String motivo) {}
 }

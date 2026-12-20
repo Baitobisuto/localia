@@ -62,7 +62,7 @@ class CarrerasIntegrationTest extends IntegracionBase {
         long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'deporte'", Long.class);
         LocalDate hoy = LocalDate.now(ZoneId.of("Europe/Madrid"));
         LocalDate fecha = hoy.plusDays(25);
-        Map<String, Object> evento = new HashMap<>(Map.of("municipioId", municipio, "categoriaId", categoria, "titulo", "Carrera ficticia " + sufijo,
+        Map<String, Object> evento = new HashMap<>(Map.of("municipioId", municipio, "categoriaId", categoria, "titulo", "Prueba deportiva ficticia " + sufijo,
                 "fechaInicio", fecha.toString(), "horaInicio", "10:00", "destacado", false, "fuenteUrl", "https://example.com/carrera-" + sufijo,
                 "fechaConsulta", hoy.toString()));
         JsonNode creado = enviar(post("/api/admin/eventos"), evento, 201);
@@ -101,6 +101,35 @@ class CarrerasIntegrationTest extends IntegracionBase {
         assertThat(enviar(put("/api/admin/eventos/" + id + "/carrera"), capa, 200).get("recorridos")).hasSize(1);
         enviar(delete("/api/admin/eventos/" + id + "/carrera"), Map.of(), 204);
         mvc.perform(get("/api/municipios/el-molar/eventos/" + slug)).andExpect(status().isOk());
+    }
+
+    @Test
+    void unaSanSilvestreSinDistanciaPublicadaApareceComoCarreraYLaExclusionEditorialLaRetira() throws Exception {
+        long municipio = jdbc.queryForObject("select id from municipio where slug = 'el-molar'", Long.class);
+        long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'deporte'", Long.class);
+        LocalDate hoy = LocalDate.now(ZoneId.of("Europe/Madrid"));
+        Map<String, Object> evento = new HashMap<>(Map.of("municipioId", municipio, "categoriaId", categoria, "titulo", "San Silvestre de prueba " + sufijo,
+                "fechaInicio", hoy.plusDays(9).toString(), "horaInicio", "11:00", "destacado", false, "fuenteUrl", "https://example.com/ss-" + sufijo,
+                "fechaConsulta", hoy.toString()));
+        JsonNode creado = enviar(post("/api/admin/eventos"), evento, 201);
+        long id = creado.get("id").asLong();
+        String slug = creado.get("slug").asText();
+        mvc.perform(get("/api/municipios/el-molar/eventos/" + slug + "/carrera")).andExpect(status().isNotFound());
+        enviar(post("/api/admin/eventos/" + id + "/publicar"), Map.of(), 200);
+
+        mvc.perform(get("/api/municipios/el-molar/eventos/" + slug + "/carrera")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.datosRevisados").value(false)).andExpect(jsonPath("$.recorridos.length()").value(0))
+                .andExpect(jsonPath("$.tematicas[0]").value("san-silvestre"));
+        mvc.perform(get("/api/carreras?provincia=madrid&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isNotEmpty());
+        mvc.perform(get("/api/carreras?origen=el-molar&radio=10&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isNotEmpty());
+        mvc.perform(get("/api/carreras?tematica=san-silvestre&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isNotEmpty());
+        mvc.perform(get("/api/carreras?distancia=10k&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isEmpty());
+
+        enviar(put("/api/admin/eventos/" + id + "/carrera/exclusion"), Map.of("motivo", "Prueba: no es una carrera a pie"), 204);
+        mvc.perform(get("/api/carreras?provincia=madrid&tamano=100")).andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isEmpty());
+        mvc.perform(get("/api/municipios/el-molar/eventos/" + slug + "/carrera")).andExpect(status().isNotFound());
+        enviar(delete("/api/admin/eventos/" + id + "/carrera/exclusion"), Map.of(), 204);
+        mvc.perform(get("/api/municipios/el-molar/eventos/" + slug + "/carrera")).andExpect(status().isOk());
     }
 
     @Test

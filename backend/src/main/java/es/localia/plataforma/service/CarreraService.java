@@ -14,7 +14,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 // Lectura pública de la vertical de carreras: búsqueda con filtros geográficos, de fecha, disciplina y distancia, radio en
-// línea recta, índice de la geografía oficial y fichas. Solo ediciones publicadas de municipios visibles.
+// línea recta, índice de la geografía oficial y fichas. Solo ediciones publicadas de municipios visibles: las que tienen capa
+// de carrera revisada y los eventos deportivos que ClasificadorCarreras reconoce como carreras a pie (datos opcionales pendientes).
 @Service
 public class CarreraService {
     public static final List<String> DISCIPLINAS = List.of("ASFALTO", "TRAIL", "CROSS", "OBSTACULOS", "PISTA", "MIXTA");
@@ -68,7 +69,7 @@ public class CarreraService {
         LocalDate hoy = LocalDate.ofInstant(ahora, CalendarioEventos.MADRID);
         LocalDate[] fechas = rangoFechas(f, ahora);
         OrigenDto origen = resolverOrigen(f);
-        List<Carrera> vigentes = carreras.vigentes(ahora);
+        List<Carrera> vigentes = vigentes(ahora);
         Map<Long, List<RecorridoCarrera>> porEvento = recorridosDe(vigentes);
         List<CarreraDto> resultado = new ArrayList<>();
         int sinUbicacion = 0;
@@ -93,10 +94,12 @@ public class CarreraService {
                 resultado.size(), totalPaginas, sinUbicacion, origen);
     }
 
-    // Ficha deportiva de una edición publicada (404 si el evento no es una carrera).
+    // Ficha deportiva de una edición publicada, revisada o detectada (404 si el evento no es una carrera a pie).
     @Transactional(readOnly = true)
     public CarreraDto obtener(String municipio, String slug) {
-        Carrera c = carreras.publicada(municipio, slug).orElseThrow(() -> ErrorNegocio.noEncontrado("El evento no tiene datos de carrera"));
+        Carrera c = carreras.publicada(municipio, slug)
+                .or(() -> carreras.deportivoSinCapa(municipio, slug).flatMap(CarreraService::detectada))
+                .orElseThrow(() -> ErrorNegocio.noEncontrado("El evento no tiene datos de carrera"));
         Instant ahora = reloj.instant();
         return convertir(c, recorridosDe(List.of(c)).getOrDefault(c.getEventoId(), List.of()), null, ubicacion(c), ahora,
                 LocalDate.ofInstant(ahora, CalendarioEventos.MADRID));
@@ -119,7 +122,7 @@ public class CarreraService {
     @Transactional(readOnly = true)
     public IndiceCarrerasDto indice() {
         Instant ahora = reloj.instant();
-        List<Carrera> vigentes = carreras.vigentes(ahora);
+        List<Carrera> vigentes = vigentes(ahora);
         Map<Long, List<RecorridoCarrera>> porEvento = recorridosDe(vigentes);
         Map<String, Long> porComunidad = new HashMap<>(), porProvincia = new HashMap<>(), porMunicipio = new HashMap<>(), porNucleo = new HashMap<>();
         Map<String, Long> porSerie = new HashMap<>(), porDisciplina = new LinkedHashMap<>(), porTramo = new LinkedHashMap<>();
@@ -135,7 +138,7 @@ public class CarreraService {
             }
             if (c.getNucleo() != null) porNucleo.merge(m.getSlug() + "/" + c.getNucleo().getSlug(), 1L, Long::sum);
             if (c.getSerie() != null) porSerie.merge(c.getSerie().getSlug(), 1L, Long::sum);
-            porDisciplina.merge(c.getDisciplina(), 1L, Long::sum);
+            if (c.getDisciplina() != null) porDisciplina.merge(c.getDisciplina(), 1L, Long::sum);
             List<RecorridoCarrera> rs = porEvento.getOrDefault(c.getEventoId(), List.of());
             for (String tramo : TRAMOS_INDICE) if (enTramo(rs, TRAMOS.get(tramo)[0], TRAMOS.get(tramo)[1])) porTramo.merge(tramo, 1L, Long::sum);
             Instant a = actualizadoEn(c);
@@ -163,6 +166,33 @@ public class CarreraService {
         return new IndiceCarrerasDto(listaComunidades, listaSeries, porDisciplina, porTramo, vigentes.size(), actualizado);
     }
 
+    // Ediciones vigentes: las de capa revisada más las detectadas por título, en orden de fecha y hora.
+    private List<Carrera> vigentes(Instant ahora) {
+        List<Carrera> todas = new ArrayList<>(carreras.vigentes(ahora));
+        for (Evento e : carreras.deportivosSinCapa(ahora)) detectada(e).ifPresent(todas::add);
+        todas.sort(Comparator.comparing((Carrera c) -> c.getEvento().getFechaInicio())
+                .thenComparing(c -> c.getEvento().getHoraInicio(), Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(c -> c.getEvento().getId(), Comparator.nullsLast(Comparator.naturalOrder())));
+        return todas;
+    }
+
+    // Capa en memoria (no se guarda) para un evento deportivo cuyo título describe una carrera a pie: solo temáticas y
+    // disciplina expresas; sin recorridos, precios ni plazos. La fuente y la fecha de consulta son las del evento.
+    static Optional<Carrera> detectada(Evento e) {
+        return ClasificadorCarreras.detectar(e.getTitulo(), e.getResumen()).map(d -> {
+            Carrera c = new Carrera(e);
+            c.setDetectada(true);
+            c.setDisciplina(d.disciplina());
+            c.setNocturna(d.nocturna());
+            c.setSolidaria(d.solidaria());
+            c.setInfantil(d.infantil());
+            c.setSanSilvestre(d.sanSilvestre());
+            c.setFuenteUrl(e.getFuenteUrl());
+            c.setFechaVerificacion(e.getFechaConsulta());
+            return c;
+        });
+    }
+
     // Aplica los filtros que no dependen de la distancia al origen. Con búsqueda por radio se ignoran los filtros administrativos.
     static boolean cumpleFiltros(Carrera c, List<RecorridoCarrera> rs, Filtro f, boolean porRadio, LocalDate desde, LocalDate hasta, LocalDate hoy) {
         Evento e = c.getEvento();
@@ -175,7 +205,7 @@ public class CarreraService {
             if (!vacio(f.nucleo()) && (c.getNucleo() == null || !c.getNucleo().getSlug().equals(f.nucleo()))) return false;
         }
         if (!vacio(f.serie()) && (c.getSerie() == null || !c.getSerie().getSlug().equals(f.serie()))) return false;
-        if (!vacio(f.disciplina()) && !c.getDisciplina().equalsIgnoreCase(f.disciplina())) return false;
+        if (!vacio(f.disciplina()) && !f.disciplina().equalsIgnoreCase(c.getDisciplina())) return false;
         if (!vacio(f.tematica()) && !tematicas(c).contains(f.tematica())) return false;
         LocalDate fin = e.getFechaFin() != null ? e.getFechaFin() : e.getFechaInicio();
         if (desde != null && fin.isBefore(desde)) return false;
@@ -266,8 +296,9 @@ public class CarreraService {
     }
 
     private Map<Long, List<RecorridoCarrera>> recorridosDe(List<Carrera> lista) {
-        if (lista.isEmpty()) return Map.of();
-        return recorridos.findByEventoIdInOrderByEventoIdAscOrdenAscIdAsc(lista.stream().map(Carrera::getEventoId).toList()).stream()
+        List<Long> ids = lista.stream().filter(c -> !c.isDetectada()).map(Carrera::getEventoId).toList();
+        if (ids.isEmpty()) return Map.of();
+        return recorridos.findByEventoIdInOrderByEventoIdAscOrdenAscIdAsc(ids).stream()
                 .collect(Collectors.groupingBy(RecorridoCarrera::getEventoId, LinkedHashMap::new, Collectors.toList()));
     }
 
@@ -293,7 +324,8 @@ public class CarreraService {
                 c.getUrlResultados(), c.getNota(), s == null ? null : new SerieDto(s.getNombre(), s.getSlug(), s.getUrlOficial()), c.getFuenteUrl(),
                 c.getFechaVerificacion(), actualizadoEn(c), km, punto != null && punto.aproximado(),
                 rs.stream().map(r -> new RecorridoDto(r.getId(), r.getNombre(), r.getModalidad(), r.getDistanciaM(), r.getDesnivelPositivoM(),
-                        r.getHoraSalida(), r.getPrecioMin(), r.getPrecioMax(), r.getNotaPrecio(), r.getTerreno(), r.getUrlGpx(), r.getNota())).toList());
+                        r.getHoraSalida(), r.getPrecioMin(), r.getPrecioMax(), r.getNotaPrecio(), r.getTerreno(), r.getUrlGpx(), r.getNota())).toList(),
+                !c.isDetectada());
     }
 
     private static double redondear(double km) { return Math.round(km * 10) / 10.0; }

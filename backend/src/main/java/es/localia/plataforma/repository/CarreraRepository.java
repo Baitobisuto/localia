@@ -1,6 +1,7 @@
 package es.localia.plataforma.repository;
 
 import es.localia.plataforma.entity.Carrera;
+import es.localia.plataforma.entity.Evento;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,4 +32,21 @@ public interface CarreraRepository extends JpaRepository<Carrera, Long> {
               left join fetch c.serie left join fetch c.nucleo
             where e.estadoPublicacion = 'PUBLICADO' and m.activo = true and c.eventoId in :ids""")
     List<Carrera> publicadasPorId(@Param("ids") Collection<Long> ids);
+
+    // Eventos deportivos publicados y vigentes sin capa de carrera ni exclusión editorial: se clasifican por título.
+    @Query("""
+            select e from Evento e join fetch e.municipio m left join fetch m.provincia p left join fetch p.comunidad join e.categoria cat
+            where cat.slug = 'deporte' and e.estadoPublicacion = 'PUBLICADO' and m.activo = true and e.finEfectivo >= :desde
+              and not exists (select 1 from Carrera c where c.eventoId = e.id)
+              and not exists (select 1 from ExclusionCarrera x where x.eventoId = e.id)
+            order by e.fechaInicio asc, e.horaInicio asc nulls first, e.id asc""")
+    List<Evento> deportivosSinCapa(@Param("desde") Instant desde);
+
+    // Ficha deportiva publicada sin capa ni exclusión (también terminada), para mostrarla como carrera detectada.
+    @Query("""
+            select e from Evento e join fetch e.municipio m left join fetch m.provincia p left join fetch p.comunidad join e.categoria cat
+            where cat.slug = 'deporte' and e.estadoPublicacion = 'PUBLICADO' and m.activo = true and m.slug = :municipio and e.slug = :slug
+              and not exists (select 1 from Carrera c where c.eventoId = e.id)
+              and not exists (select 1 from ExclusionCarrera x where x.eventoId = e.id)""")
+    Optional<Evento> deportivoSinCapa(@Param("municipio") String municipio, @Param("slug") String slug);
 }
