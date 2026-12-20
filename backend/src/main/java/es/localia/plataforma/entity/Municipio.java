@@ -27,6 +27,12 @@ public class Municipio {
     private int orden;
     private String fuenteDatosUrl;
     private java.time.LocalDate fechaConsultaDatos;
+    // Identificación oficial (V22): solo lectura desde la aplicación; se rellena por migración con el diccionario del INE.
+    @Column(name = "codigo_ine", insertable = false, updatable = false)
+    private String codigoIne;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "provincia_id", insertable = false, updatable = false)
+    private Provincia provincia;
     // Valores de la base de datos (DEFAULT y trigger); Hibernate los relee tras escribir.
     @org.hibernate.annotations.Generated(event = org.hibernate.generator.EventType.INSERT)
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
@@ -64,6 +70,8 @@ public class Municipio {
     public int getOrden() { return orden; }
     public String getFuenteDatosUrl() { return fuenteDatosUrl; }
     public java.time.LocalDate getFechaConsultaDatos() { return fechaConsultaDatos; }
+    public String getCodigoIne() { return codigoIne; }
+    public Provincia getProvincia() { return provincia; }
 
     public void setNombre(String nombre) { this.nombre = nombre; }
     public void setSlug(String slug) { this.slug = slug; }

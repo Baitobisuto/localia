@@ -1,0 +1,125 @@
+package es.localia.plataforma;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import es.localia.plataforma.service.AutenticacionService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+// Vertical de carreras contra PostgreSQL: geografía oficial de V22, capa de carrera desde el panel (idempotente y con ids
+// de recorrido estables), API pública (búsqueda, ficha, comparador) e idempotencia de V23. Datos de prueba ficticios.
+class CarrerasIntegrationTest extends IntegracionBase {
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired AutenticacionService autenticacion;
+    private String token;
+    private String sufijo;
+
+    @BeforeEach
+    void prepararSesion() throws Exception {
+        sufijo = UUID.randomUUID().toString().substring(0, 6);
+        String usuario = "carreras-" + sufijo;
+        String inicial = autenticacion.crearAdministrador(usuario, "Carreras de prueba");
+        token = json.readTree(mvc.perform(post("/api/admin/sesion").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("usuario", usuario, "contrasena", inicial)))).andReturn().getResponse().getContentAsString()).get("token").asText();
+        mvc.perform(put("/api/admin/sesion/contrasena").header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("actual", inicial, "nueva", "Clave-de-carreras-2027")))).andExpect(status().isNoContent());
+    }
+
+    private JsonNode enviar(MockHttpServletRequestBuilder peticion, Object cuerpo, int estado) throws Exception {
+        String r = mvc.perform(peticion.header("Authorization", "Bearer " + token).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(cuerpo)))
+                .andExpect(status().is(estado)).andReturn().getResponse().getContentAsString();
+        return r.isEmpty() ? null : json.readTree(r);
+    }
+
+    @Test
+    void geografiaOficialSembrada() {
+        assertThat(jdbc.queryForObject("select count(*) from comunidad_autonoma", Integer.class)).isEqualTo(19);
+        assertThat(jdbc.queryForObject("select count(*) from provincia", Integer.class)).isEqualTo(52);
+        assertThat(jdbc.queryForObject("select codigo_ine from municipio where slug = 'el-molar'", String.class)).isEqualTo("28086");
+        assertThat(jdbc.queryForObject("select zona_horaria from provincia where slug = 'las-palmas'", String.class)).isEqualTo("Atlantic/Canary");
+        assertThat(jdbc.queryForObject("select count(*) from municipio where provincia_id is null and codigo_ine is not null", Integer.class)).isZero();
+    }
+
+    @Test
+    void capaDeCarreraDesdeElPanelYApiPublica() throws Exception {
+        long municipio = jdbc.queryForObject("select id from municipio where slug = 'el-molar'", Long.class);
+        long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'deporte'", Long.class);
+        LocalDate hoy = LocalDate.now(ZoneId.of("Europe/Madrid"));
+        LocalDate fecha = hoy.plusDays(25);
+        Map<String, Object> evento = new HashMap<>(Map.of("municipioId", municipio, "categoriaId", categoria, "titulo", "Carrera ficticia " + sufijo,
+                "fechaInicio", fecha.toString(), "horaInicio", "10:00", "destacado", false, "fuenteUrl", "https://example.com/carrera-" + sufijo,
+                "fechaConsulta", hoy.toString()));
+        JsonNode creado = enviar(post("/api/admin/eventos"), evento, 201);
+        long id = creado.get("id").asLong();
+        String slug = creado.get("slug").asText();
+        enviar(post("/api/admin/eventos/" + id + "/publicar"), Map.of(), 200);
+        mvc.perform(get("/api/municipios/el-molar/eventos/" + slug + "/carrera")).andExpect(status().isNotFound());
+
+        Map<String, Object> capa = new HashMap<>(Map.of("disciplina", "ASFALTO", "estadoInscripcion", "DESCONOCIDO", "fechaConfirmada", true,
+                "fuenteUrl", "https://example.com/reglamento-" + sufijo, "fechaVerificacion", hoy.toString(),
+                "recorridos", List.of(Map.of("nombre", "10K", "orden", 1, "modalidad", "CARRERA", "distanciaM", 10000, "precioMin", 12),
+                        Map.of("nombre", "Marcha", "orden", 2, "modalidad", "MARCHA"))));
+        JsonNode guardada = enviar(put("/api/admin/eventos/" + id + "/carrera"), capa, 200);
+        long idRecorrido = guardada.get("recorridos").get(0).get("id").asLong();
+        // Repetir la misma entrada no duplica ni cambia el id del recorrido (UID de calendario estable).
+        JsonNode repetida = enviar(put("/api/admin/eventos/" + id + "/carrera"), capa, 200);
+        assertThat(repetida.get("recorridos")).hasSize(2);
+        assertThat(repetida.get("recorridos").get(0).get("id").asLong()).isEqualTo(idRecorrido);
+        // Sin sesión no se puede escribir.
+        mvc.perform(put("/api/admin/eventos/" + id + "/carrera").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(capa)))
+                .andExpect(status().isUnauthorized());
+
+        mvc.perform(get("/api/carreras?provincia=madrid&distancia=10k&tamano=100")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')].comunidad.slug").value("madrid"));
+        mvc.perform(get("/api/carreras?origen=el-molar&radio=25&tamano=100")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')].ubicacionAproximada").value(true));
+        mvc.perform(get("/api/carreras?provincia=guadalajara")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get("/api/carreras?radio=33&origen=el-molar")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/municipios/el-molar/eventos/" + slug + "/carrera")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.recorridos[1].modalidad").value("MARCHA")).andExpect(jsonPath("$.zonaHoraria").value("Europe/Madrid"));
+        mvc.perform(get("/api/carreras/comparar?recorridos=" + idRecorrido)).andExpect(status().isOk()).andExpect(jsonPath("$[0].eventoId").value(id));
+        mvc.perform(get("/api/carreras/indice")).andExpect(status().isOk()).andExpect(jsonPath("$.comunidades.length()").value(19));
+
+        // Quitar un recorrido lo elimina; retirar la capa deja el evento en la agenda.
+        capa.put("recorridos", List.of(Map.of("nombre", "10K", "orden", 1, "modalidad", "CARRERA", "distanciaM", 10000)));
+        assertThat(enviar(put("/api/admin/eventos/" + id + "/carrera"), capa, 200).get("recorridos")).hasSize(1);
+        enviar(delete("/api/admin/eventos/" + id + "/carrera"), Map.of(), 204);
+        mvc.perform(get("/api/municipios/el-molar/eventos/" + slug)).andExpect(status().isOk());
+    }
+
+    @Test
+    void v23CompletaSoloEdicionesExistentesYEsIdempotente() throws Exception {
+        long municipio = jdbc.queryForObject("select id from municipio where slug = 'el-molar'", Long.class);
+        long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'deporte'", Long.class);
+        jdbc.update("""
+                insert into evento (municipio_id, categoria_evento_id, titulo, slug, fecha_inicio, fin_efectivo, estado_publicacion, fuente_url, fecha_consulta)
+                select ?, ?, 'Iberika Trail El Molar', 'iberika-trail-el-molar-2027-prueba', date '2027-11-20', timestamptz '2027-11-20 23:59:59+01', 'BORRADOR',
+                       'https://example.com/iberika', date '2026-12-17'
+                where not exists (select 1 from evento where titulo = 'Iberika Trail El Molar' and fecha_inicio = date '2027-11-20')""", municipio, categoria);
+        String v23 = new ClassPathResource("db/migration/V23__carreras_iberika_trail.sql").getContentAsString(StandardCharsets.UTF_8);
+        jdbc.execute(v23);
+        jdbc.execute(v23);
+        Long evento = jdbc.queryForObject("select id from evento where titulo = 'Iberika Trail El Molar' and fecha_inicio = date '2027-11-20'", Long.class);
+        assertThat(jdbc.queryForObject("select count(*) from carrera where evento_id = ?", Integer.class, evento)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from recorrido_carrera where evento_id = ?", Integer.class, evento)).isEqualTo(4);
+        assertThat(jdbc.queryForObject("select count(*) from recorrido_carrera where evento_id = ? and distancia_m is not null", Integer.class, evento))
+                .as("El Molar 2027 no publica distancias: null, nunca inventadas").isZero();
+        assertThat(jdbc.queryForObject("select count(*) from serie_carrera where slug = 'iberika-trail'", Integer.class)).isEqualTo(1);
+    }
+}
