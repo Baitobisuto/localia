@@ -486,7 +486,31 @@ public class IngestaService {
         if (k.fechasDelTexto() && e.horaInicio() != null) avisos.add("Hora tomada del texto: compruébala");
         c.setCalidad(calidad(e, c.getMunicipio() != null, avisos));
         avisos.addAll(r.avisos());
+        avisos.addAll(avisosCarrera(e, fuente, c.getMunicipio() == null));
         c.setAvisos(avisos.isEmpty() ? null : recortar(String.join(" · ", new LinkedHashSet<>(avisos)), 1000));
+    }
+
+    // Geografía oficial para las fuentes de carreras supramunicipales; opcional (los tests unitarios no la necesitan).
+    private GeografiaService geografia;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setGeografia(GeografiaService geografia) { this.geografia = geografia; }
+
+    // Avisos para el revisor de un candidato de una fuente de carreras: si el título describe una carrera a pie y, sin
+    // municipio asignado, el municipio oficial que el texto cita de forma inequívoca en el territorio de la fuente. Son
+    // sugerencias: no asignan municipio ni publican nada.
+    List<String> avisosCarrera(EventoExtraido e, FuenteEvento fuente, boolean sinMunicipio) {
+        if (fuente == null || !"CARRERAS".equals(fuente.getVertical())) return List.of();
+        List<String> avisos = new ArrayList<>();
+        ClasificadorCarreras.detectar(e.titulo(), e.descripcion()).ifPresentOrElse(
+                d -> avisos.add("Carrera a pie" + (d.disciplina() == null ? "" : " (" + d.disciplina().toLowerCase(Locale.ROOT) + ")") + " según el título"),
+                () -> avisos.add("El título no describe una carrera a pie: revisa si corresponde a la vertical de carreras"));
+        if (sinMunicipio && geografia != null) {
+            String texto = String.join(" ", Objects.toString(e.lugar(), ""), Objects.toString(e.direccion(), ""), Objects.toString(e.titulo(), ""));
+            geografia.resolver(texto, fuente.getProvinciaId(), fuente.getComunidadId()).ifPresent(m -> avisos.add("Municipio oficial probable: "
+                    + m.nombre() + " (" + m.provincia() + ", INE " + m.codigoIne() + ")" + (m.slugPublicado() == null ? "; aún no está dado de alta en la web" : "")));
+        }
+        return avisos;
     }
 
     // Resultado del reproceso: candidatos reprocesados, cuántos quedan con fecha y cuántos se marcaron como duplicados.

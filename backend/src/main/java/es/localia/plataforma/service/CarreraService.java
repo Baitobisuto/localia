@@ -167,7 +167,7 @@ public class CarreraService {
     }
 
     // Ediciones vigentes: las de capa revisada más las detectadas por título, en orden de fecha y hora.
-    private List<Carrera> vigentes(Instant ahora) {
+    List<Carrera> vigentes(Instant ahora) {
         List<Carrera> todas = new ArrayList<>(carreras.vigentes(ahora));
         for (Evento e : carreras.deportivosSinCapa(ahora)) detectada(e).ifPresent(todas::add);
         todas.sort(Comparator.comparing((Carrera c) -> c.getEvento().getFechaInicio())
@@ -295,7 +295,7 @@ public class CarreraService {
         return t;
     }
 
-    private Map<Long, List<RecorridoCarrera>> recorridosDe(List<Carrera> lista) {
+    Map<Long, List<RecorridoCarrera>> recorridosDe(List<Carrera> lista) {
         List<Long> ids = lista.stream().filter(c -> !c.isDetectada()).map(Carrera::getEventoId).toList();
         if (ids.isEmpty()) return Map.of();
         return recorridos.findByEventoIdInOrderByEventoIdAscOrdenAscIdAsc(ids).stream()

@@ -11,6 +11,10 @@ public interface FuenteEventoRepository extends JpaRepository<FuenteEvento, Long
     @EntityGraph(attributePaths = "municipio")
     List<FuenteEvento> findAllByOrderByNombreAsc();
 
+    // Fuentes de la vertical de carreras (federaciones, circuitos, organizadores) para el informe de salud y cobertura.
+    @org.springframework.data.jpa.repository.Query("select f from FuenteEvento f where f.vertical = 'CARRERAS' order by f.nombre")
+    List<FuenteEvento> deCarreras();
+
     // Fuentes que la ingesta programada puede consultar.
     @EntityGraph(attributePaths = "municipio")
     List<FuenteEvento> findByActivaTrueAndIngestaHabilitadaTrueOrderByIdAsc();

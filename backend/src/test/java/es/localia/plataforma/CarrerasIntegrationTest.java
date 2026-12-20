@@ -133,6 +133,29 @@ class CarrerasIntegrationTest extends IntegracionBase {
     }
 
     @Test
+    void municipiosOficialesFuentesDeCarrerasYCobertura() throws Exception {
+        assertThat(jdbc.queryForObject("select count(*) from municipio_ine", Integer.class)).isEqualTo(8132);
+        assertThat(jdbc.queryForObject("select count(*) from municipio m left join municipio_ine i on i.codigo_ine = m.codigo_ine "
+                + "where m.codigo_ine is not null and i.codigo_ine is null", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from fuente_evento where vertical = 'CARRERAS' and ingesta_habilitada", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from fuente_evento where vertical = 'CARRERAS'", Integer.class)).isGreaterThanOrEqualTo(10);
+        mvc.perform(get("/api/geografia/municipios?q=MOLAR")).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.codigoIne == '28086')].slugPublicado").value("el-molar"));
+        mvc.perform(get("/api/geografia/municipios?q=coruna")).andExpect(jsonPath("$[?(@.codigoIne == '15030')].nombre").value("A Coruña"));
+        mvc.perform(get("/api/geografia/municipios?q=c")).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(get("/api/admin/carreras/cobertura")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/carreras/cobertura").header("Authorization", "Bearer " + token)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.municipiosOficiales").value(8132)).andExpect(jsonPath("$.advertencia").isNotEmpty());
+        // Alta guiada: nace inactiva y enlazada; repetirla es un conflicto.
+        String codigo = jdbc.queryForObject("select codigo_ine from municipio_ine i where not exists (select 1 from municipio m where m.codigo_ine = i.codigo_ine) "
+                + "and i.provincia_id = 19 order by codigo_ine limit 1", String.class);
+        JsonNode alta = enviar(post("/api/admin/geografia/municipios/" + codigo), Map.of(), 201);
+        assertThat(alta.get("activo").asBoolean()).isFalse();
+        assertThat(jdbc.queryForObject("select provincia_id from municipio where codigo_ine = ?", Integer.class, codigo)).isEqualTo(19);
+        enviar(post("/api/admin/geografia/municipios/" + codigo), Map.of(), 409);
+    }
+
+    @Test
     void v23CompletaSoloEdicionesExistentesYEsIdempotente() throws Exception {
         long municipio = jdbc.queryForObject("select id from municipio where slug = 'el-molar'", Long.class);
         long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'deporte'", Long.class);

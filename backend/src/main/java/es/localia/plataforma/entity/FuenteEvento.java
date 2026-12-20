@@ -42,6 +42,15 @@ public class FuenteEvento {
     private LocalDate fechaRevision;
     @Column(name = "activa")
     private boolean activa;
+    // AGENDA o CARRERAS; ámbito y territorio de las fuentes supramunicipales (federaciones, circuitos). Solo lectura aquí.
+    @Column(name = "vertical", insertable = false, updatable = false)
+    private String vertical;
+    @Column(name = "ambito_territorial", insertable = false, updatable = false)
+    private String ambitoTerritorial;
+    @Column(name = "comunidad_id", insertable = false, updatable = false)
+    private Integer comunidadId;
+    @Column(name = "provincia_id", insertable = false, updatable = false)
+    private Integer provinciaId;
     @Column(name = "ingesta_habilitada")
     private boolean ingestaHabilitada;
     @Column(name = "publicacion_automatica")
@@ -61,6 +70,10 @@ public class FuenteEvento {
 
     public Long getId() { return id; }
     public Municipio getMunicipio() { return municipio; }
+    public String getVertical() { return vertical; }
+    public String getAmbitoTerritorial() { return ambitoTerritorial; }
+    public Integer getComunidadId() { return comunidadId; }
+    public Integer getProvinciaId() { return provinciaId; }
     public void setMunicipio(Municipio municipio) { this.municipio = municipio; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }

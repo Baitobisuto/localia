@@ -1,0 +1,340 @@
+{
+ "generado": "2026-12-20T10:06:15.854Z",
+ "agente": "ProxiMolarVerificador/1.0 (comprobación puntual de fuentes; sin rastreo)",
+ "fuentes": [
+  {
+   "ambito": "NACIONAL",
+   "codigo": null,
+   "nombre": "Real Federación Española de Atletismo (calendario)",
+   "tipo": "FEDERACION",
+   "url": "https://atletismorfea.es/calendario",
+   "identidad": [
+    "rfea",
+    "atletismo"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://atletismorfea.es/calendario",
+   "titulo": "Calendario | RFEA",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "01",
+   "nombre": "Federación Andaluza de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.fedatletismoandaluza.net/",
+   "identidad": [
+    "andaluza",
+    "atletismo"
+   ],
+   "resultado": "SIN_RESPUESTA",
+   "fecha": "2026-12-20",
+   "detalle": "ENOTFOUND"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "02",
+   "nombre": "Federación Aragonesa de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.federacionaragonesadeatletismo.com/",
+   "identidad": [
+    "aragonesa",
+    "atletismo"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.federacionaragonesadeatletismo.com/",
+   "titulo": "Federación Aragonesa de Atletismo - Atletismo Aragonés",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "03",
+   "nombre": "Federación de Atletismo del Principado de Asturias",
+   "tipo": "FEDERACION",
+   "url": "https://www.fapa.es/",
+   "identidad": [
+    "asturias",
+    "atletismo"
+   ],
+   "resultado": "IDENTIDAD_NO_CONFIRMADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.fapa.es/",
+   "titulo": "FAPA Francisco Giner de los Ríos",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "04",
+   "nombre": "Federació d'Atletisme de les Illes Balears",
+   "tipo": "FEDERACION",
+   "url": "https://www.fabib.es/",
+   "identidad": [
+    "atletisme",
+    "balears"
+   ],
+   "resultado": "SIN_RESPUESTA",
+   "fecha": "2026-12-20",
+   "detalle": "ENOTFOUND"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "05",
+   "nombre": "Federación Canaria de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.fcatletismo.com/",
+   "identidad": [
+    "canaria",
+    "atletismo"
+   ],
+   "resultado": "SIN_RESPUESTA",
+   "fecha": "2026-12-20",
+   "detalle": "ERR_TLS_CERT_ALTNAME_INVALID"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "06",
+   "nombre": "Federación Cántabra de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.fcatletismo.es/",
+   "identidad": [
+    "cantabra",
+    "atletismo"
+   ],
+   "resultado": "SIN_RESPUESTA",
+   "fecha": "2026-12-20",
+   "detalle": "ENOTFOUND"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "07",
+   "nombre": "Federación de Atletismo de Castilla y León",
+   "tipo": "FEDERACION",
+   "url": "https://www.fetacyl.es/",
+   "identidad": [
+    "castilla y leon",
+    "atletismo"
+   ],
+   "resultado": "IDENTIDAD_NO_CONFIRMADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.fetacyl.es/",
+   "titulo": "Fetacyl.es - Atletismo en España",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "08",
+   "nombre": "Federación de Atletismo de Castilla-La Mancha",
+   "tipo": "FEDERACION",
+   "url": "https://www.faclm.com/",
+   "identidad": [
+    "castilla",
+    "atletismo"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.faclm.com/",
+   "titulo": "FACLM | Federaci&oacute;n de Atletismo de Castilla-La Mancha",
+   "robots": "robots.txt no disponible (404)"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "09",
+   "nombre": "Federació Catalana d'Atletisme",
+   "tipo": "FEDERACION",
+   "url": "https://www.fcatletisme.cat/",
+   "identidad": [
+    "catalana",
+    "atletisme"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://fcatletisme.cat/",
+   "titulo": "FEDERACIÓ CATALANA ATLETISME - Federació Catalana Atletisme",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "10",
+   "nombre": "Federació d'Atletisme de la Comunitat Valenciana",
+   "tipo": "FEDERACION",
+   "url": "https://www.facv.es/",
+   "identidad": [
+    "atletismo",
+    "valenciana"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.facv.es/home/",
+   "titulo": "FEDERACIÓN DE ATLETISMO DE LA COMUNIDAD VALENCIANA",
+   "robots": "robots.txt no disponible (404)"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "11",
+   "nombre": "Federación Extremeña de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.fexa.es/",
+   "identidad": [
+    "extreme",
+    "atletismo"
+   ],
+   "resultado": "IDENTIDAD_NO_CONFIRMADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://fexa.es/",
+   "titulo": "Federación Extremeña de Automovilismo",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "12",
+   "nombre": "Federación Galega de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://atletismo.gal/",
+   "identidad": [
+    "galega",
+    "atletismo"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://atletismo.gal/",
+   "titulo": "Inicio - Federación Galega de Atletismo",
+   "robots": "robots.txt no disponible (404)"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "13",
+   "nombre": "Federación de Atletismo de Madrid",
+   "tipo": "FEDERACION",
+   "url": "https://www.atletismomadrid.com/",
+   "identidad": [
+    "madrid",
+    "atletismo"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.atletismomadrid.com/",
+   "titulo": "FAM",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "14",
+   "nombre": "Federación de Atletismo de la Región de Murcia",
+   "tipo": "FEDERACION",
+   "url": "https://www.famu.es/",
+   "identidad": [
+    "murcia",
+    "atletismo"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.famu.es/",
+   "titulo": "FAMU &#8211; Federación de Atletismo de la Región de Murcia",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "15",
+   "nombre": "Federación Navarra de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.fnaf.es/",
+   "identidad": [
+    "navarra",
+    "atletismo"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://www.fnaf.es/",
+   "titulo": "Federación Navarra de Atletismo",
+   "robots": "robots.txt no disponible (404)"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "16",
+   "nombre": "Federación Vasca de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.atletismoeuskadi.eus/",
+   "identidad": [
+    "atletismo",
+    "euskadi"
+   ],
+   "resultado": "SIN_RESPUESTA",
+   "fecha": "2026-12-20",
+   "detalle": "ENOTFOUND"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "17",
+   "nombre": "Federación Riojana de Atletismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.fedriojanaatletismo.com/",
+   "identidad": [
+    "riojana",
+    "atletismo"
+   ],
+   "resultado": "SIN_RESPUESTA",
+   "fecha": "2026-12-20",
+   "detalle": "ENOTFOUND"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "18",
+   "nombre": "Federación Ceutí de Atletismo",
+   "tipo": "FEDERACION",
+   "url": null,
+   "identidad": [
+    "ceut",
+    "atletismo"
+   ],
+   "resultado": "SIN_URL",
+   "fecha": "2026-12-20",
+   "detalle": "No se ha localizado una web oficial verificable"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "19",
+   "nombre": "Federación Melillense de Atletismo",
+   "tipo": "FEDERACION",
+   "url": null,
+   "identidad": [
+    "melill",
+    "atletismo"
+   ],
+   "resultado": "SIN_URL",
+   "fecha": "2026-12-20",
+   "detalle": "No se ha localizado una web oficial verificable"
+  },
+  {
+   "ambito": "NACIONAL",
+   "codigo": null,
+   "nombre": "Federación Española de Deportes de Montaña y Escalada (carreras por montaña)",
+   "tipo": "FEDERACION",
+   "url": "https://www.fedme.es/",
+   "identidad": [
+    "fedme",
+    "monta"
+   ],
+   "resultado": "VERIFICADA",
+   "fecha": "2026-12-20",
+   "urlFinal": "https://fedme.es/",
+   "titulo": "FEDME - Federación Española de Deportes de Montaña y Escalada",
+   "robots": "permite la ruta"
+  },
+  {
+   "ambito": "AUTONOMICO",
+   "codigo": "13",
+   "nombre": "Federación Madrileña de Montañismo",
+   "tipo": "FEDERACION",
+   "url": "https://www.fmm.es/",
+   "identidad": [
+    "madrile",
+    "monta"
+   ],
+   "resultado": "SIN_RESPUESTA",
+   "fecha": "2026-12-20",
+   "detalle": "ERR_TLS_CERT_ALTNAME_INVALID"
+  }
+ ]
+}
