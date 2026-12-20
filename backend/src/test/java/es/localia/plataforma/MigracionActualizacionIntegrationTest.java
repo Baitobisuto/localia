@@ -104,9 +104,10 @@ class MigracionActualizacionIntegrationTest {
             // V15: taxonomía de la agenda sin ningún evento sembrado.
             assertThat(jdbc.queryForObject("SELECT count(*) FROM categoria_evento", Integer.class), is(17));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM evento", Integer.class), is(0));
-            // V16: 35 fuentes investigadas, V19: el RSS de actividades de La Cabrera, V20: 39 fuentes de los municipios nuevos y V21: 9 deportivas;
-            // ninguna con ingesta ni publicación automática.
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(84));
+            // V16: 35 fuentes investigadas, V19: el RSS de actividades de La Cabrera, V20: 39 fuentes de los municipios nuevos, V21: 9
+            // deportivas y V26: 10 federaciones de carreras verificadas; ninguna con ingesta ni publicación automática.
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(94));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento WHERE vertical = 'CARRERAS'", Integer.class), is(10));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento WHERE ingesta_habilitada OR publicacion_automatica", Integer.class), is(0));
             // V17: analítica y campañas nacen vacías (no se generan visitas ni promociones).
             assertThat(jdbc.queryForObject("SELECT count(*) FROM metrica_diaria", Integer.class), is(0));
@@ -126,12 +127,14 @@ class MigracionActualizacionIntegrationTest {
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                     () -> jdbc.update("UPDATE comercio SET eliminado_en = now() WHERE id = (SELECT min(id) FROM comercio)"));
 
-            // V14, V20 y V21 son idempotentes: repetirlas no duplica municipios ni fuentes.
+            // V14, V20, V21 y las inserciones de V26 son idempotentes: repetirlas no duplica municipios ni fuentes.
             for (String migracion : new String[] {"V14__municipios_norte_de_madrid.sql", "V20__expansion_sierra_norte.sql", "V21__fuentes_deportivas.sql"}) {
                 jdbc.execute(new ClassPathResource("db/migration/" + migracion).getContentAsString(StandardCharsets.UTF_8));
             }
+            String v26 = new ClassPathResource("db/migration/V26__fuentes_de_carreras.sql").getContentAsString(StandardCharsets.UTF_8);
+            jdbc.execute(v26.substring(v26.indexOf("INSERT INTO fuente_evento")));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(52));
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(84));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(94));
         }
     }
 }
