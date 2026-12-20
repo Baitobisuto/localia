@@ -10,7 +10,7 @@ public final class Slugs {
     // Primer segmento de la web pública (rutas fijas de Next.js y del backend).
     public static final Set<String> RESERVADOS_MUNICIPIO = Set.of("admin", "agenda", "api", "comercios", "alta-comercio", "publicidad",
             "privacidad", "solicitudes", "media", "images", "sitemap", "sitemap-xml", "robots", "robots-txt", "opengraph-image", "icon",
-            "eventos", "buscar", "favicon-ico", "next", "static");
+            "eventos", "buscar", "favicon-ico", "next", "static", "carreras");
     // Segundo segmento bajo /{municipio}/ (rutas fijas de cada guía municipal).
     public static final Set<String> RESERVADOS_CATEGORIA = Set.of("comercios", "agenda", "abierto-ahora", "eventos", "admin", "profesionales");
 

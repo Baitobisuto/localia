@@ -42,6 +42,15 @@ public class FuenteEvento {
     private LocalDate fechaRevision;
     @Column(name = "activa")
     private boolean activa;
+    // AGENDA o CARRERAS; ámbito y territorio de las fuentes supramunicipales (federaciones, circuitos). Solo lectura aquí.
+    @Column(name = "vertical", insertable = false, updatable = false)
+    private String vertical;
+    @Column(name = "ambito_territorial", insertable = false, updatable = false)
+    private String ambitoTerritorial;
+    @Column(name = "comunidad_id", insertable = false, updatable = false)
+    private Integer comunidadId;
+    @Column(name = "provincia_id", insertable = false, updatable = false)
+    private Integer provinciaId;
     @Column(name = "ingesta_habilitada")
     private boolean ingestaHabilitada;
     @Column(name = "publicacion_automatica")
@@ -52,6 +61,10 @@ public class FuenteEvento {
     private String ultimoResultado;
     @Column(name = "errores_consecutivos")
     private int erroresConsecutivos;
+    // SHA-256 de los eventos extraídos en la última ejecución correcta (ingesta incremental).
+    @Column(name = "huella_contenido", length = 64)
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.CHAR)
+    private String huellaContenido;
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
     @Column(name = "updated_at", insertable = false, updatable = false)
@@ -61,6 +74,10 @@ public class FuenteEvento {
 
     public Long getId() { return id; }
     public Municipio getMunicipio() { return municipio; }
+    public String getVertical() { return vertical; }
+    public String getAmbitoTerritorial() { return ambitoTerritorial; }
+    public Integer getComunidadId() { return comunidadId; }
+    public Integer getProvinciaId() { return provinciaId; }
     public void setMunicipio(Municipio municipio) { this.municipio = municipio; }
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }
@@ -100,4 +117,6 @@ public class FuenteEvento {
     public void setErroresConsecutivos(int erroresConsecutivos) { this.erroresConsecutivos = erroresConsecutivos; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+    public String getHuellaContenido() { return huellaContenido; }
+    public void setHuellaContenido(String huellaContenido) { this.huellaContenido = huellaContenido; }
 }

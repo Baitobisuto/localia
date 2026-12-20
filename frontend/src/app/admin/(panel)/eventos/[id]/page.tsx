@@ -44,6 +44,10 @@ export default async function EditarEvento({ params, searchParams }: { params: P
       <FormularioAdmin accion={actualizarEvento.bind(null, id)} boton="Guardar evento"><CamposEvento e={e} municipios={municipios} categorias={categorias} hoy={hoy}/></FormularioAdmin>
     </section>
 
+    <section aria-labelledby="t-carrera"><h2 id="t-carrera">Carrera a pie</h2>
+      <p><Link href={`/admin/eventos/${id}/carrera`}>Tipo, recorridos, inscripción, GPX y exclusión de /carreras</Link></p>
+    </section>
+
     <section aria-labelledby="t-estado"><h2 id="t-estado">Cancelación, aplazamiento o nueva fecha</h2>
       <FormularioAdmin accion={cambiarEstadoEvento.bind(null, id)} boton="Cambiar estado">
         <div className="admin-rejilla">

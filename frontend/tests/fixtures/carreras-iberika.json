@@ -1,0 +1,4439 @@
+{
+ "aviso": "Datos de prueba locales: fichas públicas de Iberika Trail (consultadas el 2026-12-20) y recorridos de V23. Solo para comprobar el frontend; no se publican. Las tres San Silvestre (ids 901-903) reproducen solo los datos visibles en sus fichas públicas de proximolar.es (título, fecha, hora y lugar); sin capa de carrera revisada. Ampliación del 2026-12-20: las carreras verificadas de datos/deportes/eventos-deportivos-2026-12.json (ids 2001 en adelante) con las capas de V27 y V30; Madrid, Móstoles, Valdemoro, Getafe, Barcelona, València, Sevilla, Zaragoza y Gijón son municipios solo de carreras (no están en /api/municipios).",
+ "indice": {
+  "comunidades": [
+   {
+    "codigoIne": "01",
+    "nombre": "Andalucía",
+    "slug": "andalucia",
+    "proximas": 1,
+    "provincias": [
+     {
+      "codigoIne": "04",
+      "nombre": "Almería",
+      "slug": "almeria",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "11",
+      "nombre": "Cádiz",
+      "slug": "cadiz",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "14",
+      "nombre": "Córdoba",
+      "slug": "cordoba",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "18",
+      "nombre": "Granada",
+      "slug": "granada",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "21",
+      "nombre": "Huelva",
+      "slug": "huelva",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "23",
+      "nombre": "Jaén",
+      "slug": "jaen",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "29",
+      "nombre": "Málaga",
+      "slug": "malaga",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "41",
+      "nombre": "Sevilla",
+      "slug": "sevilla",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 1,
+      "municipios": [
+       {
+        "codigoIne": "41091",
+        "nombre": "Sevilla",
+        "slug": "sevilla",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 1,
+        "nucleos": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "codigoIne": "02",
+    "nombre": "Aragón",
+    "slug": "aragon",
+    "proximas": 1,
+    "provincias": [
+     {
+      "codigoIne": "22",
+      "nombre": "Huesca",
+      "slug": "huesca",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "44",
+      "nombre": "Teruel",
+      "slug": "teruel",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "50",
+      "nombre": "Zaragoza",
+      "slug": "zaragoza",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 1,
+      "municipios": [
+       {
+        "codigoIne": "50297",
+        "nombre": "Zaragoza",
+        "slug": "zaragoza",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 1,
+        "nucleos": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "codigoIne": "03",
+    "nombre": "Principado de Asturias",
+    "slug": "asturias",
+    "proximas": 1,
+    "provincias": [
+     {
+      "codigoIne": "33",
+      "nombre": "Asturias",
+      "slug": "asturias",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 1,
+      "municipios": [
+       {
+        "codigoIne": "33024",
+        "nombre": "Gijón",
+        "slug": "gijon",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 1,
+        "nucleos": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "codigoIne": "04",
+    "nombre": "Illes Balears",
+    "slug": "illes-balears",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "07",
+      "nombre": "Illes Balears",
+      "slug": "illes-balears",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "05",
+    "nombre": "Canarias",
+    "slug": "canarias",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "35",
+      "nombre": "Las Palmas",
+      "slug": "las-palmas",
+      "zonaHoraria": "Atlantic/Canary",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "38",
+      "nombre": "Santa Cruz de Tenerife",
+      "slug": "santa-cruz-de-tenerife",
+      "zonaHoraria": "Atlantic/Canary",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "06",
+    "nombre": "Cantabria",
+    "slug": "cantabria",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "39",
+      "nombre": "Cantabria",
+      "slug": "cantabria",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "07",
+    "nombre": "Castilla y León",
+    "slug": "castilla-y-leon",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "05",
+      "nombre": "Ávila",
+      "slug": "avila",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "09",
+      "nombre": "Burgos",
+      "slug": "burgos",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "24",
+      "nombre": "León",
+      "slug": "leon",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "34",
+      "nombre": "Palencia",
+      "slug": "palencia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "37",
+      "nombre": "Salamanca",
+      "slug": "salamanca",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "40",
+      "nombre": "Segovia",
+      "slug": "segovia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "42",
+      "nombre": "Soria",
+      "slug": "soria",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "47",
+      "nombre": "Valladolid",
+      "slug": "valladolid",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "49",
+      "nombre": "Zamora",
+      "slug": "zamora",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "08",
+    "nombre": "Castilla-La Mancha",
+    "slug": "castilla-la-mancha",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "02",
+      "nombre": "Albacete",
+      "slug": "albacete",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "13",
+      "nombre": "Ciudad Real",
+      "slug": "ciudad-real",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "16",
+      "nombre": "Cuenca",
+      "slug": "cuenca",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "19",
+      "nombre": "Guadalajara",
+      "slug": "guadalajara",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "45",
+      "nombre": "Toledo",
+      "slug": "toledo",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "09",
+    "nombre": "Cataluña",
+    "slug": "cataluna",
+    "proximas": 2,
+    "provincias": [
+     {
+      "codigoIne": "08",
+      "nombre": "Barcelona",
+      "slug": "barcelona",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 2,
+      "municipios": [
+       {
+        "codigoIne": "08019",
+        "nombre": "Barcelona",
+        "slug": "barcelona",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 2,
+        "nucleos": []
+       }
+      ]
+     },
+     {
+      "codigoIne": "17",
+      "nombre": "Girona",
+      "slug": "girona",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "25",
+      "nombre": "Lleida",
+      "slug": "lleida",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "43",
+      "nombre": "Tarragona",
+      "slug": "tarragona",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "10",
+    "nombre": "Comunitat Valenciana",
+    "slug": "comunitat-valenciana",
+    "proximas": 3,
+    "provincias": [
+     {
+      "codigoIne": "03",
+      "nombre": "Alicante/Alacant",
+      "slug": "alicante",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "12",
+      "nombre": "Castellón/Castelló",
+      "slug": "castellon",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "46",
+      "nombre": "Valencia/València",
+      "slug": "valencia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 3,
+      "municipios": [
+       {
+        "codigoIne": "46250",
+        "nombre": "València",
+        "slug": "valencia",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 3,
+        "nucleos": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "codigoIne": "11",
+    "nombre": "Extremadura",
+    "slug": "extremadura",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "06",
+      "nombre": "Badajoz",
+      "slug": "badajoz",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "10",
+      "nombre": "Cáceres",
+      "slug": "caceres",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "12",
+    "nombre": "Galicia",
+    "slug": "galicia",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "15",
+      "nombre": "A Coruña",
+      "slug": "a-coruna",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "27",
+      "nombre": "Lugo",
+      "slug": "lugo",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "32",
+      "nombre": "Ourense",
+      "slug": "ourense",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "36",
+      "nombre": "Pontevedra",
+      "slug": "pontevedra",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid",
+    "proximas": 18,
+    "provincias": [
+     {
+      "codigoIne": "28",
+      "nombre": "Madrid",
+      "slug": "madrid",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 18,
+      "municipios": [
+       {
+        "codigoIne": "28027",
+        "nombre": "Buitrago del Lozoya",
+        "slug": "buitrago-del-lozoya",
+        "latitud": 40.991944,
+        "longitud": -3.638889,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28028",
+        "nombre": "Bustarviejo",
+        "slug": "bustarviejo",
+        "latitud": 40.858889,
+        "longitud": -3.71,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28029",
+        "nombre": "Cabanillas de la Sierra",
+        "slug": "cabanillas-de-la-sierra",
+        "latitud": 40.821389,
+        "longitud": -3.625833,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28034",
+        "nombre": "Canencia",
+        "slug": "canencia",
+        "latitud": 40.909444,
+        "longitud": -3.7375,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28016",
+        "nombre": "El Atazar",
+        "slug": "el-atazar",
+        "latitud": 40.934444,
+        "longitud": -3.471944,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28021",
+        "nombre": "El Berrueco",
+        "slug": "el-berrueco",
+        "latitud": 40.888056,
+        "longitud": -3.560556,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28023",
+        "nombre": "El Boalo",
+        "slug": "el-boalo",
+        "latitud": 40.718889,
+        "longitud": -3.920556,
+        "proximas": 1,
+        "nucleos": [
+         {
+          "nombre": "Mataelpino",
+          "slug": "mataelpino",
+          "proximas": 1
+         }
+        ]
+       },
+       {
+        "codigoIne": "28086",
+        "nombre": "El Molar",
+        "slug": "el-molar",
+        "latitud": 40.735,
+        "longitud": -3.581389,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28063",
+        "nombre": "Gargantilla del Lozoya y Pinilla de Buitrago",
+        "slug": "gargantilla-del-lozoya-y-pinilla-de-buitrago",
+        "latitud": 40.965556,
+        "longitud": -3.716944,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28065",
+        "nombre": "Getafe",
+        "slug": "getafe",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28067",
+        "nombre": "Guadalix de la Sierra",
+        "slug": "guadalix-de-la-sierra",
+        "latitud": 40.785,
+        "longitud": -3.695,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28070",
+        "nombre": "Horcajo de la Sierra-Aoslos",
+        "slug": "horcajo-de-la-sierra-aoslos",
+        "latitud": 41.068056,
+        "longitud": -3.585833,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28071",
+        "nombre": "Horcajuelo de la Sierra",
+        "slug": "horcajuelo-de-la-sierra",
+        "latitud": 41.06,
+        "longitud": -3.545278,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28030",
+        "nombre": "La Cabrera",
+        "slug": "la-cabrera",
+        "latitud": 40.863889,
+        "longitud": -3.613333,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28076",
+        "nombre": "Lozoya",
+        "slug": "lozoya",
+        "latitud": 40.955833,
+        "longitud": -3.796667,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28901",
+        "nombre": "Lozoyuela-Navas-Sieteiglesias",
+        "slug": "lozoyuela",
+        "latitud": 40.928611,
+        "longitud": -3.620556,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28078",
+        "nombre": "Madarcos",
+        "slug": "madarcos",
+        "latitud": 41.047222,
+        "longitud": -3.581944,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28079",
+        "nombre": "Madrid",
+        "slug": "madrid",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 3,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28082",
+        "nombre": "Manzanares el Real",
+        "slug": "manzanares-el-real",
+        "latitud": 40.727222,
+        "longitud": -3.861111,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28085",
+        "nombre": "Miraflores de la Sierra",
+        "slug": "miraflores-de-la-sierra",
+        "latitud": 40.811389,
+        "longitud": -3.768611,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28092",
+        "nombre": "Móstoles",
+        "slug": "mostoles",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28107",
+        "nombre": "Patones",
+        "slug": "patones",
+        "latitud": 40.854722,
+        "longitud": -3.485278,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28108",
+        "nombre": "Pedrezuela",
+        "slug": "pedrezuela",
+        "latitud": 40.743889,
+        "longitud": -3.600833,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28112",
+        "nombre": "Pinilla del Valle",
+        "slug": "pinilla-del-valle",
+        "latitud": 40.928056,
+        "longitud": -3.824444,
+        "proximas": 2,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28902",
+        "nombre": "Puentes Viejas",
+        "slug": "puentes-viejas",
+        "latitud": 40.965,
+        "longitud": -3.584167,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28120",
+        "nombre": "Rascafría",
+        "slug": "rascafria",
+        "latitud": 40.904722,
+        "longitud": -3.879444,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28121",
+        "nombre": "Redueña",
+        "slug": "reduena",
+        "latitud": 40.816389,
+        "longitud": -3.603611,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28124",
+        "nombre": "Robledillo de la Jara",
+        "slug": "robledillo-de-la-jara",
+        "latitud": 40.9525,
+        "longitud": -3.525556,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28129",
+        "nombre": "San Agustín del Guadalix",
+        "slug": "san-agustin-del-guadalix",
+        "latitud": 40.678056,
+        "longitud": -3.615,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28144",
+        "nombre": "Soto del Real",
+        "slug": "soto-del-real",
+        "latitud": 40.754167,
+        "longitud": -3.783333,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28151",
+        "nombre": "Torrelaguna",
+        "slug": "torrelaguna",
+        "latitud": 40.826111,
+        "longitud": -3.538889,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28158",
+        "nombre": "Valdemanco",
+        "slug": "valdemanco",
+        "latitud": 40.8725,
+        "longitud": -3.663056,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28161",
+        "nombre": "Valdemoro",
+        "slug": "valdemoro",
+        "latitud": null,
+        "longitud": null,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28169",
+        "nombre": "Venturada",
+        "slug": "venturada",
+        "latitud": 40.798889,
+        "longitud": -3.621667,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28182",
+        "nombre": "Villavieja del Lozoya",
+        "slug": "villavieja-del-lozoya",
+        "latitud": 41.005833,
+        "longitud": -3.671111,
+        "proximas": 0,
+        "nucleos": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "codigoIne": "14",
+    "nombre": "Región de Murcia",
+    "slug": "murcia",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "30",
+      "nombre": "Murcia",
+      "slug": "murcia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "15",
+    "nombre": "Comunidad Foral de Navarra",
+    "slug": "navarra",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "31",
+      "nombre": "Navarra",
+      "slug": "navarra",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "16",
+    "nombre": "País Vasco",
+    "slug": "pais-vasco",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "01",
+      "nombre": "Araba/Álava",
+      "slug": "alava",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "20",
+      "nombre": "Gipuzkoa",
+      "slug": "gipuzkoa",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "48",
+      "nombre": "Bizkaia",
+      "slug": "bizkaia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "17",
+    "nombre": "La Rioja",
+    "slug": "la-rioja",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "26",
+      "nombre": "La Rioja",
+      "slug": "la-rioja",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "18",
+    "nombre": "Ceuta",
+    "slug": "ceuta",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "51",
+      "nombre": "Ceuta",
+      "slug": "ceuta",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "19",
+    "nombre": "Melilla",
+    "slug": "melilla",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "52",
+      "nombre": "Melilla",
+      "slug": "melilla",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   }
+  ],
+  "series": [
+   {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "proximas": 8
+   }
+  ],
+  "disciplinas": {
+   "ASFALTO": 11,
+   "TRAIL": 9,
+   "CROSS": 1,
+   "OBSTACULOS": 0,
+   "PISTA": 0,
+   "MIXTA": 0
+  },
+  "distancias": {
+   "5k": 1,
+   "10k": 2,
+   "media-maraton": 3,
+   "maraton": 5,
+   "ultra": 0
+  },
+  "proximas": 26,
+  "actualizadoEn": "2026-12-20T12:00:00Z",
+  "tematicas": {
+   "nocturna": 1,
+   "solidaria": 3,
+   "infantil": 3,
+   "san-silvestre": 8
+  },
+  "meses": {
+   "2026-12": 9,
+   "2027-01": 3,
+   "2027-02": 3,
+   "2027-03": 2,
+   "2027-04": 3,
+   "2027-05": 1,
+   "2027-06": 1,
+   "2027-10": 2,
+   "2027-11": 1,
+   "2027-12": 1
+  }
+ },
+ "carreras": [
+  {
+   "eventoId": 901,
+   "titulo": "¡SAN SILVESTRE DE LA JUVENTUD VETERANA!",
+   "slug": "san-silvestre-de-la-juventud-veterana-2026",
+   "resumen": null,
+   "municipio": {
+    "id": 1001,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-30",
+   "horaInicio": "12:00:00",
+   "fechaFin": null,
+   "lugar": "Salida: Plaza del Gobernador",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "san-silvestre"
+   ],
+   "fechaConfirmada": false,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": null,
+   "serie": null,
+   "fuenteUrl": null,
+   "fechaVerificacion": null,
+   "actualizadoEn": "2026-12-15T09:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [],
+   "datosRevisados": false
+  },
+  {
+   "eventoId": 902,
+   "titulo": "SAN SILVESTRE 2026",
+   "slug": "san-silvestre-2026",
+   "resumen": null,
+   "municipio": {
+    "id": 1002,
+    "nombre": "Manzanares el Real",
+    "slug": "manzanares-el-real"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "08:00:00",
+   "fechaFin": null,
+   "lugar": "Plaza del Pueblo",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "san-silvestre"
+   ],
+   "fechaConfirmada": false,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": null,
+   "serie": null,
+   "fuenteUrl": null,
+   "fechaVerificacion": null,
+   "actualizadoEn": "2026-12-15T09:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [],
+   "datosRevisados": false
+  },
+  {
+   "eventoId": 903,
+   "titulo": "IV San Silvestre Solidaria de Pinilla del Valle",
+   "slug": "san-silvestre-pinillana-2026",
+   "resumen": null,
+   "municipio": {
+    "id": 1003,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "11:00:00",
+   "fechaFin": null,
+   "lugar": "Pinilla del Valle",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "solidaria",
+    "san-silvestre"
+   ],
+   "fechaConfirmada": false,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": null,
+   "serie": null,
+   "fuenteUrl": null,
+   "fechaVerificacion": null,
+   "actualizadoEn": "2026-12-15T09:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [],
+   "datosRevisados": false
+  },
+  {
+   "eventoId": 132,
+   "titulo": "Iberika Trail Torrelaguna",
+   "slug": "iberika-trail-torrelaguna-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 9 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 10,
+    "nombre": "Torrelaguna",
+    "slug": "torrelaguna"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-01-31",
+   "horaInicio": "10:20:00",
+   "fechaFin": null,
+   "lugar": "Plaza Mayor de Torrelaguna (Plaza del Ayuntamiento)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/torrelaguna/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional según el programa oficial.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 103,
+     "nombre": "Larga 25 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 25000,
+     "desnivelPositivoM": 1258,
+     "horaSalida": "10:20:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 104,
+     "nombre": "Corta 9 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 9000,
+     "desnivelPositivoM": 300,
+     "horaSalida": "10:55:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 105,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:45:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 106,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:46:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 133,
+   "titulo": "Iberika Trail Guadalix de la Sierra",
+   "slug": "iberika-trail-guadalix-de-la-sierra-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 12,5 y 28 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 34,
+    "nombre": "Guadalix de la Sierra",
+    "slug": "guadalix-de-la-sierra"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-02-21",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/guadalix-la-sierra/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional según el programa oficial.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.924898Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 107,
+     "nombre": "Larga 28,2 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 28200,
+     "desnivelPositivoM": 889,
+     "horaSalida": "10:15:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 108,
+     "nombre": "Corta 12,56 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 12560,
+     "desnivelPositivoM": 195,
+     "horaSalida": "10:45:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 109,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:50:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 110,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:55:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 134,
+   "titulo": "Iberika Trail Mataelpino",
+   "slug": "iberika-trail-mataelpino-2027",
+   "resumen": "Carrera por montaña en Mataelpino con Fast Trail, recorridos de 8,5 y 20 km y marcha senderista; la larga puntúa en la Copa FMM.",
+   "municipio": {
+    "id": 52,
+    "nombre": "El Boalo",
+    "slug": "el-boalo"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": "Mataelpino",
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-03-06",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/mataelpino/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. El recorrido largo puntúa para la Copa de Carreras por Montaña de la FMM.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.965590Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 111,
+     "nombre": "Larga 20 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 20000,
+     "desnivelPositivoM": 1300,
+     "horaSalida": "10:00:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad. El reglamento también la cita como de 21 km."
+    },
+    {
+     "id": 112,
+     "nombre": "Corta 8,5 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 8500,
+     "desnivelPositivoM": 280,
+     "horaSalida": "10:30:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 113,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:20:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 114,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:05:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 135,
+   "titulo": "Iberika Trail San Agustín del Guadalix",
+   "slug": "iberika-trail-san-agustin-del-guadalix-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 19 km, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 3,
+    "nombre": "San Agustín del Guadalix",
+    "slug": "san-agustin-del-guadalix"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-04-18",
+   "horaInicio": "09:45:00",
+   "fechaFin": null,
+   "lugar": "Pista de atletismo del Polideportivo Municipal",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/san-agustin-del-guadalix/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. Máximo de 450 dorsales por distancia.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.003017Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 115,
+     "nombre": "Larga 19 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 19000,
+     "desnivelPositivoM": 850,
+     "horaSalida": "10:15:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 116,
+     "nombre": "Corta 11 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 11000,
+     "desnivelPositivoM": 400,
+     "horaSalida": "09:45:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 136,
+   "titulo": "Iberika Trail Lozoyuela",
+   "slug": "iberika-trail-lozoyuela-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 5,
+    "nombre": "Lozoyuela-Navas-Sieteiglesias",
+    "slug": "lozoyuela"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-05-30",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/lozoyuela/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. Máximo de 400 dorsales.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.039231Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 117,
+     "nombre": "Larga 25 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 25000,
+     "desnivelPositivoM": 1100,
+     "horaSalida": "10:00:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 118,
+     "nombre": "Corta 11 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 11000,
+     "desnivelPositivoM": 400,
+     "horaSalida": "10:25:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 119,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:30:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 137,
+   "titulo": "Iberika Trail Nocturna Valdemanco",
+   "slug": "iberika-trail-nocturna-valdemanco-2027",
+   "resumen": "Carrera por montaña nocturna en la noche de San Juan, con recorridos de 11,4 y 16,5 km y marcha senderista.",
+   "municipio": {
+    "id": 51,
+    "nombre": "Valdemanco",
+    "slug": "valdemanco"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-06-19",
+   "horaInicio": "21:45:00",
+   "fechaFin": null,
+   "lugar": "Plaza del Ayuntamiento de Valdemanco",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [
+    "nocturna"
+   ],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/nocturna-valdemanco/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "urlResultados": null,
+   "nota": "No puntuable para el circuito. Horario provisional. Máximo de 800 dorsales.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.074029Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 120,
+     "nombre": "Larga 16,5 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 16500,
+     "desnivelPositivoM": 959,
+     "horaSalida": "21:45:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 121,
+     "nombre": "Corta 11,4 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 11400,
+     "desnivelPositivoM": 569,
+     "horaSalida": "22:10:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 122,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "22:15:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 138,
+   "titulo": "Iberika Trail La Cabrera",
+   "slug": "iberika-trail-la-cabrera-2027",
+   "resumen": "Carrera por montaña con recorridos de 15,7 y 23,5 km, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 8,
+    "nombre": "La Cabrera",
+    "slug": "la-cabrera"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-10-24",
+   "horaInicio": "09:00:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/la-cabrera/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. Máximo de 800 dorsales.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.108814Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 123,
+     "nombre": "Larga 23,5 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 23500,
+     "desnivelPositivoM": 1500,
+     "horaSalida": "09:00:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 124,
+     "nombre": "Corta 15,7 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 15700,
+     "desnivelPositivoM": 685,
+     "horaSalida": "10:05:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 139,
+   "titulo": "Iberika Trail El Molar",
+   "slug": "iberika-trail-el-molar-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos corto y largo y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 1,
+    "nombre": "El Molar",
+    "slug": "el-molar"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-11-20",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "lugar": "Polideportivo Municipal Fuente de El Toro",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/-molar/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. El reglamento 2027 aún no indica las distancias de los recorridos corto y largo.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.140785Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 125,
+     "nombre": "Larga",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:15:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad. Distancia aún no publicada."
+    },
+    {
+     "id": 126,
+     "nombre": "Corta",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:45:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete. Distancia aún no publicada."
+    },
+    {
+     "id": 127,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:50:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 128,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:50:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Precio no publicado en el reglamento 2027."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2001,
+   "titulo": "Carrera de Montaña Reino de Patones",
+   "slug": "carrera-de-montana-reino-de-patones-2027",
+   "resumen": "Carrera de montaña con recorridos de 17 y 11,5 km, ruta de andarines de 9 km y Pequetrail infantil de 1 km.",
+   "municipio": {
+    "id": 33,
+    "nombre": "Patones",
+    "slug": "patones",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-02-27",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "lugar": "Frontón municipal de Patones",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [
+    "infantil"
+   ],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": "Límite de 300 corredores entre las dos distancias. Dorsales el mismo día desde las 8:00 (DNI).",
+   "serie": null,
+   "fuenteUrl": "https://patonessemueve.es/web/carrera-de-montana-reino-de-patones/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3001,
+     "nombre": "Larga",
+     "modalidad": "CARRERA",
+     "distanciaM": 17000,
+     "desnivelPositivoM": 1000,
+     "horaSalida": "10:00:00",
+     "precioMin": 22.0,
+     "precioMax": 25.0,
+     "notaPrecio": "22 € hasta el 15 de enero; 25 € después.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Tiempo máximo: 4 horas, con controles en el km 5 y el 13,5."
+    },
+    {
+     "id": 3002,
+     "nombre": "Corta",
+     "modalidad": "CARRERA",
+     "distanciaM": 11500,
+     "desnivelPositivoM": 550,
+     "horaSalida": "10:00:00",
+     "precioMin": 20.0,
+     "precioMax": 23.0,
+     "notaPrecio": "20 € hasta el 15 de enero; 23 € después.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Tiempo máximo: 2 horas y 30 minutos."
+    },
+    {
+     "id": 3003,
+     "nombre": "Andarines",
+     "modalidad": "MARCHA",
+     "distanciaM": 9000,
+     "desnivelPositivoM": 365,
+     "horaSalida": "10:00:00",
+     "precioMin": 14.0,
+     "precioMax": 15.0,
+     "notaPrecio": "14 € hasta el 15 de enero; 15 € después.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Ruta no competitiva; tiempo máximo: 3 horas y 30 minutos."
+    },
+    {
+     "id": 3004,
+     "nombre": "Pequetrail",
+     "modalidad": "CARRERA",
+     "distanciaM": 1000,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:00:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Para niños de 6 a 12 años; inscripción el mismo día, tras la salida de los adultos."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2002,
+   "titulo": "San Silvestre Mostoleña",
+   "slug": "san-silvestre-mostolena-2026",
+   "resumen": "San Silvestre urbana de Móstoles: carrera absoluta de 8 km y carreras de menores de 300 m a 2,2 km.",
+   "municipio": {
+    "id": 2001,
+    "nombre": "Móstoles",
+    "slug": "mostoles",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-28",
+   "horaInicio": "17:15:00",
+   "fechaFin": null,
+   "lugar": "Inmediaciones del Ayuntamiento de Móstoles",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [
+    "solidaria",
+    "infantil",
+    "san-silvestre"
+   ],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "ABIERTA",
+   "inscripcionAbre": "2026-12-09",
+   "inscripcionCierra": "2026-12-20",
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://www.mostolesatletismo.com/",
+   "urlReglamento": "https://www.atletismomadrid.com/images/stories/ficheros/eventos/reglamentos/san_silvestre_mostoles2026.pdf",
+   "urlResultados": null,
+   "nota": "Circuito urbano con salida y meta junto al Ayuntamiento. El kilo de alimentos de la inscripción va al Banco de Alimentos. Absoluta: 1.500 plazas.",
+   "serie": null,
+   "fuenteUrl": "https://www.atletismomadrid.com/images/stories/ficheros/eventos/reglamentos/san_silvestre_mostoles2026.pdf",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3005,
+     "nombre": "Prebenjamín",
+     "modalidad": "CARRERA",
+     "distanciaM": 300,
+     "desnivelPositivoM": null,
+     "horaSalida": "17:15:00",
+     "precioMin": 0.0,
+     "precioMax": null,
+     "notaPrecio": "Gratuita.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Nacidos en 2019, 2020 y 2021. Distancia aproximada."
+    },
+    {
+     "id": 3006,
+     "nombre": "Benjamín",
+     "modalidad": "CARRERA",
+     "distanciaM": 1100,
+     "desnivelPositivoM": null,
+     "horaSalida": "17:25:00",
+     "precioMin": 5.0,
+     "precioMax": null,
+     "notaPrecio": "5 € y 1 kg de alimentos no perecederos.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Distancia aproximada."
+    },
+    {
+     "id": 3007,
+     "nombre": "Alevín",
+     "modalidad": "CARRERA",
+     "distanciaM": 1100,
+     "desnivelPositivoM": null,
+     "horaSalida": "17:40:00",
+     "precioMin": 5.0,
+     "precioMax": null,
+     "notaPrecio": "5 € y 1 kg de alimentos no perecederos.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Distancia aproximada."
+    },
+    {
+     "id": 3008,
+     "nombre": "Infantil y cadete",
+     "modalidad": "CARRERA",
+     "distanciaM": 2200,
+     "desnivelPositivoM": null,
+     "horaSalida": "18:00:00",
+     "precioMin": 5.0,
+     "precioMax": null,
+     "notaPrecio": "5 € y 1 kg de alimentos no perecederos.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Distancia aproximada."
+    },
+    {
+     "id": 3009,
+     "nombre": "Absoluta",
+     "modalidad": "CARRERA",
+     "distanciaM": 8000,
+     "desnivelPositivoM": null,
+     "horaSalida": "18:30:00",
+     "precioMin": 12.0,
+     "precioMax": null,
+     "notaPrecio": "12 € y 1 kg de alimentos no perecederos.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Distancia aproximada."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2003,
+   "titulo": "San Silvestre Vallecana Popular",
+   "slug": "san-silvestre-vallecana-popular-2026",
+   "resumen": "La San Silvestre popular de Madrid: 10 km homologados de asfalto entre Concha Espina y Vallecas.",
+   "municipio": {
+    "id": 2002,
+    "nombre": "Madrid",
+    "slug": "madrid",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "16:50:00",
+   "fechaFin": null,
+   "lugar": "Calle Concha Espina (salida); Vallecas (meta)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [
+    "san-silvestre"
+   ],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "ABIERTA",
+   "inscripcionAbre": null,
+   "inscripcionCierra": "2026-12-23",
+   "inscripcionCierraHora": "23:00:00",
+   "urlInscripcion": null,
+   "urlReglamento": "https://www.sansilvestrevallecana.com/reglamento_popular.php",
+   "urlResultados": null,
+   "nota": "Recorrido homologado de 10 km sobre asfalto, de Concha Espina a Vallecas. Límite de 42.000 participantes; salida en oleadas.",
+   "serie": null,
+   "fuenteUrl": "https://www.sansilvestrevallecana.com/reglamento_popular.php",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3010,
+     "nombre": "10 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 10000,
+     "desnivelPositivoM": null,
+     "horaSalida": "16:50:00",
+     "precioMin": 27.0,
+     "precioMax": 31.0,
+     "notaPrecio": "27 € (10.000 primeros), 29 € (hasta 20.000) y 31 € (hasta 42.000), más 0,80 € de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Oleadas a las 16:50, 17:00, 17:15, 17:35, 17:55 y 18:20."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2004,
+   "titulo": "San Silvestre Vicalvareña",
+   "slug": "san-silvestre-vicalvarena-2026",
+   "resumen": "San Silvestre de Vicálvaro: carrera de 8 km y carreras de menores desde el Centro Deportivo Municipal Margot Moles.",
+   "municipio": {
+    "id": 2002,
+    "nombre": "Madrid",
+    "slug": "madrid",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": null,
+   "fechaFin": null,
+   "lugar": "Centro Deportivo Municipal Margot Moles (Vicálvaro)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "infantil",
+    "san-silvestre"
+   ],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": "La carrera de 8 km está completa desde el 16 de diciembre; siguen abiertas las de menores y chupetines. Hora de salida no publicada.",
+   "serie": null,
+   "fuenteUrl": "https://ssvicalvaro.blogspot.com/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3011,
+     "nombre": "8 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 8000,
+     "desnivelPositivoM": null,
+     "horaSalida": null,
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Inscripción completa (1.500 dorsales)."
+    },
+    {
+     "id": 3012,
+     "nombre": "Menores",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": null,
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Distancias de 2026 no publicadas."
+    },
+    {
+     "id": 3013,
+     "nombre": "Chupetines",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": null,
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Distancias de 2026 no publicadas."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2005,
+   "titulo": "Cross Popular Trofeo Amigos del Atletismo de Valdemoro",
+   "slug": "cross-popular-trofeo-amigos-del-atletismo-de-valdemoro-2027",
+   "resumen": "Cross popular de 6 km (tres vueltas) en el parque Bolitas de Airón, dentro del Campeonato de Madrid de campo a través.",
+   "municipio": {
+    "id": 2003,
+    "nombre": "Valdemoro",
+    "slug": "valdemoro",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-01-10",
+   "horaInicio": "09:45:00",
+   "fechaFin": null,
+   "lugar": "Parque Natural Bolitas de Airón (Valdemoro)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "CROSS",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "ABIERTA",
+   "inscripcionAbre": null,
+   "inscripcionCierra": "2027-01-07",
+   "inscripcionCierraHora": "23:59:00",
+   "urlInscripcion": null,
+   "urlReglamento": "https://www.atletismomadrid.com/images/stories/ficheros/eventos/reglamentos/Cto_absoluto_valdemoro_2027_01_10.pdf",
+   "urlResultados": null,
+   "nota": "Cross popular sin licencia, para mayores de 16 años, dentro del Campeonato de Madrid de campo a través (el resto de pruebas son federadas).",
+   "serie": null,
+   "fuenteUrl": "https://www.atletismomadrid.com/images/stories/ficheros/eventos/reglamentos/Cto_absoluto_valdemoro_2027_01_10.pdf",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3014,
+     "nombre": "Cross popular",
+     "modalidad": "CARRERA",
+     "distanciaM": 6000,
+     "desnivelPositivoM": null,
+     "horaSalida": "09:45:00",
+     "precioMin": 8.0,
+     "precioMax": null,
+     "notaPrecio": "Incluye bolsa del corredor con camiseta técnica.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Tres vueltas. Horario provisional. Límite de 150 corredores."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2006,
+   "titulo": "Media Maratón Ciudad de Getafe",
+   "slug": "media-maraton-ciudad-de-getafe-2027",
+   "resumen": "Media maratón urbana de 21,097 km por las calles de Getafe, con salida a las 10:30.",
+   "municipio": {
+    "id": 2004,
+    "nombre": "Getafe",
+    "slug": "getafe",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-01-31",
+   "horaInicio": "10:30:00",
+   "fechaFin": null,
+   "lugar": "Juan de la Cierva (salida)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": "Media maratón urbana por las calles de Getafe. 6.000 dorsales.",
+   "serie": null,
+   "fuenteUrl": "https://www.mediadegetafe.com/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3015,
+     "nombre": "Media maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 21097,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:30:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Salida en Juan de la Cierva."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2007,
+   "titulo": "Zurich Rock 'n' Roll Running Series Madrid",
+   "slug": "zurich-rock-n-roll-running-series-madrid-2027",
+   "resumen": "Maratón y medio maratón de Madrid, con inscripción por fases.",
+   "municipio": {
+    "id": 2002,
+    "nombre": "Madrid",
+    "slug": "madrid",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-04-25",
+   "horaInicio": null,
+   "fechaFin": null,
+   "lugar": "Madrid",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://rocknrollmadridrun.com/inscripciones/",
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": "Mínimo 18 años. Licencia obligatoria de la RFEA (4 €) no incluida en la inscripción. Hora de salida no publicada todavía.",
+   "serie": null,
+   "fuenteUrl": "https://rocknrollmadridrun.com/madrid-anuncia-su-nuevo-sistema-de-inscripcion-para-la-edicion-2027/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3016,
+     "nombre": "Maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 42195,
+     "desnivelPositivoM": null,
+     "horaSalida": null,
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    },
+    {
+     "id": 3017,
+     "nombre": "Medio maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 21097,
+     "desnivelPositivoM": null,
+     "horaSalida": null,
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2008,
+   "titulo": "Cursa dels Nassos",
+   "slug": "cursa-dels-nassos-2026",
+   "resumen": "Carrera de 10 km del último día del año en Barcelona, con salida en la calle Selva de Mar a las 17:15.",
+   "municipio": {
+    "id": 2005,
+    "nombre": "Barcelona",
+    "slug": "barcelona",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "08",
+    "nombre": "Barcelona",
+    "slug": "barcelona"
+   },
+   "comunidad": {
+    "codigoIne": "09",
+    "nombre": "Cataluña",
+    "slug": "cataluna"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "17:15:00",
+   "fechaFin": null,
+   "lugar": "Calle Selva de Mar (salida)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": "https://www.cursadenassos.barcelona/es/la-carrera/reglamento2",
+   "urlResultados": null,
+   "nota": "Chip obligatorio: el desechable cuesta 2 €. Salidas escalonadas a las 17:15, 17:21, 17:28 y 17:35; silla de ruedas a las 17:14.",
+   "serie": null,
+   "fuenteUrl": "https://www.cursadenassos.barcelona/es/la-carrera/reglamento2",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3018,
+     "nombre": "10 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 10000,
+     "desnivelPositivoM": null,
+     "horaSalida": "17:15:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Salida en la calle Selva de Mar."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2009,
+   "titulo": "Zurich Marató Barcelona",
+   "slug": "zurich-marato-barcelona-2027",
+   "resumen": "Maratón de Barcelona: 42,195 km con salida a las 8:30.",
+   "municipio": {
+    "id": 2005,
+    "nombre": "Barcelona",
+    "slug": "barcelona",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "08",
+    "nombre": "Barcelona",
+    "slug": "barcelona"
+   },
+   "comunidad": {
+    "codigoIne": "09",
+    "nombre": "Cataluña",
+    "slug": "cataluna"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-03-14",
+   "horaInicio": "08:30:00",
+   "fechaFin": null,
+   "lugar": "Barcelona",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": "https://zurichmaratobarcelona.es/es/soy-corredor-a/reglamento/",
+   "urlResultados": null,
+   "nota": "Tiempo máximo oficial: 6 horas desde la salida del último participante.",
+   "serie": null,
+   "fuenteUrl": "https://zurichmaratobarcelona.es/es/soy-corredor-a/reglamento/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3019,
+     "nombre": "Maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 42195,
+     "desnivelPositivoM": null,
+     "horaSalida": "08:30:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2010,
+   "titulo": "San Silvestre Popular Valenciana",
+   "slug": "san-silvestre-popular-valenciana-2026",
+   "resumen": "San Silvestre solidaria de 5 km por el centro de València, competitiva y no competitiva, con salida a las 20:00.",
+   "municipio": {
+    "id": 2006,
+    "nombre": "València",
+    "slug": "valencia",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "46",
+    "nombre": "Valencia/València",
+    "slug": "valencia"
+   },
+   "comunidad": {
+    "codigoIne": "10",
+    "nombre": "Comunitat Valenciana",
+    "slug": "comunitat-valenciana"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-30",
+   "horaInicio": "20:00:00",
+   "fechaFin": null,
+   "lugar": "Calle Xàtiva (salida) y plaza del Ayuntamiento (meta)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [
+    "solidaria",
+    "san-silvestre"
+   ],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": "https://www.valencia.es/documents/d/guest/reglamento_san_silvestre_2026",
+   "urlResultados": null,
+   "nota": "Modalidad competitiva (300 dorsales preferentes, con requisitos) y no competitiva (18.000 dorsales en El Corte Inglés). Tiempo máximo: 1 h 15 min.",
+   "serie": null,
+   "fuenteUrl": "https://www.valencia.es/documents/d/guest/reglamento_san_silvestre_2026",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3020,
+     "nombre": "5 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 5000,
+     "desnivelPositivoM": null,
+     "horaSalida": "20:00:00",
+     "precioMin": 2.0,
+     "precioMax": null,
+     "notaPrecio": "Donativo íntegro para la Asociación Española Cáncer de Mama Metastásico.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Recorrido no homologado, de la calle Xàtiva a la plaza del Ayuntamiento."
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2011,
+   "titulo": "Medio Maratón Valencia Trinidad Alfonso",
+   "slug": "medio-maraton-valencia-trinidad-alfonso-2027",
+   "resumen": "Medio maratón de València: 21,097 km con salida a las 8:25 y tiempo máximo de 2 h 45 min.",
+   "municipio": {
+    "id": 2006,
+    "nombre": "València",
+    "slug": "valencia",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "46",
+    "nombre": "Valencia/València",
+    "slug": "valencia"
+   },
+   "comunidad": {
+    "codigoIne": "10",
+    "nombre": "Comunitat Valenciana",
+    "slug": "comunitat-valenciana"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-10-24",
+   "horaInicio": "08:25:00",
+   "fechaFin": null,
+   "lugar": "València",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": "https://www.valenciaciudaddelrunning.com/medio/reglamento-21k-valencia-2027/",
+   "urlResultados": null,
+   "nota": "Tiempo máximo oficial: 2 h 45 min. Salida en oleadas por marca acreditada.",
+   "serie": null,
+   "fuenteUrl": "https://www.valenciaciudaddelrunning.com/medio/reglamento-21k-valencia-2027/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3021,
+     "nombre": "Medio maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 21097,
+     "desnivelPositivoM": null,
+     "horaSalida": "08:25:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2012,
+   "titulo": "Maratón Valencia Trinidad Alfonso",
+   "slug": "maraton-valencia-trinidad-alfonso-2027",
+   "resumen": "Maratón de València: 42,195 km con salida a las 8:15 y tiempo máximo de 5 h 30 min.",
+   "municipio": {
+    "id": 2006,
+    "nombre": "València",
+    "slug": "valencia",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "46",
+    "nombre": "Valencia/València",
+    "slug": "valencia"
+   },
+   "comunidad": {
+    "codigoIne": "10",
+    "nombre": "Comunitat Valenciana",
+    "slug": "comunitat-valenciana"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-12-05",
+   "horaInicio": "08:15:00",
+   "fechaFin": null,
+   "lugar": "València",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": "https://www.valenciaciudaddelrunning.com/maraton/reglamento-42k-valencia-2027/",
+   "urlResultados": null,
+   "nota": "Tiempo máximo oficial: 5 h 30 min. Salida en oleadas por marca acreditada.",
+   "serie": null,
+   "fuenteUrl": "https://www.valenciaciudaddelrunning.com/maraton/reglamento-42k-valencia-2027/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3022,
+     "nombre": "Maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 42195,
+     "desnivelPositivoM": null,
+     "horaSalida": "08:15:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2013,
+   "titulo": "Zurich Maratón de Sevilla",
+   "slug": "zurich-maraton-de-sevilla-2027",
+   "resumen": "Maratón de Sevilla, con dorsales agotados (20.000 participantes) y lista de espera.",
+   "municipio": {
+    "id": 2007,
+    "nombre": "Sevilla",
+    "slug": "sevilla",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "41",
+    "nombre": "Sevilla",
+    "slug": "sevilla"
+   },
+   "comunidad": {
+    "codigoIne": "01",
+    "nombre": "Andalucía",
+    "slug": "andalucia"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-02-21",
+   "horaInicio": null,
+   "fechaFin": null,
+   "lugar": "Sevilla",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "COMPLETA",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": "Dorsales agotados (20.000 participantes); la organización mantiene lista de espera. Hora de salida no publicada todavía.",
+   "serie": null,
+   "fuenteUrl": "https://www.zurichmaratonsevilla.es/",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3023,
+     "nombre": "Maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 42195,
+     "desnivelPositivoM": null,
+     "horaSalida": null,
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2014,
+   "titulo": "Maratón de Zaragoza",
+   "slug": "maraton-de-zaragoza-2027",
+   "resumen": "MANN-FILTER Maratón de Zaragoza: 42,195 km homologados por la RFEA, salida a las 8:30.",
+   "municipio": {
+    "id": 2008,
+    "nombre": "Zaragoza",
+    "slug": "zaragoza",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "50",
+    "nombre": "Zaragoza",
+    "slug": "zaragoza"
+   },
+   "comunidad": {
+    "codigoIne": "02",
+    "nombre": "Aragón",
+    "slug": "aragon"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-04-18",
+   "horaInicio": "08:30:00",
+   "fechaFin": null,
+   "lugar": "Zaragoza",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "ASFALTO",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": "https://www.zaragozamaraton.com/reglamento_maraton.php",
+   "urlResultados": null,
+   "nota": "Prueba homologada por la RFEA. Límite de 4.000 corredores.",
+   "serie": null,
+   "fuenteUrl": "https://www.zaragozamaraton.com/reglamento_maraton.php",
+   "fechaVerificacion": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 3024,
+     "nombre": "Maratón",
+     "modalidad": "CARRERA",
+     "distanciaM": 42195,
+     "desnivelPositivoM": null,
+     "horaSalida": "08:30:00",
+     "precioMin": 55.0,
+     "precioMax": 65.0,
+     "notaPrecio": "55 € del 14 de diciembre al 7 de marzo y 65 € desde el 8 de marzo, más un 5 % de gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ],
+   "datosRevisados": true
+  },
+  {
+   "eventoId": 2015,
+   "titulo": "San Silvestre Gijón",
+   "slug": "san-silvestre-gijon-2026",
+   "resumen": "San Silvestre de Gijón, organizada por el Patronato Deportivo Municipal y la A.D. Gijón Atletismo.",
+   "municipio": {
+    "id": 2009,
+    "nombre": "Gijón",
+    "slug": "gijon",
+    "latitud": null,
+    "longitud": null
+   },
+   "provincia": {
+    "codigoIne": "33",
+    "nombre": "Asturias",
+    "slug": "asturias"
+   },
+   "comunidad": {
+    "codigoIne": "03",
+    "nombre": "Principado de Asturias",
+    "slug": "asturias"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2026-12-31",
+   "horaInicio": null,
+   "fechaFin": null,
+   "lugar": "Gijón",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": null,
+   "tematicas": [
+    "san-silvestre"
+   ],
+   "fechaConfirmada": false,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": null,
+   "urlReglamento": null,
+   "urlResultados": null,
+   "nota": null,
+   "serie": null,
+   "fuenteUrl": null,
+   "fechaVerificacion": null,
+   "actualizadoEn": "2026-12-20T12:00:00Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [],
+   "datosRevisados": false
+  }
+ ],
+ "eventos": [
+  {
+   "id": 132,
+   "titulo": "Iberika Trail Torrelaguna",
+   "slug": "iberika-trail-torrelaguna-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 9 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "14.ª edición. Fast Trail de 4 a 8 km; corto de 9 km y 300 m de desnivel positivo (desde cadete); largo de 25 km y 1.258 m (mayores de edad); marcha senderista. Horario provisional: dorsales de 8:30 a 10:30; salidas a las 10:20 (larga), 10:45 (Fast Trail), 10:46 (marcha) y 10:55 (corta). Precios: Fast Trail 22 €, corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 10,
+    "nombre": "Torrelaguna",
+    "slug": "torrelaguna",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-01-31",
+   "horaInicio": "10:20:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-01-31T23:00:00Z",
+   "terminado": false,
+   "lugar": "Plaza Mayor de Torrelaguna (Plaza del Ayuntamiento)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/torrelaguna/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
+  },
+  {
+   "id": 133,
+   "titulo": "Iberika Trail Guadalix de la Sierra",
+   "slug": "iberika-trail-guadalix-de-la-sierra-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 12,5 y 28 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "7.ª edición. Fast Trail de 4 a 8 km; corto de 12,56 km y 195 m de desnivel positivo (desde cadete); largo de 28,2 km y 889 m (mayores de edad); marcha senderista. Horario provisional: salidas a las 10:15 (larga), 10:45 (corta), 10:50 (Fast Trail) y 10:55 (marcha). Precios: Fast Trail 22 €, corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 34,
+    "nombre": "Guadalix de la Sierra",
+    "slug": "guadalix-de-la-sierra",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-02-21",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-02-21T23:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/guadalix-la-sierra/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.924898Z"
+  },
+  {
+   "id": 134,
+   "titulo": "Iberika Trail Mataelpino",
+   "slug": "iberika-trail-mataelpino-2027",
+   "resumen": "Carrera por montaña en Mataelpino con Fast Trail, recorridos de 8,5 y 20 km y marcha senderista; la larga puntúa en la Copa FMM.",
+   "descripcion": "12.ª edición, en Mataelpino (El Boalo). Fast Trail de 4 a 8 km; corto de 8,5 km y 280 m de desnivel positivo (desde cadete); largo de 20 km y 1.300 m (mayores de edad; el reglamento también lo cita como de 21 km), puntuable para la Copa de Carreras por Montaña de la FMM; marcha senderista. Horario provisional: dorsales de 8:30 a 10:15; salidas a las 10:00 (larga), 10:05 (marcha), 10:20 (Fast Trail) y 10:30 (corta). Precios: Fast Trail 22 €, corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 52,
+    "nombre": "El Boalo",
+    "slug": "el-boalo",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-03-06",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-03-06T23:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/mataelpino/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.965590Z"
+  },
+  {
+   "id": 135,
+   "titulo": "Iberika Trail San Agustín del Guadalix",
+   "slug": "iberika-trail-san-agustin-del-guadalix-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 19 km, puntuable del circuito Iberika Trail.",
+   "descripcion": "14.ª edición. Corto de 11 km y 400 m de desnivel positivo (desde cadete) y largo de 19 km y 850 m (mayores de edad). Máximo de 450 dorsales por distancia. Horario provisional: dorsales de 8:15 a 9:45; salida de la corta a las 9:45 y de la larga a las 10:15. Precios: corta 24 € y larga 32 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 3,
+    "nombre": "San Agustín del Guadalix",
+    "slug": "san-agustin-del-guadalix",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-04-18",
+   "horaInicio": "09:45:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-04-18T22:00:00Z",
+   "terminado": false,
+   "lugar": "Pista de atletismo del Polideportivo Municipal",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "24 € a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/san-agustin-del-guadalix/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.003017Z"
+  },
+  {
+   "id": 136,
+   "titulo": "Iberika Trail Lozoyuela",
+   "slug": "iberika-trail-lozoyuela-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "12.ª edición. Corto de 11 km y 400 m de desnivel positivo (desde cadete); largo de 25 km y 1.100 m (mayores de edad); marcha senderista. Máximo de 400 dorsales. Horario provisional: salidas a las 10:00 (larga), 10:25 (corta) y 10:30 (marcha). Precios: corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 5,
+    "nombre": "Lozoyuela-Navas-Sieteiglesias",
+    "slug": "lozoyuela",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-05-30",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-05-30T22:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/lozoyuela/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.039231Z"
+  },
+  {
+   "id": 137,
+   "titulo": "Iberika Trail Nocturna Valdemanco",
+   "slug": "iberika-trail-nocturna-valdemanco-2027",
+   "resumen": "Carrera por montaña nocturna en la noche de San Juan, con recorridos de 11,4 y 16,5 km y marcha senderista.",
+   "descripcion": "4.ª edición de la Buff Iberika Trail Nocturna Valdemanco (no puntuable para el circuito). Corto de 11,4 km y 569 m de desnivel positivo (desde cadete); largo de 16,5 km y 959 m (mayores de edad); marcha senderista. Máximo de 800 dorsales. Horario provisional: dorsales de 20:00 a 21:45; salidas a las 21:45 (larga), 22:10 (corta) y 22:15 (marcha); fiesta «Noche de San Juan» a las 23:45. Precios: corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 51,
+    "nombre": "Valdemanco",
+    "slug": "valdemanco",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-06-19",
+   "horaInicio": "21:45:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-06-19T23:45:00Z",
+   "terminado": false,
+   "lugar": "Plaza del Ayuntamiento de Valdemanco",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/nocturna-valdemanco/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.074029Z"
+  },
+  {
+   "id": 138,
+   "titulo": "Iberika Trail La Cabrera",
+   "slug": "iberika-trail-la-cabrera-2027",
+   "resumen": "Carrera por montaña con recorridos de 15,7 y 23,5 km, puntuable del circuito Iberika Trail.",
+   "descripcion": "14.ª edición. Corto de 15,7 km y 685 m de desnivel positivo (desde cadete) y largo de 23,5 km y 1.500 m (mayores de edad). Máximo de 800 dorsales. Horario provisional: dorsales desde las 8:00; salida de la larga a las 9:00 y de la corta a las 10:05. Precios: corta 24 € y larga 32 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 8,
+    "nombre": "La Cabrera",
+    "slug": "la-cabrera",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-10-24",
+   "horaInicio": "09:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-10-24T22:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "24 € a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/la-cabrera/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.108814Z"
+  },
+  {
+   "id": 139,
+   "titulo": "Iberika Trail El Molar",
+   "slug": "iberika-trail-el-molar-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos corto y largo y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "4.ª edición. Fast Trail de 4 a 8 km, recorrido corto (desde cadete) y largo (mayores de edad); el reglamento 2027 aún no indica sus distancias. Horario provisional: salidas a las 10:15 (larga), 10:45 (corta) y 10:50 (Fast Trail y marcha senderista). Precios: Fast Trail 22 €, corta 24 € y larga 32 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 1,
+    "nombre": "El Molar",
+    "slug": "el-molar",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-11-20",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-11-20T23:00:00Z",
+   "terminado": false,
+   "lugar": "Polideportivo Municipal Fuente de El Toro",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "22 € a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/-molar/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.140785Z"
+  },
+  {
+   "id": 901,
+   "titulo": "¡SAN SILVESTRE DE LA JUVENTUD VETERANA!",
+   "slug": "san-silvestre-de-la-juventud-veterana-2026",
+   "resumen": null,
+   "descripcion": null,
+   "municipio": {
+    "id": 1001,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-30",
+   "horaInicio": "12:00:00",
+   "fechaFin": null,
+   "horaFin": "14:00:00",
+   "finEfectivo": "2026-12-30T13:00:00Z",
+   "terminado": false,
+   "lugar": "Salida: Plaza del Gobernador",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": null,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": null,
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": null,
+   "fuenteUrl": null,
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
+  },
+  {
+   "id": 902,
+   "titulo": "SAN SILVESTRE 2026",
+   "slug": "san-silvestre-2026",
+   "resumen": null,
+   "descripcion": null,
+   "municipio": {
+    "id": 1002,
+    "nombre": "Manzanares el Real",
+    "slug": "manzanares-el-real",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "08:00:00",
+   "fechaFin": null,
+   "horaFin": "14:00:00",
+   "finEfectivo": "2026-12-31T13:00:00Z",
+   "terminado": false,
+   "lugar": "Plaza del Pueblo",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": null,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": null,
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": null,
+   "fuenteUrl": null,
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
+  },
+  {
+   "id": 903,
+   "titulo": "IV San Silvestre Solidaria de Pinilla del Valle",
+   "slug": "san-silvestre-pinillana-2026",
+   "resumen": null,
+   "descripcion": null,
+   "municipio": {
+    "id": 1003,
+    "nombre": "Pinilla del Valle",
+    "slug": "pinilla-del-valle",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "11:00:00",
+   "fechaFin": null,
+   "horaFin": "14:00:00",
+   "finEfectivo": "2026-12-31T13:00:00Z",
+   "terminado": false,
+   "lugar": "Pinilla del Valle",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": null,
+   "precio": null,
+   "organizador": "Ayuntamiento de Pinilla del Valle y Asociación Pato Amarillo",
+   "urlInformacion": null,
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": null,
+   "fuenteUrl": null,
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
+  },
+  {
+   "id": 2001,
+   "titulo": "Carrera de Montaña Reino de Patones",
+   "slug": "carrera-de-montana-reino-de-patones-2027",
+   "resumen": "Carrera de montaña con recorridos de 17 y 11,5 km, ruta de andarines de 9 km y Pequetrail infantil de 1 km.",
+   "descripcion": "11.ª edición. Larga: 17 km y 1.000 m de desnivel positivo. Corta: 11,5 km y 550 m. Andarines: 9 km y 365 m. Pequetrail: 1 km para niños de 6 a 12 años, con inscripción el mismo día. Salida a las 10:00 desde el frontón municipal; entrega de dorsales el mismo día desde las 8:00. Límite de 300 corredores entre las dos distancias. Precios: larga 22 € hasta el 15 de enero y 25 € después; corta 20 € y 23 €; andarines 14 € y 15 €.",
+   "municipio": {
+    "id": 33,
+    "nombre": "Patones",
+    "slug": "patones",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-02-27",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-02-27T22:59:59Z",
+   "terminado": false,
+   "lugar": "Frontón municipal de Patones",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "Larga 22 € (25 € desde el 16 de enero); corta 20 € (23 €); andarines 14 € (15 €)",
+   "organizador": "Asociación Patones se Mueve",
+   "urlInformacion": "https://patonessemueve.es/web/carrera-de-montana-reino-de-patones/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Patones se Mueve (organizador)",
+   "fuenteUrl": "https://patonessemueve.es/web/carrera-de-montana-reino-de-patones/",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2002,
+   "titulo": "San Silvestre Mostoleña",
+   "slug": "san-silvestre-mostolena-2026",
+   "resumen": "San Silvestre urbana de Móstoles: carrera absoluta de 8 km y carreras de menores de 300 m a 2,2 km.",
+   "descripcion": "32.ª edición. Salida y meta en las inmediaciones del Ayuntamiento de Móstoles, en circuito urbano. Prebenjamín: 300 m a las 17:15 (gratuita). Benjamín y alevín: 1.100 m a las 17:25 y 17:40. Infantil y cadete: 2.200 m a las 18:00. Absoluta: 8.000 m aproximados a las 18:30, con un límite de 1.500 participantes. Inscripción del 9 al 20 de diciembre: 12 € y 1 kg de alimentos no perecederos para la absoluta; 5 € y 1 kg para las de menores.",
+   "municipio": {
+    "id": 2001,
+    "nombre": "Móstoles",
+    "slug": "mostoles",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-28",
+   "horaInicio": "17:15:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2026-12-28T22:59:59Z",
+   "terminado": false,
+   "lugar": "Inmediaciones del Ayuntamiento de Móstoles",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "Absoluta 12 € + 1 kg de alimentos; menores 5 € + 1 kg; prebenjamín gratuita",
+   "organizador": null,
+   "urlInformacion": "https://www.mostolesatletismo.com/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Reglamento oficial (calendario de la Federación de Atletismo de Madrid)",
+   "fuenteUrl": "https://www.atletismomadrid.com/images/stories/ficheros/eventos/reglamentos/san_silvestre_mostoles2026.pdf",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2003,
+   "titulo": "San Silvestre Vallecana Popular",
+   "slug": "san-silvestre-vallecana-popular-2026",
+   "resumen": "La San Silvestre popular de Madrid: 10 km homologados de asfalto entre Concha Espina y Vallecas.",
+   "descripcion": "49.ª edición de la carrera popular. Recorrido homologado de 10 km, urbano y sobre asfalto. Salida en la calle Concha Espina esquina con la plaza de los Sagrados Corazones, en oleadas a partir de las 16:50 (16:50, 17:00, 17:15, 17:35, 17:55 y 18:20); meta en las cercanías del Estadio de Vallecas. Límite de 42.000 participantes. Inscripción hasta el 23 de diciembre a las 23:00: 27 € para los 10.000 primeros inscritos, 29 € hasta el 20.000 y 31 € hasta el 42.000, más 0,80 € de gastos de gestión.",
+   "municipio": {
+    "id": 2002,
+    "nombre": "Madrid",
+    "slug": "madrid",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "16:50:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2026-12-31T22:59:59Z",
+   "terminado": false,
+   "lugar": "Calle Concha Espina (salida); Vallecas (meta)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "27 €, 29 € o 31 € según el tramo de inscripción, más 0,80 € de gestión",
+   "organizador": null,
+   "urlInformacion": "https://www.sansilvestrevallecana.com/reglamento_popular.php",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "San Silvestre Vallecana (organizador)",
+   "fuenteUrl": "https://www.sansilvestrevallecana.com/reglamento_popular.php",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2004,
+   "titulo": "San Silvestre Vicalvareña",
+   "slug": "san-silvestre-vicalvarena-2026",
+   "resumen": "San Silvestre de Vicálvaro: carrera de 8 km y carreras de menores desde el Centro Deportivo Municipal Margot Moles.",
+   "descripcion": "45.ª edición, con salida desde el Centro Deportivo Municipal Margot Moles (Vicálvaro). La carrera de 8 km completó sus 1.500 dorsales el 16 de diciembre; la organización mantiene abiertas las carreras de menores y de «chupetines». La organización no publica la hora de salida en su web.",
+   "municipio": {
+    "id": 2002,
+    "nombre": "Madrid",
+    "slug": "madrid",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": null,
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2026-12-31T22:59:59Z",
+   "terminado": false,
+   "lugar": "Centro Deportivo Municipal Margot Moles (Vicálvaro)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": "https://ssvicalvaro.blogspot.com/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "San Silvestre Vicalvareña (organizador)",
+   "fuenteUrl": "https://ssvicalvaro.blogspot.com/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2005,
+   "titulo": "Cross Popular Trofeo Amigos del Atletismo de Valdemoro",
+   "slug": "cross-popular-trofeo-amigos-del-atletismo-de-valdemoro-2027",
+   "resumen": "Cross popular de 6 km (tres vueltas) en el parque Bolitas de Airón, dentro del Campeonato de Madrid de campo a través.",
+   "descripcion": "7.º Trofeo Amigos del Atletismo, celebrado junto al Campeonato de Madrid absoluto de campo a través. El cross popular es libre, sin licencia, para mayores de 16 años (nacidos en 2010 y anteriores): 6.000 m en tres vueltas, salida a las 9:45 según el horario provisional. Límite de 150 corredores. Inscripción de 8 €, hasta completar el cupo o hasta las 23:59 del 7 de enero; dorsal el mismo día de 8:45 a 9:15.",
+   "municipio": {
+    "id": 2003,
+    "nombre": "Valdemoro",
+    "slug": "valdemoro",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-01-10",
+   "horaInicio": "09:45:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-01-10T22:59:59Z",
+   "terminado": false,
+   "lugar": "Parque Natural Bolitas de Airón (Valdemoro)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "8 €",
+   "organizador": "Federación de Atletismo de Madrid, Club Amigos del Atletismo Valdemoro y Ayuntamiento de Valdemoro",
+   "urlInformacion": null,
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Reglamento oficial (Federación de Atletismo de Madrid)",
+   "fuenteUrl": "https://www.atletismomadrid.com/images/stories/ficheros/eventos/reglamentos/Cto_absoluto_valdemoro_2027_01_10.pdf",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2006,
+   "titulo": "Media Maratón Ciudad de Getafe",
+   "slug": "media-maraton-ciudad-de-getafe-2027",
+   "resumen": "Media maratón urbana de 21,097 km por las calles de Getafe, con salida a las 10:30.",
+   "descripcion": "27.ª edición. 21,097 km por las calles de Getafe, con salida a las 10:30 en Juan de la Cierva y 6.000 dorsales disponibles. Organiza el Club de Atletismo Artyneon con la colaboración del Ayuntamiento de Getafe.",
+   "municipio": {
+    "id": 2004,
+    "nombre": "Getafe",
+    "slug": "getafe",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-01-31",
+   "horaInicio": "10:30:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-01-31T22:59:59Z",
+   "terminado": false,
+   "lugar": "Juan de la Cierva (salida)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": "Club de Atletismo Artyneon",
+   "urlInformacion": "https://www.mediadegetafe.com/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Media Maratón Ciudad de Getafe (organizador)",
+   "fuenteUrl": "https://www.mediadegetafe.com/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2007,
+   "titulo": "Zurich Rock 'n' Roll Running Series Madrid",
+   "slug": "zurich-rock-n-roll-running-series-madrid-2027",
+   "resumen": "Maratón y medio maratón de Madrid, con inscripción por fases.",
+   "descripcion": "Edición de 2027 del maratón y medio maratón de Madrid. Para correr el maratón o el medio maratón hay que tener al menos 18 años; la licencia obligatoria de la RFEA (4 €) no está incluida en la inscripción. La organización no publica todavía la hora de salida en su web.",
+   "municipio": {
+    "id": 2002,
+    "nombre": "Madrid",
+    "slug": "madrid",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-04-25",
+   "horaInicio": null,
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-04-25T22:59:59Z",
+   "terminado": false,
+   "lugar": "Madrid",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": "https://rocknrollmadridrun.com/inscripciones/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Zurich Rock 'n' Roll Running Series Madrid (organizador)",
+   "fuenteUrl": "https://rocknrollmadridrun.com/madrid-anuncia-su-nuevo-sistema-de-inscripcion-para-la-edicion-2027/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2008,
+   "titulo": "Cursa dels Nassos",
+   "slug": "cursa-dels-nassos-2026",
+   "resumen": "Carrera de 10 km del último día del año en Barcelona, con salida en la calle Selva de Mar a las 17:15.",
+   "descripcion": "B100 Cursa dels Nassos de 10 km, organizada por el Ayuntamiento de Barcelona y La Sansi / Sportlife dentro del calendario de la Federación Catalana de Atletismo. Salida en la calle Selva de Mar: silla de ruedas a las 17:14 y oleadas a las 17:15, 17:21, 17:28 y 17:35 aproximadamente. Chip obligatorio (el desechable cuesta 2 €).",
+   "municipio": {
+    "id": 2005,
+    "nombre": "Barcelona",
+    "slug": "barcelona",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": "17:15:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2026-12-31T22:59:59Z",
+   "terminado": false,
+   "lugar": "Calle Selva de Mar (salida)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": "Ayuntamiento de Barcelona y La Sansi / Sportlife",
+   "urlInformacion": "https://www.cursadenassos.barcelona/es",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Cursa dels Nassos (organizador)",
+   "fuenteUrl": "https://www.cursadenassos.barcelona/es/la-carrera/reglamento2",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2009,
+   "titulo": "Zurich Marató Barcelona",
+   "slug": "zurich-marato-barcelona-2027",
+   "resumen": "Maratón de Barcelona: 42,195 km con salida a las 8:30.",
+   "descripcion": "Maratón de Barcelona, con coordinación y titularidad del Institut Barcelona Esports y organización ejecutiva de RPM Sports. Salida a las 8:30; tiempo máximo oficial de 6 horas desde que sale el último participante.",
+   "municipio": {
+    "id": 2005,
+    "nombre": "Barcelona",
+    "slug": "barcelona",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-03-14",
+   "horaInicio": "08:30:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-03-14T22:59:59Z",
+   "terminado": false,
+   "lugar": "Barcelona",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": "Institut Barcelona Esports (titular) y RPM Sports (organización ejecutiva)",
+   "urlInformacion": "https://zurichmaratobarcelona.es/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Zurich Marató Barcelona (organizador)",
+   "fuenteUrl": "https://zurichmaratobarcelona.es/es/soy-corredor-a/reglamento/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2010,
+   "titulo": "San Silvestre Popular Valenciana",
+   "slug": "san-silvestre-popular-valenciana-2026",
+   "resumen": "San Silvestre solidaria de 5 km por el centro de València, competitiva y no competitiva, con salida a las 20:00.",
+   "descripcion": "41.ª edición, organizada por la Concejalía de Deportes y la Fundación Deportiva Municipal del Ayuntamiento de València. 5.000 m no homologados desde la calle Xàtiva (cruce con San Vicente Mártir) hasta la plaza del Ayuntamiento, con salida a las 20:00 y 1 h 15 min de tiempo máximo. Modalidad competitiva: 300 dorsales preferentes con requisitos de marca, en las oficinas de la S. D. Correcaminos hasta el 29 de diciembre a las 18:00. Modalidad no competitiva: 18.000 dorsales en El Corte Inglés de València desde el 5 de diciembre. En ambas, donativo de 2 € para la Asociación Española Cáncer de Mama Metastásico.",
+   "municipio": {
+    "id": 2006,
+    "nombre": "València",
+    "slug": "valencia",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-30",
+   "horaInicio": "20:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2026-12-30T22:59:59Z",
+   "terminado": false,
+   "lugar": "Calle Xàtiva (salida) y plaza del Ayuntamiento (meta)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "Donativo de 2 €",
+   "organizador": "Ayuntamiento de València (Concejalía de Deportes y Fundación Deportiva Municipal)",
+   "urlInformacion": "https://www.valencia.es/documents/d/guest/reglamento_san_silvestre_2026",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Ayuntamiento de València (organizador)",
+   "fuenteUrl": "https://www.valencia.es/documents/d/guest/reglamento_san_silvestre_2026",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2011,
+   "titulo": "Medio Maratón Valencia Trinidad Alfonso",
+   "slug": "medio-maraton-valencia-trinidad-alfonso-2027",
+   "resumen": "Medio maratón de València: 21,097 km con salida a las 8:25 y tiempo máximo de 2 h 45 min.",
+   "descripcion": "36.ª edición, organizada por la S. D. Correcaminos con el apoyo institucional del Ayuntamiento de València. Salida a las 8:25 en oleadas por marca acreditada; la carrera termina a las 12:20 (2 h 45 min de tiempo máximo).",
+   "municipio": {
+    "id": 2006,
+    "nombre": "València",
+    "slug": "valencia",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-10-24",
+   "horaInicio": "08:25:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-10-24T22:59:59Z",
+   "terminado": false,
+   "lugar": "València",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": "S. D. Correcaminos",
+   "urlInformacion": "https://www.valenciaciudaddelrunning.com/medio/medio-maraton/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Valencia Ciudad del Running (organizador)",
+   "fuenteUrl": "https://www.valenciaciudaddelrunning.com/medio/reglamento-21k-valencia-2027/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2012,
+   "titulo": "Maratón Valencia Trinidad Alfonso",
+   "slug": "maraton-valencia-trinidad-alfonso-2027",
+   "resumen": "Maratón de València: 42,195 km con salida a las 8:15 y tiempo máximo de 5 h 30 min.",
+   "descripcion": "47.ª edición, con el apoyo institucional del Ayuntamiento de València. Salida a las 8:15 en oleadas por marca acreditada; la carrera termina a las 15:35 (5 h 30 min de tiempo máximo desde el paso por la salida).",
+   "municipio": {
+    "id": 2006,
+    "nombre": "València",
+    "slug": "valencia",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-12-05",
+   "horaInicio": "08:15:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-12-05T22:59:59Z",
+   "terminado": false,
+   "lugar": "València",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": "https://www.valenciaciudaddelrunning.com/maraton/reglamento-42k-valencia-2027/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Valencia Ciudad del Running (organizador)",
+   "fuenteUrl": "https://www.valenciaciudaddelrunning.com/maraton/reglamento-42k-valencia-2027/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2013,
+   "titulo": "Zurich Maratón de Sevilla",
+   "slug": "zurich-maraton-de-sevilla-2027",
+   "resumen": "Maratón de Sevilla, con dorsales agotados (20.000 participantes) y lista de espera.",
+   "descripcion": "Edición de 2027 del maratón de Sevilla. La organización anuncia que agotó sus 20.000 dorsales y mantiene lista de espera. Hora de salida no publicada todavía en su web.",
+   "municipio": {
+    "id": 2007,
+    "nombre": "Sevilla",
+    "slug": "sevilla",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-02-21",
+   "horaInicio": null,
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-02-21T22:59:59Z",
+   "terminado": false,
+   "lugar": "Sevilla",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": null,
+   "urlInformacion": "https://www.zurichmaratonsevilla.es/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Zurich Maratón de Sevilla (organizador)",
+   "fuenteUrl": "https://www.zurichmaratonsevilla.es/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2014,
+   "titulo": "Maratón de Zaragoza",
+   "slug": "maraton-de-zaragoza-2027",
+   "resumen": "MANN-FILTER Maratón de Zaragoza: 42,195 km homologados por la RFEA, salida a las 8:30.",
+   "descripcion": "Organizado por el Club de Atletismo Corre en Zaragoza y LASTLAP SLU, homologado por la RFEA. Salida a las 8:30. Límite de 4.000 corredores. Precios por plazos (más 5 % de gastos de gestión): 55 € del 14 de diciembre al 7 de marzo y 65 € desde el 8 de marzo hasta el cierre.",
+   "municipio": {
+    "id": 2008,
+    "nombre": "Zaragoza",
+    "slug": "zaragoza",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-04-18",
+   "horaInicio": "08:30:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-04-18T22:59:59Z",
+   "terminado": false,
+   "lugar": "Zaragoza",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "55 € hasta el 7 de marzo; 65 € desde el 8 de marzo (+5 % de gestión)",
+   "organizador": "Club de Atletismo Corre en Zaragoza y LASTLAP SLU",
+   "urlInformacion": "https://www.zaragozamaraton.com/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "MANN-FILTER Maratón de Zaragoza (organizador)",
+   "fuenteUrl": "https://www.zaragozamaraton.com/reglamento_maraton.php",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  },
+  {
+   "id": 2015,
+   "titulo": "San Silvestre Gijón",
+   "slug": "san-silvestre-gijon-2026",
+   "resumen": "San Silvestre de Gijón, organizada por el Patronato Deportivo Municipal y la A.D. Gijón Atletismo.",
+   "descripcion": "57.ª edición. La web oficial confirma la fecha, pero avisa de que la información de 2026 se publicará próximamente y de que los horarios y recorridos que muestra son de 2025: por eso aquí no figuran distancias, horas ni precios.",
+   "municipio": {
+    "id": 2009,
+    "nombre": "Gijón",
+    "slug": "gijon",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2026-12-31",
+   "horaInicio": null,
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2026-12-31T22:59:59Z",
+   "terminado": false,
+   "lugar": "Gijón",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": null,
+   "organizador": "Patronato Deportivo Municipal y A.D. Gijón Atletismo",
+   "urlInformacion": "https://www.sansilvestregijon.es/",
+   "urlEntradas": null,
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "San Silvestre Gijón (organizador)",
+   "fuenteUrl": "https://www.sansilvestregijon.es/",
+   "fechaConsulta": "2026-12-20",
+   "actualizadoEn": "2026-12-20T12:00:00Z"
+  }
+ ],
+ "municipios": [
+  {
+   "id": 1,
+   "nombre": "El Molar",
+   "slug": "el-molar",
+   "latitud": 40.735,
+   "longitud": -3.581389
+  },
+  {
+   "id": 9,
+   "nombre": "Pedrezuela",
+   "slug": "pedrezuela",
+   "latitud": 40.743889,
+   "longitud": -3.600833
+  },
+  {
+   "id": 3,
+   "nombre": "San Agustín del Guadalix",
+   "slug": "san-agustin-del-guadalix",
+   "latitud": 40.678056,
+   "longitud": -3.615
+  },
+  {
+   "id": 6,
+   "nombre": "Venturada",
+   "slug": "venturada",
+   "latitud": 40.798889,
+   "longitud": -3.621667
+  },
+  {
+   "id": 10,
+   "nombre": "Torrelaguna",
+   "slug": "torrelaguna",
+   "latitud": 40.826111,
+   "longitud": -3.538889
+  },
+  {
+   "id": 8,
+   "nombre": "La Cabrera",
+   "slug": "la-cabrera",
+   "latitud": 40.863889,
+   "longitud": -3.613333
+  },
+  {
+   "id": 7,
+   "nombre": "Bustarviejo",
+   "slug": "bustarviejo",
+   "latitud": 40.858889,
+   "longitud": -3.71
+  },
+  {
+   "id": 2,
+   "nombre": "Miraflores de la Sierra",
+   "slug": "miraflores-de-la-sierra",
+   "latitud": 40.811389,
+   "longitud": -3.768611
+  },
+  {
+   "id": 5,
+   "nombre": "Lozoyuela-Navas-Sieteiglesias",
+   "slug": "lozoyuela",
+   "latitud": 40.928611,
+   "longitud": -3.620556
+  },
+  {
+   "id": 11,
+   "nombre": "Buitrago del Lozoya",
+   "slug": "buitrago-del-lozoya",
+   "latitud": 40.991944,
+   "longitud": -3.638889
+  },
+  {
+   "id": 12,
+   "nombre": "Rascafría",
+   "slug": "rascafria",
+   "latitud": 40.904722,
+   "longitud": -3.879444
+  },
+  {
+   "id": 24,
+   "nombre": "El Atazar",
+   "slug": "el-atazar",
+   "latitud": 40.934444,
+   "longitud": -3.471944
+  },
+  {
+   "id": 49,
+   "nombre": "El Berrueco",
+   "slug": "el-berrueco",
+   "latitud": 40.888056,
+   "longitud": -3.560556
+  },
+  {
+   "id": 19,
+   "nombre": "Cabanillas de la Sierra",
+   "slug": "cabanillas-de-la-sierra",
+   "latitud": 40.821389,
+   "longitud": -3.625833
+  },
+  {
+   "id": 46,
+   "nombre": "Canencia",
+   "slug": "canencia",
+   "latitud": 40.909444,
+   "longitud": -3.7375
+  },
+  {
+   "id": 27,
+   "nombre": "Gargantilla del Lozoya y Pinilla de Buitrago",
+   "slug": "gargantilla-del-lozoya-y-pinilla-de-buitrago",
+   "latitud": 40.965556,
+   "longitud": -3.716944
+  },
+  {
+   "id": 28,
+   "nombre": "Horcajo de la Sierra-Aoslos",
+   "slug": "horcajo-de-la-sierra-aoslos",
+   "latitud": 41.068056,
+   "longitud": -3.585833
+  },
+  {
+   "id": 48,
+   "nombre": "Horcajuelo de la Sierra",
+   "slug": "horcajuelo-de-la-sierra",
+   "latitud": 41.06,
+   "longitud": -3.545278
+  },
+  {
+   "id": 35,
+   "nombre": "Lozoya",
+   "slug": "lozoya",
+   "latitud": 40.955833,
+   "longitud": -3.796667
+  },
+  {
+   "id": 43,
+   "nombre": "Madarcos",
+   "slug": "madarcos",
+   "latitud": 41.047222,
+   "longitud": -3.581944
+  },
+  {
+   "id": 33,
+   "nombre": "Patones",
+   "slug": "patones",
+   "latitud": 40.854722,
+   "longitud": -3.485278
+  },
+  {
+   "id": 30,
+   "nombre": "Pinilla del Valle",
+   "slug": "pinilla-del-valle",
+   "latitud": 40.928056,
+   "longitud": -3.824444
+  },
+  {
+   "id": 22,
+   "nombre": "Puentes Viejas",
+   "slug": "puentes-viejas",
+   "latitud": 40.965,
+   "longitud": -3.584167
+  },
+  {
+   "id": 26,
+   "nombre": "Redueña",
+   "slug": "reduena",
+   "latitud": 40.816389,
+   "longitud": -3.603611
+  },
+  {
+   "id": 15,
+   "nombre": "Robledillo de la Jara",
+   "slug": "robledillo-de-la-jara",
+   "latitud": 40.9525,
+   "longitud": -3.525556
+  },
+  {
+   "id": 51,
+   "nombre": "Valdemanco",
+   "slug": "valdemanco",
+   "latitud": 40.8725,
+   "longitud": -3.663056
+  },
+  {
+   "id": 23,
+   "nombre": "Villavieja del Lozoya",
+   "slug": "villavieja-del-lozoya",
+   "latitud": 41.005833,
+   "longitud": -3.671111
+  },
+  {
+   "id": 34,
+   "nombre": "Guadalix de la Sierra",
+   "slug": "guadalix-de-la-sierra",
+   "latitud": 40.785,
+   "longitud": -3.695
+  },
+  {
+   "id": 16,
+   "nombre": "Soto del Real",
+   "slug": "soto-del-real",
+   "latitud": 40.754167,
+   "longitud": -3.783333
+  },
+  {
+   "id": 13,
+   "nombre": "Manzanares el Real",
+   "slug": "manzanares-el-real",
+   "latitud": 40.727222,
+   "longitud": -3.861111
+  },
+  {
+   "id": 52,
+   "nombre": "El Boalo",
+   "slug": "el-boalo",
+   "latitud": 40.718889,
+   "longitud": -3.920556
+  }
+ ]
+}

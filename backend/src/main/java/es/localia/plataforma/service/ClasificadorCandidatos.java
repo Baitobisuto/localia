@@ -111,6 +111,13 @@ public final class ClasificadorCandidatos {
 
     // Clasifica un candidato. municipioFuente es el de la fuente (null si es comarcal o regional) y hoy, la fecha de Madrid.
     public static Clasificacion clasificar(EventoExtraido e, MunicipioConocido municipioFuente, List<MunicipioConocido> ambito, LocalDate hoy) {
+        return clasificar(e, municipioFuente, ambito, hoy, true);
+    }
+
+    // Igual, pero con areaAgenda=false (fuentes de carreras de toda España) no se marca FUERA_DE_AREA por citar un municipio
+    // de fuera del norte de Madrid: para esas fuentes no es un error de ámbito.
+    public static Clasificacion clasificar(EventoExtraido e, MunicipioConocido municipioFuente, List<MunicipioConocido> ambito, LocalDate hoy,
+                                           boolean areaAgenda) {
         String titulo = normalizar(e.titulo());
         String texto = titulo + " " + normalizar(e.descripcion()) + " " + normalizar(e.lugar()) + " " + normalizar(e.direccion());
         List<String> avisos = new ArrayList<>();
@@ -136,7 +143,7 @@ public final class ClasificadorCandidatos {
             if (citado) mencionados.add(m);
         }
         String fuera = null;
-        for (String nombre : FUERA_DEL_AMBITO) {
+        for (String nombre : areaAgenda ? FUERA_DEL_AMBITO : List.<String>of()) {
             if (contiene(sinAmbito, normalizar(nombre))) { fuera = nombre; break; }
         }
         if (fuera != null) {

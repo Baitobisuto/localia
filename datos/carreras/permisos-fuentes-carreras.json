@@ -1,0 +1,155 @@
+{
+ "generado": "2026-12-20T17:21:11.384Z",
+ "agente": "ProxiMolarVerificador/1.0 (revisión puntual de condiciones de uso; sin rastreo)",
+ "fuentes": [
+  {
+   "nombre": "Real Federación Española de Atletismo (calendario)",
+   "url": "https://atletismorfea.es/calendario",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_CONDICIONES_CLARAS",
+   "formatos": [],
+   "paginasLegales": [
+    {
+     "url": "https://atletismorfea.es/aviso-legal",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    },
+    {
+     "url": "https://atletismorfea.es/terminos-condiciones",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    }
+   ],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federación Aragonesa de Atletismo",
+   "url": "https://www.federacionaragonesadeatletismo.com/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_CONDICIONES_CLARAS",
+   "formatos": [
+    "RSS/Atom"
+   ],
+   "paginasLegales": [
+    {
+     "url": "https://www.federacionaragonesadeatletismo.com/advertencia-legal/",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    }
+   ],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federación de Atletismo de Castilla-La Mancha",
+   "url": "https://www.faclm.com/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_AVISO_LEGAL_ENLAZADO",
+   "formatos": [],
+   "paginasLegales": [],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federació Catalana d'Atletisme",
+   "url": "https://www.fcatletisme.cat/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_AVISO_LEGAL_ENLAZADO",
+   "formatos": [
+    "RSS/Atom",
+    "iCalendar",
+    "JSON-LD Event"
+   ],
+   "paginasLegales": [],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federació d'Atletisme de la Comunitat Valenciana",
+   "url": "https://www.facv.es/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_AVISO_LEGAL_ENLAZADO",
+   "formatos": [],
+   "paginasLegales": [],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federación Galega de Atletismo",
+   "url": "https://atletismo.gal/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_CONDICIONES_CLARAS",
+   "formatos": [],
+   "paginasLegales": [
+    {
+     "url": "https://atletismo.gal/aviso-legal/",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    }
+   ],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federación de Atletismo de Madrid",
+   "url": "https://www.atletismomadrid.com/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_CONDICIONES_CLARAS",
+   "formatos": [
+    "RSS/Atom"
+   ],
+   "paginasLegales": [
+    {
+     "url": "https://www.atletismomadrid.com/images/stories/ficheros/documentos/avisosLegales/AvisoLegal.pdf",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    },
+    {
+     "url": "https://www.atletismomadrid.com/images/stories/ficheros/documentos/avisosLegales/CondicionesUso.pdf",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    }
+   ],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federación de Atletismo de la Región de Murcia",
+   "url": "https://www.famu.es/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_AVISO_LEGAL_ENLAZADO",
+   "formatos": [
+    "RSS/Atom"
+   ],
+   "paginasLegales": [],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federación Navarra de Atletismo",
+   "url": "https://www.fnaf.es/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_CONDICIONES_CLARAS",
+   "formatos": [],
+   "paginasLegales": [
+    {
+     "url": "https://www.fnaf.es/contenido/aviso-legal",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    }
+   ],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  },
+  {
+   "nombre": "Federación Española de Deportes de Montaña y Escalada (carreras por montaña)",
+   "url": "https://www.fedme.es/",
+   "fecha": "2026-12-20",
+   "resultado": "SIN_CONDICIONES_CLARAS",
+   "formatos": [
+    "RSS/Atom",
+    "iCalendar"
+   ],
+   "paginasLegales": [
+    {
+     "url": "https://fedme.es/aviso-legal/",
+     "codigo": "SIN_CONDICIONES_CLARAS",
+     "fragmento": null
+    }
+   ],
+   "decision": "NO HABILITAR sin confirmación expresa del propietario: este resultado es un indicio automático, no un permiso"
+  }
+ ]
+}

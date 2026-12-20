@@ -475,6 +475,7 @@ public class AdminIngestaService {
         return new Referencias(m, c);
     }
 
+    // Candidato como DTO del panel: datos, sugerencias, evidencia, lo que falta y el cambio que la fuente publique después.
     private static CandidatoDto convertir(CandidatoEvento c, Referencias refs) {
         List<String> faltan = new ArrayList<>();
         if (c.getFechaInicio() == null) faltan.add("FECHA");
@@ -494,6 +495,6 @@ public class AdminIngestaService {
                 c.getFechaInicio(), c.getHoraInicio(), c.getFechaFin(), c.getHoraFin(), c.getLugar(), c.getDireccion(), c.getGratuito(), c.getPrecio(),
                 c.getOrganizador(), c.getUrlOriginal(), c.getEstadoEvento(), c.getCalidad(), c.getAvisos(), c.getEstado(), c.getMotivoRevision(),
                 c.getEventoId(), c.getContactoNombre(), c.getContactoEmail(), c.getRecibidoEn(), c.getRevisadoEn(), c.getRevisadoPor(),
-                sugerencias, evidencia, faltan);
+                sugerencias, evidencia, faltan, c.getCambioDetectado(), c.getCambioDetectadoEn());
     }
 }

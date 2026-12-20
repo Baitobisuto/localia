@@ -1,0 +1,27 @@
+{
+  "aviso": "Candidatas a fuente oficial del calendario de carreras por ámbito. Una URL de esta lista NO es fuente verificada hasta que scripts/verificar-fuentes-carreras.mjs comprueba respuesta, robots.txt y que el título identifica a la federación; el resultado se guarda en fuentes-carreras-verificacion.json. Ninguna se activa para la ingesta sin revisar sus condiciones de uso.",
+  "candidatas": [
+    {"ambito": "NACIONAL", "codigo": null, "nombre": "Real Federación Española de Atletismo (calendario)", "tipo": "FEDERACION", "url": "https://atletismorfea.es/calendario", "identidad": ["rfea", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "01", "nombre": "Federación Andaluza de Atletismo", "tipo": "FEDERACION", "url": "https://www.fedatletismoandaluza.net/", "identidad": ["andaluza", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "02", "nombre": "Federación Aragonesa de Atletismo", "tipo": "FEDERACION", "url": "https://www.federacionaragonesadeatletismo.com/", "identidad": ["aragonesa", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "03", "nombre": "Federación de Atletismo del Principado de Asturias", "tipo": "FEDERACION", "url": "https://www.fapa.es/", "identidad": ["asturias", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "04", "nombre": "Federació d'Atletisme de les Illes Balears", "tipo": "FEDERACION", "url": "https://www.fabib.es/", "identidad": ["atletisme", "balears"]},
+    {"ambito": "AUTONOMICO", "codigo": "05", "nombre": "Federación Canaria de Atletismo", "tipo": "FEDERACION", "url": "https://www.fcatletismo.com/", "identidad": ["canaria", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "06", "nombre": "Federación Cántabra de Atletismo", "tipo": "FEDERACION", "url": "https://www.fcatletismo.es/", "identidad": ["cantabra", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "07", "nombre": "Federación de Atletismo de Castilla y León", "tipo": "FEDERACION", "url": "https://www.fetacyl.es/", "identidad": ["castilla y leon", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "08", "nombre": "Federación de Atletismo de Castilla-La Mancha", "tipo": "FEDERACION", "url": "https://www.faclm.com/", "identidad": ["castilla", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "09", "nombre": "Federació Catalana d'Atletisme", "tipo": "FEDERACION", "url": "https://www.fcatletisme.cat/", "identidad": ["catalana", "atletisme"]},
+    {"ambito": "AUTONOMICO", "codigo": "10", "nombre": "Federació d'Atletisme de la Comunitat Valenciana", "tipo": "FEDERACION", "url": "https://www.facv.es/", "identidad": ["atletismo", "valenciana"]},
+    {"ambito": "AUTONOMICO", "codigo": "11", "nombre": "Federación Extremeña de Atletismo", "tipo": "FEDERACION", "url": "https://www.fexa.es/", "identidad": ["extreme", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "12", "nombre": "Federación Galega de Atletismo", "tipo": "FEDERACION", "url": "https://atletismo.gal/", "identidad": ["galega", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "13", "nombre": "Federación de Atletismo de Madrid", "tipo": "FEDERACION", "url": "https://www.atletismomadrid.com/", "identidad": ["madrid", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "14", "nombre": "Federación de Atletismo de la Región de Murcia", "tipo": "FEDERACION", "url": "https://www.famu.es/", "identidad": ["murcia", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "15", "nombre": "Federación Navarra de Atletismo", "tipo": "FEDERACION", "url": "https://www.fnaf.es/", "identidad": ["navarra", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "16", "nombre": "Federación Vasca de Atletismo", "tipo": "FEDERACION", "url": "https://www.atletismoeuskadi.eus/", "identidad": ["atletismo", "euskadi"]},
+    {"ambito": "AUTONOMICO", "codigo": "17", "nombre": "Federación Riojana de Atletismo", "tipo": "FEDERACION", "url": "https://www.fedriojanaatletismo.com/", "identidad": ["riojana", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "18", "nombre": "Federación Ceutí de Atletismo", "tipo": "FEDERACION", "url": null, "identidad": ["ceut", "atletismo"]},
+    {"ambito": "AUTONOMICO", "codigo": "19", "nombre": "Federación Melillense de Atletismo", "tipo": "FEDERACION", "url": null, "identidad": ["melill", "atletismo"]},
+    {"ambito": "NACIONAL", "codigo": null, "nombre": "Federación Española de Deportes de Montaña y Escalada (carreras por montaña)", "tipo": "FEDERACION", "url": "https://www.fedme.es/", "identidad": ["fedme", "monta"]},
+    {"ambito": "AUTONOMICO", "codigo": "13", "nombre": "Federación Madrileña de Montañismo", "tipo": "FEDERACION", "url": "https://www.fmm.es/", "identidad": ["madrile", "monta"]}
+  ]
+}

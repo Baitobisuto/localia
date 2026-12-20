@@ -41,6 +41,14 @@ export default function Privacidad() {
         y, posteriormente, durante el plazo necesario para atender posibles responsabilidades legales.
       </p>
 
+      <h2 id="recordatorios">Avisos de carreras por email</h2>
+      <p>
+        Si pides avisos sobre una carrera, guardamos tu email, la carrera, los avisos elegidos y el texto de consentimiento
+        aceptado. No se envía nada hasta que confirmas con el enlace del primer correo; si no lo confirmas en 48 horas, la
+        petición se borra. Cada aviso incluye un enlace de baja: al usarlo borramos tu email de esa suscripción. Los avisos
+        solo repiten datos publicados en la ficha y nunca incluyen publicidad.
+      </p>
+
       <h2>Medición propia de uso</h2>
       <p>
         Contamos de forma agregada las visitas a páginas, fichas y eventos y los clics en «Llamar», «WhatsApp», «Cómo llegar»,

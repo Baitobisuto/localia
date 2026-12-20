@@ -48,6 +48,17 @@ localia:
 
   frontend-url: ${FRONTEND_URL:http://localhost:3000}
 
+  # Recordatorios de carreras por email (opt-in). Procesado DESACTIVADO y entrega SIMULADA por defecto: no sale ningún
+  # correo. RESEND exige además RECORDATORIOS_PROVEEDOR_AUTORIZADO=true (autorización expresa del propietario),
+  # MAIL_ENABLED=true, RESEND_FROM y RECORDATORIOS_SECRETO (firma de los enlaces de baja).
+  recordatorios:
+    habilitado: ${RECORDATORIOS_HABILITADO:false}
+    modo: ${RECORDATORIOS_MODO:SIMULADO}
+    proveedor-autorizado: ${RECORDATORIOS_PROVEEDOR_AUTORIZADO:false}
+    secreto: ${RECORDATORIOS_SECRETO:}
+    url-base: ${RECORDATORIOS_URL_BASE:https://proximolar.es}
+    intervalo: ${RECORDATORIOS_INTERVALO:PT10M}
+
   # Ingesta de eventos. La publicación automática está DESACTIVADA por defecto: aun activada, solo afecta a fuentes
   # verificadas de confianza alta marcadas una a una en el panel y a candidatos completos.
   ingesta:

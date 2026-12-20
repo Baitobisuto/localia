@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, Descubrir, EventoDetalle, Filtros, MunicipioConCoordenadas, PaginaEventos, PeriodoAgenda, Promocion } from "./types";
+import type { Carrera, Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, Descubrir, EventoDetalle, Filtros, IndiceCarreras, MunicipioConCoordenadas, PaginaEventos, PeriodoAgenda, Promocion, ResultadoCarreras } from "./types";
 import type { TipoSolicitud } from "./solicitudes";
 
 export const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api").replace(/\/$/, "");
@@ -106,3 +106,57 @@ export const obtenerDescubrir = cache((municipio = "") =>
   consultarApi<Descubrir>(`/descubrir${municipio ? `?municipio=${encodeURIComponent(municipio)}` : ""}`));
 export const obtenerPromociones = cache((ubicacion: "INICIO" | "MUNICIPIO" | "CATEGORIA" | "AGENDA", municipio = "", categoria = "") =>
   consultarApi<Promocion[]>(`/promociones?${new URLSearchParams({ ubicacion, municipio, categoria })}`));
+
+// Próximas carreras con los filtros de la API (solo los admitidos por lib/carreras; sin caché persistente).
+export const buscarCarreras = cache((consulta: string) => consultarApi<ResultadoCarreras>(`/carreras?${consulta}`));
+
+// Geografía oficial con el número de próximas carreras por ámbito (buscador, landings y sitemap).
+export const obtenerIndiceCarreras = cache(() => consultarApi<IndiceCarreras>("/carreras/indice"));
+
+// Capa deportiva de la ficha de un evento; undefined si el evento no es una carrera.
+export const obtenerCarrera = cache(async (municipio: string, slug: string): Promise<Carrera | undefined> => {
+  try {
+    return await consultarApi<Carrera>(`/municipios/${encodeURIComponent(municipio)}/eventos/${encodeURIComponent(slug)}/carrera`);
+  } catch (error) {
+    if (error instanceof ErrorApi && error.estado === 404) return undefined;
+    throw error;
+  }
+});
+
+// Ediciones que contienen los recorridos indicados (comparador; como máximo 3 ids numéricos).
+export const compararRecorridos = cache((ids: string) => consultarApi<Carrera[]>(`/carreras/comparar?recorridos=${encodeURIComponent(ids)}`));
+
+// Municipios oficiales del INE (todas las poblaciones de España, con o sin carreras) para resolver un texto libre.
+export type MunicipioOficial = { codigoIne: string; nombre: string; provincia: string; provinciaSlug: string; comunidad: string; comunidadSlug: string; slugPublicado: string | null };
+export const buscarMunicipiosOficiales = cache((texto: string) => consultarApi<MunicipioOficial[]>(`/geografia/municipios?q=${encodeURIComponent(texto)}&limite=8`));
+
+// Recordatorios de carreras (escritura pública limitada por IP en el backend). La IP la fija la plataforma, como en las solicitudes.
+export type EstadoSuscripcion = { estado: "PENDIENTE" | "CONFIRMADA" | "BAJA"; titulo: string | null; rutaFicha: string | null; tipos: string[] };
+
+async function postRecordatorio<T>(ruta: string, cuerpo: unknown, ipVisitante?: string): Promise<T | undefined> {
+  const token = process.env.SOLICITUDES_TOKEN_FRONTEND;
+  const identificacion: Record<string, string> = token && ipVisitante ? { "X-Cliente-IP": ipVisitante, "X-Frontend-Token": token } : {};
+  let respuesta: Response;
+  try {
+    respuesta = await fetch(`${apiUrl}/recordatorios${ruta}`, {
+      method: "POST", headers: { "Content-Type": "application/json", ...identificacion }, body: JSON.stringify(cuerpo),
+      cache: "no-store", signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new ErrorApi(503);
+  }
+  if (!respuesta.ok) throw new ErrorApi(respuesta.status);
+  return respuesta.status === 202 ? undefined : await respuesta.json() as T;
+}
+
+export async function suscribirRecordatorio(datos: { eventoId: number; email: string; tipos: string[]; consentimiento: boolean }, ip?: string): Promise<void> {
+  await postRecordatorio<void>("", datos, ip);
+}
+
+export async function confirmarRecordatorio(token: string, ip?: string): Promise<EstadoSuscripcion> {
+  return (await postRecordatorio<EstadoSuscripcion>("/confirmar", { token }, ip))!;
+}
+
+export async function bajaRecordatorio(token: string, ip?: string): Promise<EstadoSuscripcion> {
+  return (await postRecordatorio<EstadoSuscripcion>("/baja", { token }, ip))!;
+}

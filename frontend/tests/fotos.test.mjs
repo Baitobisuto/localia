@@ -71,3 +71,79 @@ test("las fotos se sirven desde el propio sitio, sin enlaces externos", () => {
   const componente = leer("../src/components/TarjetaEvento.tsx");
   assert.match(componente, /Foto ilustrativa/);
 });
+
+// Fotos de carreras: catálogo propio 16:9 con procedencia y reglas de elección por disciplina (nunca la carrera concreta).
+const carrerasFotos = JSON.parse(leer("../src/lib/fotos-carreras.json"));
+async function cargarFotosCarreras() {
+  const fuente = leer("../src/lib/fotos-carreras.ts")
+    .replace(/import catalogo from .*\n/, `const catalogo = ${JSON.stringify(carrerasFotos)};\n`)
+    .replace(/import \{ FOTOS, type FotoTematica \} from .*\n/, `const FOTOS = ${JSON.stringify(tematicas)};\n`)
+    .replace(/import type .*\n/g, "");
+  const js = ts.transpileModule(fuente, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+  return import("data:text/javascript," + encodeURIComponent(js));
+}
+const fc = await cargarFotosCarreras();
+
+test("las fotos de carreras son WebP locales 16:9 con licencia libre, autor y origen", async () => {
+  const sharp = createRequire(import.meta.url)("sharp");
+  for (const f of carrerasFotos) {
+    assert.match(f.id, /^carreras-[a-z]+-\d$/);
+    assert.match(f.archivo, /^\/fotos\/carreras\/carreras-[a-z]+-\d-1280\.webp$/);
+    for (const [ancho, alto] of [[1280, 720], [640, 360]]) {
+      const ruta = new URL(`../public${f.archivo.replace("-1280.webp", `-${ancho}.webp`)}`, import.meta.url);
+      assert.ok(existsSync(ruta), `falta ${ruta.pathname}`);
+      const m = await sharp(readFileSync(ruta)).metadata();
+      assert.equal(m.format, "webp"); assert.equal(m.width, ancho); assert.equal(m.height, alto);
+      assert.equal(m.exif, undefined, `${f.id} conserva EXIF`);
+      assert.ok(statSync(ruta).size < 400_000, `${f.id} pesa demasiado`);
+    }
+    assert.match(f.licencia, LICENCIAS, `${f.id}: licencia ${f.licencia}`);
+    if (/BY/.test(f.licencia)) { assert.ok(f.autor, `${f.id} sin autor`); assert.match(f.licenciaUrl, /^https:\/\/creativecommons\.org\//); }
+    assert.match(f.fuente, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    assert.ok(f.alt.length > 20 && f.fechaConsulta === "2026-12-20");
+  }
+  for (const ancho of [960, 1600, 2400]) assert.ok(existsSync(new URL(`../public/fotos/carreras/carreras-trail-1-panoramica-${ancho}.webp`, import.meta.url)));
+});
+
+test("cada disciplina con fotos tiene al menos tres variantes", () => {
+  for (const g of ["trail", "asfalto", "maraton", "nocturna", "obstaculos"]) assert.ok(fc.fotosDeGrupo(g).length >= 3, `pocas fotos de ${g}`);
+  assert.ok(fc.fotosDeGrupo("cross").length >= 2);
+});
+
+test("cada carrera recibe la foto de su disciplina y pista se queda con la ilustración", () => {
+  const c = (eventoId, titulo, disciplina, tematicas = [], km = []) => ({ eventoId, titulo, disciplina, tematicas,
+    recorridos: km.map((d, i) => ({ id: i, modalidad: "CARRERA", distanciaM: d * 1000 })) });
+  const casos = [
+    [c(1, "Iberika Trail Torrelaguna", "TRAIL", [], [12, 25]), "trail"],
+    [c(2, "Carrera de montaña", null), "trail"],
+    [c(3, "San Silvestre Vallecana Popular", "ASFALTO", ["san-silvestre"], [10]), "asfalto"],
+    [c(4, "Media Maratón Ciudad de Getafe", "ASFALTO", [], [21.0975]), "maraton"],
+    [c(5, "Zurich Marató Barcelona", null), "maraton"],
+    [c(6, "Carrera nocturna", "ASFALTO", ["nocturna"], [5]), "nocturna"],
+    [c(7, "Cross Popular de Valdemoro", "CROSS", [], [6]), "cross"],
+    [c(8, "Cross universitario", null), "cross"],
+    [c(9, "Carrera de obstáculos", "OBSTACULOS"), "obstaculos"],
+    [c(10, "Milla en pista", "PISTA", [], [1.609]), undefined],
+    [c(11, "Carrera popular", null, [], [5]), "asfalto"],
+  ];
+  for (const [carrera, grupo] of casos) {
+    assert.equal(fc.grupoFotoCarrera(carrera), grupo, carrera.titulo);
+    const f = fc.fotoCarrera(carrera);
+    if (grupo) assert.ok(fc.fotosDeGrupo(grupo).includes(f), carrera.titulo); else assert.equal(f, undefined);
+  }
+});
+
+test("las fotos de carreras se etiquetan como ilustrativas y no van al JSON-LD", () => {
+  assert.match(leer("../src/components/carreras/FotoCarrera.tsx"), /Foto ilustrativa/);
+  assert.match(leer("../src/components/carreras/HeroCarreras.tsx"), /Foto ilustrativa/);
+  for (const f of ["../src/lib/carreras.ts", "../src/lib/agenda.ts"]) assert.doesNotMatch(leer(f), /fotos-carreras|fotoCarrera/);
+});
+
+test("la imagen propia de una carrera (subida con permiso y crédito) va antes que la ilustrativa y solo si es local", () => {
+  const componente = leer("../src/components/carreras/FotoCarrera.tsx");
+  const propia = componente.indexOf("imagenEvento(carrera.imagenUrl"), ilustrativa = componente.indexOf("fotoCarrera(carrera)");
+  assert.ok(propia > 0 && propia < ilustrativa, "primero la imagen propia validada por imagenEvento (almacén de medios propio)");
+  assert.match(componente, /Imagen: \$\{carrera\.imagenCredito\}/, "con su crédito visible");
+  // El JSON-LD y og:image siguen sin usar fotos ilustrativas: solo la imagen propia o la tarjeta generada.
+  assert.doesNotMatch(leer("../src/lib/carreras.ts"), /fotos-carreras/);
+});

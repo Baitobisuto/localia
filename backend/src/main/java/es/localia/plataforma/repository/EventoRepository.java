@@ -13,12 +13,12 @@ import java.util.List;
 import java.util.Optional;
 
 public interface EventoRepository extends JpaRepository<Evento, Long> {
-    // Eventos publicados de municipios visibles que siguen vigentes en «desde» y empiezan como tarde en «hasta».
-    // Los filtros vacíos ("" o false) no restringen.
+    // Eventos publicados de municipios visibles de la guía (no los de solo carreras) que siguen vigentes en «desde» y empiezan
+    // como tarde en «hasta». Los filtros vacíos ("" o false) no restringen.
     @EntityGraph(attributePaths = {"municipio", "categoria"})
     @Query("""
             select e from Evento e join e.municipio m join e.categoria c
-            where e.estadoPublicacion = 'PUBLICADO' and m.activo = true
+            where e.estadoPublicacion = 'PUBLICADO' and m.activo = true and m.ambito = 'GUIA'
               and e.finEfectivo >= :desde and e.fechaInicio <= :hasta
               and (:municipio = '' or m.slug = :municipio)
               and (:categoria = '' or c.slug = :categoria)
@@ -58,10 +58,10 @@ public interface EventoRepository extends JpaRepository<Evento, Long> {
 
     boolean existsByMunicipioIdAndSlugAndIdNot(Long municipioId, String slug, Long id);
 
-    // Próximos eventos publicados por municipio (umbral de indexación de /{municipio}/agenda).
+    // Próximos eventos publicados por municipio de la guía (umbral de indexación de /{municipio}/agenda).
     @Query("""
             select e.municipio.slug, count(e) from Evento e
-            where e.estadoPublicacion = 'PUBLICADO' and e.municipio.activo = true and e.finEfectivo >= :ahora
+            where e.estadoPublicacion = 'PUBLICADO' and e.municipio.activo = true and e.municipio.ambito = 'GUIA' and e.finEfectivo >= :ahora
             group by e.municipio.slug""")
     List<Object[]> contarProximosPorMunicipio(@Param("ahora") Instant ahora);
 

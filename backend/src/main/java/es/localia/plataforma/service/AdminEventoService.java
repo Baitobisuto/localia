@@ -93,7 +93,17 @@ public class AdminEventoService {
         e.setPublicadoEn(reloj.instant());
         e = eventos.save(e);
         auditoria.registrarComo(null, credencial, "PUBLICAR_EVENTO_AUTOMATICO", "EVENTO", e.getId(), e.getTitulo());
+        activarSiSoloCarreras(municipio, null, credencial);
         return e.getId();
+    }
+
+    // Un municipio solo de carreras (ámbito CARRERAS) no tiene guía ni agenda propias: al publicar su primer evento se activa,
+    // para que la carrera aparezca sola en /carreras, sus landings y el sitemap. Queda auditado. Los municipios de la guía
+    // nunca se activan aquí (su activación cambia la guía y se decide a mano).
+    private void activarSiSoloCarreras(Municipio m, Long administradorId, String usuario) {
+        if (m.isActivo() || m.esDeLaGuia()) return;
+        m.setActivo(true);
+        auditoria.registrarComo(administradorId, usuario, "ACTIVAR_MUNICIPIO_CARRERAS", "MUNICIPIO", m.getId(), m.getNombre());
     }
 
     // Actualiza los datos; si el evento está publicado, se vuelven a exigir fuente y fecha de consulta.
@@ -165,6 +175,7 @@ public class AdminEventoService {
         e.setPublicadoEn(reloj.instant());
         e.setActualizadoPor(admin.usuario());
         auditoria.registrar(admin, "PUBLICAR_EVENTO", "EVENTO", id, e.getTitulo());
+        activarSiSoloCarreras(e.getMunicipio(), admin.id(), admin.usuario());
         return convertir(e);
     }
 
