@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import { diaYMes } from "@/lib/agenda";
 import { CLAVE_GUARDADAS, CLAVE_COMPARAR, CLAVE_PREFERENCIAS, escribirLista, instantanea, suscribir, type CarreraGuardada } from "@/lib/carreras-locales";
 
-// Carreras guardadas en este navegador. Muestra lo que se guardó (con su fecha) y enlaza a la ficha, que tiene los datos al día.
+// Carreras guardadas en este navegador. Muestra lo que se guardó (con su fecha, también como indicador compacto) y enlaza
+// a la ficha, que tiene los datos al día.
 export function MisCarreras() {
   const lista = JSON.parse(useSyncExternalStore(suscribir, () => instantanea(CLAVE_GUARDADAS), () => "null")) as CarreraGuardada[] | null;
   if (lista === null) return <p>Cargando tus carreras…</p>;
@@ -18,8 +20,10 @@ export function MisCarreras() {
   };
   if (lista.length === 0) return <section className="cr-vacio"><p>Aún no has guardado ninguna carrera. Pulsa «Guardar» en la ficha de una carrera
     y aparecerá aquí, solo en este navegador.</p><p><Link className="button" href="/carreras">Buscar carreras</Link></p></section>;
-  const item = (c: CarreraGuardada) => <li key={c.eventoId}><Link href={c.ruta}>{c.titulo}</Link><span>{c.fecha.split("-").reverse().join("/")} · {c.lugar}</span>
-    <button type="button" className="text-link" onClick={() => escribirLista(CLAVE_GUARDADAS, lista.filter(x => x.eventoId !== c.eventoId))}>Quitar</button></li>;
+  const item = (c: CarreraGuardada) => { const f = diaYMes(c.fecha); return <li key={c.eventoId}>
+    <span className="cr-fecha" aria-hidden="true"><small>{f.semana}</small><strong>{f.dia}</strong><small>{f.mes}</small></span>
+    <div><Link href={c.ruta}>{c.titulo}</Link><span>{c.fecha.split("-").reverse().join("/")} · {c.lugar}</span></div>
+    <button type="button" className="text-link" onClick={() => escribirLista(CLAVE_GUARDADAS, lista.filter(x => x.eventoId !== c.eventoId))}>Quitar<span className="sr-only"> {c.titulo}</span></button></li>; };
   return <>
     {proximas.length > 0 && <section><h2>Próximas</h2><ul className="cr-guardadas">{proximas.map(item)}</ul></section>}
     {pasadas.length > 0 && <section><h2>Ya celebradas</h2><ul className="cr-guardadas">{pasadas.map(item)}</ul></section>}

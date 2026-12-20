@@ -104,3 +104,30 @@ Fotografías reales con licencia libre, descargadas una sola vez de Wikimedia Co
 | `pueblo-pedrezuela` | Iglesia de San Miguel Arcángel de Pedrezuela | Dirección General de Turismo. Consejería de Economía e Innovación Tecnológica. Comunidad de Madrid | [CC BY 3.0 es](https://creativecommons.org/licenses/by/3.0/es/) | [Commons](https://commons.wikimedia.org/wiki/File:Parroquia_de_San_Miguel_Arc%C3%A1ngel_de_Pedrezuela.jpg) |
 | `pueblo-el-vellon` | Vista nocturna de El Vellón con la sierra al fondo | Fred 801 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:El_Vell%C3%B3n_(_Madrid_)_(cropped).jpg) |
 | `pueblo-torrelaguna` | Iglesia de Santa María Magdalena de Torrelaguna | Zarateman | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Torrelaguna_-_Iglesia_de_Santa_Mar%C3%ADa_Magdalena_07.jpg) |
+
+## Fotos de carreras (`src/lib/fotos-carreras.json`, consulta: 2026-12-20)
+
+Fotos ILUSTRATIVAS por disciplina para `/carreras` (ver `docs/CARRERAS.md` §11). Recortadas a 16:9 (`<id>-1280.webp` y
+`<id>-640.webp`, calidad 76/72, sin EXIF) en `frontend/public/fotos/carreras/`; `carreras-trail-1` tiene además una
+panorámica 21:9 (960, 1600 y 2400 px) para la cabecera. Se descargaron por la API de Commons con pausas y respetando sus
+límites (429). Asfalto usa también `carreras-populares-1` y `carreras-populares-2`. Siempre con la etiqueta «Foto
+ilustrativa»; nunca en el JSON-LD ni en `og:image`.
+
+| Id | Contenido | Autor | Licencia | Origen |
+|---|---|---|---|---|
+| `carreras-trail-1` | Corredor de montaña en un sendero de alta montaña con cumbres nevadas y lagos al fondo | iamsch | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Mountain_Race_(14221679748).jpg) |
+| `carreras-trail-2` | Corredor de montaña avanzando por una cresta herbosa entre cumbres | Rollopack | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Mountain_Runner_on_Becca_d%27Aver.jpg) |
+| `carreras-trail-3` | Corredor por un camino de montaña entre prados y muros de piedra | Martin Alvarez Espinar | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Commons](https://commons.wikimedia.org/wiki/File:La_Batallona_de_Somiedo.jpg) |
+| `carreras-trail-4` | Corredor con dorsal en una ladera de montaña con valles al fondo | Robin McConnell | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Helvellyn_Trail_race.jpg) |
+| `carreras-asfalto-1` | Zapatillas de un grupo de corredores sobre el asfalto durante una carrera | Josiah Mackenzie from San Francisco, USA | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Marathon_shoes.jpg) |
+| `carreras-asfalto-2` | Corredores por una calle del centro de una ciudad durante una carrera en asfalto | Jonas Tisell | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Streets_of_Oslo_during_the_BMW_Oslo_Maraton.jpg) |
+| `carreras-maraton-1` | Salida multitudinaria de un maratón por una avenida arbolada | Molowikico | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Marat%C3%B3n_Medell%C3%ADn_2019.jpg) |
+| `carreras-maraton-2` | Cientos de corredores en la salida de un maratón bajo el arco | Jaan Künnap | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Tallinna_Maraton_2023_(019).jpg) |
+| `carreras-maraton-3` | Corredores de un maratón saliendo de un túnel por una avenida | DemieK07 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Runners_exiting_a_road_tunnel_during_the_2024_Sofia_Marathon.jpg) |
+| `carreras-nocturna-1` | Pelotón de una carrera nocturna bajo las farolas de una calle | Holger.Ellgaard | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Midnattsloppet_2009a.jpg) |
+| `carreras-nocturna-2` | Corredores de una carrera nocturna por una calle iluminada | Holger.Ellgaard | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Midnattsloppet_2009.jpg) |
+| `carreras-nocturna-3` | Corredores en una carrera urbana al anochecer | AleWi | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Midnattsloppet_2015_-_2.JPG) |
+| `carreras-cross-1` | Dos corredores campo a través subiendo por una pradera junto a un bosque | Minnekon | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Haanja_triatlon_2023_c.jpg) |
+| `carreras-obstaculos-1` | Corredores superando un muro de escalada en una carrera de obstáculos con montañas al fondo | Strandkind13 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Kletterhindernis.jpg) |
+| `carreras-obstaculos-2` | Corredores trepando por un obstáculo de neumáticos | Ally tg | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons](https://commons.wikimedia.org/wiki/File:True_Grit_Obstacles.jpg) |
+| `carreras-obstaculos-3` | Corredores cruzando agua embarrada hacia un muro en una carrera de obstáculos | Capt. Monika Comeaux | [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Modenr_warriors_participate_in_Spartan_Race_120519-A-UN001-003.jpg) |

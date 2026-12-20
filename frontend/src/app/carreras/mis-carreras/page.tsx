@@ -8,5 +8,8 @@ export function generateMetadata() {
 
 // Carreras guardadas sin cuenta ni registro.
 export default function PaginaMisCarreras() {
-  return <div className="container cr-contenido"><h1 className="cr-h1-sencillo">Mis carreras</h1><MisCarreras/></div>;
+  return <>
+    <header className="cr-cabecera"><div className="container"><p className="cr-eyebrow">Guardadas en este navegador</p><h1>Mis carreras</h1></div></header>
+    <div className="container cr-contenido"><MisCarreras/></div>
+  </>;
 }

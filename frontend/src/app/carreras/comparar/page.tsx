@@ -6,6 +6,7 @@ import { textoFechaEvento } from "@/lib/agenda";
 import { urlPublica, formatearFecha } from "@/lib/enlaces";
 import { crearMetadata } from "@/lib/seo";
 import type { Carrera, Recorrido } from "@/lib/types";
+import { FotoCarrera } from "@/components/carreras/FotoCarrera";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -39,8 +40,9 @@ export default async function Comparar({ searchParams }: Props) {
   if (typeof r === "string" && ids.length === 0) redirect("/carreras/comparar");
   const carreras = ids.length ? await compararRecorridos(ids.join(",")) : [];
   const columnas = ids.flatMap(id => carreras.flatMap(c => c.recorridos.filter(x => x.id === id && x.modalidad === "CARRERA").map(x => ({ c, r: x }))));
-  return <div className="container cr-contenido">
-    <h1 className="cr-h1-sencillo">Comparar recorridos</h1>
+  return <>
+    <header className="cr-cabecera"><div className="container"><p className="cr-eyebrow">Hasta tres recorridos</p><h1>Comparar recorridos</h1></div></header>
+    <div className="container cr-contenido">
     {columnas.length < 2 ? <section className="cr-vacio">
       <p>Marca «Comparar» en dos o tres recorridos desde la ficha de cada carrera. La selección se guarda solo en este navegador.</p>
       {ids.length > 0 && columnas.length < ids.length && <p role="note">Alguno de los recorridos ya no está publicado o es una marcha no competitiva.</p>}
@@ -48,12 +50,13 @@ export default async function Comparar({ searchParams }: Props) {
       : <div className="cr-tabla-envoltorio" tabIndex={0} role="region" aria-label="Tabla comparativa">
         <table className="cr-tabla">
           <caption className="sr-only">Comparación de {columnas.length} recorridos</caption>
-          <thead><tr><td/>{columnas.map(({ c, r: x }) => <th key={x.id} scope="col"><Link href={rutaFicha(c)}>{c.titulo}</Link><span>{x.nombre}</span>
+          <thead><tr><td/>{columnas.map(({ c, r: x }) => <th key={x.id} scope="col"><FotoCarrera carrera={c} tamanos="240px"/><Link href={rutaFicha(c)}>{c.titulo}</Link><span>{x.nombre}</span>
             {c.estadoEvento !== "PROGRAMADO" && <em>{c.estadoEvento === "CANCELADO" ? "Cancelada" : c.estadoEvento === "APLAZADO" ? "Aplazada" : "Nueva fecha"}</em>}</th>)}</tr></thead>
           <tbody>{FILAS.map(f => <tr key={f.titulo}><th scope="row">{f.titulo}</th>{columnas.map(({ c, r: x }) => <td key={x.id}>{f.valor(c, x)}</td>)}</tr>)}</tbody>
         </table>
       </div>}
     <p className="cr-nota">El desnivel por km es un cálculo a partir de las cifras publicadas por cada organización; no es un dato oficial ni una
-      medida de dificultad. Los tracks GPX y los perfiles se enlazan solo si la organización los publica.</p>
-  </div>;
+      medida de dificultad. Los tracks GPX y los perfiles se enlazan solo si la organización los publica. Las fotos son ilustrativas de cada
+      disciplina, no de la carrera.</p>
+  </div></>;
 }

@@ -635,3 +635,76 @@ API_URL=http://127.0.0.1:4010/api NEXT_PUBLIC_SITE_URL=https://staging.proximola
 - Confirmar en las webs de sus organizadores las carreras vistas solo en agregadores (Media Maratón de Madrid, Gran Canaria, Medio Maratón de Sevilla, Castellón, Murcia, Santa Pola, Behobia).
 - Coordenadas trazables de los municipios solo de carreras, para la búsqueda por radio y las landings «cerca de».
 - Revisar las condiciones de uso de las fuentes de V26 antes de activar cualquier ingesta.
+
+## 11. Rediseño visual de /carreras y fotos por disciplina (2026-12-20)
+
+**Alcance.** Solo cambia la presentación de `/carreras`, las landings geográficas y de faceta, la búsqueda, el comparador,
+«Mis carreras» y la ficha de un evento **cuando tiene capa de carrera** (`.ficha-carrera`). Las fichas de planes que no son
+carreras, la agenda, la guía y el resto de páginas conservan su diseño. Además, `/creditos-fotos` añade los grupos de fotos
+de carreras (lo exigen sus licencias). No cambian rutas, canonical, `robots`, sitemap, lógica de datos ni API.
+
+**Identidad.** Paleta propia acotada a `.cr` y `.ficha-carrera`: noche de pinar `#0f1f19`, acento lima `#d4f25a` (solo
+sobre fondo oscuro), verde `#1f5a3f` para enlaces y fondo `#f4f4ef`. Titulares en sans-serif del sistema, peso 800 (sin
+fuentes externas: la CSP sigue igual). Móvil primero; sin animaciones salvo una elevación sutil de tarjetas al pasar el
+ratón, desactivada con `prefers-reduced-motion`.
+
+**Componentes** (`frontend/src/components/carreras/`):
+- `HeroCarreras`: cabecera fotográfica a sangre con degradado para el contraste del texto blanco y crédito visible de la
+  foto. Panorámica 21:9 en la portada y en las landings geográficas; foto de la disciplina en las landings de trail,
+  asfalto, cross, obstáculos, maratón/media y nocturnas. Es la única imagen con `fetchpriority="high"` (LCP).
+- `TarjetaCarrera`: portada 16:9 con un indicador de fecha compacto horizontal (sustituye al bloque vertical verde), tipo,
+  temáticas, nombre (único enlace), lugar, fecha, distancias, desnivel positivo publicado («hasta» el mayor si hay varios),
+  precio desde y estado de inscripción. Sin datos publicados, no se muestra la cifra.
+- `FotoCarrera`: imagen 16:9 con `width`/`height` reservados, `srcset` de 640/1280 px, `loading="lazy"` salvo en la ficha, y
+  la etiqueta «Foto ilustrativa» siempre visible. En tarjetas es decorativa (`alt=""`); en la ficha lleva un alt en español
+  que avisa de que no es de esa carrera.
+- Buscador montado sobre la cabecera; comparador con miniatura por columna y columnas de igual ancho; «Mis carreras» con
+  indicador de fecha compacto.
+
+**Estrategia de imagen** (`frontend/src/lib/fotos-carreras.ts`, detalle y créditos en `docs/FOTOS_TEMATICAS.md`):
+1. Imagen propia con permiso (cartel o foto oficial subida desde el panel, `imagenUrl` alojada en ProxiMolar): ya la usa
+   la ficha. **A 2026-12-20 ninguna carrera tiene foto o cartel oficial con permiso de reutilización verificado**, y
+   `/api/carreras` no expone `imagenUrl`, así que las tarjetas usan siempre el nivel 2.
+2. Foto ilustrativa de la disciplina: 16 fotos nuevas de Wikimedia Commons (CC0, dominio público, CC BY y CC BY-SA),
+   descargadas una vez, recortadas a 16:9, sin EXIF, alojadas en `public/fotos/carreras` (3,7 MB en total, 35 ficheros), y
+   las 2 de carreras populares ya existentes. Reglas: temática nocturna → nocturna; trail o mixta → montaña; cross → terreno
+   natural; obstáculos → obstáculos; asfalto con algún recorrido ≥ 21 km o «maratón» en el título → maratón; resto → asfalto.
+   Sin disciplina, el título decide (trail, cross, obstáculos). Variantes repartidas por id (3-4 por grupo; cross tiene 2
+   propias + 1 de pradera de montaña).
+3. Ilustración propia (`EscenaEvento` «deporte»): pista, sin fotos adecuadas.
+
+Nunca se presentan como fotos del evento: etiqueta visible, alt explícito en la ficha, crédito en la cabecera, en la ficha
+y en `/creditos-fotos`. **No van al JSON-LD ni a `og:image`** (siguen siendo la imagen propia o la tarjeta generada
+`tarjeta.png`). Se descartaron fotos de menores, de deportistas de élite reconocibles, con marcas en primer plano o con
+restricciones de *personality rights*. Ninguna foto procede de webs de organizadores ni de competidores.
+
+**Rendimiento y SEO comprobados** (build de producción local con la API simulada y Chromium headless, 1366 px y 390 px):
+- CLS 0 en `/carreras`, landing de provincia, municipio y trail, búsqueda, ficha de Torrelaguna y de la Vallecana,
+  comparador y créditos; 0,046 en «Mis carreras» (estado de carga a lista, por debajo de 0,1). Sin desbordamiento horizontal.
+- LCP: la imagen de cabecera (panorámica de 960 px en móvil y 1600 px en escritorio) o la portada de la ficha.
+- `comprobar-seo-carreras.mjs`: sin fallos (67 páginas en modo producción; 34 en staging, todas `noindex`).
+- Auditoría estática de accesibilidad (`lang`, un `h1`, `alt` en todas las imágenes, etiquetas): sin fallos.
+- Canonical, `og:image` y JSON-LD `SportsEvent` sin cambios (`image` = `tarjeta.png`).
+- Contraste: texto blanco sobre degradado de al menos el 70 % de opacidad donde va el texto, lima solo sobre `#0f1f19`.
+- Tests: 36/36 (`npm test`, 4 nuevos para el catálogo, las dimensiones 16:9, la ausencia de EXIF y las reglas por disciplina).
+
+**Seguridad de dependencias (`npm audit`).** Había 14 avisos (2 críticos). Revisados:
+- `next` 16.3.4 (crítico, dependencia directa): RCE en `ImageResponse` de `next/og` (GHSA-vcvr-r3jv-pc5j), que usan las
+  tarjetas sociales con títulos de eventos (procedentes de ingesta y envíos públicos), y RCE en la optimización de imágenes
+  por `sharp` (GHSA-2464-fhr4-w9xw), entre otros. **Producción está expuesta** mientras sirva 16.3.4.
+- `cross-spawn` 7.0.6 (crítico, transitiva de `eslint`): inyección de órdenes solo en Windows; no afecta al servidor.
+- Corrección (commit `fb3d8f7`): `next` y `eslint-config-next` 16.5.3 y `sharp` 0.35.6 (subidas menores dentro de 16.x, sin
+  `--force`) y `npm audit fix` sin `--force` para las transitivas. Resultado: **0 avisos**; typecheck, lint, tests y build
+  correctos. Recomendación: aplicarlo también en `main` y desplegarlo con prioridad, con autorización del propietario.
+
+**Cómo verlo en staging local** (igual que §10): API simulada `node tests/fixtures/api-simulada.mjs 4010`, build con
+`API_URL=http://127.0.0.1:4010/api` y `next start -p 3101` sin `INDEXABLE`. Páginas: `/carreras`, `/carreras/madrid`,
+`/carreras/trail`, `/carreras/madrid/madrid`, `/torrelaguna/agenda/iberika-trail-torrelaguna-2027`,
+`/madrid/agenda/san-silvestre-vallecana-popular-2026`, `/carreras/comparar?r=103,3022`, `/carreras/mis-carreras` y
+`/creditos-fotos`.
+
+**Pendiente o no verificado.**
+- Fotos o carteles oficiales: hace falta permiso escrito de cada organizador antes de subirlos desde el panel. Para que
+  las tarjetas los muestren, `/api/carreras` tendría que exponer `imagenUrl` e `imagenCredito` (cambio de backend no hecho).
+- Sin mediciones de campo (CrUX) ni Lighthouse: los valores de CLS y LCP son de laboratorio local.
+- No hay fotos libres adecuadas de pista: usa la ilustración.

@@ -11,6 +11,8 @@ import { crearMetadata } from "@/lib/seo";
 import { MigasPan } from "../MigasPan";
 import { BuscadorCarreras } from "./BuscadorCarreras";
 import { ListadoCarreras } from "./ListadoCarreras";
+import { HeroCarreras } from "./HeroCarreras";
+import { grupoLanding } from "@/lib/fotos-carreras";
 
 // Título de una landing con su ámbito y los años reales del listado (los periodos ya llevan su fecha).
 function titulo(l: Landing, anosListado: string): string {
@@ -87,7 +89,7 @@ function enTramo(slug: string, metros: number): boolean {
   return metros >= t[slug][0] && metros <= t[slug][1];
 }
 
-// Landing curada: migas, H1 con el ámbito, recuento real, buscador, listado paginado, enlaces relacionados y estado vacío útil.
+// Landing curada: cabecera fotográfica con migas, H1 con el ámbito y recuento real; buscador, listado paginado, enlaces relacionados y estado vacío útil.
 export async function PaginaLanding({ landing: l, indice, pagina }: { landing: Landing; indice: IndiceCarreras; pagina: number }) {
   const [{ r, cercanas }, todas] = await Promise.all([datosLanding(l, pagina), buscarCarreras(consultaLanding(l, 1, 100))]);
   // Una página posterior a la última no existe: 404 en lugar de una página vacía indexable (soft 404).
@@ -100,13 +102,14 @@ export async function PaginaLanding({ landing: l, indice, pagina }: { landing: L
     ...(l.filtros.desde ? { desde: l.filtros.desde } : {}), ...(l.filtros.hasta ? { hasta: l.filtros.hasta } : {}) };
   const relacionados = enlacesRelacionados(l, indice, todas);
   return <>
-    <header className="cr-hero"><div className="container">
+    <HeroCarreras grupo={grupoLanding(l.filtros)}>
       {l.tipo !== "nacional" && <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...l.migas]}/>}
+      <p className="cr-eyebrow">{l.tipo === "nacional" ? "Calendario de carreras verificadas" : l.ambito}</p>
       <h1>{titulo(l, anos)}</h1>
-      <p className="lead">{r.total === 0 ? "Todavía no hay carreras verificadas en esta zona." : `${r.total} ${r.total === 1 ? "próxima carrera verificada" : "próximas carreras verificadas"} en la web oficial de su organización, con sus recorridos, desnivel, precio e inscripción.`}
+      <p className="lead">{r.total === 0 ? "Todavía no hay carreras verificadas en esta zona." : <><strong>{r.total} {r.total === 1 ? "próxima carrera verificada" : "próximas carreras verificadas"}</strong> en la web oficial de su organización, con sus recorridos, desnivel, precio e inscripción.</>}
         {" "}Fechas y datos pueden cambiar: confirma siempre en el enlace oficial.</p>
-      <BuscadorCarreras opciones={opcionesLugar(indice)} valores={valores} compacto/>
-    </div></header>
+    </HeroCarreras>
+    <div className="container cr-buscador-zona"><BuscadorCarreras opciones={opcionesLugar(indice)} valores={valores} compacto/></div>
     <div className="container cr-contenido">
       {r.total === 0 ? <section className="cr-vacio">
         <h2>Sin carreras verificadas por ahora</h2>

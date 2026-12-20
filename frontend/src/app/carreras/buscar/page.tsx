@@ -6,6 +6,7 @@ import { buscarCarreras, buscarMunicipiosOficiales, ErrorApi, obtenerIndiceCarre
 import { busquedaPorRadio, consultaBusqueda, landingEquivalente, leerBusqueda, normalizarTexto, opcionesLugar, resolverTextoLugar, urlBusqueda } from "@/lib/carreras";
 import { crearMetadata } from "@/lib/seo";
 import { MigasPan } from "@/components/MigasPan";
+import { HeroCarreras } from "@/components/carreras/HeroCarreras";
 
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -50,15 +51,15 @@ export default async function BuscarCarreras({ searchParams }: Props) {
   if (b.pagina > 1 && b.pagina > r.totalPaginas) redirect(urlBusqueda(b, 1));
   const radio = busquedaPorRadio(b);
   return <>
-    <header className="cr-hero"><div className="container">
+    <HeroCarreras compacta>
       <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, { nombre: "Carreras", ruta: "/carreras" }, { nombre: "Búsqueda", ruta: limpia }]}/>
       <h1>{r.total} {r.total === 1 ? "carrera encontrada" : "carreras encontradas"}</h1>
       {aviso && <p className="lead" role="status">{aviso}</p>}
       {r.origen && <p className="lead">A {r.origen.radioKm} km o menos de {r.origen.nombre}, en línea recta (no por carretera). Cuando la salida
         no está publicada se usa el centro del pueblo.</p>}
       {b.radio && !radio && <p className="lead">Para buscar alrededor elige un pueblo concreto o usa tu ubicación; se muestran las carreras del ámbito elegido.</p>}
-      <BuscadorCarreras opciones={opcionesLugar(indice)} valores={b} compacto/>
-    </div></header>
+    </HeroCarreras>
+    <div className="container cr-buscador-zona"><BuscadorCarreras opciones={opcionesLugar(indice)} valores={b} compacto/></div>
     <div className="container cr-contenido">
       {radio && r.sinUbicacion > 0 && <p className="cr-nota" role="note">{r.sinUbicacion} {r.sinUbicacion === 1 ? "carrera que cumple" : "carreras que cumplen"} los demás
         filtros no {r.sinUbicacion === 1 ? "tiene" : "tienen"} ubicación conocida y no se {r.sinUbicacion === 1 ? "puede" : "pueden"} incluir en una búsqueda por distancia.{" "}
@@ -71,7 +72,8 @@ export default async function BuscarCarreras({ searchParams }: Props) {
   </>;
 }
 
+// Aviso de lugar no encontrado con la cabecera compacta y el buscador para elegir otro.
 function Aviso({ texto, opciones, b }: { texto: string; opciones: ReturnType<typeof opcionesLugar>; b: ReturnType<typeof leerBusqueda> }) {
-  return <header className="cr-hero"><div className="container"><h1>Buscar carreras</h1><p className="lead" role="alert">{texto}</p>
-    <BuscadorCarreras opciones={opciones} valores={{ ...b, lugar: undefined }} compacto/></div></header>;
+  return <><HeroCarreras compacta><h1>Buscar carreras</h1><p className="lead" role="alert">{texto}</p></HeroCarreras>
+    <div className="container cr-buscador-zona"><BuscadorCarreras opciones={opciones} valores={{ ...b, lugar: undefined }} compacto/></div></>;
 }
