@@ -15,12 +15,15 @@ public class SuscripcionRecordatorio {
     private Long eventoId;
     private String email;
     @Column(name = "email_huella")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.CHAR)
     private String emailHuella;
     private String tipos;
     private String estado;
     @Column(name = "token_confirmacion")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.CHAR)
     private String tokenConfirmacion;
     @Column(name = "token_baja")
+    @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.CHAR)
     private String tokenBaja;
     private String consentimiento;
     @Column(name = "fecha_referencia")
