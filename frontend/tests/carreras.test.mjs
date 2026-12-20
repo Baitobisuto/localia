@@ -221,3 +221,24 @@ test("avisos por email: solo los que permiten los datos publicados", async () =>
   assert.deepEqual(m.opcionesAvisos({ ...completa, estadoInscripcion: "CERRADA" }).map(o => o.valor), ["CARRERA_7D", "CARRERA_24H", "CAMBIO"]);
   assert.ok(m.RESERVADOS.has("recordatorios"));
 });
+
+test("buscador: texto libre de «Dónde» contra el índice y la geografía oficial, sin inventar ubicación", async () => {
+  const m = await cargar();
+  const opciones = [
+    { valor: "p:madrid", nombre: "Madrid", contexto: "Comunidad de Madrid", proximas: 5, busqueda: "madrid comunidad de madrid", tieneCoordenadas: false },
+    { valor: "m:el-molar", nombre: "El Molar", contexto: "Madrid", proximas: 2, busqueda: "el molar madrid", tieneCoordenadas: true },
+    { valor: "m:torrelaguna", nombre: "Torrelaguna", contexto: "Madrid", proximas: 3, busqueda: "torrelaguna madrid", tieneCoordenadas: true },
+  ];
+  assert.deepEqual(m.resolverTextoLugar("el molar", opciones), { lugar: "m:el-molar" });
+  assert.deepEqual(m.resolverTextoLugar("TORRELAGUNA", opciones), { lugar: "m:torrelaguna" });
+  assert.deepEqual(m.resolverTextoLugar("Madrid", opciones), { lugar: "p:madrid" }, "nombre exacto aunque haya más coincidencias");
+  const navalafuente = { nombre: "Navalafuente", provincia: "Madrid", provinciaSlug: "madrid", slugPublicado: null };
+  const r = m.resolverTextoLugar("navalafuente", opciones, [navalafuente]);
+  assert.equal(r.lugar, "p:madrid");
+  assert.match(r.aviso, /Navalafuente aún no tiene carreras publicadas/);
+  const zaragoza = m.resolverTextoLugar("Zaragoza", opciones, [{ nombre: "Zaragoza", provincia: "Zaragoza", provinciaSlug: "zaragoza", slugPublicado: null }]);
+  assert.equal(zaragoza.lugar, undefined, "sin carreras en la provincia no se inventa un ámbito");
+  assert.match(zaragoza.aviso, /aún no tenemos carreras publicadas en esa provincia/);
+  assert.deepEqual(m.resolverTextoLugar("villa", opciones, [{ ...navalafuente, nombre: "Villa A" }, { ...navalafuente, nombre: "Villa B" }]), {}, "ambigua: nada");
+  assert.deepEqual(m.resolverTextoLugar("x", opciones), {});
+});

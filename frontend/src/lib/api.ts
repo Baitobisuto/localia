@@ -126,6 +126,10 @@ export const obtenerCarrera = cache(async (municipio: string, slug: string): Pro
 // Ediciones que contienen los recorridos indicados (comparador; como máximo 3 ids numéricos).
 export const compararRecorridos = cache((ids: string) => consultarApi<Carrera[]>(`/carreras/comparar?recorridos=${encodeURIComponent(ids)}`));
 
+// Municipios oficiales del INE (todas las poblaciones de España, con o sin carreras) para resolver un texto libre.
+export type MunicipioOficial = { codigoIne: string; nombre: string; provincia: string; provinciaSlug: string; comunidad: string; comunidadSlug: string; slugPublicado: string | null };
+export const buscarMunicipiosOficiales = cache((texto: string) => consultarApi<MunicipioOficial[]>(`/geografia/municipios?q=${encodeURIComponent(texto)}&limite=8`));
+
 // Recordatorios de carreras (escritura pública limitada por IP en el backend). La IP la fija la plataforma, como en las solicitudes.
 export type EstadoSuscripcion = { estado: "PENDIENTE" | "CONFIRMADA" | "BAJA"; titulo: string | null; rutaFicha: string | null; tipos: string[] };
 

@@ -221,6 +221,26 @@ export function leerBusqueda(p: Record<string, string | string[] | undefined>): 
   return b;
 }
 
+// Resuelve el texto libre de «Dónde» (sin JavaScript o sin coincidencia en la lista): primero un lugar con carreras del
+// índice (nombre exacto o coincidencia única) y si no, una población oficial del INE de la lista dada (coincidencia exacta
+// o única): su municipio publicado si lo hay, o su provincia. Nunca inventa ubicación: sin coincidencia clara, nada.
+export function resolverTextoLugar(texto: string, opciones: OpcionLugar[], oficiales: { nombre: string; provincia: string; provinciaSlug: string; slugPublicado: string | null }[] = []):
+  { lugar?: string; aviso?: string } {
+  const t = normalizarTexto(texto);
+  if (t.length < 2) return {};
+  const exacta = opciones.filter(o => normalizarTexto(o.nombre) === t);
+  const parciales = opciones.filter(o => o.busqueda.includes(t));
+  const propia = exacta.length === 1 ? exacta[0] : parciales.length === 1 ? parciales[0] : undefined;
+  if (propia) return { lugar: propia.valor };
+  const exactas = oficiales.filter(m => normalizarTexto(m.nombre) === t);
+  const m = exactas.length === 1 ? exactas[0] : oficiales.length === 1 ? oficiales[0] : undefined;
+  if (!m) return {};
+  if (m.slugPublicado && opciones.some(o => o.valor === `m:${m.slugPublicado}`)) return { lugar: `m:${m.slugPublicado}` };
+  const provincia = opciones.find(o => o.valor === `p:${m.provinciaSlug}`);
+  if (provincia) return { lugar: provincia.valor, aviso: `${m.nombre} aún no tiene carreras publicadas ni ubicación en ProxiMolar; mostramos las de la provincia de ${m.provincia}.` };
+  return { aviso: `${m.nombre} (${m.provincia}) existe, pero aún no tenemos carreras publicadas en esa provincia.` };
+}
+
 // ¿La búsqueda usa un punto de origen? Solo con un municipio o con la ubicación del dispositivo (no con una provincia).
 export function busquedaPorRadio(b: Busqueda): boolean {
   return Boolean(b.radio && ((b.lugar?.startsWith("m:")) || (b.lat !== undefined && b.lon !== undefined)));

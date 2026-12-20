@@ -51,5 +51,14 @@ createServer((req, res) => {
   }
   if (p === "/api/eventos") return responder({ elementos: [], pagina: 0, tamano: 24, total: 0, totalPaginas: 0 });
   if (p === "/api/municipios") return responder(datos.municipios);
+  // Geografía oficial: dos poblaciones reales del INE sin carreras publicadas (solo nombres y provincia, sin datos de carreras).
+  if (p === "/api/geografia/municipios") {
+    const oficiales = [
+      { codigoIne: "28094", nombre: "Navalafuente", provincia: "Madrid", provinciaSlug: "madrid", comunidad: "Comunidad de Madrid", comunidadSlug: "comunidad-de-madrid", slugPublicado: null },
+      { codigoIne: "50297", nombre: "Zaragoza", provincia: "Zaragoza", provinciaSlug: "zaragoza", comunidad: "Aragón", comunidadSlug: "aragon", slugPublicado: null },
+    ];
+    const t = (url.searchParams.get("q") ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return responder(t.length < 2 ? [] : oficiales.filter(o => o.nombre.toLowerCase().includes(t)));
+  }
   responder({ codigo: "RECURSO_NO_ENCONTRADO" }, 404);
 }).listen(puerto, "127.0.0.1", () => console.log(`API simulada en http://127.0.0.1:${puerto}/api`));

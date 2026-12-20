@@ -63,15 +63,15 @@ export function BuscadorCarreras({ opciones, valores, compacto = false }: { opci
     <div className="cr-campos">
       <div className="cr-campo cr-campo-lugar">
         <label htmlFor="cr-filtro-lugar">Dónde</label>
-        <input id="cr-filtro-lugar" type="search" placeholder="Pueblo, provincia o comunidad" value={filtro} autoComplete="off"
-          onChange={e => { setFiltro(e.target.value); const t = normalizarTexto(e.target.value); const primero = t && opciones.find(o => o.busqueda.includes(t)); if (primero) { setLugar(primero.valor); setPunto(undefined); } }}
+        <input id="cr-filtro-lugar" name="q" type="search" maxLength={80} placeholder="Pueblo, provincia o comunidad" value={filtro} autoComplete="off"
+          onChange={e => { setFiltro(e.target.value); const t = normalizarTexto(e.target.value); const primero = t && opciones.find(o => o.busqueda.includes(t)); setLugar(primero ? primero.valor : ""); if (primero || t) setPunto(undefined); }}
           aria-describedby="cr-ayuda-lugar"/>
         <select name="lugar" aria-label="Lugar" value={lugar} onChange={e => { setLugar(e.target.value); setPunto(undefined); }}>
           <option value="">Toda España</option>
           {elegido && !visibles.includes(elegido) && <option value={elegido.valor}>{elegido.nombre} ({elegido.contexto})</option>}
           {visibles.map(o => <option key={o.valor} value={o.valor}>{o.valor.startsWith("m:") ? "· " : ""}{o.nombre} ({o.contexto}){o.proximas ? ` · ${o.proximas}` : ""}</option>)}
         </select>
-        <p id="cr-ayuda-lugar" className="cr-ayuda">Escribe sin preocuparte por las tildes. <button type="button" className="text-link" onClick={usarUbicacion}><Icono nombre="compass" size={14}/>Usar mi ubicación</button>
+        <p id="cr-ayuda-lugar" className="cr-ayuda">Escribe sin preocuparte por las tildes; vale cualquier pueblo de España. <button type="button" className="text-link" onClick={usarUbicacion}><Icono nombre="compass" size={14}/>Usar mi ubicación</button>
           <span role="status">{estadoUbicacion && ` ${estadoUbicacion}`}</span></p>
         {punto && <><input type="hidden" name="lat" value={punto.lat}/><input type="hidden" name="lon" value={punto.lon}/></>}
       </div>
