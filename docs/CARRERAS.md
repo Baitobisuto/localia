@@ -5,17 +5,19 @@ excluido de Git en `.git/info/exclude`). Base: `2dbe096`. **Nada está desplegad
 
 ## 0. Estado para retomar
 
-| Fase | Estado |
+| Fase / prioridad | Estado |
 |---|---|
 | A. Auditoría | Hecha (§1) |
 | B. Competidores | Hecha, acotada (§2) |
-| C. Contrato SEO | Implementado y comprobado en local con datos de prueba (§3) |
-| D. Datos | Modelo, geografía oficial y capa de Iberika Trail (V22-V23); ingesta nacional **pendiente** (§4) |
-| E. Buscador y fichas | Implementado (§5) |
-| F. Comparador | Implementado, sin GPX procesado (§5) |
-| G. Calendario | Implementado. **Recordatorios por email bloqueados** (§7) |
+| C. Contrato SEO | Implementado y comprobado en local con datos de prueba (§3, §9.3) |
+| D. Datos | V22-V28. Geografía INE completa (8.132 municipios), 10 fuentes de carreras verificadas, cobertura medida (§4, §9.2) |
+| E. Buscador y fichas | Implementado; «Dónde» acepta cualquier población oficial (§5, §9.6) |
+| F. Comparador | Implementado (§5) |
+| G. Calendario y recordatorios | Calendario implementado. Recordatorios por email implementados con **entrega simulada** (§9.5) |
 | H. Rendimiento y analítica | Parcial: sin mediciones de campo ni eventos nuevos (§7) |
-| I. Pruebas | Unitarias y de HTML en local; integración con Docker **sin ejecutar** (§6) |
+| I. Pruebas | Unitarias, de HTML y de SEO en local; integración con Docker **sin ejecutar** (§6, §9.4) |
+| P1 Carreras sin distancia | Hecho: incluidas como «Distancia pendiente de confirmar» (§9.1) |
+| P7 Panel y GPX | Panel de carreras y análisis de GPX hechos; **mapa no implementado** (bloqueo, §9.7) |
 
 Commits locales: ver `git log --oneline 2dbe096..carreras-running` (backend, frontend y este documento).
 Recuperación: la rama no toca `main`. Descartarla: `git worktree remove .worktrees/carreras && git branch -D carreras-running`.
@@ -182,12 +184,12 @@ solo si el evento existe (mismo municipio, título y fecha). Es idempotente. Dat
 - Mataelpino: el reglamento cita 20 y 21 km; se guarda 20 con la discrepancia en la nota;
 - estado de inscripción: DESCONOCIDO (no se ha comprobado hoy).
 
-**Panel.** `PUT /api/admin/eventos/{id}/carrera`:
+**Panel** (pantalla en `/admin/eventos/{id}/carrera`, §9.7). `PUT /api/admin/eventos/{id}/carrera`:
 - sustitución idempotente, con auditoría `EDITAR_CARRERA`;
 - conserva el id (y el UID de calendario) de los recorridos con el mismo nombre;
 - es la vía de las correcciones manuales con autor.
 
-`DELETE` retira la capa sin tocar el evento. **Falta la pantalla del panel** (P1): hoy se usa la API con sesión de administrador.
+`DELETE` retira la capa sin tocar el evento. `GET` devuelve la situación (revisada, detectada, excluida o no detectada).
 
 **Búsqueda pública.** `GET /api/carreras`:
 - filtros: comunidad, provincia, municipio, núcleo, serie, disciplina, tramo de distancia, km mínimo y máximo, temática,
@@ -199,11 +201,10 @@ solo si el evento existe (mismo municipio, título y fecha). Es idempotente. Dat
 Otros endpoints: `/indice`, `/comparar` y `/municipios/{m}/eventos/{e}/carrera`. El filtrado se hace en memoria sobre las
 ediciones vigentes: vale para miles, pero para la escala nacional hay que pasarlo a SQL con índices (P1).
 
-**Cobertura real.**
-- 8 ediciones próximas con capa de carrera (Iberika Trail), en 1 provincia y 1 disciplina, y 0 duplicados en la muestra.
-- Las 3 San Silvestres publicadas **no** tienen capa de carrera: no hay distancias verificadas, así que no aparecen en `/carreras`.
-- **No se ha medido** la cobertura del 95 % de Madrid: falta enumerar un calendario oficial independiente como denominador
-  (por ejemplo, el de la Federación de Atletismo de Madrid, que no tiene JSON-LD ni iCal). No se afirma cobertura nacional.
+**Cobertura real** (actualizada en §9.2):
+- 8 ediciones de Iberika Trail con capa revisada, más la Carrera de Montaña Reino de Patones (V27) en esta rama;
+- las 3 San Silvestres publicadas aparecen ahora como carreras detectadas, con «Distancia pendiente de confirmar» (§9.1);
+- muestra FAM: 0 de 13 cubiertas en producción y 1 de 13 en la rama. No se afirma cobertura de Madrid ni nacional.
 
 **Ingesta.** No se ha cambiado. Plan:
 1. Mantener candidatos → revisión, como hoy.
@@ -233,12 +234,13 @@ ediciones vigentes: vale para miles, pero para la escala nacional hay que pasarl
 - funciona sin JavaScript.
 
 **No implementado:**
-- mapa (opcional en el encargo; necesita un proveedor de teselas autorizado);
-- procesado de GPX (solo enlace al oficial);
-- landings de periodo y temática;
+- mapa incrustado (necesita un proveedor de teselas autorizado, §9.7);
+- perfil de elevación público (el GPX solo se analiza en el panel, §9.7);
 - enlace a `/carreras` en la navegación global (§7).
 
 ## 6. Pruebas (comandos y resultados reales)
+
+Resultados de la primera iteración. Los de la segunda (P1-P7), que los sustituyen, están en §9.4.
 
 | Comando | Resultado |
 |---|---|
@@ -271,28 +273,25 @@ son noindex hasta que acoten.
 ## 7. Bloqueos, dependencias y pendientes
 
 **Necesitan decisión del propietario:**
-1. **Recordatorios por email** (apertura de inscripción, 48 h antes del cierre, 7 días y 24 h antes, cambios): suponen un POST
-   público con datos personales y consentimiento, en conflicto con AGENTS.md (API pública solo de lectura, salvo solicitudes y
-   analítica), y un servicio de envío autorizado (hay rastro de Resend en `8ea57d7`, sin autorización para este uso). **No
-   implementado.** El calendario con avisos cubre «recordar» sin datos personales.
+1. **Recordatorios por email:** implementados por encargo expreso del propietario (segundo mensaje, P5), con entrega
+   **simulada**. Quedan dos decisiones (§9.5):
+   - autorizar un proveedor de envío (Resend u otro) para este uso;
+   - añadir `/api/recordatorios` a la excepción de escritura pública de AGENTS.md (hoy solo cita solicitudes y analítica).
 2. **Enlace global a `/carreras`** en la cabecera y el pie: está en `layout.tsx`, que tiene cambios sin commitear del propietario.
    Hacerlo tras integrar sus cambios (una línea en el pie y otra en la cabecera).
 3. **Nuevos tipos de medición** (comparar, calendario, guardar): requieren V24 para ampliar el CHECK de `metrica_diaria.tipo`.
    Hoy solo se mide `CLIC_INSCRIPCION` y las vistas; el resto no está instrumentado.
 
 **P0 pendientes:**
-- `./mvnw verify` en el host;
-- capa de carrera para las 3 San Silvestres (con fuente oficial) y ampliación de Madrid;
-- medición de cobertura con un denominador oficial;
-- pantalla del panel para la capa de carrera.
+- `./mvnw verify` en el host (§9.4);
+- datos revisados de las 3 San Silvestres (distancias con fuente oficial) y ampliación de Madrid con las 12 carreras FAM que faltan;
+- revisar las condiciones de uso de las 10 fuentes verificadas antes de activar ninguna ingesta.
 
 **P1:**
 - filtrado de `/api/carreras` en SQL;
-- municipios del INE y coordenadas del IGN;
+- coordenadas del IGN (Nomenclátor) para los municipios oficiales: sin ellas, una población sin carreras no admite radio;
 - `fin_efectivo` con la zona de Canarias (hoy se calcula en hora peninsular: una hora de desfase en Canarias);
-- landings de periodo y temática con regla de unicidad;
-- mapa opcional;
-- GPX acotado;
+- mapa opcional (tras autorizar proveedor);
 - campos para patrocinio futuro claramente rotulado (sin implementar).
 
 ## 8. Despliegue y reversión (para el propietario; **no ejecutado**)
@@ -301,7 +300,11 @@ son noindex hasta que acoten.
 2. `cd backend && ./mvnw verify`, con Docker: debe pasar `CarrerasIntegrationTest` y `MigracionActualizacionIntegrationTest`.
 3. Copia de seguridad de la base (el script de despliegue ya la hace en `backups/`).
 4. **Backend primero.**
-   - Flyway aplica V22 y V23: tablas nuevas, columnas nulas en `municipio` y datos de Iberika si las ediciones existen.
+   - Flyway aplica V22 a V28: tablas nuevas, columnas nulas en `municipio`, 8.132 municipios oficiales en `municipio_ine`
+     (V25, unos 530 KB de SQL), 10 fuentes de carreras sin ingesta (V26), capas de Iberika y Reino de Patones si las
+     ediciones existen y tablas de recordatorios vacías.
+   - Variables nuevas (opcionales; por defecto todo desactivado): `RECORDATORIOS_HABILITADO`, `RECORDATORIOS_MODO`,
+     `RECORDATORIOS_PROVEEDOR_AUTORIZADO`, `RECORDATORIOS_SECRETO`, `RECORDATORIOS_URL_BASE`, `RECORDATORIOS_INTERVALO`.
    - Comprobar `GET /api/carreras/indice` (19 comunidades) y `GET /api/carreras?provincia=madrid` (8 ediciones).
    - El frontend actual no usa estos endpoints.
 5. **Frontend después.** Con el backend antiguo, `/carreras` daría error 500. Con producción indexable:
@@ -311,11 +314,194 @@ son noindex hasta que acoten.
 
 **Reversión:**
 - Frontend: volver a la imagen o commit anterior (las fichas siguen funcionando).
-- Backend: volver a la imagen anterior. V22 y V23 son aditivas y el código anterior las ignora, así que no hace falta revertir el
-  esquema.
+- Backend: volver a la imagen anterior. V22 a V28 son aditivas y el código anterior las ignora, así que no hace falta revertir el
+  esquema (`main` no conoce ninguna de estas tablas).
 - Si se quisiera retirar el esquema, una migración nueva:
-  `DROP TABLE recorrido_carrera, carrera, serie_carrera, nucleo_poblacion; ALTER TABLE municipio DROP COLUMN provincia_id, DROP COLUMN codigo_ine; DROP TABLE provincia, comunidad_autonoma;`
-- Nunca editar V22 ni V23 una vez aplicadas.
+  `DROP TABLE envio_recordatorio, suscripcion_recordatorio, exclusion_carrera, recorrido_carrera, carrera, serie_carrera, nucleo_poblacion; DELETE FROM fuente_evento WHERE vertical = 'CARRERAS'; ALTER TABLE fuente_evento DROP COLUMN vertical, DROP COLUMN ambito_territorial, DROP COLUMN comunidad_id, DROP COLUMN provincia_id; ALTER TABLE municipio DROP CONSTRAINT fk_municipio_codigo_ine, DROP COLUMN provincia_id, DROP COLUMN codigo_ine; DROP TABLE municipio_ine, provincia, comunidad_autonoma;`
+- Nunca editar V22-V28 una vez aplicadas.
 
 **Impacto en recursos:** 2 tablas de referencia pequeñas, 4 tablas nuevas casi vacías y 2 columnas. Las landings hacen 2-3
 llamadas a la API por petición y el sitemap de carreras una por landing candidata. Sin dependencias nuevas.
+
+## 9. Segunda iteración (P1-P7, 2026-12-20)
+
+Commits: `c5c886c` … `9b53768` (`git log --oneline 772b24a..carreras-running`). Nada desplegado, publicado ni enviado, y sin push.
+
+### 9.1 P1: carreras sin distancia (corregido)
+
+Causa: `/carreras` solo mostraba eventos con capa de carrera revisada, y las 3 San Silvestres no la tenían.
+
+- **Detección.** `ClasificadorCarreras` reconoce carreras a pie por el título y el resumen de eventos deportivos publicados:
+  - patrones positivos: San Silvestre, trail, cross, maratón, «carrera popular», «10k»…;
+  - lista negativa: bici, natación, triatlón, senderismo, pádel, mus…
+- **Carreras detectadas.** Se muestran como capa en memoria (no se guarda nada):
+  - con «Distancia pendiente de confirmar»;
+  - sin tipo salvo que el título lo diga expresamente;
+  - sin precios ni plazos;
+  - con «Evento consultado» en lugar de «Datos de carrera comprobados».
+- **Exclusión.** `exclusion_carrera` (V24) permite retirar una detección errónea con un motivo; queda auditada.
+- **Filtros.**
+  - Una carrera sin distancia **no** entra en filtros de distancia (10k, km mínimo o máximo) ni de tipo.
+  - **Sí** entra en las búsquedas generales, geográficas, por radio y por temática.
+- **Indexación.** La falta de distancia, precio o desnivel no saca una carrera de las landings ni de los recuentos que deciden
+  la indexación.
+- **Pruebas.** Regresiones en `CarreraServiceTest`, `CarrerasIntegrationTest` (San Silvestre sin distancia visible, y retirada
+  y readmisión por exclusión) y en el comprobador SEO (la ficha detectada sigue teniendo `SportsEvent` y el texto pendiente).
+
+### 9.2 P2: cobertura nacional (base hecha; cobertura real todavía mínima)
+
+**Geografía.** V25 carga los 8.132 municipios oficiales del INE (diccionario a 1-1-2026) en `municipio_ine`, con
+autocompletado público `GET /api/geografia/municipios?q=`. Se mantiene separada de `municipio`, porque la ingesta usa
+`municipio` como ámbito. El alta guiada crea el municipio inactivo, para revisarlo y activarlo a mano.
+
+**Fuentes.** `scripts/verificar-fuentes-carreras.mjs` hizo una petición por fuente con pausa de 1,5 s. Antes comprueba
+`robots.txt` (RFC 9309) y después confirma la identidad por el título. Resultado (`datos/carreras/fuentes-carreras-verificacion.json`):
+
+| Resultado | Fuentes |
+|---|---|
+| VERIFICADA (10, en V26 sin ingesta) | RFEA (calendario), FEDME, federaciones de Aragón, Castilla-La Mancha, Cataluña, C. Valenciana, Galicia, Madrid, Murcia y Navarra |
+| SIN_RESPUESTA (7) | Andalucía, Illes Balears, Canarias, Cantabria, País Vasco, La Rioja y Federación Madrileña de Montañismo |
+| IDENTIDAD_NO_CONFIRMADA (3) | Asturias, Castilla y León y Extremadura: el dominio candidato pertenece a otra entidad o no se pudo confirmar |
+| SIN_URL (2) | Ceuta y Melilla: no se encontró una fuente oficial propia |
+
+Ninguna fuente tiene la ingesta activada: antes hay que revisar las condiciones de uso y la licencia de los datos. La
+ingesta reutiliza el sistema existente:
+- marca los candidatos que parecen carreras;
+- sugiere el municipio oficial probable;
+- la revisión editorial decide.
+
+El informe `/admin/carreras` (`GET /api/admin/carreras/cobertura`) incluye:
+- recuentos por comunidad, provincia, municipio, tipo y distancia;
+- fichas por revalidar (más de 45 días sin verificar, o detectadas);
+- posibles duplicados (mismo municipio y día, títulos parecidos);
+- salud de cada fuente.
+
+**Cobertura medida** (`datos/carreras/auditoria-cobertura-madrid-2026-12-20.json`):
+- denominador: 13 carreras próximas del «Calendario Popular» de la Federación de Atletismo de Madrid;
+- es parcial: solo incluye pruebas de su calendario;
+- **0 de 13** en producción y **1 de 13** en la rama (Carrera de Montaña Reino de Patones, V27, con evidencia en la web del
+  organizador).
+
+**Cobertura nacional: no hay.** Solo hay carreras en la Comunidad de Madrid.
+
+### 9.3 P3: SEO
+
+Landings nuevas, todas con regla anti-duplicado común a la página, la metadata y el sitemap (`datosLanding`):
+- `/carreras/{san-silvestre|nocturnas|solidarias|infantiles|este-fin-de-semana}`, nacionales y por ámbito;
+- `/carreras/{año}` y `/carreras/{año}/{mes}`: del año actual a +2 y meses no terminados; el resto da 404;
+- municipio: «Carreras en y cerca de X», con las de otros municipios a 25 km en línea recta. Es indexable con al menos una
+  carrera propia y 3 en total.
+
+Reglas: una faceta debe acotar su ámbito, un mes a su año, y una faceta nacional o una comunidad debe abarcar al menos dos
+provincias. Con los datos de prueba, el sitemap de carreras tiene 17 URL y no incluye los duplicados detectados en la primera
+pasada (`/carreras/trail`, `/carreras/2026/diciembre`, `san-silvestre` nacional frente a la de Madrid).
+
+Se mantiene:
+- una URL por edición (la ficha);
+- búsquedas libres en noindex;
+- `SportsEvent` igual a lo visible.
+
+### 9.4 P4 y validación final
+
+**Base de datos.** No hay Docker en este contenedor. El intento de arrancar un PostgreSQL embebido aislado fue denegado por
+el control de permisos y no se ha reintentado. **V24-V28 no se han ejecutado contra PostgreSQL.** La revisión estática encontró
+y corrigió tres fallos que habrían aparecido allí:
+1. `MigracionActualizacionIntegrationTest` esperaba 84 fuentes; con V26 son 94 (`0e388d2`).
+2. Las huellas `CHAR(64)` de V28 necesitaban `@JdbcTypeCode(SqlTypes.CHAR)` para que `ddl-auto=validate` arranque (`262b78e`).
+3. La ejecución programada de los recordatorios no abría transacción (`b99228b`).
+
+También se comprobó que los 52 códigos INE de V22 existen en V25: la nueva FK no puede fallar.
+
+**Comando en el host** (Testcontainers crea un `postgres:17-alpine` desechable; no toca la base de producción):
+
+```
+cd .worktrees/carreras/backend && ./mvnw verify
+```
+
+Para empezar por lo nuevo:
+
+```
+./mvnw -Dtest='CarrerasIntegrationTest,MigracionActualizacionIntegrationTest' -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+**Resultados reales en este contenedor:**
+
+| Comprobación | Resultado |
+|---|---|
+| Backend, tests unitarios (`-Dtest='!*IntegrationTest'`) | **OK**: 126 tests, 0 fallos (nuevos: `RecordatorioServiceTest` 7, `AnalizadorGpxTest` 4, `GeografiaYCoberturaTest` 3 y 2 en `CarreraServiceTest`) |
+| Backend, compilación de los tests de integración | **OK** (`test-compile`). Su ejecución: **NO VERIFICADA** |
+| Frontend: `typecheck` y `lint` | **OK** |
+| Frontend: `npm test` | **OK**: 32 tests |
+| `scripts/*.test.mjs` (despliegue y editorial) | **OK**: 5 y 7 |
+| `npm run build` (`INDEXABLE=true`) | **OK** |
+| `comprobar-seo-carreras.mjs --indexable` (producción local con datos de prueba) | **OK**: 39 páginas con title único; indexable ⇔ sitemap |
+| El mismo comprobador en staging (sin `INDEXABLE`) | **OK**: 27 páginas en noindex y `/carreras/sitemap.xml` con 404 |
+| Auditoría estática de accesibilidad del HTML (lang, viewport, un H1, alt y etiqueta en cada control) | **OK** en 9 páginas |
+| SEO previo de ProxiMolar (`scripts/verificar-seo.mjs`) | Falla igual en la base `2dbe096`: fixtures desfasados. Con aserciones no fatales: 8 fallos en la base y 7 en la rama, todos anteriores. **Sin regresiones** |
+
+### 9.5 P5: recordatorios
+
+**Antes de esta iteración** no había recordatorios automáticos: solo las alarmas VALARM del `.ics`.
+
+**Ahora** (V28), un formulario «Avisarme por email» plegado en la ficha permite elegir avisos:
+- apertura de la inscripción y 48 h antes del cierre: solo con datos revisados publicados (fecha, y hora en el cierre);
+- 7 días y 24 h antes de la salida, en hora local de la provincia (Canarias incluida) y a las 9:00 si no hay hora publicada;
+- cambio confirmado de fecha, cancelación o aplazamiento.
+
+**Garantías:**
+- consentimiento expreso y doble confirmación: el enlace caduca en 48 h y lo pendiente sin confirmar se borra;
+- confirmación y baja solo al pulsar un botón (POST), nunca al abrir el enlace;
+- la baja borra el email;
+- tokens guardados solo como huella SHA-256; enlace de baja firmado con HMAC;
+- respuesta idéntica exista o no el email;
+- límite de peticiones como las solicitudes y respuestas sin caché;
+- clave única por aviso: nunca se repite;
+- un aviso que llega más de 12 h tarde se omite;
+- 3 intentos como máximo.
+
+**Entrega:**
+- modo `SIMULADO` por defecto: no se envía nada; se registra sin el email;
+- el procesado programado está desactivado (`RECORDATORIOS_HABILITADO=false`);
+- el modo `RESEND` no arranca sin `RECORDATORIOS_PROVEEDOR_AUTORIZADO=true`, correo habilitado, remitente y secreto.
+
+**Bloqueo:** no hay proveedor de correo autorizado para este uso, así que **no se ha enviado ningún correo real**.
+
+### 9.6 P6: experiencia móvil
+
+**Verificado:**
+- el recorrido descubrir → filtrar → comparar → inscribirse → guardar → recordar existe en HTML de servidor;
+- el formulario de búsqueda funciona sin JavaScript;
+- los filtros secundarios van plegados en «Más filtros» y los avisos, en un desplegable;
+- filtros de comunidad, provincia, municipio, núcleo (alias) y radio: tests y comprobador SEO;
+- auditoría estática de accesibilidad (§9.4).
+
+**Nuevo:** «Dónde» acepta cualquier población oficial, también sin JavaScript (parámetro `q`):
+1. Si el municipio tiene carreras, la búsqueda va a ese municipio.
+2. Si no, a su provincia, con un aviso claro.
+3. Sin coincidencia clara, no se elige ningún ámbito.
+
+**Limitación:** no hay navegador (ni Chromium, ni Playwright, ni jsdom). **No se ha probado la interacción táctil real, el
+teclado ni un lector de pantalla**, y no hay Core Web Vitals.
+
+### 9.7 P7: panel, GPX y mapa
+
+**Panel:**
+- `/admin/eventos/{id}/carrera` edita la capa revisada: tipo, circuito, núcleo, temáticas, inscripción, enlaces, hasta 12
+  recorridos, y fuente y fecha de verificación obligatorias;
+- permite retirar la capa, excluir y readmitir;
+- todo pasa por los endpoints auditados;
+- `/admin/carreras` reúne la cobertura, las fuentes y el alta INE.
+
+**GPX:** `POST /api/admin/carreras/gpx/analizar` analiza un GPX oficial sin guardarlo:
+- lector StAX sin DTD ni entidades externas, con un máximo de 5 MB y 200.000 puntos;
+- distancia geodésica;
+- desnivel con media móvil y umbral, rotulado «calculado»;
+- sin altitudes suficientes, no calcula desnivel.
+
+El editor decide qué cifras publica. No hay perfil público ni GPX ficticio.
+
+**Mapa: no implementado.** Las teselas de OpenStreetMap u otro proveedor son un servicio externo que recibe la IP de cada
+visitante (requiere autorización y revisar la política de cookies). Además, la política de uso de `tile.openstreetmap.org`
+limita el uso intensivo y no garantiza el servicio. Se mantienen la lista como vista principal y los enlaces existentes «cómo llegar», que abre el usuario.
+
+**Decisión pendiente:** autorizar un proveedor de teselas, o generarlas en el homelab.
