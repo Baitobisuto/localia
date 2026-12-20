@@ -505,3 +505,35 @@ visitante (requiere autorización y revisar la política de cookies). Además, l
 limita el uso intensivo y no garantiza el servicio. Se mantienen la lista como vista principal y los enlaces existentes «cómo llegar», que abre el usuario.
 
 **Decisión pendiente:** autorizar un proveedor de teselas, o generarlas en el homelab.
+
+### 9.8 Resultado de `./mvnw verify` en el host y corrección (2026-12-20)
+
+**Resultado en el host:** 197 tests, 1 fallo. `CarrerasIntegrationTest.capaDeCarreraDesdeElPanelYApiPublica` (línea 80): el
+primer `PUT /api/admin/eventos/{id}/carrera` respondió 500 con `ObjectOptimisticLockingFailureException`.
+
+**Causa raíz.**
+1. `Carrera` toma su id del evento con `@MapsId`.
+2. En `c5c886c` (P1), el constructor `new Carrera(evento)` empezó a asignar `eventoId`, para las carreras detectadas en memoria.
+3. Spring Data decide entre `persist` y `merge` por el id: con el id ya relleno, `carreras.save(c)` trató la capa nueva como
+   existente e hizo `merge`.
+4. Hibernate 6.6 (6.6.53) no inserta al hacer `merge` de una entidad con id derivado cuya fila no existe: lo rechaza como
+   conflicto de bloqueo optimista.
+
+No había ningún campo `@Version` ni concurrencia real. Antes de `c5c886c` el test pasaba porque el id quedaba vacío hasta el
+`persist`.
+
+**Corrección (mínima).** El constructor ya no asigna el id. `getEventoId()` devuelve el del evento mientras la capa no se ha
+persistido, así que las carreras detectadas siguen funcionando igual. El bloqueo optimista, el test y sus aserciones no han
+cambiado.
+
+**Regresión.** `CarreraEntidadTest`: una capa nueva llega a `save()` sin id y expone el del evento. Falla con el código
+anterior y pasa con el nuevo.
+
+**Verificación en el contenedor:** 127 tests unitarios, 0 fallos; los tests de integración compilan.
+
+**Pendiente en el host:** confirmar en PostgreSQL. Las líneas de `capaDeCarreraDesdeElPanelYApiPublica` posteriores a la
+línea 80 nunca se llegaron a ejecutar: repetición idempotente, API pública, recordatorios, procesado y GPX.
+
+```
+cd /home/oscar/proximolar-claude-workspace/.worktrees/carreras/backend && ./mvnw -Dtest=CarrerasIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test
+```

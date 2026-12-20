@@ -59,12 +59,15 @@ public class Carrera {
 
     protected Carrera() {}
 
+    // El id lo deriva Hibernate del evento al persistir (@MapsId); no se asigna aquí. Con el id ya relleno, Spring Data
+    // trataría una capa nueva como existente (merge en vez de persist) y Hibernate 6.6 lo rechaza con un error de
+    // bloqueo optimista porque la fila aún no existe.
     public Carrera(Evento evento) {
         this.evento = evento;
-        this.eventoId = evento.getId();
     }
 
-    public Long getEventoId() { return eventoId; }
+    // Id del evento; antes de persistir (capa nueva o detectada en memoria) se toma del propio evento.
+    public Long getEventoId() { return eventoId != null ? eventoId : evento == null ? null : evento.getId(); }
     public Evento getEvento() { return evento; }
     public SerieCarrera getSerie() { return serie; }
     public NucleoPoblacion getNucleo() { return nucleo; }
