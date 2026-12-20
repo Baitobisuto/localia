@@ -495,20 +495,24 @@ export function enlacesCalendario(c: Carrera, r: Recorrido | undefined): { googl
 // ---- Datos estructurados ----
 
 // Recorridos como subEvent del SportsEvent de la ficha y la serie como superEvent, solo con datos publicados. Las marchas
-// son Event (no competitivas). Sin precio publicado no hay offers.
+// son Event (no competitivas). Sin precio publicado no hay offers. La región de la dirección es la comunidad autónoma de
+// la carrera (la agenda la fija en la Comunidad de Madrid, que no vale para carreras de otras comunidades).
 export function schemaCarrera(c: Carrera, eventoSchema: Record<string, unknown>): Record<string, unknown> {
   const url = new URL(rutaFicha(c), sitio).href;
+  const lugar = eventoSchema.location as { address?: Record<string, unknown> } | undefined;
+  const location = lugar?.address && c.comunidad ? { ...lugar, address: { ...lugar.address, addressRegion: c.comunidad.nombre } } : lugar;
   const zona = zonaValida(c.zonaHoraria);
   const fechaHora = (r: Recorrido) => { const i = inicioRecorrido(c, r); return i.hora ? `${i.fecha}T${i.hora}:00${desfase(i.fecha, i.hora, zona)}` : i.fecha; };
   return {
     ...eventoSchema,
+    ...(location ? { location } : {}),
     "@type": "SportsEvent",
     sport: c.disciplina === "TRAIL" ? "Trail running" : "Running",
     ...(c.serie ? { superEvent: { "@type": "EventSeries", name: c.serie.nombre, ...(c.serie.urlOficial ? { url: c.serie.urlOficial } : {}) } } : {}),
     ...(c.recorridos.length ? { subEvent: c.recorridos.map(r => ({
       "@type": r.modalidad === "CARRERA" ? "SportsEvent" : "Event", "@id": `${url}#recorrido-${r.id}`, name: `${c.titulo} · ${r.nombre}`,
       startDate: fechaHora(r), eventStatus: eventoSchema.eventStatus, eventAttendanceMode: eventoSchema.eventAttendanceMode,
-      location: eventoSchema.location,
+      location,
       ...(r.precioMin != null ? { offers: r.precioMax != null && r.precioMax !== r.precioMin
         ? { "@type": "AggregateOffer", lowPrice: r.precioMin, highPrice: r.precioMax, priceCurrency: "EUR", ...(c.urlInscripcion ? { url: c.urlInscripcion } : {}) }
         : { "@type": "Offer", price: r.precioMin, priceCurrency: "EUR", ...(c.urlInscripcion ? { url: c.urlInscripcion } : {}) } } : {}),

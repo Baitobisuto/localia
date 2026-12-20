@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { MedirVista } from "@/components/Medicion";
 import { notFound } from "next/navigation";
-import { ErrorApi, obtenerCarrera, obtenerEvento, obtenerEventos } from "@/lib/api";
+import { ErrorApi, obtenerCarrera, obtenerEvento, obtenerEventos, obtenerMunicipios } from "@/lib/api";
 import { schemaCarrera } from "@/lib/carreras";
 import { BloqueCarrera } from "@/components/carreras/BloqueCarrera";
 import { avisoEstado, crearSchemaEvento, enlaceGoogleCalendar, enlaceWhatsApp, imagenEvento, rutaEvento, textoCompartir, textoFechaEvento, textoPrecio, visualCategoria } from "@/lib/agenda";
@@ -52,14 +52,25 @@ async function relacionados(e: EventoDetalle): Promise<EventoResumen[]> {
 
 // Ficha de evento con estructura editorial: cabecera con imagen o escena ilustrada, fecha, título y datos clave; acciones
 // (información, compartir, guardar) a la vista; después la descripción, la fuente y planes relacionados. La imagen solo
-// se muestra si está alojada en ProxiMolar (con derechos de uso).
+// se muestra si está alojada en ProxiMolar (con derechos de uso). En un municipio solo de carreras, migas y enlaces van a
+// /carreras (no tiene agenda ni guía) y no hay «Más planes» de la agenda del norte de Madrid.
 export default async function FichaEvento({ params }: Props) {
   const { municipioSlug, eventoSlug } = await params;
   const e = await cargarEvento(municipioSlug, eventoSlug);
   // La guía municipal solo se enlaza si existe; un fallo del catálogo no impide mostrar el evento.
   // La capa de carrera es opcional: si la API falla, la ficha se muestra como cualquier otro plan.
-  const [conGuia, otros, carrera] = await Promise.all([tieneGuiaMunicipal(e.municipio.slug).catch(() => false), relacionados(e),
+  // Un municipio solo de carreras (fuera de /api/municipios) no tiene agenda: sus enlaces llevan a /carreras.
+  const [conGuia, conAgenda, carrera] = await Promise.all([tieneGuiaMunicipal(e.municipio.slug).catch(() => false),
+    obtenerMunicipios().then(ms => ms.some(m => m.slug === e.municipio.slug)).catch(() => true),
     obtenerCarrera(e.municipio.slug, e.slug).catch(() => undefined)]);
+  const otros = conAgenda ? await relacionados(e) : [];
+  const provincia = carrera?.provincia ?? null;
+  const rutaCarrerasMunicipio = provincia ? `/carreras/${provincia.slug}/${e.municipio.slug}` : "/carreras";
+  const migas = conAgenda
+    ? [{ nombre: "Inicio", ruta: "/" }, ...(conGuia ? [{ nombre: e.municipio.nombre, ruta: `/${e.municipio.slug}` }] : []),
+      { nombre: conGuia ? "Planes y eventos" : `Planes en ${e.municipio.nombre}`, ruta: `/${e.municipio.slug}/agenda` }]
+    : [{ nombre: "Inicio", ruta: "/" }, { nombre: "Carreras", ruta: "/carreras" },
+      ...(provincia ? [{ nombre: provincia.nombre, ruta: `/carreras/${provincia.slug}` }, { nombre: e.municipio.nombre, ruta: rutaCarrerasMunicipio }] : [])];
   const aviso = avisoEstado(e);
   const base = crearSchemaEvento(e);
   const schema = base && carrera ? schemaCarrera(carrera, base as Record<string, unknown>) : base;
@@ -69,20 +80,21 @@ export default async function FichaEvento({ params }: Props) {
   const foto = imagen ? undefined : fotoTematicaEvento(e);
   const visual = visualCategoria(e.categoria.slug);
   const vigente = !e.terminado && e.estadoEvento !== "CANCELADO";
-  const mapa = e.lugar ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.lugar, e.direccion, e.municipio.nombre, "Madrid"].filter(Boolean).join(", "))}` : undefined;
+  const mapa = e.lugar ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([e.lugar, e.direccion, e.municipio.nombre, provincia?.nombre ?? "Madrid"].filter(Boolean).join(", "))}` : undefined;
   return <article className="ficha-evento" data-medir-evento={e.id}>
     <MedirVista tipo="VISTA_EVENTO" eventoId={e.id}/>
     {schema && <JsonLd datos={schema}/>}
     <header className="fe-hero"><div className="container">
-      <MigasPan elementos={[{ nombre: "Inicio", ruta: "/" }, ...(conGuia ? [{ nombre: e.municipio.nombre, ruta: `/${e.municipio.slug}` }] : []),
-        { nombre: conGuia ? "Planes y eventos" : `Planes en ${e.municipio.nombre}`, ruta: `/${e.municipio.slug}/agenda` }, { nombre: e.titulo, ruta }]}/>
+      <MigasPan elementos={[...migas, { nombre: e.titulo, ruta }]}/>
       <div className="fe-hero-grid">
         <div className="fe-media"><MediaEvento evento={e} grande/><EtiquetaFecha evento={e}/>
           {e.gratuito === true && <span className="te-gratis">Gratis</span>}</div>
         <div className="fe-intro">
-          <Link className="fe-categoria" href={`/agenda/categoria/${e.categoria.slug}`}><Icono nombre={visual.icono} size={15}/>{e.categoria.nombre}</Link>
+          <Link className="fe-categoria" href={conAgenda ? `/agenda/categoria/${e.categoria.slug}` : "/carreras"}><Icono nombre={visual.icono} size={15}/>{e.categoria.nombre}</Link>
           <h1>{e.titulo}</h1>
-          {e.terminado && <p className="aviso-evento" role="note">Este plan ya se celebró. <Link href={`/${e.municipio.slug}/agenda`}>Ver próximos planes en {e.municipio.nombre}</Link></p>}
+          {e.terminado && <p className="aviso-evento" role="note">Este plan ya se celebró. {conAgenda
+            ? <Link href={`/${e.municipio.slug}/agenda`}>Ver próximos planes en {e.municipio.nombre}</Link>
+            : <Link href={rutaCarrerasMunicipio}>Ver próximas carreras</Link>}</p>}
           {aviso && !e.terminado && <p className={`aviso-evento${e.estadoEvento === "CANCELADO" ? " aviso-evento-cancelado" : ""}`} role="note">
             <strong>{aviso}.</strong>{e.notaEstado && ` ${e.notaEstado}`}</p>}
           {e.resumen && <p className="fe-resumen">{e.resumen}</p>}
@@ -123,9 +135,15 @@ export default async function FichaEvento({ params }: Props) {
         {mapa && <div className="fe-panel"><h2>Cómo llegar</h2><p>{[e.lugar, e.direccion, e.municipio.nombre].filter(Boolean).join(", ")}</p>
           <a className="fe-enlace" href={mapa} target="_blank" rel="noopener noreferrer"><Icono nombre="compass" size={18}/>Ver en el mapa</a></div>}
         <nav className="fe-panel" aria-label={`Más sobre ${e.municipio.nombre}`}><h2>{e.municipio.nombre}</h2>
-          <Link className="fe-enlace" href={`/${e.municipio.slug}/agenda`}><Icono nombre="calendar" size={18}/>Qué hacer en {e.municipio.nombre}</Link>
-          {conGuia && <Link className="fe-enlace" href={`/${e.municipio.slug}`}><Icono nombre="store" size={18}/>Comercios y servicios</Link>}
-          <Link className="fe-enlace" href="/agenda"><Icono nombre="compass" size={18}/>Planes en todo el norte de Madrid</Link></nav>
+          {conAgenda ? <>
+            <Link className="fe-enlace" href={`/${e.municipio.slug}/agenda`}><Icono nombre="calendar" size={18}/>Qué hacer en {e.municipio.nombre}</Link>
+            {conGuia && <Link className="fe-enlace" href={`/${e.municipio.slug}`}><Icono nombre="store" size={18}/>Comercios y servicios</Link>}
+            <Link className="fe-enlace" href="/agenda"><Icono nombre="compass" size={18}/>Planes en todo el norte de Madrid</Link>
+          </> : <>
+            {provincia && <Link className="fe-enlace" href={rutaCarrerasMunicipio}><Icono nombre="calendar" size={18}/>Carreras en {e.municipio.nombre}</Link>}
+            {provincia && <Link className="fe-enlace" href={`/carreras/${provincia.slug}`}><Icono nombre="calendar" size={18}/>Carreras en {provincia.nombre}</Link>}
+            <Link className="fe-enlace" href="/carreras"><Icono nombre="compass" size={18}/>Calendario de carreras de España</Link>
+          </>}</nav>
       </aside>
     </div>
     {otros.length > 0 && <section className="container seccion" aria-labelledby="t-relacionados">

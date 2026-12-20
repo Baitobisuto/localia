@@ -206,4 +206,59 @@ class CarrerasIntegrationTest extends IntegracionBase {
                 .as("El Molar 2027 no publica distancias: null, nunca inventadas").isZero();
         assertThat(jdbc.queryForObject("select count(*) from serie_carrera where slug = 'iberika-trail'", Integer.class)).isEqualTo(1);
     }
+
+    @Test
+    void municipiosSoloDeCarrerasFueraDeLaGuiaYAgenda() throws Exception {
+        // V29: las altas de carreras quedan en el ámbito CARRERAS, enlazadas al INE; los municipios de la guía siguen en GUIA.
+        assertThat(jdbc.queryForObject("select count(*) from municipio where ambito = 'CARRERAS' and codigo_ine is not null and provincia_id is not null",
+                Integer.class)).isGreaterThanOrEqualTo(9);
+        assertThat(jdbc.queryForObject("select ambito from municipio where slug = 'el-molar'", String.class)).isEqualTo("GUIA");
+        long madrid = jdbc.queryForObject("select id from municipio where slug = 'madrid' and ambito = 'CARRERAS' and codigo_ine = '28079'", Long.class);
+        long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'deporte'", Long.class);
+        ZoneId zona = ZoneId.of("Europe/Madrid");
+        LocalDate hoy = LocalDate.now(zona), fecha = hoy.plusDays(30);
+        String slug = "carrera-popular-ficticia-" + sufijo;
+        boolean activo = jdbc.queryForObject("select activo from municipio where id = ?", Boolean.class, madrid);
+        jdbc.update("update municipio set activo = true where id = ?", madrid);
+        try {
+            jdbc.update("""
+                    insert into evento (municipio_id, categoria_evento_id, titulo, slug, fecha_inicio, fin_efectivo, estado_publicacion, fuente_url, fecha_consulta)
+                    values (?, ?, ?, ?, ?, ?, 'PUBLICADO', 'https://example.com/carrera-ficticia', ?)""", madrid, categoria, "Carrera popular ficticia " + sufijo,
+                    slug, fecha, java.sql.Timestamp.from(fecha.atTime(23, 0).atZone(zona).toInstant()), hoy);
+            // Fuera de la guía, la agenda y su resumen; la ficha y /api/carreras sí lo muestran.
+            mvc.perform(get("/api/municipios")).andExpect(jsonPath("$[?(@.slug == 'madrid')]").isEmpty());
+            mvc.perform(get("/api/eventos?municipio=madrid")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+            mvc.perform(get("/api/municipios/madrid/eventos/" + slug)).andExpect(status().isOk());
+            mvc.perform(get("/api/carreras?municipio=madrid&tamano=100")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.elementos[?(@.slug == '" + slug + "')]").isNotEmpty());
+            mvc.perform(get("/api/carreras/indice")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.comunidades[?(@.slug == 'madrid')].provincias[0].municipios[?(@.slug == 'madrid')]").isNotEmpty());
+        } finally {
+            jdbc.update("delete from evento where slug = ?", slug);
+            jdbc.update("update municipio set activo = ? where id = ?", activo, madrid);
+        }
+    }
+
+    @Test
+    void v30CompletaSoloEdicionesExistentesYEsIdempotente() throws Exception {
+        long categoria = jdbc.queryForObject("select id from categoria_evento where slug = 'deporte'", Long.class);
+        jdbc.update("""
+                insert into evento (municipio_id, categoria_evento_id, titulo, slug, fecha_inicio, fin_efectivo, estado_publicacion, fuente_url, fecha_consulta)
+                select m.id, ?, 'San Silvestre Vallecana Popular', 'san-silvestre-vallecana-popular-2026-prueba', date '2026-12-31',
+                       timestamptz '2026-12-31 23:59:59+01', 'BORRADOR', 'https://www.sansilvestrevallecana.com/reglamento_popular.php', date '2026-12-20'
+                from municipio m where m.slug = 'madrid'
+                  and not exists (select 1 from evento e where e.municipio_id = m.id and e.titulo = 'San Silvestre Vallecana Popular' and e.fecha_inicio = date '2026-12-31')""",
+                categoria);
+        String v30 = new ClassPathResource("db/migration/V30__carreras_verificadas_2026_12_20.sql").getContentAsString(StandardCharsets.UTF_8);
+        jdbc.execute(v30);
+        jdbc.execute(v30);
+        Long evento = jdbc.queryForObject("select e.id from evento e join municipio m on m.id = e.municipio_id where m.slug = 'madrid' "
+                + "and e.titulo = 'San Silvestre Vallecana Popular' and e.fecha_inicio = date '2026-12-31'", Long.class);
+        assertThat(jdbc.queryForObject("select count(*) from carrera where evento_id = ?", Integer.class, evento)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select disciplina || '|' || san_silvestre || '|' || estado_inscripcion from carrera where evento_id = ?",
+                String.class, evento)).isEqualTo("ASFALTO|true|ABIERTA");
+        assertThat(jdbc.queryForObject("select count(*) from recorrido_carrera where evento_id = ? and distancia_m = 10000 and hora_salida = time '16:50'",
+                Integer.class, evento)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from recorrido_carrera where evento_id = ?", Integer.class, evento)).isEqualTo(1);
+    }
 }

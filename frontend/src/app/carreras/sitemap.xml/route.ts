@@ -1,5 +1,5 @@
-import { obtenerIndiceCarreras } from "@/lib/api";
-import { DISCIPLINAS, DISTANCIAS, FIN_DE_SEMANA, MESES, TEMATICAS_LANDING, UMBRAL_INDEXACION_CARRERAS, colisionesDeSlugs, resolverLanding, type Landing } from "@/lib/carreras";
+import { buscarCarreras, obtenerIndiceCarreras, obtenerMunicipios } from "@/lib/api";
+import { DISCIPLINAS, DISTANCIAS, FIN_DE_SEMANA, MESES, TEMATICAS_LANDING, UMBRAL_INDEXACION_CARRERAS, colisionesDeSlugs, resolverLanding, rutaFicha, type Landing } from "@/lib/carreras";
 import { datosLanding } from "@/lib/landings-carreras";
 import { indexable, sitio } from "@/lib/seo";
 
@@ -26,9 +26,28 @@ function candidatas(indice: Awaited<ReturnType<typeof obtenerIndiceCarreras>>): 
   return r;
 }
 
+// Fichas de carreras vigentes de municipios solo de carreras (V29): el sitemap principal solo lista la agenda de la guía,
+// así que sin esto esas fichas no estarían en ningún sitemap. Recorre todas las páginas de la búsqueda (100 por página,
+// tope de 20 páginas). Si el catálogo de municipios falla, no añade nada (evita duplicar fichas del sitemap principal).
+async function fichasSoloCarreras(): Promise<string[]> {
+  const deLaGuia = new Set((await obtenerMunicipios().catch(() => undefined))?.map(m => m.slug) ?? []);
+  if (deLaGuia.size === 0) return [];
+  const entradas: string[] = [];
+  for (let pagina = 0; pagina < 20; pagina++) {
+    const r = await buscarCarreras(`tamano=100&pagina=${pagina}`);
+    for (const c of r.elementos) {
+      if (c.terminado || deLaGuia.has(c.municipio.slug)) continue;
+      entradas.push(`<url><loc>${escapar(new URL(rutaFicha(c), sitio).href)}</loc>${c.actualizadoEn ? `<lastmod>${c.actualizadoEn.slice(0, 10)}</lastmod>` : ""}</url>`);
+    }
+    if (pagina + 1 >= r.totalPaginas) break;
+  }
+  return entradas;
+}
+
 const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// Sitemap de las landings de carreras indexables (las fichas de cada edición ya están en /sitemap.xml). Solo entran las
+// Sitemap de las landings de carreras indexables y de las fichas de municipios solo de carreras (las demás fichas ya están
+// en /sitemap.xml). Solo entran las landings
 // que cumplen la misma regla que su metadata (datosLanding: umbral, que acoten a su padre y, en municipios, una propia); lastmod es el último cambio de contenido de
 // sus carreras, no la hora de generación. Fuera de producción responde 404.
 // Sin paginación en el sitemap: las páginas siguientes se descubren por los enlaces numerados de cada landing.
@@ -45,6 +64,7 @@ export async function GET() {
     const lastmod = [...r.elementos, ...cercanas].map(c => c.actualizadoEn).filter((x): x is string => Boolean(x)).sort().at(-1);
     return `<url><loc>${escapar(new URL(l.ruta, sitio).href)}</loc>${lastmod ? `<lastmod>${lastmod.slice(0, 10)}</lastmod>` : ""}</url>`;
   }))).filter(Boolean);
+  entradas.push(...await fichasSoloCarreras());
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entradas.join("\n")}\n</urlset>\n`;
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

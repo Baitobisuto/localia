@@ -3,7 +3,7 @@
  "consultado": "2026-12-20",
  "denominador": 13,
  "cubiertasEnProduccion": 0,
- "cubiertasEnRama": 1,
+ "cubiertasEnRama": 5,
  "carreras": [
   {
    "fecha": "2026-12-20",
@@ -12,7 +12,7 @@
    "tipo": "ruta",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Se celebra el día de la consulta (2026-12-20): termina antes de poder publicarse"
   },
   {
    "fecha": "2026-12-20",
@@ -21,7 +21,7 @@
    "tipo": "cross",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Se celebra el día de la consulta (2026-12-20): termina antes de poder publicarse"
   },
   {
    "fecha": "2026-12-28",
@@ -29,8 +29,8 @@
    "lugar": "Móstoles",
    "tipo": "ruta",
    "enProximolarProduccion": false,
-   "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "enRamaCarreras": true,
+   "motivo": "Añadida (V29: Móstoles solo de carreras; V30 completa la capa) desde el reglamento oficial que enlaza la FAM"
   },
   {
    "fecha": "2026-12-31",
@@ -38,8 +38,8 @@
    "lugar": "Madrid",
    "tipo": "ruta",
    "enProximolarProduccion": false,
-   "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "enRamaCarreras": true,
+   "motivo": "Añadida (V29: Madrid solo de carreras; V30) desde la web del organizador"
   },
   {
    "fecha": "2026-12-31",
@@ -47,8 +47,8 @@
    "lugar": "Madrid",
    "tipo": "ruta",
    "enProximolarProduccion": false,
-   "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "enRamaCarreras": true,
+   "motivo": "Añadida (V29: Madrid solo de carreras; V30) desde el reglamento popular del organizador"
   },
   {
    "fecha": "2027-01-09",
@@ -57,7 +57,7 @@
    "tipo": "cross",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Pendiente: crossuniversitario.com aún no publica la página de esta prueba 2026-2027"
   },
   {
    "fecha": "2027-01-10",
@@ -65,8 +65,8 @@
    "lugar": "Valdemoro",
    "tipo": "cross",
    "enProximolarProduccion": false,
-   "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "enRamaCarreras": true,
+   "motivo": "Añadido su Cross Popular (V29: Valdemoro solo de carreras; V30) desde el reglamento oficial; el resto son pruebas federadas"
   },
   {
    "fecha": "2027-01-30",
@@ -75,7 +75,7 @@
    "tipo": "cross",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Pendiente: crossuniversitario.com aún no publica la página de esta prueba 2026-2027"
   },
   {
    "fecha": "2027-02-13",
@@ -84,7 +84,7 @@
    "tipo": "cross",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Pendiente: crossuniversitario.com aún no publica la página de esta prueba 2026-2027"
   },
   {
    "fecha": "2027-02-27",
@@ -102,7 +102,7 @@
    "tipo": "ruta",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Pendiente: sin reglamento 2027 publicado (la FAM solo tiene los de 2022-2026)"
   },
   {
    "fecha": "2027-09-03",
@@ -111,7 +111,7 @@
    "tipo": "ruta",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Pendiente: sin reglamento ni página oficial de la edición 2027"
   },
   {
    "fecha": "2027-12-18",
@@ -120,7 +120,8 @@
    "tipo": "ruta",
    "enProximolarProduccion": false,
    "enRamaCarreras": false,
-   "motivo": "El municipio no está dado de alta en ProxiMolar"
+   "motivo": "Pendiente: sin reglamento ni página oficial de la edición 2027"
   }
- ]
+ ],
+ "revisado": "2026-12-20 (segunda pasada: tras V29/V30)"
 }

@@ -23,16 +23,18 @@ function buscar(q) {
     && (!q.get("desde") || (c.fechaFin ?? c.fechaInicio) >= q.get("desde")) && (!q.get("hasta") || c.fechaInicio <= q.get("hasta"))
     && (!q.get("cuando") || finDeSemana(c.fechaInicio))
     && (!q.get("distancia") || c.recorridos.some(r => r.modalidad === "CARRERA" && r.distanciaM != null && r.distanciaM >= tramos[q.get("distancia")][0] && r.distanciaM <= tramos[q.get("distancia")][1])));
-  let origen = null;
+  let origen = null, sinUbicacion = 0;
   if (q.get("origen")) {
     const o = coord(q.get("origen")); if (!o) return 404;
     const radio = Number(q.get("radio") ?? 50);
     origen = { nombre: datos.municipios.find(m => m.slug === q.get("origen")).nombre, latitud: o[0], longitud: o[1], radioKm: radio };
-    lista = lista.map(c => ({ ...c, distanciaKm: Math.round(km(o, coord(c.municipio.slug)) * 10) / 10 })).filter(c => c.distanciaKm <= radio);
+    // Como el backend: las carreras sin coordenadas (municipios solo de carreras sin centro cargado) no entran y se cuentan.
+    sinUbicacion = lista.filter(c => !coord(c.municipio.slug)).length;
+    lista = lista.filter(c => coord(c.municipio.slug)).map(c => ({ ...c, distanciaKm: Math.round(km(o, coord(c.municipio.slug)) * 10) / 10 })).filter(c => c.distanciaKm <= radio);
     if (q.get("orden") === "distancia") lista.sort((a, b) => a.distanciaKm - b.distanciaKm);
   }
   const pagina = Number(q.get("pagina") ?? 0), tamano = Number(q.get("tamano") ?? 24);
-  return { elementos: lista.slice(pagina * tamano, pagina * tamano + tamano), pagina, tamano, total: lista.length, totalPaginas: Math.ceil(lista.length / tamano), sinUbicacion: 0, origen };
+  return { elementos: lista.slice(pagina * tamano, pagina * tamano + tamano), pagina, tamano, total: lista.length, totalPaginas: Math.ceil(lista.length / tamano), sinUbicacion, origen };
 }
 
 const puerto = Number(process.argv[2] ?? 4010);

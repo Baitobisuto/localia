@@ -561,9 +561,77 @@ cd /home/oscar/proximolar-claude-workspace/.worktrees/carreras/backend && ./mvnw
     - las tres pruebas de Arganda del Rey.
 - **Sin verificar (solo agregadores)** y por tanto no publicadas: Media Maratón de Madrid, Gran Canaria, Medio Maratón de Sevilla, Castellón, Murcia, Santa Pola y Behobia 2027.
 
+**Completado en la segunda pasada (2026-12-20)**
+- Ficha de evento en un municipio solo de carreras:
+  - las migas van a Inicio › Carreras › provincia › municipio (`/carreras/{provincia}/{municipio}`);
+  - el panel enlaza a las carreras del municipio, de la provincia y de España;
+  - la etiqueta de categoría lleva a `/carreras`;
+  - sin agenda, guía, «norte de Madrid» ni «Más planes»;
+  - el aviso de carrera terminada lleva a sus próximas carreras.
+- SportsEvent: `addressRegion` es la comunidad autónoma de la carrera (antes, siempre «Comunidad de Madrid»), también en cada recorrido.
+- `/carreras/sitemap.xml` añade las fichas vigentes de municipios solo de carreras. El sitemap principal solo lista la agenda de la guía.
+- Tests de integración (requieren Docker, en el host): `municipiosSoloDeCarrerasFueraDeLaGuiaYAgenda` y `v30CompletaSoloEdicionesExistentesYEsIdempotente`.
+  - Comando: `cd backend && ./mvnw -Dtest=CarrerasIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test`, y después `./mvnw verify`.
+  - Estado: **no ejecutados aquí** (este contenedor no tiene Docker). Compilan y los tests unitarios pasan.
+- Auditoría FAM (`datos/carreras/auditoria-cobertura-madrid-2026-12-20.json`): **5 de 13** cubiertas en la rama (antes 1).
+  - Aranjuez y Parla se corren el mismo día de la consulta.
+  - Los 3 cross universitarios y las 3 pruebas de Arganda siguen pendientes de una fuente oficial 2027.
+- API simulada (`frontend/tests/fixtures`): ampliada con las 15 carreras verificadas, con las capas de V27 y V30.
+  - Las carreras sin coordenadas quedan fuera de la búsqueda por radio y se cuentan en `sinUbicacion`, como en el backend.
+- Validación SEO con esos datos (build de producción, servidores locales):
+  - Producción (`INDEXABLE=true`): `comprobar-seo-carreras.mjs --indexable` sin fallos (67 páginas con title único).
+  - Staging: sin fallos (34 páginas); el sitemap de carreras responde 404.
+  - Comprobado a mano en la ficha de la Vallecana: `canonical` propio e `index, follow`; SportsEvent con hora de salida, ofertas y región correcta.
+  - `/madrid`, `/madrid/agenda` y `/mostoles/agenda` responden 404.
+  - `/carreras/barcelona` (2 carreras) queda `noindex`; `/carreras/valencia` y `/carreras/valencia/valencia` (3) son indexables y están en el sitemap.
+- Navegación: «Carreras» en la cabecera, el menú móvil y el pie (`frontend/src/app/layout.tsx` de la rama). La barra inferior móvil no cambia.
+  - Una fusión simulada con `git merge-file` contra los cambios GA4 sin commit del propietario en main no da conflictos.
+  - Al integrar, el propietario debe hacer commit antes de sus cambios de `layout.tsx`: git no fusiona sobre un fichero modificado.
+
+**Staging para inspección visual** (sin backend ni base de datos; datos de prueba locales, no publicables):
+
+```
+cd frontend
+npm ci
+NODE_ENV=production API_URL=http://127.0.0.1:4010/api NEXT_PUBLIC_SITE_URL=https://staging.proximolar.es npm run build
+node tests/fixtures/api-simulada.mjs 4010 &
+API_URL=http://127.0.0.1:4010/api NEXT_PUBLIC_SITE_URL=https://staging.proximolar.es npx next start -p 3101
+```
+
+- Sin `INDEXABLE=true`, todo sale `noindex` y los sitemaps responden 404.
+- Páginas que conviene revisar:
+  - `/carreras`, `/carreras/madrid`, `/carreras/madrid/madrid` y `/carreras/valencia`;
+  - las fichas `/madrid/agenda/san-silvestre-vallecana-popular-2026` (solo carreras), `/patones/agenda/carrera-de-montana-reino-de-patones-2027` (guía) y `/gijon/agenda/san-silvestre-gijon-2026` (sin capa revisada).
+- Con el backend real: `API_URL` apunta a la API de staging, que debe tener aplicadas V29 y V30 y publicada la revisión editorial.
+
+**Recuentos de próximas carreras verificables en la rama** (2026-12-20; los mismos datos que la API simulada):
+- **Total:** 26, de las que 23 tienen datos revisados y 3 son San Silvestre del norte de Madrid detectadas por el título.
+  - Fuera del recuento: las 10 de la muestra FAM que no hay que contar (2 que se corren hoy y 8 sin fuente oficial).
+  - Pendiente de publicar: la revisión editorial del despliegue no se ha ejecutado, así que en producción siguen las de antes.
+- **Por comunidad:**
+  - Comunidad de Madrid: 18;
+  - Comunitat Valenciana: 3;
+  - Cataluña: 2;
+  - Andalucía, Aragón y Principado de Asturias: 1 cada una;
+  - el resto de comunidades: 0.
+- **Por provincia:** Madrid 18, Valencia/València 3, Barcelona 2, Sevilla 1, Zaragoza 1, Asturias 1.
+- **Por disciplina:** asfalto 11, trail 9, cross 1. Sin disciplina publicada: 5, que son las 3 San Silvestre detectadas, la Vicalvareña y Gijón.
+- **Por distancia** (carreras con algún recorrido en el tramo): 5K 1, 10K 2, media maratón 3, maratón 5.
+- **Por temática:** San Silvestre 8, solidarias 3, infantiles 3, nocturna 1.
+
+**Duplicados:**
+- Ninguno entre las entradas del fichero. Lo comprueba el test nuevo de `scripts/editorial-eventos.test.mjs`: ningún par del mismo municipio y fechas solapadas se identifica como el mismo evento.
+- V30 casa cada capa por municipio, título y fecha con `ON CONFLICT DO NOTHING`.
+
+**Ingesta y revalidación:**
+- Ninguna fuente de carreras tiene la ingesta activa: las 10 fuentes de V26 siguen deshabilitadas, sin revisar condiciones de uso, y FAM es solo de referencia.
+- La ingesta incremental existente sigue con su deduplicación de 180 días y su revisión editorial. Solo actúa sobre municipios de la guía.
+- Revalidación: cada capa guarda `fuente_url` y `fecha_verificacion`. El informe de cobertura del panel señala las capas antiguas.
+- No se ha añadido revalidación automática nueva: haría falta permiso de uso de cada fuente.
+
 **Pendiente**
-- Test de integración del ámbito y de la idempotencia de V30. Ejecutar `./mvnw verify` en el host.
-- Ficha de evento en municipios solo de carreras: migas y enlaces hacia `/carreras/{provincia}/{municipio}`, sin agenda ni «norte de Madrid».
-- Fichas de esos municipios en `/carreras/sitemap.xml`, porque el sitemap principal ya no las incluye.
-- Actualizar la auditoría FAM y el fixture del comprobador SEO, y repetir la validación SEO.
-- Integrar el enlace de navegación a `/carreras` sin tocar el `layout.tsx` del propietario.
+- Ejecutar `./mvnw verify` en el host (incluye los dos tests de integración nuevos) y desplegar solo con autorización.
+- Fuentes oficiales 2027 de los cross universitarios (UNED, UCJC, Juan Mayorga) y de Arganda del Rey.
+- Confirmar en las webs de sus organizadores las carreras vistas solo en agregadores (Media Maratón de Madrid, Gran Canaria, Medio Maratón de Sevilla, Castellón, Murcia, Santa Pola, Behobia).
+- Coordenadas trazables de los municipios solo de carreras, para la búsqueda por radio y las landings «cerca de».
+- Revisar las condiciones de uso de las fuentes de V26 antes de activar cualquier ingesta.
