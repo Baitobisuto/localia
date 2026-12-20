@@ -67,7 +67,8 @@ class MigracionActualizacionIntegrationTest {
     }
 
     // Ensayo de la fase 4 sobre el estado real de producción (V11): conserva datos, amplía restricciones sin romper filas
-    // existentes, crea los municipios nuevos inactivos y es idempotente.
+    // existentes, crea los municipios nuevos inactivos, deja intactos los 52 de la guía al añadir los 9 solo de carreras (V29)
+    // y es idempotente.
     @Test
     void actualizaDesdeV11ProduccionConservandoDatos() throws Exception {
         try (var limpio = new PostgreSQLContainer<>("postgres:17-alpine")) {
@@ -85,6 +86,12 @@ class MigracionActualizacionIntegrationTest {
             String imagenes = "SELECT count(*) || '/' || count(*) FILTER (WHERE estado_permiso <> 'ILUSTRACION') FROM imagen_comercio";
             String imagenesAntes = jdbc.queryForObject(imagenes, String.class);
 
+            // Foto completa de los municipios justo antes de V29 (todas sus columnas en V28) para comprobar que V29 no los altera.
+            configuracion.target("28").load().migrate();
+            String columnasV28 = String.join(", ", jdbc.queryForList("SELECT column_name FROM information_schema.columns "
+                    + "WHERE table_name = 'municipio' ORDER BY ordinal_position", String.class));
+            List<Map<String, Object>> municipiosV28 = jdbc.queryForList("SELECT " + columnasV28 + " FROM municipio ORDER BY id");
+
             var resultado = Flyway.configure().dataSource(limpio.getJdbcUrl(), limpio.getUsername(), limpio.getPassword())
                     .locations("classpath:db/migration").load().migrate();
             assertThat(resultado.success, is(true));
@@ -96,7 +103,15 @@ class MigracionActualizacionIntegrationTest {
             jdbc.update("UPDATE solicitud_comercio SET estado = 'ARCHIVADA'");
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class, () -> jdbc.update("UPDATE solicitud_comercio SET estado = 'OTRO'"));
             // V14: 12 municipios del norte, V20: 39 de la Sierra Norte y vecinos y V21: El Boalo, todos inactivos salvo el que ya lo estaba.
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(52));
+            // Los 52 de la guía quedan en ámbito GUIA con exactamente los mismos datos que antes de V29.
+            assertThat(municipiosV28.size(), is(52));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio WHERE ambito = 'GUIA'", Integer.class), is(52));
+            assertThat(jdbc.queryForList("SELECT " + columnasV28 + " FROM municipio WHERE ambito = 'GUIA' ORDER BY id"), is(municipiosV28));
+            // V29: 9 municipios solo de carreras, inactivos, con código INE oficial y sin coordenadas inventadas.
+            List<String> codigosCarreras = List.of("08019", "28065", "28079", "28092", "28161", "33024", "41091", "46250", "50297");
+            assertThat(jdbc.queryForList("SELECT codigo_ine FROM municipio WHERE ambito = 'CARRERAS' AND NOT activo "
+                    + "AND provincia_id IS NOT NULL AND latitud IS NULL AND longitud IS NULL ORDER BY codigo_ine", String.class), is(codigosCarreras));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(61));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio WHERE activo", Integer.class), is(1));
             assertThat(jdbc.queryForObject("SELECT web_oficial FROM municipio WHERE slug = 'el-vellon'", String.class), is(nullValue()));
             assertThat(jdbc.queryForObject("SELECT latitud IS NOT NULL FROM municipio WHERE slug = 'el-molar'", Boolean.class), is(true));
@@ -127,13 +142,16 @@ class MigracionActualizacionIntegrationTest {
             org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
                     () -> jdbc.update("UPDATE comercio SET eliminado_en = now() WHERE id = (SELECT min(id) FROM comercio)"));
 
-            // V14, V20, V21 y las inserciones de V26 son idempotentes: repetirlas no duplica municipios ni fuentes.
+            // V14, V20, V21 y las inserciones de V26 y V29 son idempotentes: repetirlas no duplica municipios ni fuentes.
             for (String migracion : new String[] {"V14__municipios_norte_de_madrid.sql", "V20__expansion_sierra_norte.sql", "V21__fuentes_deportivas.sql"}) {
                 jdbc.execute(new ClassPathResource("db/migration/" + migracion).getContentAsString(StandardCharsets.UTF_8));
             }
             String v26 = new ClassPathResource("db/migration/V26__fuentes_de_carreras.sql").getContentAsString(StandardCharsets.UTF_8);
             jdbc.execute(v26.substring(v26.indexOf("INSERT INTO fuente_evento")));
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(52));
+            String v29 = new ClassPathResource("db/migration/V29__municipios_solo_de_carreras.sql").getContentAsString(StandardCharsets.UTF_8);
+            jdbc.execute(v29.substring(v29.indexOf("INSERT INTO municipio")));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio WHERE ambito = 'GUIA'", Integer.class), is(52));
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM municipio", Integer.class), is(61));
             assertThat(jdbc.queryForObject("SELECT count(*) FROM fuente_evento", Integer.class), is(94));
         }
     }
