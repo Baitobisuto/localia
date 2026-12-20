@@ -29,9 +29,10 @@ public class ComercioService {
         this.reloj = reloj;
     }
 
-    // Expone los municipios activos (con las coordenadas de su centro urbano) sin acoplar el contrato HTTP a JPA.
+    // Expone los municipios activos de la guía (con las coordenadas de su centro urbano) sin acoplar el contrato HTTP a JPA.
+    // Los municipios solo de carreras no aparecen: no tienen guía ni agenda propias.
     public List<MunicipioDto> obtenerMunicipios() {
-        return municipios.obtenerActivos().stream().map(m -> new MunicipioDto(m.getId(), m.getNombre(), m.getSlug(), m.getLatitud(), m.getLongitud())).toList();
+        return municipios.obtenerActivosDeLaGuia().stream().map(m -> new MunicipioDto(m.getId(), m.getNombre(), m.getSlug(), m.getLatitud(), m.getLongitud())).toList();
     }
 
     // Expone las categorías activas para navegación y filtros.

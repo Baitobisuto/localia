@@ -194,10 +194,11 @@ public class IngestaService {
         return new ResultadoEjecucionDto(e.getId(), fuente.getId(), e.getEstado(), c[0], c[1], c[2], c[3], c[4], e.getError());
     }
 
-    // Municipios del ámbito (tabla municipio), categorías de evento y firmas de los candidatos de los últimos 180 días,
-    // para clasificar y deduplicar sin consultas por candidato.
+    // Municipios del ámbito de la guía (tabla municipio, ámbito GUIA: los de solo carreras siguen fuera de la ingesta de la
+    // agenda), categorías de evento y firmas de los candidatos de los últimos 180 días, para clasificar y deduplicar sin
+    // consultas por candidato.
     ContextoClasificacion contextoClasificacion() {
-        List<MunicipioConocido> ambito = municipios.findAll().stream().map(m -> new MunicipioConocido(m.getId(), m.getNombre(), m.getSlug())).toList();
+        List<MunicipioConocido> ambito = municipios.findAll().stream().filter(Municipio::esDeLaGuia).map(m -> new MunicipioConocido(m.getId(), m.getNombre(), m.getSlug())).toList();
         Map<String, Long> cats = new HashMap<>();
         categorias.findAll().forEach(c -> cats.put(c.getSlug(), c.getId()));
         List<Firma> firmas = new ArrayList<>();
@@ -800,10 +801,11 @@ public class IngestaService {
                 fuente != null ? hoy : null, false);
     }
 
-    // Envío público: queda pendiente de revisión con el contacto (no publicado). El honeypot se valida en el DTO.
+    // Envío público: queda pendiente de revisión con el contacto (no publicado). El honeypot se valida en el DTO. Solo para
+    // municipios activos de la guía, los mismos que ofrece el formulario.
     @Transactional
     public void registrarEnvioPublico(SolicitudEventoDto d) {
-        Municipio municipio = municipios.findBySlug(d.municipio()).filter(Municipio::isActivo)
+        Municipio municipio = municipios.findBySlug(d.municipio()).filter(Municipio::isActivo).filter(Municipio::esDeLaGuia)
                 .orElseThrow(() -> ErrorNegocio.invalido("Municipio no válido"));
         if (d.fechaInicio().isAfter(LocalDate.now(reloj.withZone(CalendarioEventos.MADRID)).plusYears(2))) throw ErrorNegocio.invalido("Fecha demasiado lejana");
         AdminEventoService.validarFechas(d.fechaInicio(), d.horaInicio(), d.fechaFin(), d.horaFin());

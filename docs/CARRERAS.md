@@ -537,3 +537,33 @@ línea 80 nunca se llegaron a ejecutar: repetición idempotente, API pública, r
 ```
 cd /home/oscar/proximolar-claude-workspace/.worktrees/carreras/backend && ./mvnw -Dtest=CarrerasIntegrationTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
+
+## 10. Cobertura ampliada y municipios solo de carreras (2026-12-20, en curso)
+
+- **V29 `municipio.ambito`** (`GUIA` por defecto | `CARRERAS`):
+  - Los municipios solo de carreras salen en `/carreras` y en la ficha de cada evento.
+  - Quedan fuera de `/api/municipios`, de la agenda pública y su resumen, del ámbito de la ingesta y del formulario público de envío. Su guía y su agenda municipal responden 404.
+  - El alta guiada desde el INE crea municipios con ámbito `CARRERAS`.
+  - Altas: Madrid, Móstoles, Valdemoro, Getafe, Barcelona, València, Sevilla, Zaragoza y Gijón. Nacen inactivos y sin coordenadas; el despliegue los activa al publicar su primera carrera.
+- **14 carreras nuevas verificadas en la web o el reglamento del organizador** (`datos/deportes/eventos-deportivos-2026-12.json`, con cita en `evidencia`):
+  - Comunidad de Madrid (6): San Silvestre Mostoleña, Vallecana Popular, Vicalvareña, Cross Popular de Valdemoro, Media Maratón de Getafe y Rock 'n' Roll Madrid.
+  - Cataluña (2): Cursa dels Nassos y Zurich Marató Barcelona.
+  - Comunitat Valenciana (3): San Silvestre Popular Valenciana, Medio Maratón Valencia y Maratón Valencia.
+  - Andalucía (1): Maratón de Sevilla.
+  - Aragón (1): Maratón de Zaragoza.
+  - Asturias (1): San Silvestre Gijón. Solo la fecha: su web muestra los datos de 2025.
+- **V30**: capa de carrera de 13 de ellas, solo con distancias, horas y precios publicados. Es idempotente y solo actúa si el evento existe.
+- **FAM**: su robots.txt indica `use=reference`. Se usa solo como denominador; cada dato sale del organizador o del reglamento oficial.
+- **Muestra FAM**:
+  - Cubiertas ahora: Patones, Móstoles, Vallecana, Vicalvareña y Valdemoro.
+  - Pendientes, por falta de una página oficial con los datos de 2027:
+    - los cross universitarios de UNED, UCJC y Juan Mayorga;
+    - las tres pruebas de Arganda del Rey.
+- **Sin verificar (solo agregadores)** y por tanto no publicadas: Media Maratón de Madrid, Gran Canaria, Medio Maratón de Sevilla, Castellón, Murcia, Santa Pola y Behobia 2027.
+
+**Pendiente**
+- Test de integración del ámbito y de la idempotencia de V30. Ejecutar `./mvnw verify` en el host.
+- Ficha de evento en municipios solo de carreras: migas y enlaces hacia `/carreras/{provincia}/{municipio}`, sin agenda ni «norte de Madrid».
+- Fichas de esos municipios en `/carreras/sitemap.xml`, porque el sitemap principal ya no las incluye.
+- Actualizar la auditoría FAM y el fixture del comprobador SEO, y repetir la validación SEO.
+- Integrar el enlace de navegación a `/carreras` sin tocar el `layout.tsx` del propietario.

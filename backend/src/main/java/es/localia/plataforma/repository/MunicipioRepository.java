@@ -10,6 +10,10 @@ public interface MunicipioRepository extends JpaRepository<Municipio, Long> {
     @Query("select m from Municipio m where m.activo = true order by m.orden, m.nombre")
     List<Municipio> obtenerActivos();
 
+    // Municipios publicados de la guía local (ámbito GUIA): los de solo carreras (V29) no entran en la guía, la agenda ni los formularios.
+    @Query("select m from Municipio m where m.activo = true and m.ambito = 'GUIA' order by m.orden, m.nombre")
+    List<Municipio> obtenerActivosDeLaGuia();
+
     java.util.Optional<Municipio> findBySlug(String slug);
     boolean existsBySlug(String slug);
     List<Municipio> findAllByOrderByOrdenAscNombreAsc();

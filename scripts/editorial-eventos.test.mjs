@@ -106,3 +106,15 @@ test("los nueve Iberika ya publicados (131 a 139) se reconocen y no se duplican 
   const plan = deportes.map((e, i) => ({ datos: e, existentes: [existente(131 + i, e)] }));
   assert.deepEqual(asignarEventos(plan), deportes.map((_, i) => ({ eventoId: 131 + i, eventoRevisado: true })));
 });
+
+test("ninguna entrada del fichero de deportes se confunde con otra del mismo municipio y fechas solapadas", () => {
+  const todos = JSON.parse(readFileSync(new URL("../datos/deportes/eventos-deportivos-2026-12.json", import.meta.url))).eventos;
+  const fin = e => e.fechaFin || e.fechaInicio;
+  let pares = 0;
+  for (const a of todos) for (const b of todos) {
+    if (a === b || a.municipio !== b.municipio || a.fechaInicio > fin(b) || fin(a) < b.fechaInicio) continue;
+    pares++;
+    assert.equal(identidad(a, { ...b, horaInicio: b.horaInicio ? b.horaInicio + ":00" : null }), 0, `${a.titulo} / ${b.titulo}`);
+  }
+  assert.ok(pares >= 2, "incluye al menos el par Vallecana / Vicalvareña del 31 de diciembre en Madrid");
+});

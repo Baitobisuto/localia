@@ -20,8 +20,9 @@ public interface MunicipioIneRepository extends JpaRepository<MunicipioIne, Stri
             where p.id = :provincia or c.id = :comunidad""")
     List<MunicipioIne> deTerritorio(@Param("provincia") Integer provincia, @Param("comunidad") Integer comunidad);
 
-    // Enlaza un municipio dado de alta con su código INE y su provincia (columnas no editables desde la entidad).
+    // Enlaza un municipio dado de alta con su código INE y su provincia (columnas no editables desde la entidad) y lo deja en
+    // el ámbito de carreras (V29): el alta guiada sirve para publicar carreras, no abre la guía ni la agenda de ese municipio.
     @Modifying
-    @Query(value = "update municipio set codigo_ine = :codigo, provincia_id = :provincia where id = :id", nativeQuery = true)
+    @Query(value = "update municipio set codigo_ine = :codigo, provincia_id = :provincia, ambito = 'CARRERAS' where id = :id", nativeQuery = true)
     int enlazarMunicipio(@Param("id") Long id, @Param("codigo") String codigo, @Param("provincia") Integer provincia);
 }

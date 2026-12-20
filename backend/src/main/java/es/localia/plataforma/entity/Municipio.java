@@ -33,6 +33,9 @@ public class Municipio {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "provincia_id", insertable = false, updatable = false)
     private Provincia provincia;
+    // Ámbito (V29): GUIA (guía local y agenda) o CARRERAS (solo sus carreras). Lo fijan la base de datos y el alta guiada.
+    @Column(name = "ambito", insertable = false, updatable = false)
+    private String ambito;
     // Valores de la base de datos (DEFAULT y trigger); Hibernate los relee tras escribir.
     @org.hibernate.annotations.Generated(event = org.hibernate.generator.EventType.INSERT)
     @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
@@ -54,6 +57,8 @@ public class Municipio {
     public String getNombre() { return nombre; }
     public String getSlug() { return slug; }
     public boolean isActivo() { return activo; }
+    // Un municipio nuevo sin releer (ámbito aún null) es de la guía, el valor por defecto de la columna.
+    public boolean esDeLaGuia() { return ambito == null || "GUIA".equals(ambito); }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public String getDescripcion() { return descripcion; }
