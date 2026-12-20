@@ -52,7 +52,13 @@ anotar("/carreras/madrid enlaza a las fichas con <a href>", /<a href="\/[a-z0-9-
 await comprobarPagina("/carreras/trail", {});
 await comprobarPagina("/carreras/madrid/trail", {});
 await comprobarPagina("/carreras/circuito/iberika-trail", {});
-await comprobarPagina("/carreras/madrid/torrelaguna", { indexar: false });
+// «En y cerca de»: Torrelaguna tiene una carrera propia y otras a 25 km o menos; Patones/El Atazar sin propias no se indexan.
+await comprobarPagina("/carreras/madrid/torrelaguna", {});
+await comprobarPagina("/carreras/madrid/el-atazar", { indexar: false });
+await comprobarPagina("/carreras/san-silvestre", {});
+await comprobarPagina("/carreras/este-fin-de-semana", {});
+await comprobarPagina("/carreras/2027", {});
+await comprobarPagina("/carreras/madrid/2027/enero", {});
 await comprobarPagina("/carreras/andalucia", { indexar: false });
 await comprobarPagina("/carreras/10k", { indexar: false });
 
@@ -62,7 +68,7 @@ await comprobarPagina("/carreras/comparar", { indexar: false });
 await comprobarPagina("/carreras/mis-carreras", { indexar: false });
 
 // 3. Estados HTTP: 404 para rutas desconocidas y páginas inválidas; redirecciones a la URL limpia o a la landing curada.
-for (const ruta of ["/carreras/no-existe", "/carreras/madrid/no-existe", "/carreras/madrid/torrelaguna/extra", "/carreras/madrid?pagina=0", "/carreras/madrid?pagina=9"]) {
+for (const ruta of ["/carreras/no-existe", "/carreras/madrid/no-existe", "/carreras/madrid/torrelaguna/extra", "/carreras/madrid?pagina=0", "/carreras/madrid?pagina=9", "/carreras/2026/noviembre", "/carreras/2031", "/carreras/madrid/trail/2027"]) {
   const r = await pedir(ruta);
   anotar(`${ruta} → 404`, r.estado === 404);
 }
@@ -71,11 +77,21 @@ anotar("búsqueda equivalente a una landing → 308 a /carreras/madrid", curada.
 const sucia = await pedir("/carreras/buscar?lugar=m%3Ael-molar&radio=25&desde=&utm=x");
 anotar("parámetros vacíos o desconocidos → redirección a la URL limpia", [307, 308].includes(sucia.estado) && sucia.destino?.includes("/carreras/buscar?lugar=m%3Ael-molar&radio=25") && !sucia.destino.includes("utm"));
 
-// 4. Ficha de una edición (URL ya existente): SportsEvent con subEvent por recorrido, igual a lo visible.
-const fichaRuta = extraer(provincia?.cuerpo ?? "", /<a href="(\/[a-z0-9-]+\/agenda\/[a-z0-9-]+)"/g)[0];
+// 4. Fichas de edición (URL ya existente): la primera con recorridos tiene SportsEvent con subEvent por recorrido, igual a
+// lo visible; la primera sin recorridos (detectada) sigue siendo SportsEvent y dice «Distancia pendiente de confirmar».
+const fichas = [...new Set(extraer(provincia?.cuerpo ?? "", /<a href="(\/[a-z0-9-]+\/agenda\/[a-z0-9-]+)"/g))];
+let fichaRuta, ficha, ld, sinRecorridos;
+for (const ruta of fichas) {
+  const f = await comprobarPagina(ruta, { indexar: debeIndexar });
+  const j = extraer(f?.cuerpo ?? "", /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).map(b => JSON.parse(b)).find(x => x["@type"] === "SportsEvent");
+  if (j?.subEvent?.length && !fichaRuta) { fichaRuta = ruta; ficha = f; ld = j; }
+  if (j && !j.subEvent && !sinRecorridos) {
+    sinRecorridos = ruta;
+    anotar(`${ruta} (sin recorridos): SportsEvent y «Distancia pendiente de confirmar»`, f.cuerpo.includes("Distancia pendiente de confirmar"));
+  }
+  if (fichaRuta && sinRecorridos) break;
+}
 if (fichaRuta) {
-  const ficha = await comprobarPagina(fichaRuta, { indexar: debeIndexar });
-  const ld = extraer(ficha?.cuerpo ?? "", /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g).map(b => JSON.parse(b)).find(j => j["@type"] === "SportsEvent");
   anotar(`${fichaRuta} tiene SportsEvent con subEvent`, Boolean(ld?.subEvent?.length));
   for (const s of ld?.subEvent ?? []) {
     const nombre = s.name.split(" · ").at(-1);

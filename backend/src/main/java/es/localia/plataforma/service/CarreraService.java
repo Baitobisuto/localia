@@ -126,6 +126,8 @@ public class CarreraService {
         Map<Long, List<RecorridoCarrera>> porEvento = recorridosDe(vigentes);
         Map<String, Long> porComunidad = new HashMap<>(), porProvincia = new HashMap<>(), porMunicipio = new HashMap<>(), porNucleo = new HashMap<>();
         Map<String, Long> porSerie = new HashMap<>(), porDisciplina = new LinkedHashMap<>(), porTramo = new LinkedHashMap<>();
+        Map<String, Long> porTematica = new LinkedHashMap<>(), porMes = new TreeMap<>();
+        TEMATICAS.forEach(t -> porTematica.put(t, 0L));
         DISCIPLINAS.forEach(d -> porDisciplina.put(d, 0L));
         TRAMOS_INDICE.forEach(t -> porTramo.put(t, 0L));
         Instant actualizado = null;
@@ -139,6 +141,8 @@ public class CarreraService {
             if (c.getNucleo() != null) porNucleo.merge(m.getSlug() + "/" + c.getNucleo().getSlug(), 1L, Long::sum);
             if (c.getSerie() != null) porSerie.merge(c.getSerie().getSlug(), 1L, Long::sum);
             if (c.getDisciplina() != null) porDisciplina.merge(c.getDisciplina(), 1L, Long::sum);
+            tematicas(c).forEach(t -> porTematica.merge(t, 1L, Long::sum));
+            porMes.merge(c.getEvento().getFechaInicio().toString().substring(0, 7), 1L, Long::sum);
             List<RecorridoCarrera> rs = porEvento.getOrDefault(c.getEventoId(), List.of());
             for (String tramo : TRAMOS_INDICE) if (enTramo(rs, TRAMOS.get(tramo)[0], TRAMOS.get(tramo)[1])) porTramo.merge(tramo, 1L, Long::sum);
             Instant a = actualizadoEn(c);
@@ -163,7 +167,7 @@ public class CarreraService {
                 ca.getSlug(), porComunidad.getOrDefault(ca.getSlug(), 0L), provinciasPorComunidad.get(ca.getId()))).toList();
         List<SerieIndiceDto> listaSeries = series.findAllByOrderByNombreAsc().stream()
                 .map(s -> new SerieIndiceDto(s.getNombre(), s.getSlug(), porSerie.getOrDefault(s.getSlug(), 0L))).toList();
-        return new IndiceCarrerasDto(listaComunidades, listaSeries, porDisciplina, porTramo, vigentes.size(), actualizado);
+        return new IndiceCarrerasDto(listaComunidades, listaSeries, porDisciplina, porTramo, vigentes.size(), actualizado, porTematica, porMes);
     }
 
     // Ediciones vigentes: las de capa revisada más las detectadas por título, en orden de fecha y hora.

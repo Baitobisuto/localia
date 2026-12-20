@@ -33,18 +33,31 @@ export const TEMATICAS: { slug: string; nombre: string }[] = [
 export const PERIODOS: { slug: string; nombre: string }[] = [
   { slug: "fin-de-semana", nombre: "Este fin de semana" }, { slug: "7-dias", nombre: "Próximos 7 días" }, { slug: "30-dias", nombre: "Próximos 30 días" },
 ];
-const FACETAS = new Set([...DISCIPLINAS.map(d => d.slug), ...DISTANCIAS.map(d => d.slug)]);
+// Temáticas con landing propia (slug en plural, valor del filtro de la API).
+export const TEMATICAS_LANDING: { slug: string; valor: string; titulo: string }[] = [
+  { slug: "san-silvestre", valor: "san-silvestre", titulo: "Carreras de San Silvestre" },
+  { slug: "nocturnas", valor: "nocturna", titulo: "Carreras nocturnas" },
+  { slug: "solidarias", valor: "solidaria", titulo: "Carreras solidarias" },
+  { slug: "infantiles", valor: "infantil", titulo: "Carreras infantiles" },
+];
+export const FIN_DE_SEMANA = "este-fin-de-semana";
+export const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const FACETAS = new Set([...DISCIPLINAS.map(d => d.slug), ...DISTANCIAS.map(d => d.slug), ...TEMATICAS_LANDING.map(t => t.slug), FIN_DE_SEMANA]);
 // Segmentos reservados bajo /carreras: rutas propias que no pueden ser geografía ni faceta.
 export const RESERVADOS = new Set(["buscar", "comparar", "mis-carreras", "circuito", "sitemap.xml"]);
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export type FiltrosLanding = { comunidad?: string; provincia?: string; municipio?: string; disciplina?: string; distancia?: string; serie?: string };
+export type FiltrosLanding = { comunidad?: string; provincia?: string; municipio?: string; disciplina?: string; distancia?: string; serie?: string;
+  tematica?: string; cuando?: string; desde?: string; hasta?: string };
+type TipoFaceta = "disciplina" | "distancia" | "tematica" | "periodo";
 export type Landing = {
   ruta: string; tipo: "nacional" | "comunidad" | "provincia" | "municipio" | "faceta" | "circuito";
-  ambito: string; faceta?: { slug: string; titulo: string }; filtros: FiltrosLanding; migas: { nombre: string; ruta: string }[];
+  ambito: string; faceta?: { slug: string; titulo: string; tipo?: TipoFaceta }; filtros: FiltrosLanding; migas: { nombre: string; ruta: string }[];
   proximas?: number;
   // Próximas carreras del ámbito sin la faceta (solo en landings de tipo o distancia): si la faceta no acota, no se indexa.
   totalPadre?: number;
+  // Filtros de la landing padre cuyo total hay que superar (un mes frente a su año): si coinciden, el mes duplica al año.
+  filtrosPadre?: FiltrosLanding;
 };
 
 // Busca una provincia por slug con su comunidad.
@@ -58,33 +71,66 @@ function comunidadMultiprovincial(indice: IndiceCarreras, slug: string): Comunid
   return indice.comunidades.find(c => c.slug === slug && c.provincias.length > 1);
 }
 
-function faceta(slug: string): { slug: string; titulo: string; tipo: "disciplina" | "distancia" } | undefined {
+type Faceta = { slug: string; titulo: string; tipo: TipoFaceta; filtros: FiltrosLanding; proximasNacional?: (i: IndiceCarreras) => number | undefined };
+
+// Faceta de un segmento: tipo, distancia, temática o fin de semana (un año o un mes se resuelven aparte).
+function faceta(slug: string): Faceta | undefined {
   const d = DISCIPLINAS.find(x => x.slug === slug);
-  if (d) return { slug, titulo: d.titulo, tipo: "disciplina" };
+  if (d) return { slug, titulo: d.titulo, tipo: "disciplina", filtros: { disciplina: slug }, proximasNacional: i => i.disciplinas[d.valor] };
   const t = DISTANCIAS.find(x => x.slug === slug);
-  return t && { slug, titulo: t.titulo, tipo: "distancia" };
+  if (t) return { slug, titulo: t.titulo, tipo: "distancia", filtros: { distancia: slug }, proximasNacional: i => i.distancias[slug] };
+  const te = TEMATICAS_LANDING.find(x => x.slug === slug);
+  if (te) return { slug, titulo: te.titulo, tipo: "tematica", filtros: { tematica: te.valor }, proximasNacional: i => i.tematicas?.[te.valor] };
+  if (slug === FIN_DE_SEMANA) return { slug, titulo: "Carreras este fin de semana", tipo: "periodo", filtros: { cuando: "fin-de-semana" } };
+  return undefined;
+}
+
+// Año o mes de calendario como faceta de periodo: solo años entre el actual y dos más, y meses que no han terminado
+// (un mes pasado no tiene próximas carreras: 404 en vez de una página vacía).
+function periodo(ano: string, mes: string | undefined, hoy: string): Faceta | undefined {
+  if (!/^20[0-9]{2}$/.test(ano)) return undefined;
+  const a = Number(ano), actual = Number(hoy.slice(0, 4));
+  if (a < actual || a > actual + 2) return undefined;
+  if (mes === undefined) return { slug: ano, titulo: `Calendario de carreras ${ano}`, tipo: "periodo", filtros: { desde: `${ano}-01-01`, hasta: `${ano}-12-31` },
+    proximasNacional: i => Object.entries(i.meses ?? {}).filter(([k]) => k.startsWith(ano)).reduce((n, [, v]) => n + v, 0) };
+  const m = MESES.indexOf(mes);
+  if (m < 0) return undefined;
+  const mm = String(m + 1).padStart(2, "0"), ultimo = new Date(Date.UTC(a, m + 1, 0)).getUTCDate();
+  const hasta = `${ano}-${mm}-${String(ultimo).padStart(2, "0")}`;
+  if (hasta < hoy) return undefined;
+  return { slug: `${ano}/${mes}`, titulo: `Carreras en ${mes} de ${ano}`, tipo: "periodo", filtros: { desde: `${ano}-${mm}-01`, hasta },
+    proximasNacional: i => i.meses?.[`${ano}-${mm}`] ?? 0 };
+}
+
+// Hoy en Madrid (AAAA-MM-DD), para validar periodos.
+export function hoyMadrid(ahora = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(ahora);
 }
 
 // Resuelve una ruta /carreras/... a su landing curada, o undefined (404). Contrato:
-//   /carreras/{provincia | comunidad con varias provincias | disciplina | distancia}
-//   /carreras/{provincia}/{municipio | disciplina | distancia} y /carreras/{comunidad}/{disciplina | distancia}
+//   /carreras/{provincia | comunidad con varias provincias | faceta | año}      faceta = tipo, distancia, temática o este-fin-de-semana
+//   /carreras/{año}/{mes}
+//   /carreras/{provincia}/{municipio | faceta | año} y /carreras/{comunidad}/{faceta | año}
+//   /carreras/{provincia o comunidad}/{año}/{mes}
 //   /carreras/circuito/{serie}
 // Las facetas se resuelven antes que los municipios; un test comprueba que ningún slug de municipio colisiona con ellas.
-export function resolverLanding(segmentos: string[], indice: IndiceCarreras): Landing | undefined {
-  if (segmentos.length === 0 || segmentos.length > 2 || segmentos.some(s => !SLUG.test(s) || s.length > 120)) return undefined;
+export function resolverLanding(segmentos: string[], indice: IndiceCarreras, hoy = hoyMadrid()): Landing | undefined {
+  if (segmentos.length === 0 || segmentos.length > 3 || segmentos.some(s => !SLUG.test(s) || s.length > 120)) return undefined;
   const base = { nombre: "Carreras", ruta: "/carreras" };
-  const [a, b] = segmentos;
+  const [a, b, c] = segmentos;
   if (a === "circuito") {
-    const s = b ? indice.series.find(x => x.slug === b) : undefined;
+    const s = b && !c ? indice.series.find(x => x.slug === b) : undefined;
     return s && { ruta: `/carreras/circuito/${s.slug}`, tipo: "circuito", ambito: s.nombre, filtros: { serie: s.slug }, proximas: s.proximas,
       migas: [base, { nombre: s.nombre, ruta: `/carreras/circuito/${s.slug}` }] };
   }
-  const fa = faceta(a);
-  if (fa) {
-    if (b) return undefined;
-    return { ruta: `/carreras/${a}`, tipo: "faceta", ambito: "España", faceta: fa, filtros: { [fa.tipo]: a }, totalPadre: indice.proximas,
-      proximas: fa.tipo === "disciplina" ? indice.disciplinas[DISCIPLINAS.find(d => d.slug === a)!.valor] : indice.distancias[a],
-      migas: [base, { nombre: fa.titulo, ruta: `/carreras/${a}` }] };
+  const nacional = /^20[0-9]{2}$/.test(a) ? periodo(a, b, hoy) : (b ? undefined : faceta(a));
+  if (nacional) {
+    if (c || (b && !/^20[0-9]{2}$/.test(a))) return undefined;
+    const ruta = `/carreras/${nacional.slug}`;
+    const anoPadre = b ? [{ nombre: `Calendario ${a}`, ruta: `/carreras/${a}` }] : [];
+    return { ruta, tipo: "faceta", ambito: "España", faceta: nacional, filtros: nacional.filtros, totalPadre: indice.proximas,
+      ...(b ? { filtrosPadre: periodo(a, undefined, hoy)!.filtros } : {}),
+      proximas: nacional.proximasNacional?.(indice), migas: [base, ...anoPadre, { nombre: nacional.titulo, ruta }] };
   }
   const pr = provincia(indice, a);
   const ca = pr ? undefined : comunidadMultiprovincial(indice, a);
@@ -93,22 +139,35 @@ export function resolverLanding(segmentos: string[], indice: IndiceCarreras): La
   const filtroAmbito: FiltrosLanding = pr ? { provincia: a } : { comunidad: a };
   const migasAmbito = [base, ...(pr && pr.c.provincias.length > 1 ? [{ nombre: pr.c.nombre, ruta: `/carreras/${pr.c.slug}` }] : []),
     { nombre: pr ? pr.p.nombre : ca!.nombre, ruta: `/carreras/${a}` }];
-  if (!b) return { ruta: `/carreras/${a}`, tipo: pr ? "provincia" : "comunidad", ambito, filtros: filtroAmbito, migas: migasAmbito,
-    proximas: pr ? pr.p.proximas : ca!.proximas };
-  const fb = faceta(b);
-  if (fb) return { ruta: `/carreras/${a}/${b}`, tipo: "faceta", ambito, faceta: fb, filtros: { ...filtroAmbito, [fb.tipo]: b },
-    totalPadre: pr ? pr.p.proximas : ca!.proximas,
-    migas: [...migasAmbito, { nombre: fb.titulo, ruta: `/carreras/${a}/${b}` }] };
+  const totalAmbito = pr ? pr.p.proximas : ca!.proximas;
+  if (!b) return { ruta: `/carreras/${a}`, tipo: pr ? "provincia" : "comunidad", ambito, filtros: filtroAmbito, migas: migasAmbito, proximas: totalAmbito };
+  const fb = /^20[0-9]{2}$/.test(b) ? periodo(b, c, hoy) : (c ? undefined : faceta(b));
+  if (fb) {
+    const ruta = `/carreras/${a}/${fb.slug}`;
+    const anoPadre = c ? [{ nombre: `Calendario ${b}`, ruta: `/carreras/${a}/${b}` }] : [];
+    return { ruta, tipo: "faceta", ambito, faceta: fb, filtros: { ...filtroAmbito, ...fb.filtros }, totalPadre: totalAmbito,
+      ...(c ? { filtrosPadre: { ...filtroAmbito, ...periodo(b, undefined, hoy)!.filtros } } : {}),
+      migas: [...migasAmbito, ...anoPadre, { nombre: fb.titulo, ruta }] };
+  }
+  if (c) return undefined;
   const m = pr?.p.municipios.find(x => x.slug === b);
   if (!m) return undefined;
   return { ruta: `/carreras/${a}/${b}`, tipo: "municipio", ambito: m.nombre, filtros: { provincia: a, municipio: b }, proximas: m.proximas,
     migas: [...migasAmbito, { nombre: m.nombre, ruta: `/carreras/${a}/${b}` }] };
 }
 
+// Una landing nacional de faceta o una comunidad solo aportan algo propio si sus carreras están en al menos dos provincias;
+// si no, repiten la landing de esa provincia (que es la respuesta más precisa) y no se indexan.
+export function requiereVariasProvincias(l: Landing): boolean {
+  return l.tipo === "comunidad" || (l.tipo === "faceta" && l.ambito === "España");
+}
+
 // Consulta de la API para una landing (solo filtros conocidos, en orden estable).
-export function consultaLanding(l: Landing, pagina = 1, tamano = TAMANO_PAGINA_CARRERAS): string {
+export function consultaLanding(l: Landing | { filtros: FiltrosLanding }, pagina = 1, tamano = TAMANO_PAGINA_CARRERAS): string {
   const q = new URLSearchParams();
-  for (const clave of ["comunidad", "provincia", "municipio", "serie", "disciplina", "distancia"] as const) if (l.filtros[clave]) q.set(clave, l.filtros[clave]!);
+  for (const clave of ["comunidad", "provincia", "municipio", "serie", "disciplina", "distancia", "tematica", "cuando", "desde", "hasta"] as const) {
+    if (l.filtros[clave]) q.set(clave, l.filtros[clave]!);
+  }
   q.set("pagina", String(pagina - 1));
   q.set("tamano", String(tamano));
   return q.toString();
@@ -117,9 +176,10 @@ export function consultaLanding(l: Landing, pagina = 1, tamano = TAMANO_PAGINA_C
 // Política de indexación de una landing curada: suficientes carreras próximas, una página existente y, si es una faceta
 // (tipo o distancia), que acote de verdad su ámbito (si muestra lo mismo que el padre sería contenido duplicado). Las
 // búsquedas arbitrarias (/carreras/buscar) nunca se indexan.
-export function landingIndexable(total: number, pagina: number, totalPaginas: number, totalPadre?: number): boolean {
+// Un municipio («carreras en y cerca de») es indexable con al menos una carrera propia y, sumando las cercanas, el umbral.
+export function landingIndexable(total: number, pagina: number, totalPaginas: number, totalPadre?: number, propias?: number): boolean {
   return total >= UMBRAL_INDEXACION_CARRERAS && pagina >= 1 && pagina <= Math.max(1, totalPaginas)
-    && (totalPadre === undefined || total < totalPadre);
+    && (totalPadre === undefined || total < totalPadre) && (propias === undefined || propias >= 1);
 }
 
 // Página pedida (?pagina=N): entero positivo; cualquier otro valor es inválido (la página responde 404 en vez de duplicar).

@@ -61,6 +61,30 @@ test("contrato de URLs: provincia, comunidad multiprovincial, municipio, facetas
   assert.deepEqual(c.colisionesDeSlugs(indice), []);
 });
 
+test("contrato de URLs: temáticas, fin de semana, año y mes (nacionales y por ámbito); periodos pasados o lejanos son 404", () => {
+  const hoy = "2026-12-20";
+  const ind = { ...indice, tematicas: { "san-silvestre": 3, nocturna: 1, solidaria: 1, infantil: 0 }, meses: { "2026-12": 3, "2027-01": 1 } };
+  const r = (s) => c.resolverLanding(s, ind, hoy);
+  assert.deepEqual(r(["san-silvestre"]).filtros, { tematica: "san-silvestre" });
+  assert.equal(r(["san-silvestre"]).proximas, 3);
+  assert.deepEqual(r(["nocturnas"]).filtros, { tematica: "nocturna" });
+  assert.deepEqual(r(["madrid", "infantiles"]).filtros, { provincia: "madrid", tematica: "infantil" });
+  assert.deepEqual(r(["este-fin-de-semana"]).filtros, { cuando: "fin-de-semana" });
+  assert.deepEqual(r(["2027"]).filtros, { desde: "2027-01-01", hasta: "2027-12-31" });
+  assert.equal(r(["2027"]).proximas, 1);
+  assert.deepEqual(r(["2027", "febrero"]).filtros, { desde: "2027-02-01", hasta: "2027-02-28" });
+  assert.deepEqual(r(["2026", "diciembre"]).filtros, { desde: "2026-12-01", hasta: "2026-12-31" });
+  assert.deepEqual(r(["madrid", "2027", "enero"]).filtros, { provincia: "madrid", desde: "2027-01-01", hasta: "2027-01-31" });
+  assert.deepEqual(r(["madrid", "2027", "enero"]).migas.map(m => m.ruta), ["/carreras", "/carreras/madrid", "/carreras/madrid/2027", "/carreras/madrid/2027/enero"]);
+  assert.equal(r(["2027", "enero"]).totalPadre, 9, "un mes no indexa si no acota al total");
+  for (const ruta of [["2026", "noviembre"], ["2025"], ["2030"], ["2027", "enerox"], ["2027", "enero", "x"], ["madrid", "trail", "2027"], ["san-silvestre", "madrid"],
+    ["madrid", "el-molar", "2027"], ["2027", "trail"]]) {
+    assert.equal(r(ruta), undefined, ruta.join("/"));
+  }
+  assert.equal(c.landingIndexable(4, 1, 1, undefined, 0), false, "municipio sin carreras propias: no se indexa aunque haya cercanas");
+  assert.equal(c.landingIndexable(4, 1, 1, undefined, 1), true);
+});
+
 test("indexación: solo landings con al menos 3 carreras y una página existente", () => {
   assert.equal(c.landingIndexable(3, 1, 1), true);
   assert.equal(c.landingIndexable(2, 1, 1), false);

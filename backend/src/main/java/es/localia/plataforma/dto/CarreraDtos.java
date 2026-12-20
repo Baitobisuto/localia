@@ -50,6 +50,8 @@ public final class CarreraDtos {
     public record SerieIndiceDto(String nombre, String slug, long proximas) {}
 
     // Índice para el buscador y las landings: toda la geografía oficial, con el número de próximas carreras por ámbito.
+    // tematicas: próximas por temática (nocturna, solidaria, infantil, san-silvestre); meses: por mes de inicio («2027-01»).
     public record IndiceCarrerasDto(List<ComunidadIndiceDto> comunidades, List<SerieIndiceDto> series, Map<String, Long> disciplinas,
-                                    Map<String, Long> distancias, long proximas, Instant actualizadoEn) {}
+                                    Map<String, Long> distancias, long proximas, Instant actualizadoEn, Map<String, Long> tematicas,
+                                    Map<String, Long> meses) {}
 }

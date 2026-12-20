@@ -9,10 +9,19 @@ const tramos = { "5k": [4500, 5500], "10k": [9500, 10500], "media-maraton": [209
 const km = (a, b) => { const r = g => g * Math.PI / 180; const h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 const coord = slug => { const m = datos.municipios.find(x => x.slug === slug); return m?.latitud != null ? [m.latitud, m.longitud] : undefined; };
 
+// Sábado y domingo de esta semana (o el sábado-domingo siguientes de lunes a viernes), como CalendarioEventos.finDeSemana.
+function finDeSemana(fecha) {
+  const hoy = new Date(); const dia = hoy.getUTCDay(); const sab = new Date(hoy); sab.setUTCDate(hoy.getUTCDate() + ((6 - dia + 7) % 7) - (dia === 0 ? 7 : 0));
+  const dom = new Date(sab); dom.setUTCDate(sab.getUTCDate() + 1);
+  return fecha >= sab.toISOString().slice(0, 10) && fecha <= dom.toISOString().slice(0, 10);
+}
+
 function buscar(q) {
   let lista = datos.carreras.filter(c => (!q.get("provincia") || c.provincia?.slug === q.get("provincia")) && (!q.get("comunidad") || c.comunidad?.slug === q.get("comunidad"))
     && (!q.get("municipio") || c.municipio.slug === q.get("municipio")) && (!q.get("serie") || c.serie?.slug === q.get("serie"))
     && (!q.get("disciplina") || c.disciplina === q.get("disciplina").toUpperCase()) && (!q.get("tematica") || c.tematicas.includes(q.get("tematica")))
+    && (!q.get("desde") || (c.fechaFin ?? c.fechaInicio) >= q.get("desde")) && (!q.get("hasta") || c.fechaInicio <= q.get("hasta"))
+    && (!q.get("cuando") || finDeSemana(c.fechaInicio))
     && (!q.get("distancia") || c.recorridos.some(r => r.modalidad === "CARRERA" && r.distanciaM != null && r.distanciaM >= tramos[q.get("distancia")][0] && r.distanciaM <= tramos[q.get("distancia")][1])));
   let origen = null;
   if (q.get("origen")) {

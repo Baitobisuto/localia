@@ -83,4 +83,5 @@ export type ComunidadIndice = { codigoIne: string; nombre: string; slug: string;
 export type IndiceCarreras = {
   comunidades: ComunidadIndice[]; series: { nombre: string; slug: string; proximas: number }[];
   disciplinas: Record<Disciplina, number>; distancias: Record<string, number>; proximas: number; actualizadoEn: string | null;
+  tematicas?: Record<string, number>; meses?: Record<string, number>;
 };
