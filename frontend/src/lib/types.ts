@@ -50,3 +50,35 @@ export type Descubrir = {
   categorias: { nombre: string; slug: string }[]; criterioCategorias: "BUSQUEDAS" | "CATALOGO"; recientes: ComercioResumen[];
   eventos: EventoResumen[]; criterioEventos: "POPULARIDAD" | "PROXIMOS"; finDeSemana: EventoResumen[]; promociones: Promocion[];
 };
+
+// Vertical de carreras (V22). Todo lo que no consta llega a null; nada se deduce de ediciones anteriores.
+export type Disciplina = "ASFALTO" | "TRAIL" | "CROSS" | "OBSTACULOS" | "PISTA" | "MIXTA";
+export type EstadoInscripcion = "DESCONOCIDO" | "PROXIMAMENTE" | "ABIERTA" | "CERRADA" | "COMPLETA";
+export type Geografia = { codigoIne: string; nombre: string; slug: string };
+export type Recorrido = {
+  id: number; nombre: string; modalidad: "CARRERA" | "MARCHA"; distanciaM: number | null; desnivelPositivoM: number | null;
+  horaSalida: string | null; precioMin: number | null; precioMax: number | null; notaPrecio: string | null; terreno: string | null;
+  urlGpx: string | null; nota: string | null;
+};
+export type Carrera = {
+  eventoId: number; titulo: string; slug: string; resumen: string | null; municipio: Municipio; provincia: Geografia | null;
+  comunidad: Geografia | null; nucleo: string | null; zonaHoraria: string; fechaInicio: string; horaInicio: string | null;
+  fechaFin: string | null; lugar: string | null; estadoEvento: EstadoEvento; fechaInicioAnterior: string | null; terminado: boolean;
+  disciplina: Disciplina; tematicas: string[]; fechaConfirmada: boolean; estadoInscripcion: EstadoInscripcion;
+  inscripcionAbre: string | null; inscripcionCierra: string | null; inscripcionCierraHora: string | null; urlInscripcion: string | null;
+  urlReglamento: string | null; urlResultados: string | null; nota: string | null; serie: { nombre: string; slug: string; urlOficial: string | null } | null;
+  fuenteUrl: string; fechaVerificacion: string; actualizadoEn: string | null; distanciaKm: number | null; ubicacionAproximada: boolean;
+  recorridos: Recorrido[];
+};
+export type ResultadoCarreras = {
+  elementos: Carrera[]; pagina: number; tamano: number; total: number; totalPaginas: number; sinUbicacion: number;
+  origen: { nombre: string; latitud: number; longitud: number; radioKm: number } | null;
+};
+export type MunicipioIndice = { codigoIne: string | null; nombre: string; slug: string; latitud: number | null; longitud: number | null; proximas: number;
+  nucleos: { nombre: string; slug: string; proximas: number }[] };
+export type ProvinciaIndice = { codigoIne: string; nombre: string; slug: string; zonaHoraria: string; proximas: number; municipios: MunicipioIndice[] };
+export type ComunidadIndice = { codigoIne: string; nombre: string; slug: string; proximas: number; provincias: ProvinciaIndice[] };
+export type IndiceCarreras = {
+  comunidades: ComunidadIndice[]; series: { nombre: string; slug: string; proximas: number }[];
+  disciplinas: Record<Disciplina, number>; distancias: Record<string, number>; proximas: number; actualizadoEn: string | null;
+};

@@ -134,12 +134,12 @@ function tramo(e: EventoDetalle): { inicio: string; fin: string; diaCompleto: bo
 }
 
 // Escapa texto según RFC 5545 y pliega líneas largas.
-function textoIcs(valor: string): string {
+export function textoIcs(valor: string): string {
   return valor.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 // Pliega cada línea en trozos de como máximo 75 octetos UTF-8 sin partir caracteres (RFC 5545, 3.1).
-function plegar(linea: string): string {
+export function plegar(linea: string): string {
   const partes: string[] = [];
   let actual = "", octetos = 0;
   for (const caracter of linea) {
@@ -260,7 +260,7 @@ function fechaFinReal(e: Pick<EventoDetalle, "fechaInicio" | "fechaFin" | "horaI
 }
 
 // Desfase horario de Madrid (+01:00 o +02:00) en una fecha concreta.
-function desfaseMadrid(fechaIso: string): string {
+export function desfaseMadrid(fechaIso: string): string {
   const nombre = new Intl.DateTimeFormat("en-US", { timeZone: ZONA, timeZoneName: "shortOffset" }).formatToParts(fecha(fechaIso)).find(p => p.type === "timeZoneName")?.value ?? "GMT+1";
   const horas = Number(nombre.replace("GMT", "")) || 1;
   return `+${String(horas).padStart(2, "0")}:00`;

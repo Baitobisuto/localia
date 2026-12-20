@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import type { Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, Descubrir, EventoDetalle, Filtros, MunicipioConCoordenadas, PaginaEventos, PeriodoAgenda, Promocion } from "./types";
+import type { Carrera, Categoria, CategoriaEvento, ComercioDetalle, ComercioResumen, Descubrir, EventoDetalle, Filtros, IndiceCarreras, MunicipioConCoordenadas, PaginaEventos, PeriodoAgenda, Promocion, ResultadoCarreras } from "./types";
 import type { TipoSolicitud } from "./solicitudes";
 
 export const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api").replace(/\/$/, "");
@@ -106,3 +106,22 @@ export const obtenerDescubrir = cache((municipio = "") =>
   consultarApi<Descubrir>(`/descubrir${municipio ? `?municipio=${encodeURIComponent(municipio)}` : ""}`));
 export const obtenerPromociones = cache((ubicacion: "INICIO" | "MUNICIPIO" | "CATEGORIA" | "AGENDA", municipio = "", categoria = "") =>
   consultarApi<Promocion[]>(`/promociones?${new URLSearchParams({ ubicacion, municipio, categoria })}`));
+
+// Próximas carreras con los filtros de la API (solo los admitidos por lib/carreras; sin caché persistente).
+export const buscarCarreras = cache((consulta: string) => consultarApi<ResultadoCarreras>(`/carreras?${consulta}`));
+
+// Geografía oficial con el número de próximas carreras por ámbito (buscador, landings y sitemap).
+export const obtenerIndiceCarreras = cache(() => consultarApi<IndiceCarreras>("/carreras/indice"));
+
+// Capa deportiva de la ficha de un evento; undefined si el evento no es una carrera.
+export const obtenerCarrera = cache(async (municipio: string, slug: string): Promise<Carrera | undefined> => {
+  try {
+    return await consultarApi<Carrera>(`/municipios/${encodeURIComponent(municipio)}/eventos/${encodeURIComponent(slug)}/carrera`);
+  } catch (error) {
+    if (error instanceof ErrorApi && error.estado === 404) return undefined;
+    throw error;
+  }
+});
+
+// Ediciones que contienen los recorridos indicados (comparador; como máximo 3 ids numéricos).
+export const compararRecorridos = cache((ids: string) => consultarApi<Carrera[]>(`/carreras/comparar?recorridos=${encodeURIComponent(ids)}`));

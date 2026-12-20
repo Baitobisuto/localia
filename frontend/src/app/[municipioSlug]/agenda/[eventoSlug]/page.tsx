@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { MedirVista } from "@/components/Medicion";
 import { notFound } from "next/navigation";
-import { ErrorApi, obtenerEvento, obtenerEventos } from "@/lib/api";
+import { ErrorApi, obtenerCarrera, obtenerEvento, obtenerEventos } from "@/lib/api";
+import { schemaCarrera } from "@/lib/carreras";
+import { BloqueCarrera } from "@/components/carreras/BloqueCarrera";
 import { avisoEstado, crearSchemaEvento, enlaceGoogleCalendar, enlaceWhatsApp, imagenEvento, rutaEvento, textoCompartir, textoFechaEvento, textoPrecio, visualCategoria } from "@/lib/agenda";
 import type { EventoDetalle, EventoResumen } from "@/lib/types";
 import { CompartirEvento } from "@/components/CompartirEvento";
@@ -55,9 +57,12 @@ export default async function FichaEvento({ params }: Props) {
   const { municipioSlug, eventoSlug } = await params;
   const e = await cargarEvento(municipioSlug, eventoSlug);
   // La guía municipal solo se enlaza si existe; un fallo del catálogo no impide mostrar el evento.
-  const [conGuia, otros] = await Promise.all([tieneGuiaMunicipal(e.municipio.slug).catch(() => false), relacionados(e)]);
+  // La capa de carrera es opcional: si la API falla, la ficha se muestra como cualquier otro plan.
+  const [conGuia, otros, carrera] = await Promise.all([tieneGuiaMunicipal(e.municipio.slug).catch(() => false), relacionados(e),
+    obtenerCarrera(e.municipio.slug, e.slug).catch(() => undefined)]);
   const aviso = avisoEstado(e);
-  const schema = crearSchemaEvento(e);
+  const base = crearSchemaEvento(e);
+  const schema = base && carrera ? schemaCarrera(carrera, base as Record<string, unknown>) : base;
   const informacion = urlPublica(e.urlInformacion), entradas = urlPublica(e.urlEntradas), fuente = urlPublica(e.fuenteUrl);
   const ruta = rutaEvento(e);
   const imagen = imagenEvento(e.imagenUrl);
@@ -97,6 +102,7 @@ export default async function FichaEvento({ params }: Props) {
     </div></header>
     <div className="container fe-cuerpo">
       <div className="fe-principal">
+        {carrera && <BloqueCarrera carrera={carrera}/>}
         {e.descripcion && <section aria-labelledby="t-descripcion"><h2 id="t-descripcion">Sobre este plan</h2><p className="evento-descripcion">{e.descripcion}</p></section>}
         {(e.organizador || e.accesibilidad) && <dl className="fe-mas-datos">
           {e.organizador && <div><dt>Organiza</dt><dd>{e.organizador}</dd></div>}

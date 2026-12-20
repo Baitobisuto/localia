@@ -1,0 +1,2250 @@
+{
+ "aviso": "Datos de prueba locales: fichas públicas de Iberika Trail (consultadas el 2026-12-20) y recorridos de V23. Solo para comprobar el frontend; no se publican.",
+ "indice": {
+  "comunidades": [
+   {
+    "codigoIne": "01",
+    "nombre": "Andalucía",
+    "slug": "andalucia",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "04",
+      "nombre": "Almería",
+      "slug": "almeria",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "11",
+      "nombre": "Cádiz",
+      "slug": "cadiz",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "14",
+      "nombre": "Córdoba",
+      "slug": "cordoba",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "18",
+      "nombre": "Granada",
+      "slug": "granada",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "21",
+      "nombre": "Huelva",
+      "slug": "huelva",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "23",
+      "nombre": "Jaén",
+      "slug": "jaen",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "29",
+      "nombre": "Málaga",
+      "slug": "malaga",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "41",
+      "nombre": "Sevilla",
+      "slug": "sevilla",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "02",
+    "nombre": "Aragón",
+    "slug": "aragon",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "22",
+      "nombre": "Huesca",
+      "slug": "huesca",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "44",
+      "nombre": "Teruel",
+      "slug": "teruel",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "50",
+      "nombre": "Zaragoza",
+      "slug": "zaragoza",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "03",
+    "nombre": "Principado de Asturias",
+    "slug": "asturias",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "33",
+      "nombre": "Asturias",
+      "slug": "asturias",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "04",
+    "nombre": "Illes Balears",
+    "slug": "illes-balears",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "07",
+      "nombre": "Illes Balears",
+      "slug": "illes-balears",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "05",
+    "nombre": "Canarias",
+    "slug": "canarias",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "35",
+      "nombre": "Las Palmas",
+      "slug": "las-palmas",
+      "zonaHoraria": "Atlantic/Canary",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "38",
+      "nombre": "Santa Cruz de Tenerife",
+      "slug": "santa-cruz-de-tenerife",
+      "zonaHoraria": "Atlantic/Canary",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "06",
+    "nombre": "Cantabria",
+    "slug": "cantabria",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "39",
+      "nombre": "Cantabria",
+      "slug": "cantabria",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "07",
+    "nombre": "Castilla y León",
+    "slug": "castilla-y-leon",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "05",
+      "nombre": "Ávila",
+      "slug": "avila",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "09",
+      "nombre": "Burgos",
+      "slug": "burgos",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "24",
+      "nombre": "León",
+      "slug": "leon",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "34",
+      "nombre": "Palencia",
+      "slug": "palencia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "37",
+      "nombre": "Salamanca",
+      "slug": "salamanca",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "40",
+      "nombre": "Segovia",
+      "slug": "segovia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "42",
+      "nombre": "Soria",
+      "slug": "soria",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "47",
+      "nombre": "Valladolid",
+      "slug": "valladolid",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "49",
+      "nombre": "Zamora",
+      "slug": "zamora",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "08",
+    "nombre": "Castilla-La Mancha",
+    "slug": "castilla-la-mancha",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "02",
+      "nombre": "Albacete",
+      "slug": "albacete",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "13",
+      "nombre": "Ciudad Real",
+      "slug": "ciudad-real",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "16",
+      "nombre": "Cuenca",
+      "slug": "cuenca",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "19",
+      "nombre": "Guadalajara",
+      "slug": "guadalajara",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "45",
+      "nombre": "Toledo",
+      "slug": "toledo",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "09",
+    "nombre": "Cataluña",
+    "slug": "cataluna",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "08",
+      "nombre": "Barcelona",
+      "slug": "barcelona",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "17",
+      "nombre": "Girona",
+      "slug": "girona",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "25",
+      "nombre": "Lleida",
+      "slug": "lleida",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "43",
+      "nombre": "Tarragona",
+      "slug": "tarragona",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "10",
+    "nombre": "Comunitat Valenciana",
+    "slug": "comunitat-valenciana",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "03",
+      "nombre": "Alicante/Alacant",
+      "slug": "alicante",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "12",
+      "nombre": "Castellón/Castelló",
+      "slug": "castellon",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "46",
+      "nombre": "Valencia/València",
+      "slug": "valencia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "11",
+    "nombre": "Extremadura",
+    "slug": "extremadura",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "06",
+      "nombre": "Badajoz",
+      "slug": "badajoz",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "10",
+      "nombre": "Cáceres",
+      "slug": "caceres",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "12",
+    "nombre": "Galicia",
+    "slug": "galicia",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "15",
+      "nombre": "A Coruña",
+      "slug": "a-coruna",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "27",
+      "nombre": "Lugo",
+      "slug": "lugo",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "32",
+      "nombre": "Ourense",
+      "slug": "ourense",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "36",
+      "nombre": "Pontevedra",
+      "slug": "pontevedra",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid",
+    "proximas": 8,
+    "provincias": [
+     {
+      "codigoIne": "28",
+      "nombre": "Madrid",
+      "slug": "madrid",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 8,
+      "municipios": [
+       {
+        "codigoIne": "28027",
+        "nombre": "Buitrago del Lozoya",
+        "slug": "buitrago-del-lozoya",
+        "latitud": 40.991944,
+        "longitud": -3.638889,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28028",
+        "nombre": "Bustarviejo",
+        "slug": "bustarviejo",
+        "latitud": 40.858889,
+        "longitud": -3.71,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28029",
+        "nombre": "Cabanillas de la Sierra",
+        "slug": "cabanillas-de-la-sierra",
+        "latitud": 40.821389,
+        "longitud": -3.625833,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28034",
+        "nombre": "Canencia",
+        "slug": "canencia",
+        "latitud": 40.909444,
+        "longitud": -3.7375,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28016",
+        "nombre": "El Atazar",
+        "slug": "el-atazar",
+        "latitud": 40.934444,
+        "longitud": -3.471944,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28021",
+        "nombre": "El Berrueco",
+        "slug": "el-berrueco",
+        "latitud": 40.888056,
+        "longitud": -3.560556,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28023",
+        "nombre": "El Boalo",
+        "slug": "el-boalo",
+        "latitud": 40.718889,
+        "longitud": -3.920556,
+        "proximas": 1,
+        "nucleos": [
+         {
+          "nombre": "Mataelpino",
+          "slug": "mataelpino",
+          "proximas": 1
+         }
+        ]
+       },
+       {
+        "codigoIne": "28086",
+        "nombre": "El Molar",
+        "slug": "el-molar",
+        "latitud": 40.735,
+        "longitud": -3.581389,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28063",
+        "nombre": "Gargantilla del Lozoya y Pinilla de Buitrago",
+        "slug": "gargantilla-del-lozoya-y-pinilla-de-buitrago",
+        "latitud": 40.965556,
+        "longitud": -3.716944,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28067",
+        "nombre": "Guadalix de la Sierra",
+        "slug": "guadalix-de-la-sierra",
+        "latitud": 40.785,
+        "longitud": -3.695,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28070",
+        "nombre": "Horcajo de la Sierra-Aoslos",
+        "slug": "horcajo-de-la-sierra-aoslos",
+        "latitud": 41.068056,
+        "longitud": -3.585833,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28071",
+        "nombre": "Horcajuelo de la Sierra",
+        "slug": "horcajuelo-de-la-sierra",
+        "latitud": 41.06,
+        "longitud": -3.545278,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28030",
+        "nombre": "La Cabrera",
+        "slug": "la-cabrera",
+        "latitud": 40.863889,
+        "longitud": -3.613333,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28076",
+        "nombre": "Lozoya",
+        "slug": "lozoya",
+        "latitud": 40.955833,
+        "longitud": -3.796667,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28901",
+        "nombre": "Lozoyuela-Navas-Sieteiglesias",
+        "slug": "lozoyuela",
+        "latitud": 40.928611,
+        "longitud": -3.620556,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28078",
+        "nombre": "Madarcos",
+        "slug": "madarcos",
+        "latitud": 41.047222,
+        "longitud": -3.581944,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28082",
+        "nombre": "Manzanares el Real",
+        "slug": "manzanares-el-real",
+        "latitud": 40.727222,
+        "longitud": -3.861111,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28085",
+        "nombre": "Miraflores de la Sierra",
+        "slug": "miraflores-de-la-sierra",
+        "latitud": 40.811389,
+        "longitud": -3.768611,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28107",
+        "nombre": "Patones",
+        "slug": "patones",
+        "latitud": 40.854722,
+        "longitud": -3.485278,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28108",
+        "nombre": "Pedrezuela",
+        "slug": "pedrezuela",
+        "latitud": 40.743889,
+        "longitud": -3.600833,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28112",
+        "nombre": "Pinilla del Valle",
+        "slug": "pinilla-del-valle",
+        "latitud": 40.928056,
+        "longitud": -3.824444,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28902",
+        "nombre": "Puentes Viejas",
+        "slug": "puentes-viejas",
+        "latitud": 40.965,
+        "longitud": -3.584167,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28120",
+        "nombre": "Rascafría",
+        "slug": "rascafria",
+        "latitud": 40.904722,
+        "longitud": -3.879444,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28121",
+        "nombre": "Redueña",
+        "slug": "reduena",
+        "latitud": 40.816389,
+        "longitud": -3.603611,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28124",
+        "nombre": "Robledillo de la Jara",
+        "slug": "robledillo-de-la-jara",
+        "latitud": 40.9525,
+        "longitud": -3.525556,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28129",
+        "nombre": "San Agustín del Guadalix",
+        "slug": "san-agustin-del-guadalix",
+        "latitud": 40.678056,
+        "longitud": -3.615,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28144",
+        "nombre": "Soto del Real",
+        "slug": "soto-del-real",
+        "latitud": 40.754167,
+        "longitud": -3.783333,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28151",
+        "nombre": "Torrelaguna",
+        "slug": "torrelaguna",
+        "latitud": 40.826111,
+        "longitud": -3.538889,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28158",
+        "nombre": "Valdemanco",
+        "slug": "valdemanco",
+        "latitud": 40.8725,
+        "longitud": -3.663056,
+        "proximas": 1,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28169",
+        "nombre": "Venturada",
+        "slug": "venturada",
+        "latitud": 40.798889,
+        "longitud": -3.621667,
+        "proximas": 0,
+        "nucleos": []
+       },
+       {
+        "codigoIne": "28182",
+        "nombre": "Villavieja del Lozoya",
+        "slug": "villavieja-del-lozoya",
+        "latitud": 41.005833,
+        "longitud": -3.671111,
+        "proximas": 0,
+        "nucleos": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "codigoIne": "14",
+    "nombre": "Región de Murcia",
+    "slug": "murcia",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "30",
+      "nombre": "Murcia",
+      "slug": "murcia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "15",
+    "nombre": "Comunidad Foral de Navarra",
+    "slug": "navarra",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "31",
+      "nombre": "Navarra",
+      "slug": "navarra",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "16",
+    "nombre": "País Vasco",
+    "slug": "pais-vasco",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "01",
+      "nombre": "Araba/Álava",
+      "slug": "alava",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "20",
+      "nombre": "Gipuzkoa",
+      "slug": "gipuzkoa",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     },
+     {
+      "codigoIne": "48",
+      "nombre": "Bizkaia",
+      "slug": "bizkaia",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "17",
+    "nombre": "La Rioja",
+    "slug": "la-rioja",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "26",
+      "nombre": "La Rioja",
+      "slug": "la-rioja",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "18",
+    "nombre": "Ceuta",
+    "slug": "ceuta",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "51",
+      "nombre": "Ceuta",
+      "slug": "ceuta",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   },
+   {
+    "codigoIne": "19",
+    "nombre": "Melilla",
+    "slug": "melilla",
+    "proximas": 0,
+    "provincias": [
+     {
+      "codigoIne": "52",
+      "nombre": "Melilla",
+      "slug": "melilla",
+      "zonaHoraria": "Europe/Madrid",
+      "proximas": 0,
+      "municipios": []
+     }
+    ]
+   }
+  ],
+  "series": [
+   {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "proximas": 8
+   }
+  ],
+  "disciplinas": {
+   "ASFALTO": 0,
+   "TRAIL": 8,
+   "CROSS": 0,
+   "OBSTACULOS": 0,
+   "PISTA": 0,
+   "MIXTA": 0
+  },
+  "distancias": {
+   "5k": 0,
+   "10k": 0,
+   "media-maraton": 0,
+   "maraton": 0,
+   "ultra": 0
+  },
+  "proximas": 8,
+  "actualizadoEn": "2026-12-17T12:34:47.140785Z"
+ },
+ "carreras": [
+  {
+   "eventoId": 132,
+   "titulo": "Iberika Trail Torrelaguna",
+   "slug": "iberika-trail-torrelaguna-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 9 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 10,
+    "nombre": "Torrelaguna",
+    "slug": "torrelaguna"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-01-31",
+   "horaInicio": "10:20:00",
+   "fechaFin": null,
+   "lugar": "Plaza Mayor de Torrelaguna (Plaza del Ayuntamiento)",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/torrelaguna/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional según el programa oficial.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 103,
+     "nombre": "Larga 25 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 25000,
+     "desnivelPositivoM": 1258,
+     "horaSalida": "10:20:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 104,
+     "nombre": "Corta 9 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 9000,
+     "desnivelPositivoM": 300,
+     "horaSalida": "10:55:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 105,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:45:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 106,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:46:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ]
+  },
+  {
+   "eventoId": 133,
+   "titulo": "Iberika Trail Guadalix de la Sierra",
+   "slug": "iberika-trail-guadalix-de-la-sierra-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 12,5 y 28 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 34,
+    "nombre": "Guadalix de la Sierra",
+    "slug": "guadalix-de-la-sierra"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-02-21",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/guadalix-la-sierra/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional según el programa oficial.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.924898Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 107,
+     "nombre": "Larga 28,2 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 28200,
+     "desnivelPositivoM": 889,
+     "horaSalida": "10:15:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 108,
+     "nombre": "Corta 12,56 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 12560,
+     "desnivelPositivoM": 195,
+     "horaSalida": "10:45:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 109,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:50:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 110,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:55:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ]
+  },
+  {
+   "eventoId": 134,
+   "titulo": "Iberika Trail Mataelpino",
+   "slug": "iberika-trail-mataelpino-2027",
+   "resumen": "Carrera por montaña en Mataelpino con Fast Trail, recorridos de 8,5 y 20 km y marcha senderista; la larga puntúa en la Copa FMM.",
+   "municipio": {
+    "id": 52,
+    "nombre": "El Boalo",
+    "slug": "el-boalo"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": "Mataelpino",
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-03-06",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/mataelpino/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. El recorrido largo puntúa para la Copa de Carreras por Montaña de la FMM.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.965590Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 111,
+     "nombre": "Larga 20 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 20000,
+     "desnivelPositivoM": 1300,
+     "horaSalida": "10:00:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad. El reglamento también la cita como de 21 km."
+    },
+    {
+     "id": 112,
+     "nombre": "Corta 8,5 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 8500,
+     "desnivelPositivoM": 280,
+     "horaSalida": "10:30:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 113,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:20:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 114,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:05:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ]
+  },
+  {
+   "eventoId": 135,
+   "titulo": "Iberika Trail San Agustín del Guadalix",
+   "slug": "iberika-trail-san-agustin-del-guadalix-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 19 km, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 3,
+    "nombre": "San Agustín del Guadalix",
+    "slug": "san-agustin-del-guadalix"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-04-18",
+   "horaInicio": "09:45:00",
+   "fechaFin": null,
+   "lugar": "Pista de atletismo del Polideportivo Municipal",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/san-agustin-del-guadalix/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. Máximo de 450 dorsales por distancia.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.003017Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 115,
+     "nombre": "Larga 19 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 19000,
+     "desnivelPositivoM": 850,
+     "horaSalida": "10:15:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 116,
+     "nombre": "Corta 11 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 11000,
+     "desnivelPositivoM": 400,
+     "horaSalida": "09:45:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    }
+   ]
+  },
+  {
+   "eventoId": 136,
+   "titulo": "Iberika Trail Lozoyuela",
+   "slug": "iberika-trail-lozoyuela-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 5,
+    "nombre": "Lozoyuela-Navas-Sieteiglesias",
+    "slug": "lozoyuela"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-05-30",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/lozoyuela/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. Máximo de 400 dorsales.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.039231Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 117,
+     "nombre": "Larga 25 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 25000,
+     "desnivelPositivoM": 1100,
+     "horaSalida": "10:00:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 118,
+     "nombre": "Corta 11 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 11000,
+     "desnivelPositivoM": 400,
+     "horaSalida": "10:25:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 119,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:30:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ]
+  },
+  {
+   "eventoId": 137,
+   "titulo": "Iberika Trail Nocturna Valdemanco",
+   "slug": "iberika-trail-nocturna-valdemanco-2027",
+   "resumen": "Carrera por montaña nocturna en la noche de San Juan, con recorridos de 11,4 y 16,5 km y marcha senderista.",
+   "municipio": {
+    "id": 51,
+    "nombre": "Valdemanco",
+    "slug": "valdemanco"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-06-19",
+   "horaInicio": "21:45:00",
+   "fechaFin": null,
+   "lugar": "Plaza del Ayuntamiento de Valdemanco",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [
+    "nocturna"
+   ],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/nocturna-valdemanco/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "urlResultados": null,
+   "nota": "No puntuable para el circuito. Horario provisional. Máximo de 800 dorsales.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.074029Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 120,
+     "nombre": "Larga 16,5 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 16500,
+     "desnivelPositivoM": 959,
+     "horaSalida": "21:45:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 121,
+     "nombre": "Corta 11,4 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 11400,
+     "desnivelPositivoM": 569,
+     "horaSalida": "22:10:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    },
+    {
+     "id": 122,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "22:15:00",
+     "precioMin": 19.0,
+     "precioMax": null,
+     "notaPrecio": "Importe publicado en el reglamento; más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": null
+    }
+   ]
+  },
+  {
+   "eventoId": 138,
+   "titulo": "Iberika Trail La Cabrera",
+   "slug": "iberika-trail-la-cabrera-2027",
+   "resumen": "Carrera por montaña con recorridos de 15,7 y 23,5 km, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 8,
+    "nombre": "La Cabrera",
+    "slug": "la-cabrera"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-10-24",
+   "horaInicio": "09:00:00",
+   "fechaFin": null,
+   "lugar": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/la-cabrera/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. Máximo de 800 dorsales.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.108814Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 123,
+     "nombre": "Larga 23,5 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 23500,
+     "desnivelPositivoM": 1500,
+     "horaSalida": "09:00:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad."
+    },
+    {
+     "id": 124,
+     "nombre": "Corta 15,7 km",
+     "modalidad": "CARRERA",
+     "distanciaM": 15700,
+     "desnivelPositivoM": 685,
+     "horaSalida": "10:05:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete."
+    }
+   ]
+  },
+  {
+   "eventoId": 139,
+   "titulo": "Iberika Trail El Molar",
+   "slug": "iberika-trail-el-molar-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos corto y largo y marcha senderista, puntuable del circuito Iberika Trail.",
+   "municipio": {
+    "id": 1,
+    "nombre": "El Molar",
+    "slug": "el-molar"
+   },
+   "provincia": {
+    "codigoIne": "28",
+    "nombre": "Madrid",
+    "slug": "madrid"
+   },
+   "comunidad": {
+    "codigoIne": "13",
+    "nombre": "Comunidad de Madrid",
+    "slug": "madrid"
+   },
+   "nucleo": null,
+   "zonaHoraria": "Europe/Madrid",
+   "fechaInicio": "2027-11-20",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "lugar": "Polideportivo Municipal Fuente de El Toro",
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "terminado": false,
+   "disciplina": "TRAIL",
+   "tematicas": [],
+   "fechaConfirmada": true,
+   "estadoInscripcion": "DESCONOCIDO",
+   "inscripcionAbre": null,
+   "inscripcionCierra": null,
+   "inscripcionCierraHora": null,
+   "urlInscripcion": "https://iberikatrail.es/info/-molar/inscripcion-2027",
+   "urlReglamento": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "urlResultados": null,
+   "nota": "Horario provisional. El reglamento 2027 aún no indica las distancias de los recorridos corto y largo.",
+   "serie": {
+    "nombre": "Circuito Iberika Trail",
+    "slug": "iberika-trail",
+    "urlOficial": "https://www.iberikatrail.es/"
+   },
+   "fuenteUrl": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "fechaVerificacion": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.140785Z",
+   "distanciaKm": null,
+   "ubicacionAproximada": true,
+   "recorridos": [
+    {
+     "id": 125,
+     "nombre": "Larga",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:15:00",
+     "precioMin": 32.0,
+     "precioMax": 40.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Mayores de edad. Distancia aún no publicada."
+    },
+    {
+     "id": 126,
+     "nombre": "Corta",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:45:00",
+     "precioMin": 24.0,
+     "precioMax": 32.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Desde categoría cadete. Distancia aún no publicada."
+    },
+    {
+     "id": 127,
+     "nombre": "Fast Trail",
+     "modalidad": "CARRERA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:50:00",
+     "precioMin": 22.0,
+     "precioMax": 30.0,
+     "notaPrecio": "De federado en montaña en el primer plazo a no federado en el último (+3 € y +5 €); más gastos de gestión.",
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Entre 4 y 8 km según el reglamento."
+    },
+    {
+     "id": 128,
+     "nombre": "Marcha senderista",
+     "modalidad": "MARCHA",
+     "distanciaM": null,
+     "desnivelPositivoM": null,
+     "horaSalida": "10:50:00",
+     "precioMin": null,
+     "precioMax": null,
+     "notaPrecio": null,
+     "terreno": null,
+     "urlGpx": null,
+     "nota": "Precio no publicado en el reglamento 2027."
+    }
+   ]
+  }
+ ],
+ "eventos": [
+  {
+   "id": 132,
+   "titulo": "Iberika Trail Torrelaguna",
+   "slug": "iberika-trail-torrelaguna-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 9 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "14.ª edición. Fast Trail de 4 a 8 km; corto de 9 km y 300 m de desnivel positivo (desde cadete); largo de 25 km y 1.258 m (mayores de edad); marcha senderista. Horario provisional: dorsales de 8:30 a 10:30; salidas a las 10:20 (larga), 10:45 (Fast Trail), 10:46 (marcha) y 10:55 (corta). Precios: Fast Trail 22 €, corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 10,
+    "nombre": "Torrelaguna",
+    "slug": "torrelaguna",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-01-31",
+   "horaInicio": "10:20:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-01-31T23:00:00Z",
+   "terminado": false,
+   "lugar": "Plaza Mayor de Torrelaguna (Plaza del Ayuntamiento)",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/torrelaguna/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/torrelaguna/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.879694Z"
+  },
+  {
+   "id": 133,
+   "titulo": "Iberika Trail Guadalix de la Sierra",
+   "slug": "iberika-trail-guadalix-de-la-sierra-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos de 12,5 y 28 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "7.ª edición. Fast Trail de 4 a 8 km; corto de 12,56 km y 195 m de desnivel positivo (desde cadete); largo de 28,2 km y 889 m (mayores de edad); marcha senderista. Horario provisional: salidas a las 10:15 (larga), 10:45 (corta), 10:50 (Fast Trail) y 10:55 (marcha). Precios: Fast Trail 22 €, corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 34,
+    "nombre": "Guadalix de la Sierra",
+    "slug": "guadalix-de-la-sierra",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-02-21",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-02-21T23:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/guadalix-la-sierra/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/guadalix-la-sierra/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.924898Z"
+  },
+  {
+   "id": 134,
+   "titulo": "Iberika Trail Mataelpino",
+   "slug": "iberika-trail-mataelpino-2027",
+   "resumen": "Carrera por montaña en Mataelpino con Fast Trail, recorridos de 8,5 y 20 km y marcha senderista; la larga puntúa en la Copa FMM.",
+   "descripcion": "12.ª edición, en Mataelpino (El Boalo). Fast Trail de 4 a 8 km; corto de 8,5 km y 280 m de desnivel positivo (desde cadete); largo de 20 km y 1.300 m (mayores de edad; el reglamento también lo cita como de 21 km), puntuable para la Copa de Carreras por Montaña de la FMM; marcha senderista. Horario provisional: dorsales de 8:30 a 10:15; salidas a las 10:00 (larga), 10:05 (marcha), 10:20 (Fast Trail) y 10:30 (corta). Precios: Fast Trail 22 €, corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 52,
+    "nombre": "El Boalo",
+    "slug": "el-boalo",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-03-06",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-03-06T23:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/mataelpino/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/mataelpino/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:46.965590Z"
+  },
+  {
+   "id": 135,
+   "titulo": "Iberika Trail San Agustín del Guadalix",
+   "slug": "iberika-trail-san-agustin-del-guadalix-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 19 km, puntuable del circuito Iberika Trail.",
+   "descripcion": "14.ª edición. Corto de 11 km y 400 m de desnivel positivo (desde cadete) y largo de 19 km y 850 m (mayores de edad). Máximo de 450 dorsales por distancia. Horario provisional: dorsales de 8:15 a 9:45; salida de la corta a las 9:45 y de la larga a las 10:15. Precios: corta 24 € y larga 32 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 3,
+    "nombre": "San Agustín del Guadalix",
+    "slug": "san-agustin-del-guadalix",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-04-18",
+   "horaInicio": "09:45:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-04-18T22:00:00Z",
+   "terminado": false,
+   "lugar": "Pista de atletismo del Polideportivo Municipal",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "24 € a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/san-agustin-del-guadalix/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/san-agustin-del-guadalix/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.003017Z"
+  },
+  {
+   "id": 136,
+   "titulo": "Iberika Trail Lozoyuela",
+   "slug": "iberika-trail-lozoyuela-2027",
+   "resumen": "Carrera por montaña con recorridos de 11 y 25 km y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "12.ª edición. Corto de 11 km y 400 m de desnivel positivo (desde cadete); largo de 25 km y 1.100 m (mayores de edad); marcha senderista. Máximo de 400 dorsales. Horario provisional: salidas a las 10:00 (larga), 10:25 (corta) y 10:30 (marcha). Precios: corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 5,
+    "nombre": "Lozoyuela-Navas-Sieteiglesias",
+    "slug": "lozoyuela",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-05-30",
+   "horaInicio": "10:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-05-30T22:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/lozoyuela/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/lozoyuela/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.039231Z"
+  },
+  {
+   "id": 137,
+   "titulo": "Iberika Trail Nocturna Valdemanco",
+   "slug": "iberika-trail-nocturna-valdemanco-2027",
+   "resumen": "Carrera por montaña nocturna en la noche de San Juan, con recorridos de 11,4 y 16,5 km y marcha senderista.",
+   "descripcion": "4.ª edición de la Buff Iberika Trail Nocturna Valdemanco (no puntuable para el circuito). Corto de 11,4 km y 569 m de desnivel positivo (desde cadete); largo de 16,5 km y 959 m (mayores de edad); marcha senderista. Máximo de 800 dorsales. Horario provisional: dorsales de 20:00 a 21:45; salidas a las 21:45 (larga), 22:10 (corta) y 22:15 (marcha); fiesta «Noche de San Juan» a las 23:45. Precios: corta 24 €, larga 32 € y marcha 19 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 51,
+    "nombre": "Valdemanco",
+    "slug": "valdemanco",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-06-19",
+   "horaInicio": "21:45:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-06-19T23:45:00Z",
+   "terminado": false,
+   "lugar": "Plaza del Ayuntamiento de Valdemanco",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "19 € (marcha) a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/nocturna-valdemanco/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/nocturna-valdemanco/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.074029Z"
+  },
+  {
+   "id": 138,
+   "titulo": "Iberika Trail La Cabrera",
+   "slug": "iberika-trail-la-cabrera-2027",
+   "resumen": "Carrera por montaña con recorridos de 15,7 y 23,5 km, puntuable del circuito Iberika Trail.",
+   "descripcion": "14.ª edición. Corto de 15,7 km y 685 m de desnivel positivo (desde cadete) y largo de 23,5 km y 1.500 m (mayores de edad). Máximo de 800 dorsales. Horario provisional: dorsales desde las 8:00; salida de la larga a las 9:00 y de la corta a las 10:05. Precios: corta 24 € y larga 32 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 8,
+    "nombre": "La Cabrera",
+    "slug": "la-cabrera",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-10-24",
+   "horaInicio": "09:00:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-10-24T22:00:00Z",
+   "terminado": false,
+   "lugar": null,
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "24 € a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/la-cabrera/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/la-cabrera/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.108814Z"
+  },
+  {
+   "id": 139,
+   "titulo": "Iberika Trail El Molar",
+   "slug": "iberika-trail-el-molar-2027",
+   "resumen": "Carrera por montaña con Fast Trail, recorridos corto y largo y marcha senderista, puntuable del circuito Iberika Trail.",
+   "descripcion": "4.ª edición. Fast Trail de 4 a 8 km, recorrido corto (desde cadete) y largo (mayores de edad); el reglamento 2027 aún no indica sus distancias. Horario provisional: salidas a las 10:15 (larga), 10:45 (corta) y 10:50 (Fast Trail y marcha senderista). Precios: Fast Trail 22 €, corta 24 € y larga 32 €. Precio por tramos: el normal hasta el lunes de la tercera semana previa y 5 € más después; los no federados en montaña pagan 3 € más. Inscripción previa por internet (YouEvent, desde la ficha oficial); no se admiten inscripciones el día de la prueba.",
+   "municipio": {
+    "id": 1,
+    "nombre": "El Molar",
+    "slug": "el-molar",
+    "latitud": null,
+    "longitud": null
+   },
+   "categoria": {
+    "id": 7,
+    "nombre": "Deporte",
+    "slug": "deporte"
+   },
+   "fechaInicio": "2027-11-20",
+   "horaInicio": "10:15:00",
+   "fechaFin": null,
+   "horaFin": null,
+   "finEfectivo": "2027-11-20T23:00:00Z",
+   "terminado": false,
+   "lugar": "Polideportivo Municipal Fuente de El Toro",
+   "direccion": null,
+   "latitud": null,
+   "longitud": null,
+   "gratuito": false,
+   "precio": "22 € a 35 €, y hasta 40 € en el último plazo (más gastos de gestión)",
+   "organizador": "Enphorma Ocio Salud y Deporte SL",
+   "urlInformacion": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "urlEntradas": "https://iberikatrail.es/info/-molar/inscripcion-2027",
+   "imagenUrl": null,
+   "imagenCredito": null,
+   "accesibilidad": null,
+   "estadoEvento": "PROGRAMADO",
+   "fechaInicioAnterior": null,
+   "notaEstado": null,
+   "fuenteNombre": "Iberika Trail (Enphorma, organizador)",
+   "fuenteUrl": "https://iberikatrail.es/info/-molar/reglamento-2027",
+   "fechaConsulta": "2026-12-17",
+   "actualizadoEn": "2026-12-17T12:34:47.140785Z"
+  }
+ ],
+ "municipios": [
+  {
+   "id": 1,
+   "nombre": "El Molar",
+   "slug": "el-molar",
+   "latitud": 40.735,
+   "longitud": -3.581389
+  },
+  {
+   "id": 9,
+   "nombre": "Pedrezuela",
+   "slug": "pedrezuela",
+   "latitud": 40.743889,
+   "longitud": -3.600833
+  },
+  {
+   "id": 3,
+   "nombre": "San Agustín del Guadalix",
+   "slug": "san-agustin-del-guadalix",
+   "latitud": 40.678056,
+   "longitud": -3.615
+  },
+  {
+   "id": 6,
+   "nombre": "Venturada",
+   "slug": "venturada",
+   "latitud": 40.798889,
+   "longitud": -3.621667
+  },
+  {
+   "id": 10,
+   "nombre": "Torrelaguna",
+   "slug": "torrelaguna",
+   "latitud": 40.826111,
+   "longitud": -3.538889
+  },
+  {
+   "id": 8,
+   "nombre": "La Cabrera",
+   "slug": "la-cabrera",
+   "latitud": 40.863889,
+   "longitud": -3.613333
+  },
+  {
+   "id": 7,
+   "nombre": "Bustarviejo",
+   "slug": "bustarviejo",
+   "latitud": 40.858889,
+   "longitud": -3.71
+  },
+  {
+   "id": 2,
+   "nombre": "Miraflores de la Sierra",
+   "slug": "miraflores-de-la-sierra",
+   "latitud": 40.811389,
+   "longitud": -3.768611
+  },
+  {
+   "id": 5,
+   "nombre": "Lozoyuela-Navas-Sieteiglesias",
+   "slug": "lozoyuela",
+   "latitud": 40.928611,
+   "longitud": -3.620556
+  },
+  {
+   "id": 11,
+   "nombre": "Buitrago del Lozoya",
+   "slug": "buitrago-del-lozoya",
+   "latitud": 40.991944,
+   "longitud": -3.638889
+  },
+  {
+   "id": 12,
+   "nombre": "Rascafría",
+   "slug": "rascafria",
+   "latitud": 40.904722,
+   "longitud": -3.879444
+  },
+  {
+   "id": 24,
+   "nombre": "El Atazar",
+   "slug": "el-atazar",
+   "latitud": 40.934444,
+   "longitud": -3.471944
+  },
+  {
+   "id": 49,
+   "nombre": "El Berrueco",
+   "slug": "el-berrueco",
+   "latitud": 40.888056,
+   "longitud": -3.560556
+  },
+  {
+   "id": 19,
+   "nombre": "Cabanillas de la Sierra",
+   "slug": "cabanillas-de-la-sierra",
+   "latitud": 40.821389,
+   "longitud": -3.625833
+  },
+  {
+   "id": 46,
+   "nombre": "Canencia",
+   "slug": "canencia",
+   "latitud": 40.909444,
+   "longitud": -3.7375
+  },
+  {
+   "id": 27,
+   "nombre": "Gargantilla del Lozoya y Pinilla de Buitrago",
+   "slug": "gargantilla-del-lozoya-y-pinilla-de-buitrago",
+   "latitud": 40.965556,
+   "longitud": -3.716944
+  },
+  {
+   "id": 28,
+   "nombre": "Horcajo de la Sierra-Aoslos",
+   "slug": "horcajo-de-la-sierra-aoslos",
+   "latitud": 41.068056,
+   "longitud": -3.585833
+  },
+  {
+   "id": 48,
+   "nombre": "Horcajuelo de la Sierra",
+   "slug": "horcajuelo-de-la-sierra",
+   "latitud": 41.06,
+   "longitud": -3.545278
+  },
+  {
+   "id": 35,
+   "nombre": "Lozoya",
+   "slug": "lozoya",
+   "latitud": 40.955833,
+   "longitud": -3.796667
+  },
+  {
+   "id": 43,
+   "nombre": "Madarcos",
+   "slug": "madarcos",
+   "latitud": 41.047222,
+   "longitud": -3.581944
+  },
+  {
+   "id": 33,
+   "nombre": "Patones",
+   "slug": "patones",
+   "latitud": 40.854722,
+   "longitud": -3.485278
+  },
+  {
+   "id": 30,
+   "nombre": "Pinilla del Valle",
+   "slug": "pinilla-del-valle",
+   "latitud": 40.928056,
+   "longitud": -3.824444
+  },
+  {
+   "id": 22,
+   "nombre": "Puentes Viejas",
+   "slug": "puentes-viejas",
+   "latitud": 40.965,
+   "longitud": -3.584167
+  },
+  {
+   "id": 26,
+   "nombre": "Redueña",
+   "slug": "reduena",
+   "latitud": 40.816389,
+   "longitud": -3.603611
+  },
+  {
+   "id": 15,
+   "nombre": "Robledillo de la Jara",
+   "slug": "robledillo-de-la-jara",
+   "latitud": 40.9525,
+   "longitud": -3.525556
+  },
+  {
+   "id": 51,
+   "nombre": "Valdemanco",
+   "slug": "valdemanco",
+   "latitud": 40.8725,
+   "longitud": -3.663056
+  },
+  {
+   "id": 23,
+   "nombre": "Villavieja del Lozoya",
+   "slug": "villavieja-del-lozoya",
+   "latitud": 41.005833,
+   "longitud": -3.671111
+  },
+  {
+   "id": 34,
+   "nombre": "Guadalix de la Sierra",
+   "slug": "guadalix-de-la-sierra",
+   "latitud": 40.785,
+   "longitud": -3.695
+  },
+  {
+   "id": 16,
+   "nombre": "Soto del Real",
+   "slug": "soto-del-real",
+   "latitud": 40.754167,
+   "longitud": -3.783333
+  },
+  {
+   "id": 13,
+   "nombre": "Manzanares el Real",
+   "slug": "manzanares-el-real",
+   "latitud": 40.727222,
+   "longitud": -3.861111
+  },
+  {
+   "id": 52,
+   "nombre": "El Boalo",
+   "slug": "el-boalo",
+   "latitud": 40.718889,
+   "longitud": -3.920556
+  }
+ ]
+}
