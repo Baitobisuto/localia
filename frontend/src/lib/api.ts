@@ -11,8 +11,17 @@ export class ErrorApi extends Error {
   }
 }
 
-// Centraliza las lecturas sin caché persistente y limita la espera al backend.
-async function consultarApi<T>(ruta: string): Promise<T> {
+// Caché en memoria del proceso SOLO para lecturas públicas y anónimas (el panel usa lib/api-admin, que nunca pasa por
+// aquí). Las rutas son force-dynamic, así que Next ignora revalidate/unstable_cache: esta caché acota la carga y la
+// latencia del backend (respuesta fresca 60 s; municipios y categorías, 5 min) y, si el backend falla o tarda, sirve la
+// última respuesta correcta durante 1 h como máximo. Nunca guarda errores ni 404: sin copia válida, el fallo se propaga
+// (error 5xx real, no una página vacía con 200).
+const FRESCO_MS = 60_000, FRESCO_ESTABLE_MS = 300_000, RESPALDO_MS = 3_600_000, MAXIMO_ENTRADAS = 300;
+const memoria = new Map<string, { datos: unknown; guardado: number }>();
+const enCurso = new Map<string, Promise<unknown>>();
+
+// Pide una ruta al backend con tiempo máximo de espera; lanza ErrorApi con el estado HTTP o 503 si no hay conexión.
+async function pedirAlBackend<T>(ruta: string): Promise<T> {
   let respuesta: Response;
   try {
     respuesta = await fetch(`${apiUrl}${ruta}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
@@ -25,6 +34,34 @@ async function consultarApi<T>(ruta: string): Promise<T> {
     throw new ErrorApi(respuesta.status);
   }
   return respuesta.json() as Promise<T>;
+}
+
+// Centraliza las lecturas públicas: copia fresca de memoria, una sola petición simultánea por ruta y respaldo de la
+// última respuesta válida ante fallos de conexión o 5xx (no ante 4xx, que son respuestas legítimas del backend).
+async function consultarApi<T>(ruta: string): Promise<T> {
+  const ahora = Date.now();
+  const copia = memoria.get(ruta);
+  const fresco = /^\/(municipios|categorias|eventos\/categorias)$/.test(ruta) ? FRESCO_ESTABLE_MS : FRESCO_MS;
+  if (copia && ahora - copia.guardado < fresco) return copia.datos as T;
+  let pendiente = enCurso.get(ruta) as Promise<T> | undefined;
+  if (!pendiente) {
+    pendiente = pedirAlBackend<T>(ruta).finally(() => enCurso.delete(ruta));
+    enCurso.set(ruta, pendiente);
+  }
+  try {
+    const datos = await pendiente;
+    memoria.delete(ruta);
+    memoria.set(ruta, { datos, guardado: Date.now() });
+    if (memoria.size > MAXIMO_ENTRADAS) memoria.delete(memoria.keys().next().value!);
+    return datos;
+  } catch (error) {
+    const recuperable = error instanceof ErrorApi && error.estado >= 500;
+    if (recuperable && copia && ahora - copia.guardado < RESPALDO_MS) {
+      console.error("operacion=consultar_catalogo resultado=respaldo_en_memoria");
+      return copia.datos as T;
+    }
+    throw error;
+  }
 }
 
 // Obtiene municipios una sola vez por renderizado de servidor.
@@ -48,7 +85,7 @@ export const obtenerComercioPorSlug = cache((slug: string, municipio?: string) =
     ? `/municipios/${encodeURIComponent(municipio)}/comercios/${encodeURIComponent(slug)}`
     : `/comercios/${encodeURIComponent(slug)}`));
 
-// Eventos publicados del periodo indicado con filtros opcionales (solo lectura, sin caché persistente).
+// Eventos publicados del periodo indicado con filtros opcionales (solo lectura; caché en memoria de 60 s).
 export const obtenerEventos = cache((periodo: PeriodoAgenda = "proximos", municipio = "", categoria = "", gratis = false, tamano = 60) => {
   const q = new URLSearchParams({ periodo, municipio, categoria, gratis: String(gratis), tamano: String(tamano) });
   return consultarApi<PaginaEventos>(`/eventos?${q}`);
@@ -107,7 +144,7 @@ export const obtenerDescubrir = cache((municipio = "") =>
 export const obtenerPromociones = cache((ubicacion: "INICIO" | "MUNICIPIO" | "CATEGORIA" | "AGENDA", municipio = "", categoria = "") =>
   consultarApi<Promocion[]>(`/promociones?${new URLSearchParams({ ubicacion, municipio, categoria })}`));
 
-// Próximas carreras con los filtros de la API (solo los admitidos por lib/carreras; sin caché persistente).
+// Próximas carreras con los filtros de la API (solo los admitidos por lib/carreras; caché en memoria de 60 s).
 export const buscarCarreras = cache((consulta: string) => consultarApi<ResultadoCarreras>(`/carreras?${consulta}`));
 
 // Geografía oficial con el número de próximas carreras por ámbito (buscador, landings y sitemap).

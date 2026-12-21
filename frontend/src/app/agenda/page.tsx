@@ -1,13 +1,11 @@
-import { ListadoAgenda, UMBRAL_INDEXACION_AGENDA } from "@/components/ListadoAgenda";
-import { obtenerEventos } from "@/lib/api";
+import { ListadoAgenda } from "@/components/ListadoAgenda";
 import { crearMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-// Se indexa solo con contenido suficiente.
-export async function generateMetadata() {
-  const { total } = await obtenerEventos("proximos");
-  return crearMetadata("Planes y eventos en la Sierra Norte y el norte de Madrid", "Qué hacer en los pueblos del norte de Madrid: fiestas, conciertos, mercados, rutas y actividades, con fecha, lugar y enlace a la fuente de cada plan.", "/agenda", total >= UMBRAL_INDEXACION_AGENDA);
+// Landing permanente: siempre indexable (no depende del número de planes; ver INDEXACION_AGENDA en lib/agenda).
+export function generateMetadata() {
+  return crearMetadata("Planes y eventos en la Sierra Norte y el norte de Madrid", "Qué hacer en los pueblos del norte de Madrid: fiestas, conciertos, mercados, rutas y actividades, con fecha, lugar y enlace a la fuente de cada plan.", "/agenda");
 }
 
 // Próximos eventos de todos los municipios visibles.

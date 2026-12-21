@@ -6,7 +6,7 @@ import { Buscador } from "@/components/Buscador";
 import { Icono } from "@/components/Icono";
 import { TarjetaComercio } from "@/components/TarjetaComercio";
 import type { ComercioResumen, EventoResumen } from "@/lib/types";
-import { obtenerCategoriasEvento, obtenerDescubrir, obtenerEventos, obtenerMunicipios, obtenerResumenAgenda } from "@/lib/api";
+import { ErrorApi, obtenerCategoriasEvento, obtenerDescubrir, obtenerEventos, obtenerMunicipios, obtenerResumenAgenda } from "@/lib/api";
 import { Promociones } from "@/components/Promociones";
 import { TarjetaEvento } from "@/components/TarjetaEvento";
 import { TarjetaPueblo } from "@/components/TarjetaPueblo";
@@ -32,17 +32,21 @@ function recientesVariados(comercios: ComercioResumen[], cantidad: number): Come
 }
 
 // Portada: cabecera ilustrada con el plan destacado y accesos rápidos; después fin de semana, tipos de plan, próximos
-// planes y pueblos; al final, los comercios y servicios. Cada bloque es opcional: si la agenda o el directorio fallan,
-// la portada se muestra con lo que haya.
+// planes y pueblos; al final, los comercios y servicios. Cada bloque es opcional: si falla una parte de la agenda o del
+// directorio, la portada se muestra con lo que haya; si fallan todas las consultas (backend caído y sin copia en
+// memoria), responde con la página de error (5xx) en vez de una portada vacía con 200.
 export default async function Inicio() {
   const vacio = { elementos: [] as EventoResumen[], total: 0 };
+  let fallos = 0;
+  const tolerar = <T, D>(consulta: Promise<T>, defecto: D): Promise<T | D> => consulta.catch(() => { fallos++; return defecto; });
   const [{ landings, comercios }, finDeSemana, proximos, resumen, municipios, categoriasEvento, descubrir] = await Promise.all([
-    obtenerCatalogoLocal().catch(() => ({ landings: [], comercios: [] as ComercioResumen[] })),
-    obtenerEventos("fin-de-semana", "", "", false, 6).catch(() => vacio),
-    obtenerEventos("proximos", "", "", false, 12).catch(() => vacio),
-    obtenerResumenAgenda().catch(() => []), obtenerMunicipios().catch(() => []), obtenerCategoriasEvento().catch(() => []),
-    obtenerDescubrir().catch(() => null),
+    tolerar(obtenerCatalogoLocal(), { landings: [], comercios: [] as ComercioResumen[] }),
+    tolerar(obtenerEventos("fin-de-semana", "", "", false, 6), vacio),
+    tolerar(obtenerEventos("proximos", "", "", false, 12), vacio),
+    tolerar(obtenerResumenAgenda(), []), tolerar(obtenerMunicipios(), []), tolerar(obtenerCategoriasEvento(), []),
+    tolerar(obtenerDescubrir(), null),
   ]);
+  if (fallos === 7) throw new ErrorApi(503);
   const fotoPortada = FOTOS.find(f => f.id === "fiestas-3");
   const enFinDeSemana = new Set(finDeSemana.elementos.map(e => e.id));
   // Plan de portada: el destacado por la redacción o, si no hay, el primero del fin de semana o el más próximo.

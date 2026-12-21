@@ -9,12 +9,16 @@ import { Icono } from "@/components/Icono";
 export const dynamic = "force-dynamic";
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-// Indexa el directorio base y mantiene las combinaciones de filtros fuera del índice.
+const CLAVES_FILTRO = ["buscar", "categoria", "municipio", "destacado"] as const;
+
+// Indexa el directorio base y mantiene las combinaciones de filtros fuera del índice (noindex con canónica propia).
+// Solo cuentan como filtro las claves que la página aplica: los parámetros de seguimiento o desconocidos (o=whatsapp,
+// utm_*, gclid…) no cambian el contenido, así que conservan la canónica /comercios y la indexación del directorio.
 export async function generateMetadata({ searchParams }: Props) {
   const parametros = await searchParams;
   const query = new URLSearchParams();
 
-  for (const clave of Object.keys(parametros).sort()) {
+  for (const clave of Object.keys(parametros).filter(c => (CLAVES_FILTRO as readonly string[]).includes(c)).sort()) {
     const valor = parametros[clave];
 
     for (
@@ -24,7 +28,7 @@ export async function generateMetadata({ searchParams }: Props) {
           ? []
           : [valor]
     ) {
-      query.append(clave, entrada);
+      if (entrada) query.append(clave, entrada);
     }
   }
 
@@ -42,7 +46,7 @@ export default async function Comercios({ searchParams }: Props) {
   const parametros = await searchParams;
   const filtros: Filtros = {};
   let invalido = false;
-  for (const clave of ["buscar", "categoria", "municipio", "destacado"] as const) {
+  for (const clave of CLAVES_FILTRO) {
     const valor = parametros[clave];
     if (Array.isArray(valor)) { invalido = true; continue; }
     if (valor) filtros[clave] = valor;

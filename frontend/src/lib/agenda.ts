@@ -4,8 +4,18 @@ import { sitio } from "./seo";
 
 const ZONA = "Europe/Madrid";
 
-// Mínimo de eventos próximos para que un listado de agenda sea indexable (evita páginas casi vacías en buscadores).
-export const UMBRAL_INDEXACION_AGENDA = 3;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+// Política de indexación estable de la agenda, compartida por la metadata de cada página y el sitemap: las landings
+// permanentes (agenda general, fin de semana, gratis, cada categoría activa y la agenda de cada municipio visible) son
+// siempre indexables y figuran en el sitemap, haya o no planes próximos; no se alterna noindex según el número de planes.
+// Sin planes muestran contenido permanente útil (planes recientes, pueblos cercanos, tipos de plan y cómo proponer uno).
+// Siguen en noindex /agenda/hoy (cambia cada día), el formulario de envío y las URLs con parámetros.
+export function rutasPermanentesAgenda(categorias: { slug: string }[], municipios: { slug: string }[]): string[] {
+  return ["/agenda", "/agenda/fin-de-semana", "/agenda/gratis",
+    ...categorias.filter(c => SLUG.test(c.slug)).map(c => `/agenda/categoria/${c.slug}`),
+    ...municipios.filter(m => SLUG.test(m.slug)).map(m => `/${m.slug}/agenda`)];
+}
 const diaLargo = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const diaCorto = new Intl.DateTimeFormat("es-ES", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -273,14 +283,27 @@ function distanciaKm(a: { latitud: number; longitud: number }, b: { latitud: num
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-// Pueblos más cercanos a uno dado que tienen planes próximos (por distancia real entre centros urbanos), para enlazarlos
-// desde su agenda. Sin coordenadas (API antigua) no sugiere nada: nunca inventa cercanía.
+// Pueblos más cercanos a uno dado (por distancia real entre centros urbanos), para enlazar sus agendas: por defecto solo
+// los que tienen planes próximos; con soloConPlanes=false, también los demás (contenido permanente de las agendas sin
+// planes). Sin coordenadas (API antigua) no sugiere nada: nunca inventa cercanía.
 export function pueblosCercanos<M extends { slug: string; nombre: string; latitud?: number | null; longitud?: number | null }>(
-  slug: string, municipios: M[], resumen: { municipio: string; proximos: number }[], maximo = 6): (M & { proximos: number; km: number })[] {
+  slug: string, municipios: M[], resumen: { municipio: string; proximos: number }[], maximo = 6, soloConPlanes = true): (M & { proximos: number; km: number })[] {
   const origen = municipios.find(m => m.slug === slug);
   if (origen?.latitud == null || origen.longitud == null) return [];
-  const conPlanes = new Map(resumen.filter(r => r.proximos > 0).map(r => [r.municipio, r.proximos]));
-  return municipios.filter(m => m.slug !== slug && conPlanes.has(m.slug) && m.latitud != null && m.longitud != null)
-    .map(m => ({ ...m, proximos: conPlanes.get(m.slug)!, km: distanciaKm(origen as { latitud: number; longitud: number }, m as { latitud: number; longitud: number }) }))
+  const planes = new Map(resumen.map(r => [r.municipio, r.proximos]));
+  return municipios.filter(m => m.slug !== slug && m.latitud != null && m.longitud != null && (!soloConPlanes || (planes.get(m.slug) ?? 0) > 0))
+    .map(m => ({ ...m, proximos: planes.get(m.slug) ?? 0, km: distanciaKm(origen as { latitud: number; longitud: number }, m as { latitud: number; longitud: number }) }))
     .sort((a, b) => a.km - b.km).slice(0, maximo);
+}
+
+// Planes ya celebrados (terminados antes de hoy en Madrid), del más reciente al más antiguo: contenido real que las
+// agendas muestran, marcado como pasado, cuando no hay planes próximos.
+export function planesCelebrados<T extends Pick<EventoResumen, "fechaInicio" | "fechaFin">>(eventos: T[], hoy: string, maximo = 6): T[] {
+  return eventos.filter(e => (e.fechaFin ?? e.fechaInicio) < hoy)
+    .sort((a, b) => (b.fechaFin ?? b.fechaInicio).localeCompare(a.fechaFin ?? a.fechaInicio)).slice(0, maximo);
+}
+
+// Fecha de hoy en Madrid (AAAA-MM-DD), comparable con las fechas de calendario de los eventos.
+export function hoyMadrid(ahora = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit" }).format(ahora);
 }

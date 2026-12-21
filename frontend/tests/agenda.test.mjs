@@ -144,3 +144,16 @@ test("las pruebas de la categoría Deporte se marcan como SportsEvent con su tra
   assert.equal(s.isAccessibleForFree, undefined, "un precio conocido nunca se marca gratuito");
   assert.equal(agenda.crearSchemaEvento(belen, new Date("2026-12-12T12:00:00Z"))["@type"], "Event");
 });
+
+test("las landings permanentes de la agenda no dependen del número de planes y descartan slugs no válidos", () => {
+  const rutas = agenda.rutasPermanentesAgenda([{ slug: "gastronomia" }, { slug: "Mal Slug" }], [{ slug: "rascafria" }, { slug: "../x" }]);
+  assert.deepEqual(rutas, ["/agenda", "/agenda/fin-de-semana", "/agenda/gratis", "/agenda/categoria/gastronomia", "/rascafria/agenda"]);
+  assert.equal(agenda.UMBRAL_INDEXACION_AGENDA, undefined, "sin umbral de indexación que alterne noindex");
+});
+
+test("sin planes próximos, la landing muestra los celebrados recientemente (más reciente primero) y la fecha de Madrid", () => {
+  const e = (fechaInicio, fechaFin = null) => ({ fechaInicio, fechaFin });
+  const celebrados = agenda.planesCelebrados([e("2026-12-01"), e("2026-12-10", "2026-12-12"), e("2026-12-21"), e("2026-11-20")], "2026-12-21", 2);
+  assert.deepEqual(celebrados, [e("2026-12-10", "2026-12-12"), e("2026-12-01")]);
+  assert.equal(agenda.hoyMadrid(new Date("2026-12-21T23:30:00Z")), "2026-12-22");
+});

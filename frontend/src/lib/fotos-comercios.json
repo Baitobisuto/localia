@@ -1,0 +1,128 @@
+[
+ {
+  "id": "barberia-1", "tipo": "barberia",
+  "archivo": "/fotos/comercios/barberia-1-1280.webp", "miniatura": "/fotos/comercios/barberia-1-500.webp",
+  "alt": "Sillones de barbero clásicos en una barbería, en blanco y negro",
+  "autor": "Wilfredo Rodríguez (Wilfredor)", "licencia": "CC0", "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Barber_shop,_Quebec_city,_Canada.jpg", "tituloOriginal": "Barber shop, Quebec city, Canada.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "peluqueria-1", "tipo": "peluqueria",
+  "archivo": "/fotos/comercios/peluqueria-1-1280.webp", "miniatura": "/fotos/comercios/peluqueria-1-500.webp",
+  "alt": "Tocadores con espejos y sillones en un salón de peluquería",
+  "autor": "Ambients", "licencia": "CC BY-SA 3.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Planet_Hair.jpg", "tituloOriginal": "Planet Hair.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "estetica-1", "tipo": "estetica",
+  "archivo": "/fotos/comercios/estetica-1-1280.webp", "miniatura": "/fotos/comercios/estetica-1-500.webp",
+  "alt": "Sillones de pedicura con baños de pies en un centro de estética",
+  "autor": "Tamanoeconomico", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Footbaths.jpg", "tituloOriginal": "Footbaths.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "restaurante-1", "tipo": "restaurante",
+  "archivo": "/fotos/comercios/restaurante-1-1280.webp", "miniatura": "/fotos/comercios/restaurante-1-500.webp",
+  "alt": "Comedor de un restaurante con las mesas preparadas",
+  "autor": "Leonardoroma", "licencia": "CC BY-SA 3.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Restaurante_con_2_huevos_salamanca.jpg", "tituloOriginal": "Restaurante con 2 huevos salamanca.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "panaderia-1", "tipo": "panaderia",
+  "archivo": "/fotos/comercios/panaderia-1-1280.webp", "miniatura": "/fotos/comercios/panaderia-1-500.webp",
+  "alt": "Hogazas de pan artesano en el mostrador de una panadería",
+  "autor": "David Adam Kess", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:(artisan_bread)_at_Harina_Panadería_in_Madrid,_Spain.JPG", "tituloOriginal": "(artisan bread) at Harina Panadería in Madrid, Spain.JPG", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "pizzeria-1", "tipo": "pizzeria",
+  "archivo": "/fotos/comercios/pizzeria-1-1280.webp", "miniatura": "/fotos/comercios/pizzeria-1-500.webp",
+  "alt": "Horno de leña encendido para cocer pizzas",
+  "autor": "Cathal Mac an Bheatha", "licencia": "CC0", "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Cathal_Mac_an_Bheatha_2017-03-15_(Unsplash).jpg", "tituloOriginal": "Cathal Mac an Bheatha 2017-03-15 (Unsplash).jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "farmacia-1", "tipo": "farmacia",
+  "archivo": "/fotos/comercios/farmacia-1-960.webp", "miniatura": "/fotos/comercios/farmacia-1-500.webp",
+  "alt": "Interior de una farmacia modernista con estanterías de madera",
+  "autor": "Enric", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:063_Farmàcia_Coll,_pl._Vella_2_(Terrassa),_interior.jpg", "tituloOriginal": "063 Farmàcia Coll, pl. Vella 2 (Terrassa), interior.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "supermercado-1", "tipo": "supermercado",
+  "archivo": "/fotos/comercios/supermercado-1-1280.webp", "miniatura": "/fotos/comercios/supermercado-1-500.webp",
+  "alt": "Estanterías con botellas de vino en un supermercado",
+  "autor": "Xemenendura", "licencia": "CC BY-SA 3.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Eroski_vinos.jpg", "tituloOriginal": "Eroski vinos.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "clinica-1", "tipo": "clinica",
+  "archivo": "/fotos/comercios/clinica-1-960.webp", "miniatura": "/fotos/comercios/clinica-1-500.webp",
+  "alt": "Gabinete dental con sillón y equipo de tratamiento",
+  "autor": "Shixart1985", "licencia": "CC BY 2.0", "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Dental_treatment_room_featuring_equipment_and_a_chair_in_a_modern_clinic.jpg", "tituloOriginal": "Dental treatment room featuring equipment and a chair in a modern clinic.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "alojamiento-1", "tipo": "alojamiento",
+  "archivo": "/fotos/comercios/alojamiento-1-960.webp", "miniatura": "/fotos/comercios/alojamiento-1-500.webp",
+  "alt": "Habitación con iluminación cálida y una mesa con refrigerios",
+  "autor": "Shixart1985", "licencia": "CC BY 2.0", "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Cozy_hotel_room_with_warm_lighting_and_refreshments_on_a_small_table.jpg", "tituloOriginal": "Cozy hotel room with warm lighting and refreshments on a small table.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "bodega-1", "tipo": "bodega",
+  "archivo": "/fotos/comercios/bodega-1-1280.webp", "miniatura": "/fotos/comercios/bodega-1-500.webp",
+  "alt": "Cueva-bodega excavada en la roca con una tinaja de barro",
+  "autor": "Cabe Zotas", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Bodega_de_la_Calle_Postes_15.jpg", "tituloOriginal": "Bodega de la Calle Postes 15.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "taller-1", "tipo": "taller",
+  "archivo": "/fotos/comercios/taller-1-1280.webp", "miniatura": "/fotos/comercios/taller-1-500.webp",
+  "alt": "Pared de herramientas en un taller mecánico",
+  "autor": "ProjectManhattan", "licencia": "CC BY-SA 3.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Car_workshop_tools.jpg", "tituloOriginal": "Car workshop tools.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "cafeteria-1", "tipo": "cafeteria-bar",
+  "archivo": "/fotos/comercios/cafeteria-1-960.webp", "miniatura": "/fotos/comercios/cafeteria-1-500.webp",
+  "alt": "Cafetera exprés profesional con tazas sobre la barra de un bar",
+  "autor": "David Adam Kess", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:(Zerdo,_Quito)_(espresso_machine_at_the_bar).jpg", "tituloOriginal": "(Zerdo, Quito) (espresso machine at the bar).jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "gimnasio-1", "tipo": "gimnasio",
+  "archivo": "/fotos/comercios/gimnasio-1-960.webp", "miniatura": "/fotos/comercios/gimnasio-1-500.webp",
+  "alt": "Mancuernas de colores apiladas en un gimnasio",
+  "autor": "Ser Amantio di Nicolao", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Colorful_pile_of_dumbbells_at_the_gym.jpg", "tituloOriginal": "Colorful pile of dumbbells at the gym.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "ferreteria-1", "tipo": "ferreteria",
+  "archivo": "/fotos/comercios/ferreteria-1-1280.webp", "miniatura": "/fotos/comercios/ferreteria-1-500.webp",
+  "alt": "Surtido de herramientas de mano: destornilladores, alicates y llaves",
+  "autor": "Mauro Cateb", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:A_variety_of_tools_-_2.jpg", "tituloOriginal": "A variety of tools - 2.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "oficina-1", "tipo": "oficina",
+  "archivo": "/fotos/comercios/oficina-1-1280.webp", "miniatura": "/fotos/comercios/oficina-1-500.webp",
+  "alt": "Mesa de oficina con ordenador, una planta y un calendario de pared",
+  "autor": "Roman Bozhko", "licencia": "CC0", "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Clean_minimalist_office_(Unsplash).jpg", "tituloOriginal": "Clean minimalist office (Unsplash).jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "formacion-1", "tipo": "formacion",
+  "archivo": "/fotos/comercios/formacion-1-1280.webp", "miniatura": "/fotos/comercios/formacion-1-500.webp",
+  "alt": "Aula vacía con pupitres, pizarra y reloj",
+  "autor": "Orgio89", "licencia": "CC0", "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:20230709_English_classroom_in_school.jpg", "tituloOriginal": "20230709 English classroom in school.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "materiales-1", "tipo": "materiales",
+  "archivo": "/fotos/comercios/materiales-1-960.webp", "miniatura": "/fotos/comercios/materiales-1-500.webp",
+  "alt": "Ladrillos de barro apilados en estanterías de madera",
+  "autor": "Bärbel Miemietz", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:2018-07-15_Ziegelei_Lage_(Lippe)_03.jpg", "tituloOriginal": "2018-07-15 Ziegelei Lage (Lippe) 03.jpg", "fechaConsulta": "2026-12-21"
+ }
+]

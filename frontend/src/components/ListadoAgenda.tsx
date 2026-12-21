@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Promociones } from "@/components/Promociones";
 import { obtenerCategoriasEvento, obtenerEventos, obtenerMunicipios, obtenerResumenAgenda } from "@/lib/api";
-import { agruparPlanes, pueblosCercanos } from "@/lib/agenda";
+import { agruparPlanes, hoyMadrid, planesCelebrados, pueblosCercanos } from "@/lib/agenda";
 import { tieneGuiaMunicipal } from "@/lib/seo-local";
 import type { PeriodoAgenda } from "@/lib/types";
 import { EscenaEvento, escenaCategoria, semillaTexto } from "./EscenaEvento";
@@ -14,15 +14,21 @@ import { TarjetaEvento } from "./TarjetaEvento";
 type Props = { titulo: string; intro: string; ruta: string; periodo?: PeriodoAgenda; municipio?: { nombre: string; slug: string };
   categoria?: string; gratis?: boolean; activa: string };
 
-export { UMBRAL_INDEXACION_AGENDA } from "@/lib/agenda";
-
-// Cuerpo común de las páginas de planes y eventos: cabecera ilustrada con migas y filtros, exploración por tipo,
-// resultados agrupados, estado vacío útil y, en la agenda de un pueblo, los pueblos cercanos con planes. Las migas solo enlazan la guía municipal si está publicada (si no, sería un
-// 404); la agenda municipal enlaza a la regional y a Pueblos.
+// Cuerpo común de las páginas de planes y eventos (landings permanentes, siempre indexables): cabecera ilustrada con
+// migas y filtros, exploración por tipo, resultados agrupados y, sin planes, contenido permanente útil: los planes
+// celebrados en los últimos 30 días (marcados como pasados), los pueblos cercanos y cómo proponer un plan. Si falla la
+// consulta principal de eventos, el error se propaga (página de error 5xx), nunca una agenda vacía con 200. Las migas
+// solo enlazan la guía municipal si está publicada (si no, sería un 404); la agenda municipal enlaza a la regional y a Pueblos.
 export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos", municipio, categoria = "", gratis = false, activa }: Props) {
-  const [datos, categorias, conGuia, cercanos] = await Promise.all([obtenerEventos(periodo, municipio?.slug ?? "", categoria, gratis), obtenerCategoriasEvento(),
+  const [datos, categorias, conGuia, municipios, resumen] = await Promise.all([obtenerEventos(periodo, municipio?.slug ?? "", categoria, gratis), obtenerCategoriasEvento(),
     municipio ? tieneGuiaMunicipal(municipio.slug).catch(() => false) : false,
-    municipio ? Promise.all([obtenerMunicipios(), obtenerResumenAgenda()]).then(([m, r]) => pueblosCercanos(municipio.slug, m, r)).catch(() => []) : []]);
+    municipio ? obtenerMunicipios().catch(() => []) : [], municipio ? obtenerResumenAgenda().catch(() => []) : []]);
+  const sinPlanes = datos.elementos.length === 0;
+  const celebrados = sinPlanes
+    ? planesCelebrados((await obtenerEventos("recientes", municipio?.slug ?? "", categoria, gratis).catch(() => null))?.elementos ?? [], hoyMadrid())
+    : [];
+  // Con planes, los pueblos cercanos que también tienen; sin planes, los más cercanos aunque no tengan (enlazan sus agendas).
+  const cercanos = municipio ? pueblosCercanos(municipio.slug, municipios, resumen, 6, !sinPlanes) : [];
   const base = municipio ? `/${municipio.slug}/agenda` : "/agenda";
   const filtros = municipio ? [{ ruta: base, titulo: "Próximos" }, { ruta: "/agenda", titulo: "Toda la zona" }, { ruta: "/pueblos", titulo: "Otros pueblos" }] : [
     { ruta: "/agenda", titulo: "Próximos" }, { ruta: "/agenda/hoy", titulo: "Hoy" },
@@ -50,7 +56,7 @@ export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos",
       </div>
     </header>
     <div className="container agenda">
-      {!municipio && categorias.length > 0 && <nav className="tipos-plan" aria-label="Planes por tipo">
+      {(!municipio || sinPlanes) && categorias.length > 0 && <nav className="tipos-plan" aria-label="Planes por tipo">
         <ul>{categorias.map(c => { const e = escenaCategoria(c.slug); const ruta = `/agenda/categoria/${c.slug}`; const foto = fotoCategoria(c.slug);
           return <li key={c.slug}><Link href={ruta} aria-current={activa === ruta ? "page" : undefined}>
             {foto ? <FotoLocal foto={foto} tamanos="150px"/> : <EscenaEvento tipo={e.tipo} variante={e.variante} semilla={semillaTexto(c.slug)}/>}<span>{c.nombre}</span></Link></li>; })}</ul>
@@ -63,16 +69,21 @@ export async function ListadoAgenda({ titulo, intro, ruta, periodo = "proximos",
           destacada={activa === "/agenda" && i === 0 && j === 0} prioridad={i === 0 && j < 2}/>)}</div>
       </section>) : <div className="vacio-planes">
         <EscenaEvento className="vacio-planes-escena" tipo="sierra" variante={1} semilla={3}/>
-        <div><h2>No hay planes para estas fechas</h2>
-          <p>La agenda se actualiza cada día con lo que publican ayuntamientos y organizadores. Mientras tanto, echa un vistazo a esto:</p>
+        <div><h2>Ahora mismo no hay planes próximos publicados</h2>
+          <p>{municipio ? `Esta es la agenda permanente de ${municipio.nombre}: aquí aparecen sus fiestas, mercados, actividades culturales y deportivas en cuanto el ayuntamiento o los organizadores las anuncian y las revisamos.`
+            : "Esta página reúne los planes de este tipo en cuanto los anuncian los ayuntamientos y organizadores de la zona y los revisamos."} La agenda se actualiza cada día. Mientras tanto, echa un vistazo a esto:</p>
           <p className="vacio-planes-acciones">{activa !== "/agenda" && <Link className="button" href="/agenda">Ver todos los planes</Link>}
             {activa !== "/agenda/fin-de-semana" && !municipio && <Link className="button button-outline" href="/agenda/fin-de-semana">Este fin de semana</Link>}
             <Link className="button button-outline" href="/pueblos">Planes por pueblo</Link></p></div>
       </div>}
+      {celebrados.length > 0 && <section className="agenda-grupo" aria-labelledby="celebrados">
+        <h2 id="celebrados" className="agenda-grupo-titulo">Celebrados recientemente<span>Ya han terminado</span></h2>
+        <div className="agenda-lista">{celebrados.map(e => <TarjetaEvento key={e.id} evento={e} mostrarMunicipio={!municipio}/>)}</div>
+      </section>}
       {datos.totalPaginas > 1 && <p className="agenda-nota">Se muestran los {datos.elementos.length} planes más próximos.</p>}
       {municipio && cercanos.length > 0 && <nav className="vacio-planes-acciones" aria-labelledby="planes-cerca">
-        <h2 id="planes-cerca" className="agenda-grupo-titulo">Planes cerca de {municipio.nombre}</h2>
-        {cercanos.map(c => <Link key={c.slug} className="button button-outline" href={`/${c.slug}/agenda`}>{c.nombre} · {c.proximos === 1 ? "1 plan" : `${c.proximos} planes`}</Link>)}
+        <h2 id="planes-cerca" className="agenda-grupo-titulo">{sinPlanes ? `Agendas de pueblos cerca de ${municipio.nombre}` : `Planes cerca de ${municipio.nombre}`}</h2>
+        {cercanos.map(c => <Link key={c.slug} className="button button-outline" href={`/${c.slug}/agenda`}>{c.nombre}{c.proximos > 0 && ` · ${c.proximos === 1 ? "1 plan" : `${c.proximos} planes`}`}</Link>)}
       </nav>}
       <section className="propon-plan"><div><h2>¿Organizas algo en tu pueblo?</h2><p>Cuéntanoslo y lo revisamos para añadirlo a la agenda. Es gratis.</p></div>
         <Link className="button" href="/agenda/enviar">Propón un plan</Link></section>

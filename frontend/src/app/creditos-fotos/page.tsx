@@ -3,6 +3,7 @@ import { MigasPan } from "@/components/MigasPan";
 import { FOTOS } from "@/lib/fotos";
 import { FOTOS_PUEBLOS } from "@/lib/fotos-pueblos";
 import { FOTOS_CARRERAS_PROPIAS } from "@/lib/fotos-carreras";
+import { FOTOS_COMERCIOS } from "@/lib/imagenes-comercios";
 import { crearMetadata } from "@/lib/seo";
 
 export const metadata = crearMetadata("Créditos de las fotografías", "Autoría, licencia y procedencia de las fotografías que usa ProxiMolar.", "/creditos-fotos", false);
@@ -27,8 +28,21 @@ export default function CreditosFotos() {
     <h1>Créditos de las fotografías</h1>
     <p className="lead">Cuando un plan no tiene cartel o foto propia con permiso de uso, mostramos una <strong>foto ilustrativa</strong> de su tipo de
       actividad, marcada como tal: no corresponde a ese plan. Lo mismo ocurre con las carreras: la foto ilustra su disciplina, no la carrera. Todas proceden de Wikimedia Commons con licencias libres y se citan aquí con su autor,
-      licencia y origen. Las fotos de pueblos sí muestran el lugar.</p>
+      licencia y origen. Las fotos de pueblos sí muestran el lugar. Los negocios sin foto propia autorizada muestran una foto
+      ilustrativa de su tipo de negocio, que tampoco muestra el establecimiento.</p>
     <p>¿Eres autor de alguna y quieres cambiar cómo se te cita? <Link className="text-link" href="/alta-comercio?motivo=fotos">Escríbenos</Link>.</p>
+    <section aria-labelledby="c-comercios" className="seccion">
+      <h2 id="c-comercios">Negocios (fotos ilustrativas por tipo de negocio)</h2>
+      <p>Se muestran en las fichas sin foto propia autorizada. No corresponden a ningún negocio del directorio.</p>
+      <ul className="creditos-lista">{FOTOS_COMERCIOS.map(f => <li key={f.id}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- miniatura local ya optimizada. */}
+        <img src={f.miniatura} alt={f.alt} width={320} height={213} loading="lazy" decoding="async"/>
+        <p><strong>{f.alt}</strong><br/>
+          <a href={f.fuente} target="_blank" rel="noopener noreferrer">{f.tituloOriginal}</a>, de {f.autor ?? "autor desconocido"},{" "}
+          {f.licenciaUrl ? <a href={f.licenciaUrl} target="_blank" rel="noopener noreferrer license">{f.licencia}</a> : f.licencia}.
+          Redimensionada y convertida a WebP por Wikimedia Commons.</p>
+      </li>)}</ul>
+    </section>
     {grupos.map(g => <section key={g.subtipo} aria-labelledby={`c-${g.subtipo}`} className="seccion">
       <h2 id={`c-${g.subtipo}`}>{NOMBRES[g.subtipo] ?? g.subtipo}</h2>
       <ul className="creditos-lista">{g.fotos.map(f => <li key={f.id}>

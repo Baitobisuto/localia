@@ -8,8 +8,10 @@ import { obtenerCatalogoLocal } from "@/lib/seo-local";
 import { MigasPan } from "./MigasPan";
 import { JsonLd } from "./JsonLd";
 import { TarjetaComercio } from "./TarjetaComercio";
-import { detalleApertura, esFotoHistorica, esFotoReal, estadoApertura, formatearHora, formatearFecha, formatearTelefono, ilustracionCategoria, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
+import { detalleApertura, esFotoHistorica, esFotoReal, estadoApertura, formatearHora, formatearFecha, formatearTelefono, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
+import { portadaIlustrativa } from "@/lib/imagenes-comercios";
 import { sitio } from "@/lib/seo";
+import type { ComercioResumen } from "@/lib/types";
 import { Icono } from "./Icono";
 
 // Distingue una ficha ausente de un fallo de conexión sin disfrazar errores como 404. Si la URL municipal es antigua
@@ -52,7 +54,8 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
   const web = urlPublica(c.web), instagram = urlPublica(c.instagram), facebook = urlPublica(c.facebook ?? undefined), mapa = urlPublica(c.googleMapsUrl);
   const comoLlegar = urlComoLlegar(c);
   const schema = crearSchemaComercio(c);
-  const catalogo = await obtenerCatalogoLocal(c.municipio.slug);
+  // El catálogo solo aporta migas, landing y relacionados: si falla, la ficha (dato principal ya cargado) se sirve sin ellos.
+  const catalogo = await obtenerCatalogoLocal(c.municipio.slug).catch(() => ({ municipio: undefined, comercios: [] as ComercioResumen[], landings: [] as { categoria: { slug: string }; ruta: string; titulo: string }[] }));
   const tieneMunicipio = Boolean(catalogo.municipio) && catalogo.comercios.length > 0;
   const rutaMunicipio = tieneMunicipio ? `/${c.municipio.slug}` : `/comercios?municipio=${c.municipio.slug}`;
   const landing = tieneMunicipio ? catalogo.landings.find(l => l.categoria.slug === c.categoria.slug) : undefined;
@@ -60,6 +63,7 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
   const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
   const fotos = c.imagenes.filter(esFotoReal);
   const imagenPrincipal = fotos[0];
+  const portada = portadaIlustrativa(c);
   const datosOsm = c.fuentes.some(f => f.url.includes("openstreetmap.org"));
   const apertura = estadoApertura(c.horarios);
   const detalle = apertura ? detalleApertura(c.horarios) : null;
@@ -81,7 +85,14 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
           {esFotoHistorica(imagenPrincipal) && <span className="placeholder-badge">Fotografía histórica · {imagenPrincipal.fechaCaptura?.slice(0, 4)}</span>}</div>
         <figcaption>{esFotoHistorica(imagenPrincipal) && <strong>Foto de archivo: el aspecto actual puede ser distinto. </strong>}{imagenPrincipal.muestraEstablecimiento === false && "Entorno del negocio. "}{imagenPrincipal.autor && <>Foto: {imagenPrincipal.autor}</>}{imagenPrincipal.licencia && <>{" · "}{urlPublica(imagenPrincipal.fuenteUrl) ? <a href={urlPublica(imagenPrincipal.fuenteUrl)} target="_blank" rel="noopener noreferrer license">{imagenPrincipal.licencia}</a> : imagenPrincipal.licencia}</>}
           {" · "}<Link href={solicitud("fotos")}>¿Tienes fotos actuales?</Link></figcaption></figure>
-      : <div className="detail-cover"><Image src={ilustracionCategoria(c.categoria.slug)} alt="" width={1200} height={560} priority/><span className="placeholder-badge">Ilustración</span></div>}
+      : portada.clase === "foto"
+        ? <figure className="ficha-foto"><div className="detail-cover"><Image src={portada.src} alt={portada.alt} width={1200} height={800} priority sizes="(max-width: 900px) 100vw, 1200px"/>
+            <span className="placeholder-badge">Foto ilustrativa</span></div>
+          <figcaption>Foto ilustrativa del tipo de negocio, no de {nombreVisible}: {portada.foto.autor ?? "autor desconocido"}{" · "}
+            {portada.foto.licenciaUrl ? <a href={portada.foto.licenciaUrl} target="_blank" rel="noopener noreferrer license">{portada.foto.licencia}</a> : portada.foto.licencia}
+            {" · "}<a href={portada.foto.fuente} target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
+            {!c.demo && <>{" · "}<Link href={solicitud("fotos")}>Enviar fotos del negocio</Link></>}</figcaption></figure>
+        : <div className="detail-cover"><Image src={portada.src} alt="" width={1200} height={800} priority/><span className="placeholder-badge">Ilustración</span></div>}
     {fotos.length > 1 && <div className="gallery">{fotos.slice(1).map((i, n) => <Image key={`${i.url}-${n}`} src={urlImagen(i.url)} alt={i.textoAlternativo} width={400} height={280} loading="lazy"/>)}</div>}
     <div className="detail-columns"><div>
       <section className="detail-section"><span className="eyebrow">CONOCE EL NEGOCIO</span><h2>Un poco sobre {nombreVisible}</h2><p className="description">{c.descripcion ?? "La descripción de este negocio todavía no está disponible."}</p>{c.servicios && <p><strong>Servicios:</strong> {c.servicios}</p>}</section>

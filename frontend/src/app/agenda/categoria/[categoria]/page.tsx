@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import { ListadoAgenda, UMBRAL_INDEXACION_AGENDA } from "@/components/ListadoAgenda";
-import { obtenerCategoriasEvento, obtenerEventos } from "@/lib/api";
+import { ListadoAgenda } from "@/components/ListadoAgenda";
+import { obtenerCategoriasEvento } from "@/lib/api";
 import { crearMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +13,10 @@ async function cargarCategoria(slug: string) {
   return categoria;
 }
 
-// Se indexa solo con contenido suficiente.
+// Landing permanente de cada categoría activa: siempre indexable, tenga o no planes próximos ese día.
 export async function generateMetadata({ params }: Props) {
   const categoria = await cargarCategoria((await params).categoria);
-  const { total } = await obtenerEventos("proximos", "", categoria.slug);
-  return crearMetadata(`${categoria.nombre}: planes en el norte de Madrid`, `Próximos planes de ${categoria.nombre.toLowerCase()} en los pueblos del norte de Madrid y la Sierra Norte, con fecha y lugar.`, `/agenda/categoria/${categoria.slug}`, total >= UMBRAL_INDEXACION_AGENDA);
+  return crearMetadata(`${categoria.nombre}: planes en el norte de Madrid`, `Próximos planes de ${categoria.nombre.toLowerCase()} en los pueblos del norte de Madrid y la Sierra Norte, con fecha y lugar.`, `/agenda/categoria/${categoria.slug}`);
 }
 
 // Próximos eventos de una categoría.

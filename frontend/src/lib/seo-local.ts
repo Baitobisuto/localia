@@ -88,10 +88,9 @@ export async function tieneGuiaMunicipal(slug: string): Promise<boolean> {
   return Boolean(catalogo.municipio && catalogo.comercios.length);
 }
 
-const UMBRAL_PUEBLOS = 3;
-
 // Pueblos visibles con su número de planes próximos y si tienen guía, primero los que tienen planes. Lo usan la página
-// /pueblos y el sitemap para aplicar un único criterio de indexación.
+// /pueblos y el sitemap para aplicar un único criterio de indexación. Si falla la lista de municipios, el error se
+// propaga (página de error 5xx): nunca se sirve un índice vacío con 200.
 export const obtenerPueblos = cache(async () => {
   const [municipios, resumen, guias] = await Promise.all([obtenerMunicipios(), obtenerResumenAgenda().catch(() => []),
     obtenerGuiasPublicadas().catch(() => [])]);
@@ -100,7 +99,8 @@ export const obtenerPueblos = cache(async () => {
     .sort((a, b) => b.proximos - a.proximos || a.nombre.localeCompare(b.nombre, "es"));
 });
 
-// /pueblos solo se indexa como índice útil: al menos tres pueblos visibles con planes próximos.
-export function pueblosIndexable(pueblos: { proximos: number }[]): boolean {
-  return pueblos.filter(p => p.proximos > 0).length >= UMBRAL_PUEBLOS;
+// /pueblos es el índice permanente de las agendas municipales: indexable siempre que haya pueblos visibles, con o sin
+// planes próximos (mismo criterio estable que las agendas que enlaza).
+export function pueblosIndexable(pueblos: unknown[]): boolean {
+  return pueblos.length > 0;
 }
