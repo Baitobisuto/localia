@@ -182,6 +182,7 @@ class CatalogoIntegrationTest {
     // Comprueba V32: ocho salones de belleza de El Molar con dos fuentes o más, sin verificar, sin horario inventado y con la
     // dirección de Zebra Barber sin número (el 26 de la C/ Ramón Gabriel no está confirmado).
     @Test
+    @Sql(statements = "SELECT 1")
     void migracionPeluqueriasElMolarConTrazabilidad() {
         String nuevos = "('zebra-barber', 'peluqueria-de-caballeros-javier', 'peluqueria-del-norte', 'nuria-peluqueria-y-estetica', "
                 + "'salon-d-patty', 'peluqueria-de-caballeros-el-molar-43', 'mayra-centeno-centro-de-estetica', 'monails-esthetic')";
