@@ -1,0 +1,33 @@
+{
+ "descripcion": "Configuración del descubrimiento recurrente de comercios (scripts/descubrir-comercios.mjs). Solo genera colas de revisión en datos/revision-comercios/; nunca escribe en la base de datos ni publica nada.",
+ "overpass": "https://overpass-api.de/api/interpreter",
+ "licenciaFuente": "Datos © colaboradores de OpenStreetMap, ODbL 1.0 (https://www.openstreetmap.org/copyright). Se usan solo como pista para verificar; no se copian descripciones ni fotos.",
+ "pausaEntreConsultasMs": 15000,
+ "reintentos": 3,
+ "userAgent": "ProximolarDescubrimiento/1.0 (directorio local; consultas semanales)",
+ "municipios": [
+  { "slug": "el-molar", "nombreOsm": "El Molar" },
+  { "slug": "pedrezuela", "nombreOsm": "Pedrezuela" },
+  { "slug": "san-agustin-del-guadalix", "nombreOsm": "San Agustín del Guadalix" },
+  { "slug": "el-vellon", "nombreOsm": "El Vellón" },
+  { "slug": "venturada", "nombreOsm": "Venturada" },
+  { "slug": "torrelaguna", "nombreOsm": "Torrelaguna" },
+  { "slug": "la-cabrera", "nombreOsm": "La Cabrera" },
+  { "slug": "guadalix-de-la-sierra", "nombreOsm": "Guadalix de la Sierra" },
+  { "slug": "talamanca-de-jarama", "nombreOsm": "Talamanca de Jarama" },
+  { "slug": "valdetorres-de-jarama", "nombreOsm": "Valdetorres de Jarama" },
+  { "slug": "bustarviejo", "nombreOsm": "Bustarviejo" },
+  { "slug": "miraflores-de-la-sierra", "nombreOsm": "Miraflores de la Sierra" },
+  { "slug": "soto-del-real", "nombreOsm": "Soto del Real" },
+  { "slug": "manzanares-el-real", "nombreOsm": "Manzanares el Real" },
+  { "slug": "buitrago-del-lozoya", "nombreOsm": "Buitrago del Lozoya" },
+  { "slug": "lozoyuela", "nombreOsm": "Lozoyuela-Navas-Sieteiglesias" },
+  { "slug": "rascafria", "nombreOsm": "Rascafría" }
+ ],
+ "categorias": {
+  "belleza": ["shop=hairdresser", "shop=beauty", "shop=cosmetics", "shop=massage", "shop=tattoo"],
+  "restauracion": ["amenity=restaurant", "amenity=cafe", "amenity=bar", "amenity=fast_food"],
+  "tiendas": ["shop=bakery", "shop=butcher", "shop=greengrocer", "shop=supermarket", "shop=convenience", "shop=clothes", "shop=florist", "shop=books", "shop=stationery"],
+  "salud": ["amenity=pharmacy", "amenity=dentist", "healthcare=physiotherapist", "shop=optician"]
+ }
+}

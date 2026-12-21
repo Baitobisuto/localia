@@ -7,7 +7,7 @@ import { crearMetadata, crearSchemaComercio, esComercioIndexable } from "@/lib/s
 import { obtenerCatalogoLocal } from "@/lib/seo-local";
 import { MigasPan } from "./MigasPan";
 import { JsonLd } from "./JsonLd";
-import { TarjetaComercio } from "./TarjetaComercio";
+import { RejillaComercios } from "./RejillaComercios";
 import { detalleApertura, esFotoHistorica, esFotoReal, estadoApertura, formatearHora, formatearFecha, formatearTelefono, numeroContacto, resumirHorario, rutaComercio, urlComoLlegar, urlImagen, urlPublica } from "@/lib/enlaces";
 import { portadaIlustrativa } from "@/lib/imagenes-comercios";
 import { sitio } from "@/lib/seo";
@@ -120,7 +120,7 @@ export async function FichaComercio({ slug, municipio }: { slug: string; municip
       {!telefono && !whatsapp && !web && !instagram && !facebook && !c.email && <div className="unavailable"><Icono nombre="chat"/><span>Contacto todavía no disponible.</span></div>}
       {!c.demo && <a className="contact-link" data-medir="CLIC_COMPARTIR" href={`https://wa.me/?text=${encodeURIComponent(`${nombreVisible} en ${c.municipio.nombre}: ${urlFicha}`)}`} target="_blank" rel="noopener noreferrer"><Icono nombre="chat" size={18}/>Compartir por WhatsApp <Icono nombre="arrow" size={17}/></a>}
     </div><div className="hours"><h2><Icono nombre="clock" size={20}/>Horario</h2>{c.horariosEspeciales?.length ? <ul className="horarios-especiales" aria-label="Horarios especiales y cierres">{c.horariosEspeciales.map(e => <li key={e.fechaInicio}><strong>{e.fechaInicio === e.fechaFin ? formatearFecha(e.fechaInicio) : `${formatearFecha(e.fechaInicio)} – ${formatearFecha(e.fechaFin)}`}:</strong> {e.cerrado ? "Cerrado" : `${formatearHora(e.horaApertura ?? "")} – ${formatearHora(e.horaCierre ?? "")}`}{e.motivo && ` (${e.motivo})`}</li>)}</ul> : null}{c.horarios.length ? <><dl>{dias.map((dia, indice) => { const franjas = c.horarios.filter(h => h.diaSemana === indice + 1); return <div key={dia}><dt>{dia}</dt><dd>{franjas.length ? franjas.map((h, i) => <span key={i}>{h.cerrado ? "Cerrado" : `${formatearHora(h.horaApertura)} – ${formatearHora(h.horaCierre)}`}</span>) : "No disponible"}</dd></div>; })}</dl>{c.notaHorario && <p className="nota-horario">{c.notaHorario}</p>}<p>Horario según la fuente indicada. Puede variar en festivos.</p></> : <><p className="horario-no-disponible">Horario no disponible.</p>{!c.demo && <Link className="text-link" href={solicitud("horario")}>¿Conoces su horario? Envíanoslo <Icono nombre="arrow" size={16}/></Link>}</>}</div></aside></div>
-    {relacionados.length > 0 && <section className="section" aria-labelledby="relacionados-titulo"><h2 id="relacionados-titulo">Más negocios en {c.municipio.nombre}</h2><div className="business-grid">{relacionados.map(o => <TarjetaComercio key={o.id} comercio={o}/>)}</div></section>}
+    {relacionados.length > 0 && <section className="section" aria-labelledby="relacionados-titulo"><h2 id="relacionados-titulo">Más negocios en {c.municipio.nombre}</h2><RejillaComercios comercios={relacionados}/></section>}
     {!c.demo && (telefono || comoLlegar) && <nav className="acciones-fijas" aria-label="Acciones rápidas">
       {telefono && <a data-medir="CLIC_LLAMAR" href={`tel:${telefono}`}><Icono nombre="phone" size={18}/>Llamar</a>}
       {comoLlegar && <a data-medir="CLIC_COMO_LLEGAR" href={comoLlegar} target="_blank" rel="noopener noreferrer"><Icono nombre="pin" size={18}/>Cómo llegar</a>}

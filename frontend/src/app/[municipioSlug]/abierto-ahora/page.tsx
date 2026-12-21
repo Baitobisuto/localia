@@ -5,7 +5,7 @@ import { crearMetadata } from "@/lib/seo";
 import { detalleApertura, estadoApertura, momentoMadrid } from "@/lib/enlaces";
 import { MigasPan } from "@/components/MigasPan";
 import { Icono } from "@/components/Icono";
-import { TarjetaComercio } from "@/components/TarjetaComercio";
+import { RejillaComercios } from "@/components/RejillaComercios";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ municipioSlug: string }> };
@@ -42,11 +42,11 @@ export default async function AbiertoAhora({ params }: Props) {
     <p className="small-note">Aquí solo aparecen los negocios con horario publicado; que uno no salga no significa que esté cerrado.</p>
 
     <section className="seccion" aria-labelledby="abiertos-titulo"><h2 id="abiertos-titulo">Abiertos ahora ({abiertos.length})</h2>
-      {abiertos.length ? <div className="business-grid">{abiertos.map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>
+      {abiertos.length ? <RejillaComercios comercios={abiertos} ahora={ahora}/>
         : <div className="empty-state"><Icono nombre="clock" size={35}/><h3>Ahora mismo no hay negocios abiertos con horario publicado</h3><p>Consulta los que abren más tarde o vuelve en otro momento.</p></div>}
     </section>
     {masTarde.length > 0 && <section className="seccion" aria-labelledby="tarde-titulo"><h2 id="tarde-titulo">Abren más tarde hoy ({masTarde.length})</h2>
-      <div className="business-grid">{masTarde.map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div></section>}
+      <RejillaComercios comercios={masTarde} ahora={ahora}/></section>}
     <section className="seccion panel-negocios" aria-labelledby="horario-titulo"><div><h2 id="horario-titulo">¿Tu negocio no aparece?</h2>
       <p>Envíanos tu horario y dónde está publicado (web, cartel o red social). Lo revisamos antes de mostrarlo.</p></div>
       <div className="panel-acciones"><Link className="button" href="/alta-comercio?motivo=horario">Enviar mi horario</Link></div></section>

@@ -52,16 +52,23 @@ class MigracionActualizacionIntegrationTest {
         assertThat(jdbc.queryForList("SELECT slug, nombre, telefono, direccion FROM comercio WHERE id <= "
                 + "(SELECT max(id) FROM comercio WHERE slug IN ('bm-urban-el-molar', 'supermercado-dia-el-molar')) ORDER BY slug"),
                 is(antes));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio WHERE NOT demo", Integer.class), is(81));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio WHERE NOT demo", Integer.class), is(89));
 
         String conteo = """
                 SELECT (SELECT count(*) FROM comercio) || '/' || (SELECT count(*) FROM fuente_comercio) || '/'
                     || (SELECT count(*) FROM horario_comercio) || '/' || (SELECT count(*) FROM candidato_imagen)""";
         String trasMigrar = jdbc.queryForObject(conteo, String.class);
-        for (String script : new String[]{"V8__comercios_el_molar_ampliacion_2026_12.sql", "V11__horarios_verificados_el_molar_2026_12.sql"}) {
+        String v32 = "V32__peluquerias_y_estetica_el_molar_2026_12.sql";
+        for (String script : new String[]{"V8__comercios_el_molar_ampliacion_2026_12.sql", "V11__horarios_verificados_el_molar_2026_12.sql", v32}) {
             String sql = new ClassPathResource("db/migration/" + script).getContentAsString(StandardCharsets.UTF_8);
             jdbc.execute(sql);
         }
+        assertThat(jdbc.queryForObject(conteo, String.class), is(trasMigrar));
+        // V32 tampoco duplica un negocio ya presente con otro slug y otro nombre: lo detecta por su teléfono normalizado.
+        jdbc.update("UPDATE comercio SET slug = 'peluqueria-dpatty-renombrada', nombre = 'Peluquería D''PATTY' WHERE slug = 'salon-d-patty'");
+        jdbc.execute(new ClassPathResource("db/migration/" + v32).getContentAsString(StandardCharsets.UTF_8));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio WHERE telefono = '675734733'", Integer.class), is(1));
+        jdbc.update("UPDATE comercio SET slug = 'salon-d-patty', nombre = 'Salón D''Patty' WHERE slug = 'peluqueria-dpatty-renombrada'");
         assertThat(jdbc.queryForObject(conteo, String.class), is(trasMigrar));
         assertThat(flyway(null).migrate().migrationsExecuted, is(0));
     }
@@ -96,7 +103,9 @@ class MigracionActualizacionIntegrationTest {
                     .locations("classpath:db/migration").load().migrate();
             assertThat(resultado.success, is(true));
 
-            assertThat(jdbc.queryForList("SELECT id, slug, nombre, activo, verificado, telefono FROM comercio ORDER BY id"), is(antes));
+            // Los negocios existentes quedan intactos (V32 solo añade filas nuevas, con id posterior).
+            assertThat(jdbc.queryForList("SELECT id, slug, nombre, activo, verificado, telefono FROM comercio WHERE id <= ? ORDER BY id",
+                    antes.get(antes.size() - 1).get("id")), is(antes));
             assertThat(jdbc.queryForObject(imagenes, String.class), is(imagenesAntes));
             assertThat(jdbc.queryForObject("SELECT estado FROM solicitud_comercio", String.class), is("RECHAZADA"));
             // Los nuevos estados de moderación se aceptan y los inventados se siguen rechazando.

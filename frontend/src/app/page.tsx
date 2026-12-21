@@ -4,7 +4,7 @@ import { obtenerCatalogoLocal } from "@/lib/seo-local";
 import { JsonLd } from "@/components/JsonLd";
 import { Buscador } from "@/components/Buscador";
 import { Icono } from "@/components/Icono";
-import { TarjetaComercio } from "@/components/TarjetaComercio";
+import { RejillaComercios } from "@/components/RejillaComercios";
 import type { ComercioResumen, EventoResumen } from "@/lib/types";
 import { ErrorApi, obtenerCategoriasEvento, obtenerDescubrir, obtenerEventos, obtenerMunicipios, obtenerResumenAgenda } from "@/lib/api";
 import { Promociones } from "@/components/Promociones";
@@ -143,14 +143,14 @@ export default async function Inicio() {
     {masVistos.length > 0 && <section className="container seccion" aria-labelledby="vistos-titulo">
       <div className="seccion-cabecera"><div><span className="eyebrow">Lo más visto</span><h2 id="vistos-titulo">Lo que más consultan los vecinos</h2>
         <p className="small-note">Según las visitas de las últimas dos semanas; no incluye posiciones promocionadas.</p></div></div>
-      <div className="business-grid">{masVistos.map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>
+      <RejillaComercios comercios={masVistos} ahora={ahora}/>
     </section>}
 
     {(destacados.length > 0 || recientes.length > 0) && <section className="container seccion" aria-labelledby="novedades-titulo">
       <div className="seccion-cabecera"><div><span className="eyebrow">{destacados.length ? "Destacados" : "Novedades"}</span><h2 id="novedades-titulo">{destacados.length ? "Negocios destacados" : "Recién añadidos"}</h2>
         {destacados.length > 0 && <p className="small-note">Selección de ProxiMolar, sin pago de por medio.</p>}</div>
         <Link className="text-link" href="/el-molar/comercios">Todos los negocios de El Molar <Icono nombre="arrow" size={18}/></Link></div>
-      <div className="business-grid">{(destacados.length ? destacados : recientes).slice(0, 3).map(c => <TarjetaComercio key={c.id} comercio={c} ahora={ahora}/>)}</div>
+      <RejillaComercios comercios={(destacados.length ? destacados : recientes).slice(0, 3)} ahora={ahora}/>
     </section>}
 
     <section className="container seccion" aria-labelledby="utiles-titulo">

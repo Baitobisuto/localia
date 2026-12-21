@@ -9,7 +9,7 @@ import { obtenerEventos } from "@/lib/api";
 import type { EventoResumen } from "@/lib/types";
 import { MigasPan } from "@/components/MigasPan";
 import { JsonLd } from "@/components/JsonLd";
-import { TarjetaComercio } from "@/components/TarjetaComercio";
+import { RejillaComercios } from "@/components/RejillaComercios";
 import { TarjetaEvento } from "@/components/TarjetaEvento";
 
 export const dynamic = "force-dynamic";
@@ -53,6 +53,6 @@ export default async function Municipio({ params }: Props) {
         <li><a className="text-link" href="https://www.cofm.es/es/buscador-de-farmacias/" target="_blank" rel="noopener noreferrer">Farmacias de guardia: buscador oficial del Colegio de Farmacéuticos de Madrid</a></li>
         {guia.enlaces.map(e => <li key={e.url}><a className="text-link" href={e.url} target="_blank" rel="noopener noreferrer">{e.texto}</a></li>)}
       </ul></section>
-    <section className="section"><h2>Un punto de partida en {municipio.nombre}</h2><JsonLd datos={crearSchemaListado(muestra)}/><div className="business-grid">{muestra.map(c => <TarjetaComercio key={c.id} comercio={c}/>)}</div></section>
+    <section className="section"><h2>Un punto de partida en {municipio.nombre}</h2><JsonLd datos={crearSchemaListado(muestra)}/><RejillaComercios comercios={muestra}/></section>
   </div><Promociones ubicacion="MUNICIPIO" municipio={municipio.slug}/></>;
 }

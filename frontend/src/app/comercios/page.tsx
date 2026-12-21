@@ -3,7 +3,7 @@ import { MedirVista } from "@/components/Medicion";
 import { buscarComercios, obtenerCategorias, obtenerMunicipios } from "@/lib/api";
 import { crearMetadata } from "@/lib/seo";
 import type { Filtros } from "@/lib/types";
-import { TarjetaComercio } from "@/components/TarjetaComercio";
+import { RejillaComercios } from "@/components/RejillaComercios";
 import { Icono } from "@/components/Icono";
 
 export const dynamic = "force-dynamic";
@@ -77,6 +77,6 @@ export default async function Comercios({ searchParams }: Props) {
     </form>
     <div className="results-heading"><h2>{comercios.length} {comercios.length === 1 ? "negocio encontrado" : "negocios encontrados"}</h2><span>Destacados primero</span></div>
     {comercios.some(c => c.demo) && <p className="demo-notice"><span>Demostración</span> Los ejemplos marcados como demo no representan negocios reales.</p>}
-    {comercios.length ? <div className="business-grid">{comercios.map(c => <TarjetaComercio key={c.id} comercio={c} />)}</div> : <div className="empty-state"><Icono nombre="search" size={38} /><h2>No hemos encontrado negocios</h2><p>Prueba con otro nombre o amplía los filtros para seguir explorando.</p><Link href="/comercios" className="button">Ver todos los negocios</Link></div>}
+    {comercios.length ? <RejillaComercios comercios={comercios}/> : <div className="empty-state"><Icono nombre="search" size={38} /><h2>No hemos encontrado negocios</h2><p>Prueba con otro nombre o amplía los filtros para seguir explorando.</p><Link href="/comercios" className="button">Ver todos los negocios</Link></div>}
   </div>;
 }

@@ -49,7 +49,8 @@ test("cada foto de negocio es un WebP local ligero, sin EXIF, con licencia libre
 });
 
 test("todos los negocios del directorio tienen una portada existente y la mayoría una foto de su tipo", () => {
-  const { comercios } = JSON.parse(leer("../../datos/comercios-el-molar-2026-12.json"));
+  const comercios = ["comercios-el-molar-2026-12.json", "comercios-el-molar-belleza-2026-12.json"]
+    .flatMap(f => JSON.parse(leer(`../../datos/${f}`)).comercios);
   let conFoto = 0;
   comercios.forEach((c, i) => {
     const p = m.portadaIlustrativa({ id: i + 1, nombre: c.nombre, subcategoria: c.subcategoria, categoria: { slug: c.categoria } });
@@ -64,6 +65,8 @@ test("el tipo de negocio sale de la subcategoría, después del nombre y por úl
   const casos = [
     [c("Peluquería y estética", "Salón Ana", "belleza"), "peluqueria"],
     [c(null, "Barbería Centro", "belleza"), "barberia"],
+    [c("Peluquería de caballeros", "Javier", "belleza"), "barberia"],
+    [c("Manicura y pedicura", "Monails Esthetic", "belleza"), "estetica"],
     [c("Restaurante en cueva", "Casa X", "restauracion"), "bodega"],
     [c("Restaurante y bar", "Casa Y", "restauracion"), "restaurante"],
     [c("Cervecería", "La Z", "restauracion"), "cafeteria-bar"],
@@ -81,6 +84,23 @@ test("negocios del mismo tipo reparten las fotos disponibles de forma estable", 
   const r = id => m.portadaIlustrativa({ id, nombre: "R", subcategoria: "Restaurante", categoria: { slug: "restauracion" } }).src;
   assert.equal(r(1), r(1));
   assert.notEqual(r(1), r(2));
+});
+
+test("peluquerías, barberías y estética tienen varias fotos para no repetir portada", () => {
+  for (const tipo of ["peluqueria", "barberia", "estetica"]) assert.ok(m.fotosDeTipo(tipo).length >= 3, tipo);
+});
+
+test("en una lista, las tarjetas no repiten foto mientras queden variantes de su tipo y el reparto es estable", () => {
+  const pelu = (id, nombre) => ({ id, nombre, subcategoria: "Peluquería", categoria: { slug: "belleza" } });
+  // Aerenisa, Roxy y Rocío: antes recibían las tres la misma foto (una sola variante por tipo).
+  const lista = [pelu(1, "Aerenisa Salón de Belleza"), pelu(9, "Peluquería Roxy"), pelu(10, "Peluquería Rocío")];
+  const fotos = [...m.portadasDeLista(lista).values()].map(p => p.src);
+  assert.equal(new Set(fotos).size, 3, fotos.join(", "));
+  assert.deepEqual([...m.portadasDeLista(lista).values()].map(p => p.src), fotos);
+  // Con más negocios que variantes, dos tarjetas consecutivas nunca comparten foto.
+  const larga = Array.from({ length: 11 }, (_, i) => pelu(i * 7 + 3, `P${i}`));
+  const srcs = larga.map(c => m.portadasDeLista(larga).get(c.id).src);
+  srcs.slice(1).forEach((s, i) => assert.notEqual(s, srcs[i], `posiciones ${i} y ${i + 1}`));
 });
 
 test("las portadas ilustrativas se etiquetan y no llegan al JSON-LD ni a og:image", () => {

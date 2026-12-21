@@ -19,7 +19,7 @@ export type TipoNegocio = "barberia" | "peluqueria" | "estetica" | "pizzeria" | 
 
 // Reglas sobre subcategoría y nombre (sin tildes, en minúsculas), de la más específica a la más general.
 const REGLAS: [TipoNegocio, RegExp][] = [
-  ["barberia", /barber/],
+  ["barberia", /barber|peluqueria de caballeros/],
   ["peluqueria", /peluquer|salon de belleza/],
   ["estetica", /estetica|\bunas\b|manicura|masaj|depilacion/],
   ["pizzeria", /pizz/],
@@ -89,19 +89,44 @@ export type PortadaIlustrativa =
   | { clase: "foto"; src: string; miniatura: string; alt: string; foto: FotoComercio }
   | { clase: "ilustracion"; src: string; miniatura: string; alt: string };
 
+type DatosPortada = DatosTipo & Pick<ComercioResumen, "id">;
+
 // Portada ilustrativa estable de un negocio sin foto real: foto con licencia de su tipo (repartida por id para variar entre
-// negocios del mismo tipo), si no la ilustración propia del tipo y, en último caso, la de su categoría.
-export function portadaIlustrativa(c: DatosTipo & Pick<ComercioResumen, "id">): PortadaIlustrativa {
+// negocios del mismo tipo), si no la ilustración propia del tipo y, en último caso, la de su categoría. Con «usadas», salta
+// a la siguiente variante del tipo que aún no se haya mostrado en la misma lista (si queda alguna).
+export function portadaIlustrativa(c: DatosPortada, usadas?: ReadonlySet<string>): PortadaIlustrativa {
   const tipo = tipoNegocio(c);
   const fotos = tipo ? fotosDeTipo(tipo) : [];
   if (fotos.length) {
-    const foto = fotos[Math.abs(c.id) % fotos.length];
+    const inicio = Math.abs(c.id) % fotos.length;
+    const orden = fotos.map((_, i) => fotos[(inicio + i) % fotos.length]);
+    const foto = orden.find(f => !usadas?.has(f.id)) ?? orden[0];
     return { clase: "foto", src: foto.archivo, miniatura: foto.miniatura, foto,
       alt: `Foto ilustrativa (${foto.alt.charAt(0).toLowerCase()}${foto.alt.slice(1)}); no muestra este establecimiento` };
   }
   const nombreSvg = tipo ? (SVG_TIPO[tipo] === undefined ? tipo : SVG_TIPO[tipo]) : null;
   const svg = nombreSvg ? `/images/negocios/${nombreSvg}.svg` : ilustracionCategoria(c.categoria.slug);
   return { clase: "ilustracion", src: svg, miniatura: svg, alt: "" };
+}
+
+// Portadas de una lista en su orden de aparición: cada negocio evita las fotos ya usadas por los anteriores mientras su tipo
+// tenga variantes libres, de modo que tarjetas contiguas no repiten imagen. Agotadas las de un tipo, vuelve a empezar sin
+// repetir la última mostrada. Es determinista: mismo orden de la lista, mismas portadas en cada recarga.
+export function portadasDeLista(comercios: DatosPortada[]): Map<number, PortadaIlustrativa> {
+  const usadas = new Set<string>();
+  const ultimaPorTipo = new Map<string, string>();
+  const portadas = new Map<number, PortadaIlustrativa>();
+  for (const c of comercios) {
+    const tipo = tipoNegocio(c);
+    const fotos = tipo ? fotosDeTipo(tipo) : [];
+    if (tipo && fotos.length > 1 && fotos.every(f => usadas.has(f.id))) {
+      for (const f of fotos) if (f.id !== ultimaPorTipo.get(tipo)) usadas.delete(f.id);
+    }
+    const portada = portadaIlustrativa(c, usadas);
+    if (portada.clase === "foto" && tipo) { usadas.add(portada.foto.id); ultimaPorTipo.set(tipo, portada.foto.id); }
+    portadas.set(c.id, portada);
+  }
+  return portadas;
 }
 
 // Atribución breve exigida por CC BY y CC BY-SA: autor, licencia y origen.

@@ -124,5 +124,61 @@
   "alt": "Ladrillos de barro apilados en estanterías de madera",
   "autor": "Bärbel Miemietz", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "fuente": "https://commons.wikimedia.org/wiki/File:2018-07-15_Ziegelei_Lage_(Lippe)_03.jpg", "tituloOriginal": "2018-07-15 Ziegelei Lage (Lippe) 03.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "peluqueria-2", "tipo": "peluqueria",
+  "archivo": "/fotos/comercios/peluqueria-2-1280.webp", "miniatura": "/fotos/comercios/peluqueria-2-500.webp",
+  "alt": "Salón de peluquería de época con lavacabezas, tocadores y espejos",
+  "autor": "Txllxt TxllxT", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Castle_De_Haar_(1892-1913)_-_Beauty_Parlor_(Kapsalon)_1.jpg", "tituloOriginal": "Castle De Haar (1892-1913) - Beauty Parlor (Kapsalon) 1.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "peluqueria-3", "tipo": "peluqueria",
+  "archivo": "/fotos/comercios/peluqueria-3-1280.webp", "miniatura": "/fotos/comercios/peluqueria-3-500.webp",
+  "alt": "Tocadores con espejo y sillas tapizadas en un salón de peluquería clásico",
+  "autor": "Txllxt TxllxT", "licencia": "CC BY-SA 4.0", "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Castle_De_Haar_(1892-1913)_-_Beauty_Parlor_(Kapsalon)_2.jpg", "tituloOriginal": "Castle De Haar (1892-1913) - Beauty Parlor (Kapsalon) 2.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "peluqueria-4", "tipo": "peluqueria",
+  "archivo": "/fotos/comercios/peluqueria-4-1280.webp", "miniatura": "/fotos/comercios/peluqueria-4-500.webp",
+  "alt": "Peluquero cortando el pelo a un cliente frente al espejo, en blanco y negro",
+  "autor": "Harry Pot (Anefo)", "licencia": "CC0", "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Einde_fooienstelsel_bij_de_kappers,_Bestanddeelnr_911-8108.jpg", "tituloOriginal": "Einde fooienstelsel bij de kappers, Bestanddeelnr 911-8108.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "barberia-2", "tipo": "barberia",
+  "archivo": "/fotos/comercios/barberia-2-1280.webp", "miniatura": "/fotos/comercios/barberia-2-500.webp",
+  "alt": "Escaparate iluminado de una barbería de noche con un rótulo de neón",
+  "autor": "Paul Sableman", "licencia": "CC BY 2.0", "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Barber_Shop_(29009090093).jpg", "tituloOriginal": "Barber Shop (29009090093).jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "barberia-3", "tipo": "barberia",
+  "archivo": "/fotos/comercios/barberia-3-1280.webp", "miniatura": "/fotos/comercios/barberia-3-500.webp",
+  "alt": "Barberos cortando el pelo y arreglando la barba a sus clientes",
+  "autor": "Mostafameraji", "licencia": "CC0", "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Beauty_salons_05.jpg", "tituloOriginal": "Beauty salons 05.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "barberia-4", "tipo": "barberia",
+  "archivo": "/fotos/comercios/barberia-4-960.webp", "miniatura": "/fotos/comercios/barberia-4-500.webp",
+  "alt": "Sillón de barbero junto al escaparate de una barbería",
+  "autor": "Murshid Elamaram", "licencia": "CC0", "licenciaUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Barber_chair.jpg", "tituloOriginal": "Barber chair.jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "estetica-2", "tipo": "estetica",
+  "archivo": "/fotos/comercios/estetica-2-1280.webp", "miniatura": "/fotos/comercios/estetica-2-500.webp",
+  "alt": "Pinceles y punzones de decoración de uñas sobre una mesa",
+  "autor": "DIYNailArtDesigns", "licencia": "CC BY 2.0", "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Nail_art_kit_(1).jpg", "tituloOriginal": "Nail art kit (1).jpg", "fechaConsulta": "2026-12-21"
+ },
+ {
+  "id": "estetica-3", "tipo": "estetica",
+  "archivo": "/fotos/comercios/estetica-3-1280.webp", "miniatura": "/fotos/comercios/estetica-3-500.webp",
+  "alt": "Aplicación de una mascarilla facial en un tratamiento de estética",
+  "autor": "Sérgio (Savaman) Savarese", "licencia": "CC BY 2.0", "licenciaUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Facial_mask.jpg", "tituloOriginal": "Facial mask.jpg", "fechaConsulta": "2026-12-21"
  }
 ]

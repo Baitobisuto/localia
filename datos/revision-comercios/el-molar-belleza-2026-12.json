@@ -1,0 +1,107 @@
+{
+ "municipio": "el-molar",
+ "fechaRevision": "2026-12-21",
+ "descripcion": "Cola de revisión de peluquerías, barberías y estética de El Molar. NADA de este fichero se publica: cada entrada necesita la evidencia indicada en «falta» antes de pasar a un lote datos/comercios-*.json y a una migración generada con scripts/generar-migracion-comercios.mjs.",
+ "fuentesConsultadas": [
+  "https://elmolar.org/municipio/directorio-de-comercios/ (directorio municipal, sin fecha de actualización visible; descargado el 2026-12-21)",
+  "https://santys.es/ (fichas públicas por negocio, con datos que parecen proceder de Google Business)",
+  "https://www.fresha.com/lp/en/bt/hair-salons/in/es-madrid/el-molar",
+  "https://barberias.com/barberias/comunidad-de-madrid/el-molar/",
+  "https://jobtoday.com/es/company/zebra-barber-Jm2QnA",
+  "OpenStreetMap (Overpass): sin respuesta el 2026-12-21 (servidor saturado, 502); pendiente de repetir con el descubrimiento recurrente"
+ ],
+ "pendientes": [
+  {
+   "nombre": "Barbería El Molar Hamed",
+   "estado": "PENDIENTE_SEGUNDA_FUENTE",
+   "datosObservados": { "direccion": "Av. de España, 38", "telefono": "632241461", "tipo": "Barbería" },
+   "fuentes": ["https://santys.es/barberia-el-molar-hamed/"],
+   "nota": "Una búsqueda devolvió también una ficha de Fresha con los mismos datos, pero no se pudo leer directamente. Santy's la sitúa en «28710 Madrid». Corresponde a la pista «Avenida de España 38».",
+   "falta": "Segunda fuente leída directamente (Fresha, cartel, red social del negocio o visita)."
+  },
+  {
+   "nombre": "Peluquería Plaza El Molar / Peluquería la Fuente",
+   "estado": "CONFLICTO",
+   "datosObservados": [
+    { "fuente": "https://elmolar.org/municipio/directorio-de-comercios/", "nombre": "Peluquería la Fuente", "direccion": "C/ la Fuente, 1", "telefono": "643550361" },
+    { "fuente": "https://santys.es/peluqueria-plaza-el-molar/", "nombre": "Peluquería Plaza El Molar", "direccion": "C. la Fuente, 1", "telefono": "631630571", "tipo": "Barbería", "web": "peluqueriaelmolar.com (el dominio no resuelve el 2026-12-21)" }
+   ],
+   "nota": "Misma dirección (pista «Calle La Fuente 1») con nombre y teléfono distintos: puede ser un cambio de titular o dos negocios. No se fusionan ni se publican.",
+   "falta": "Confirmar qué negocio opera hoy en C/ la Fuente, 1, con qué nombre y teléfono."
+  },
+  {
+   "nombre": "Peluquería Katy",
+   "estado": "PENDIENTE_SEGUNDA_FUENTE",
+   "datosObservados": { "direccion": "Plaza de Pedro Gabriel, 5", "telefono": "669358141" },
+   "fuentes": ["https://elmolar.org/municipio/directorio-de-comercios/"],
+   "nota": "Corresponde a la pista «Plaza Pedro Gabriel 5». Solo figura en el directorio municipal, que tiene datos desactualizados en otros negocios (p. ej., el teléfono de Peluquería Roxy).",
+   "falta": "Fuente independiente que confirme que sigue abierta."
+  },
+  {
+   "nombre": "Peluquería Gema",
+   "estado": "PENDIENTE_SEGUNDA_FUENTE",
+   "datosObservados": { "direccion": "Av. de España, 62", "telefono": "646554353" },
+   "fuentes": ["https://elmolar.org/municipio/directorio-de-comercios/"],
+   "nota": "El directorio enlaza una página de Facebook «Peluquería y estética Gemma» no revisada.",
+   "falta": "Fuente independiente que confirme que sigue abierta."
+  },
+  {
+   "nombre": "Centro de Estética y Quiromasaje Yolanda Martín",
+   "estado": "PENDIENTE_SEGUNDA_FUENTE",
+   "datosObservados": { "direccion": "Av. de España, 68", "telefono": "686740917" },
+   "fuentes": ["https://elmolar.org/municipio/directorio-de-comercios/"],
+   "falta": "Fuente independiente que confirme que sigue abierto."
+  },
+  {
+   "nombre": "Centro de Terapias Naturales NEO",
+   "estado": "PENDIENTE_SEGUNDA_FUENTE",
+   "datosObservados": { "direccion": "C/ Almendro, 10 B", "telefono": "605886614", "tipo": "Masaje" },
+   "fuentes": ["https://elmolar.org/municipio/directorio-de-comercios/"],
+   "falta": "Fuente independiente y confirmar si encaja en belleza o en salud."
+  },
+  {
+   "nombre": "Beauty Stores",
+   "estado": "PENDIENTE_SEGUNDA_FUENTE",
+   "datosObservados": { "direccion": "Av. de España, 20", "telefono": "918411125", "tipo": "Droguería" },
+   "fuentes": ["https://elmolar.org/municipio/directorio-de-comercios/"],
+   "nota": "Corresponde a la pista «Avenida de España 20». Es una droguería/perfumería (categoría tiendas), no un salón.",
+   "falta": "Fuente independiente que confirme que sigue abierta."
+  },
+  {
+   "nombre": "Pista «Avenida de España 32»",
+   "estado": "SIN_NEGOCIO_IDENTIFICADO",
+   "fuentes": [],
+   "nota": "Ninguna fuente consultada sitúa un salón de belleza en este número.",
+   "falta": "Nombre del negocio."
+  }
+ ],
+ "conflictosResueltos": [
+  {
+   "negocio": "zebra-barber",
+   "decision": "Publicado como «C/ Ramón Gabriel» sin número.",
+   "motivo": "Santy's (datos actuales) lo sitúa en C/ Ramón Gabriel sin número; JobToday (2023, inactivo) en C/ Roncal, 8. El número 26 de la pista no aparece en ninguna fuente y el directorio municipal asigna C/ Ramón Gabriel, 26 a un supermercado DIA franquiciado, así que no se publica número. Horario observado en Santy's (L-S 10:30-21:15) sin publicar por proceder solo de un agregador.",
+   "falta": "Número de portal confirmado (cartel o el propio negocio)."
+  },
+  {
+   "negocio": "peluqueria-de-caballeros-javier",
+   "decision": "Av. de España, 49.",
+   "motivo": "Santy's y Fresha coinciden en el 49 con el mismo teléfono (629607543); el directorio municipal indica Av. de España, 46, local 2, y tiene otros datos desfasados."
+  },
+  {
+   "negocio": "peluqueria-del-norte",
+   "decision": "C/ Paraíso Bajo, 3.",
+   "motivo": "Santy's y Fresha coinciden en el 3 (pista «Calle Paraíso Bajo 3»); el directorio municipal indica el 2. Mismo teléfono en las tres fuentes."
+  },
+  {
+   "negocio": "salon-d-patty",
+   "decision": "C/ Real, 13.",
+   "motivo": "Santy's indica C/ Real, 13 y Fresha C/ Real, 11 o 13; el directorio municipal, C/ Ramón Gabriel, 13. Mismo teléfono (675734733) en todas. La pista «Calle Real 11» corresponde a este salón; en C/ Real, 11 el directorio sitúa una óptica y una clínica dental."
+  },
+  {
+   "negocio": "peluqueria-roxy",
+   "decision": "Sin cambios: se mantiene 682515520.",
+   "motivo": "El directorio municipal da 918412177, pero la web oficial (fuente de V3) y Santy's coinciden en 682515520."
+  }
+ ],
+ "horariosObservadosSinPublicar": "Santy's muestra horarios para todos los salones publicados; no se cargan porque proceden de un agregador. Para publicarlos hace falta la web, el cartel o la red social del propio negocio (ver datos/horarios-el-molar-2026-12.json y el modo --horarios del generador)."
+}

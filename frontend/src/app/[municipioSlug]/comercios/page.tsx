@@ -4,7 +4,7 @@ import { esGuiaEditorial, obtenerCatalogoLocal } from "@/lib/seo-local";
 import { crearMetadata, crearSchemaListado } from "@/lib/seo";
 import { MigasPan } from "@/components/MigasPan";
 import { JsonLd } from "@/components/JsonLd";
-import { TarjetaComercio } from "@/components/TarjetaComercio";
+import { RejillaComercios } from "@/components/RejillaComercios";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ municipioSlug: string }> };
@@ -33,6 +33,6 @@ export default async function ComerciosMunicipales({ params }: Props) {
     <p><Link className="text-link" href={`/comercios?municipio=${municipio.slug}`}>Buscar por nombre y filtrar negocios de {municipio.nombre}</Link></p>
     {landings.length > 0 && <nav className="category-grid" aria-label="Categorías del directorio">{landings.map(l => <Link className="category-item" key={l.ruta} href={l.ruta}>{l.titulo}</Link>)}</nav>}
     <div className="results-heading"><h2>{comercios.length} negocios publicados</h2></div><JsonLd datos={crearSchemaListado(comercios)}/>
-    <div className="business-grid">{comercios.map(c => <TarjetaComercio key={c.id} comercio={c}/>)}</div>
+    <RejillaComercios comercios={comercios}/>
   </div>;
 }

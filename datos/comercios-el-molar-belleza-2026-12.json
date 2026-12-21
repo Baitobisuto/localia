@@ -1,0 +1,177 @@
+{
+ "municipio": "el-molar",
+ "fechaRevision": "2026-12-21",
+ "criterio": "Peluquerías, barberías y estética de El Molar. Se publica solo con dos fuentes públicas concordantes en nombre y teléfono (directorio municipal, ficha pública de Santy's, Treatwell o barberias.com). Ninguna tiene web oficial ni nodo de OpenStreetMap comprobado, así que verificado=false. Direcciones en conflicto: se toma la coincidente en dos fuentes y el conflicto queda en datos/revision-comercios/el-molar-belleza-2026-12.json. Horarios de agregadores no publicados.",
+ "comercios": [
+  {
+   "slug": "zebra-barber",
+   "nombre": "Zebra Barber",
+   "categoria": "belleza",
+   "subcategoria": "Barbería",
+   "descripcion": "Zebra Barber es una barbería de El Molar situada en la C/ Ramón Gabriel.",
+   "direccion": "C/ Ramón Gabriel",
+   "codigoPostal": "28710",
+   "telefono": "637840323",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "OTRO", "url": "https://santys.es/zebra-barber/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://jobtoday.com/es/company/zebra-barber-Jm2QnA", "fecha": "2026-12-21" }
+   ]
+  },
+  {
+   "slug": "peluqueria-de-caballeros-javier",
+   "nombre": "Peluquería de Caballeros Javier",
+   "categoria": "belleza",
+   "subcategoria": "Peluquería de caballeros",
+   "descripcion": "Peluquería de Caballeros Javier es una peluquería masculina de El Molar, en la Avenida de España.",
+   "direccion": "Av. de España, 49",
+   "codigoPostal": "28710",
+   "telefono": "629607543",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "AYUNTAMIENTO", "url": "https://elmolar.org/municipio/directorio-de-comercios/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://santys.es/peluqueria-de-caballeros-javier/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://www.fresha.com/lp/en/bt/hair-salons/in/es-madrid/el-molar", "fecha": "2026-12-21" }
+   ]
+  },
+  {
+   "slug": "peluqueria-del-norte",
+   "nombre": "Peluquería del Norte",
+   "categoria": "belleza",
+   "subcategoria": "Peluquería",
+   "descripcion": "Peluquería del Norte es una peluquería de El Molar situada en la C/ Paraíso Bajo.",
+   "direccion": "C/ Paraíso Bajo, 3",
+   "codigoPostal": "28710",
+   "telefono": "631175317",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "AYUNTAMIENTO", "url": "https://elmolar.org/municipio/directorio-de-comercios/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://santys.es/peluqueria-del-norte/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://barberias.com/barberias/comunidad-de-madrid/el-molar/", "fecha": "2026-12-21" }
+   ]
+  },
+  {
+   "slug": "nuria-peluqueria-y-estetica",
+   "nombre": "Nuria Peluquería y Estética",
+   "categoria": "belleza",
+   "subcategoria": "Peluquería y estética",
+   "descripcion": "Nuria Peluquería y Estética es un salón de peluquería y estética de El Molar, en la C/ Gumersindo Ruiz.",
+   "direccion": "C/ Gumersindo Ruiz, 14",
+   "codigoPostal": "28710",
+   "telefono": "918410771",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "AYUNTAMIENTO", "url": "https://elmolar.org/municipio/directorio-de-comercios/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://santys.es/nuria-peluqueria-y-estetica/", "fecha": "2026-12-21" }
+   ]
+  },
+  {
+   "slug": "salon-d-patty",
+   "nombre": "Salón D'Patty",
+   "categoria": "belleza",
+   "subcategoria": "Peluquería y estética",
+   "descripcion": "Salón D'Patty es un salón de peluquería y estética de El Molar, en la C/ Real.",
+   "direccion": "C/ Real, 13",
+   "codigoPostal": "28710",
+   "telefono": "675734733",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "AYUNTAMIENTO", "url": "https://elmolar.org/municipio/directorio-de-comercios/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://santys.es/salon-dpatty/", "fecha": "2026-12-21" }
+   ]
+  },
+  {
+   "slug": "peluqueria-de-caballeros-el-molar-43",
+   "nombre": "Peluquería de Caballeros El Molar 43",
+   "categoria": "belleza",
+   "subcategoria": "Peluquería de caballeros",
+   "descripcion": "Peluquería de Caballeros El Molar 43 es una peluquería masculina de El Molar, en la Avenida de España.",
+   "direccion": "Av. de España, 70",
+   "codigoPostal": "28710",
+   "telefono": "635471351",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "OTRO", "url": "https://santys.es/peluqueria-de-caballeros-el-molar-43/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://barberias.com/barberias/comunidad-de-madrid/el-molar/peluqueria-de-caballeros-el-molar-43/", "fecha": "2026-12-21" }
+   ]
+  },
+  {
+   "slug": "mayra-centeno-centro-de-estetica",
+   "nombre": "Mayra Centeno Centro de Estética",
+   "categoria": "belleza",
+   "subcategoria": "Centro de estética",
+   "descripcion": "Mayra Centeno Centro de Estética es un centro de estética de El Molar, en la C/ la Fuente.",
+   "direccion": "C/ la Fuente, 7",
+   "codigoPostal": "28710",
+   "telefono": "642854080",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "OTRO", "url": "https://santys.es/mayra-centeno-centro-de-estetica/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://www.treatwell.es/establecimiento/mayra-centeno-centro-de-estetica/", "fecha": "2026-12-21" }
+   ]
+  },
+  {
+   "slug": "monails-esthetic",
+   "nombre": "Monails Esthetic",
+   "categoria": "belleza",
+   "subcategoria": "Manicura y pedicura",
+   "descripcion": "Monails Esthetic es un salón de manicura y pedicura de El Molar, en la C/ Lobera.",
+   "direccion": "C/ Lobera, 2",
+   "codigoPostal": "28710",
+   "telefono": "681258761",
+   "web": null,
+   "servicios": null,
+   "latitud": null,
+   "longitud": null,
+   "verificado": false,
+   "fechaVerificacion": null,
+   "horario": {},
+   "fuentes": [
+    { "tipo": "AYUNTAMIENTO", "url": "https://elmolar.org/municipio/directorio-de-comercios/", "fecha": "2026-12-21" },
+    { "tipo": "OTRO", "url": "https://santys.es/monails-esthetic/", "fecha": "2026-12-21" }
+   ]
+  }
+ ]
+}

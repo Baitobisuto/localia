@@ -1,0 +1,5 @@
+# Ejecución SEMANAL del descubrimiento de comercios. NO ESTÁ ACTIVADA: es un ejemplo para que el propietario lo instale
+# cuando lo apruebe (crontab -e en el host). Solo genera colas en datos/revision-comercios/; no toca la base de datos,
+# no publica y no borra nada. Lunes a las 04:30, fuera de horas punta de Overpass; una consulta cada 15 s.
+#
+# 30 4 * * 1  cd /srv/proyectos/proximolar && API_URL=http://127.0.0.1:8080 node scripts/descubrir-comercios.mjs >> backups/descubrimiento-comercios.log 2>&1

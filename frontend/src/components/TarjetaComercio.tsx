@@ -1,16 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { detalleApertura, esFotoHistorica, esFotoReal, estadoApertura, iniciales, numeroContacto, rutaComercio, tonoComercio, urlImagen, varianteImagen } from "@/lib/enlaces";
-import { portadaIlustrativa } from "@/lib/imagenes-comercios";
+import { portadaIlustrativa, type PortadaIlustrativa } from "@/lib/imagenes-comercios";
 import type { ComercioResumen } from "@/lib/types";
 import { Icono } from "./Icono";
 
 // Presenta un resumen accesible: foto real si existe (marcada si es histórica); si no, una foto ilustrativa con licencia
-// de su tipo de negocio o una ilustración propia, siempre etiquetadas; estado de apertura solo con horario publicado y
-// acceso directo a llamar. Con «campana», el enlace lleva ?c= para atribuir la visita a la promoción.
-export function TarjetaComercio({ comercio: c, ahora, campana }: { comercio: ComercioResumen; ahora?: Date; campana?: number }) {
+// de su tipo de negocio (la que le asigne su rejilla para no repetir la de sus vecinas) o una ilustración propia, siempre
+// etiquetadas; estado de apertura solo con horario publicado y acceso directo a llamar. Con «campana», el enlace lleva ?c=
+// para atribuir la visita a la promoción.
+export function TarjetaComercio({ comercio: c, ahora, campana, portada: asignada }:
+  { comercio: ComercioResumen; ahora?: Date; campana?: number; portada?: PortadaIlustrativa }) {
   const foto = esFotoReal(c.imagenPrincipal) ? c.imagenPrincipal : null;
-  const portada = foto ? null : portadaIlustrativa(c);
+  const portada = foto ? null : asignada ?? portadaIlustrativa(c);
   const horarios = c.horarios ?? [];
   const apertura = estadoApertura(horarios, ahora);
   const detalle = apertura ? detalleApertura(horarios, ahora) : null;

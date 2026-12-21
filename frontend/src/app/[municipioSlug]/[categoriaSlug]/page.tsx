@@ -5,7 +5,7 @@ import { esGuiaEditorial, obtenerCatalogoLocal } from "@/lib/seo-local";
 import { crearMetadata, crearSchemaListado } from "@/lib/seo";
 import { MigasPan } from "@/components/MigasPan";
 import { JsonLd } from "@/components/JsonLd";
-import { TarjetaComercio } from "@/components/TarjetaComercio";
+import { RejillaComercios } from "@/components/RejillaComercios";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ municipioSlug: string; categoriaSlug: string }> };
@@ -38,7 +38,7 @@ export default async function CategoriaLocal({ params }: Props) {
     <Promociones ubicacion="CATEGORIA" municipio={municipio.slug} categoria={landing.categoria.slug} contenedor={false}/>
     <div className="results-heading"><h2>{landing.comercios.length} negocios en {nombre}</h2></div>
     <JsonLd datos={crearSchemaListado(landing.comercios)}/>
-    <div className="business-grid">{landing.comercios.map(c => <TarjetaComercio key={c.id} comercio={c}/>)}</div>
+    <RejillaComercios comercios={landing.comercios}/>
     <section className="section"><h2>Seguir explorando {nombre}</h2><p><Link className="text-link" href={`/${municipio.slug}/comercios`}>Todos los comercios y servicios de {nombre}</Link></p><nav className="category-grid" aria-label={`Otras categorías en ${nombre}`}>{landings.filter(l => l.ruta !== landing.ruta).map(l => <Link className="category-item" href={l.ruta} key={l.ruta}>{l.titulo} en {nombre}</Link>)}</nav></section>
   </div>;
 }

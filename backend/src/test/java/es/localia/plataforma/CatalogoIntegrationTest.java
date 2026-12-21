@@ -150,7 +150,7 @@ class CatalogoIntegrationTest {
     // Comprueba que V8 importa el lote ampliado con trazabilidad mínima y horarios oficiales sin duplicados.
     @Test
     void migracionAmpliacionImportaComerciosConFuentes() {
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio WHERE NOT demo", Integer.class), is(81));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio WHERE NOT demo", Integer.class), is(89));
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM comercio c WHERE NOT c.demo
                 AND (SELECT count(*) FROM fuente_comercio f WHERE f.comercio_id = c.id) < 1""", Integer.class), is(0));
@@ -177,5 +177,20 @@ class CatalogoIntegrationTest {
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM imagen_comercio WHERE fecha_captura = DATE '2002-07-11'
                 AND estado_permiso = 'LICENCIA_LIBRE'""", Integer.class), is(1));
+    }
+
+    // Comprueba V32: ocho salones de belleza de El Molar con dos fuentes o más, sin verificar, sin horario inventado y con la
+    // dirección de Zebra Barber sin número (el 26 de la C/ Ramón Gabriel no está confirmado).
+    @Test
+    void migracionPeluqueriasElMolarConTrazabilidad() {
+        String nuevos = "('zebra-barber', 'peluqueria-de-caballeros-javier', 'peluqueria-del-norte', 'nuria-peluqueria-y-estetica', "
+                + "'salon-d-patty', 'peluqueria-de-caballeros-el-molar-43', 'mayra-centeno-centro-de-estetica', 'monails-esthetic')";
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio c JOIN categoria k ON k.id = c.categoria_id WHERE k.slug = 'belleza' "
+                + "AND c.activo AND NOT c.verificado AND c.fecha_verificacion IS NULL AND c.slug IN " + nuevos, Integer.class), is(8));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM comercio c WHERE c.slug IN " + nuevos
+                + " AND (SELECT count(*) FROM fuente_comercio f WHERE f.comercio_id = c.id) < 2", Integer.class), is(0));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM horario_comercio h JOIN comercio c ON c.id = h.comercio_id WHERE c.slug IN "
+                + nuevos, Integer.class), is(0));
+        assertThat(jdbc.queryForObject("SELECT direccion FROM comercio WHERE slug = 'zebra-barber'", String.class), is("C/ Ramón Gabriel"));
     }
 }

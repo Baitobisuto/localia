@@ -3,7 +3,9 @@
 // Uso: node scripts/generar-migracion-comercios.mjs [--horarios] datos/<lote>.json backend/src/main/resources/db/migration/V<n>__<nombre>.sql
 // Solo inserta comercios cuyo slug no exista en el municipio; fuentes y horarios no se duplican.
 // Con --horarios el lote solo aporta horarios verificados (slug, horario, notaHorario, fuente) para negocios ya existentes.
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
+import { buscarDuplicado, normalizarTelefono, textoPlano } from "./normalizacion-comercios.mjs";
 
 const CATEGORIAS = new Set(["restauracion", "salud", "belleza", "tiendas", "hogar-y-reparaciones", "motor", "formacion",
   "inmobiliaria", "servicios-profesionales", "ocio-y-actividades", "alojamiento", "mascotas"]);
@@ -78,9 +80,18 @@ function validarLoteHorarios(lote) {
 // Escapa literales SQL y representa ausencias como NULL.
 const sql = (v) => v == null ? "NULL" : typeof v === "number" ? String(v) : typeof v === "boolean" ? (v ? "TRUE" : "FALSE") : `'${String(v).replaceAll("'", "''")}'`;
 
-// Construye las sentencias de un comercio con guardas NOT EXISTS para no duplicar ni sobrescribir.
+// Nombre compacto comparable en SQL: minúsculas sin tildes ni signos (equivale a regexp_replace(translate(lower(...)))).
+const nombreCompacto = nombre => textoPlano(nombre).replaceAll(" ", "");
+
+// Construye las sentencias de un comercio con guardas NOT EXISTS para no duplicar ni sobrescribir: no se inserta si en el
+// municipio ya hay un negocio con el mismo slug, el mismo nombre normalizado o el mismo teléfono (aunque esté en la
+// papelera). La dirección compartida no bloquea: en un mismo local pueden convivir negocios distintos.
 function sentenciasComercio(municipio, c) {
   const comercio = idComercio(municipio, c.slug);
+  const telefono = normalizarTelefono(c.telefono);
+  const duplicado = [`x.slug = ${sql(c.slug)}`,
+    `regexp_replace(translate(lower(x.nombre), 'áàäâéèëêíìïîóòöôúùüûñç', 'aaaaeeeeiiiioooouuuunc'), '[^a-z0-9]', '', 'g') = ${sql(nombreCompacto(c.nombre))}`,
+    ...(telefono ? [`regexp_replace(coalesce(x.telefono, ''), '\\D', '', 'g') = ${sql(telefono)}`] : [])].join(" OR ");
   const partes = [`-- ${c.nombre}
 INSERT INTO comercio (municipio_id, categoria_id, nombre, slug, descripcion, direccion, codigo_postal, telefono, web, instagram,
     subcategoria, servicios, latitud, longitud, destacado, activo, demo, verificado, fecha_verificacion)
@@ -88,7 +99,7 @@ SELECT m.id, cat.id, ${sql(c.nombre)}, ${sql(c.slug)}, ${sql(c.descripcion)}, ${
     ${sql(c.web)}, ${sql(c.instagram)}, ${sql(c.subcategoria)}, ${sql(c.servicios)}, ${sql(c.latitud)}, ${sql(c.longitud)},
     FALSE, TRUE, FALSE, ${sql(c.verificado)}, ${c.fechaVerificacion ? `DATE ${sql(c.fechaVerificacion)}` : "NULL"}
 FROM municipio m JOIN categoria cat ON cat.slug = ${sql(c.categoria)}
-WHERE m.slug = ${sql(municipio)} AND NOT EXISTS (SELECT 1 FROM comercio x WHERE x.municipio_id = m.id AND x.slug = ${sql(c.slug)});`];
+WHERE m.slug = ${sql(municipio)} AND NOT EXISTS (SELECT 1 FROM comercio x WHERE x.municipio_id = m.id AND (${duplicado}));`];
   const fuentes = c.fuentes.map(f => `(${sql(f.tipo)}, ${sql(f.url)}, DATE ${sql(f.fecha)})`).join(", ");
   partes.push(`INSERT INTO fuente_comercio (comercio_id, tipo_fuente, url, fecha_consulta)
 SELECT ${comercio}, v.tipo, v.url, v.fecha FROM (VALUES ${fuentes}) AS v(tipo, url, fecha)
@@ -127,17 +138,32 @@ WHERE ${comercio} IS NOT NULL AND NOT EXISTS (SELECT 1 FROM fuente_comercio x WH
   AND (fecha_verificacion IS NULL OR fecha_verificacion < DATE ${sql(f.fecha)});`].filter(Boolean).join("\n");
 }
 
+// Compara el lote con los demás lotes de comercios del mismo directorio de datos (mismo municipio, nombre normalizado o
+// teléfono) para no generar altas de negocios ya incorporados con otro slug.
+function duplicadosEnOtrosLotes(lote, entrada) {
+  const carpeta = dirname(entrada);
+  const otros = readdirSync(carpeta).filter(f => /^comercios-.*\.json$/.test(f) && f !== basename(entrada))
+    .flatMap(f => {
+      const otro = JSON.parse(readFileSync(join(carpeta, f), "utf8"));
+      return (otro.comercios ?? []).filter(c => c.nombre).map(c => ({ ...c, municipio: otro.municipio, lote: f }));
+    });
+  return (lote.comercios ?? []).flatMap(c => {
+    const d = buscarDuplicado({ ...c, municipio: lote.municipio }, otros);
+    return d ? [`${c.slug}: posible duplicado de ${d.slug} (${d.lote})`] : [];
+  });
+}
+
 const argumentos = process.argv.slice(2);
 const soloHorarios = argumentos[0] === "--horarios";
 const [entrada, salida] = soloHorarios ? argumentos.slice(1) : argumentos;
 if (!entrada || !salida) { console.error("Uso: node scripts/generar-migracion-comercios.mjs [--horarios] <lote.json> <V__migracion.sql>"); process.exit(2); }
 if (existsSync(salida)) { console.error(`${salida} ya existe: no se sobrescriben migraciones (pueden estar aplicadas).`); process.exit(2); }
 const lote = JSON.parse(readFileSync(entrada, "utf8"));
-const errores = soloHorarios ? validarLoteHorarios(lote) : validarLote(lote);
+const errores = soloHorarios ? validarLoteHorarios(lote) : [...validarLote(lote), ...duplicadosEnOtrosLotes(lote, entrada)];
 if (errores.length) { console.error(errores.join("\n")); process.exit(1); }
 const cabecera = `-- Generado por scripts/generar-migracion-comercios.mjs desde ${entrada}. No editar a mano una vez aplicado.
 -- Revisión: ${lote.fechaRevision}. Criterio: ${lote.criterio}
--- Idempotente: no inserta slugs existentes ni duplica fuentes u horarios.\n`;
+-- Idempotente: no inserta negocios con slug, nombre normalizado o teléfono ya presentes en el municipio ni duplica fuentes u horarios.\n`;
 const generar = soloHorarios ? sentenciasHorarios : sentenciasComercio;
 writeFileSync(salida, cabecera + "\n" + lote.comercios.map(c => generar(lote.municipio, c)).join("\n\n") + "\n");
 console.log(`${lote.comercios.length} comercios validados -> ${salida}`);
